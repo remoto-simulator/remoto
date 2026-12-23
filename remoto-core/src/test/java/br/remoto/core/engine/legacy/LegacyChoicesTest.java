@@ -55,7 +55,7 @@ class LegacyChoicesTest {
 
         assertThat(ScenarioValidator.validate(with(settings)))
                 .as("the setting, the value and the accepted names, in one message")
-                .containsExactly("legacy.settings." + concrete + ": valor desconhecido \"banana\" (aceitos: "
+                .containsExactly("legacy.settings." + concrete + ": unknown value \"banana\" (accepted: "
                         + String.join(", ", accepted) + ")");
         assertThatThrownBy(() -> LegacySettings.apply(new Configuration(), settings))
                 .as("a path into the engine that skips the validation still meets the check")
@@ -70,7 +70,7 @@ class LegacyChoicesTest {
         for (String name : LegacyChoices.SETTINGS.get(path)) {
             String wrong = name.equals(name.toUpperCase()) ? name.toLowerCase() : name.toUpperCase();
             assertThat(ScenarioValidator.validate(with(settings(concrete(path), wrong))))
-                    .as(path + " = " + wrong).singleElement().asString().endsWith("(quis dizer " + name + "?)");
+                    .as(path + " = " + wrong).singleElement().asString().endsWith("(did you mean " + name + "?)");
         }
     }
 
@@ -97,7 +97,7 @@ class LegacyChoicesTest {
             set(row, column, "banana");
         }
         assertThat(ScenarioValidator.validate(scenario)).containsExactly("legacy.tables." + names[0] + ".rows[0]."
-                + names[1] + ": valor desconhecido \"banana\" (aceitos: "
+                + names[1] + ": unknown value \"banana\" (accepted: "
                 + String.join(", ", LegacyChoices.COLUMNS.get(key)) + ")");
 
         for (Object row : (List<?>) table.get("rows")) {

@@ -101,9 +101,9 @@ class MemoryLimitTest {
         assertThat(limit.exceeded()).isTrue();
         assertThat(limit.verdict().fraction()).isEqualTo(0.8);
         assertThat(limit.message())
-                .contains("cerca de 900 MB").contains("usar 800 MB")
-                .contains("interrompida em 80% da simulação, depois de 8 min 3 s de execução")
-                .doesNotContain("no começo").contains("-Xmx2g");
+                .contains("about 900 MB").contains("use 800 MB")
+                .contains("stopped at 80% of the simulation, after 8 min 3 s of running")
+                .doesNotContain("at the start").contains("-Xmx2g");
         String error = limit.manifestError();
         assertThat(error).startsWith(MemoryGuard.PREFIX)
                 .contains("stopped at 80% of the simulation, after 8 min 3 s");
@@ -128,17 +128,16 @@ class MemoryLimitTest {
         now[0] = TimeUnit.MINUTES.toNanos(30) + TimeUnit.SECONDS.toNanos(42);
         limit.progress(0.1);
 
-        assertThat(limit.message()).contains("interrompida em 10% da simulação, depois de 42 s de execução");
+        assertThat(limit.message()).contains("stopped at 10% of the simulation, after 42 s of running");
         assertThat(limit.manifestError()).contains("stopped at 10% of the simulation, after 42 s");
     }
 
     @Test
     void durationsReadAsAClock() {
-        assertThat(MemoryLimit.duration(TimeUnit.MILLISECONDS.toNanos(400), true)).isEqualTo("menos de 1 s");
-        assertThat(MemoryLimit.duration(TimeUnit.MILLISECONDS.toNanos(400), false)).isEqualTo("less than 1 s");
-        assertThat(MemoryLimit.duration(TimeUnit.SECONDS.toNanos(42), true)).isEqualTo("42 s");
-        assertThat(MemoryLimit.duration(TimeUnit.SECONDS.toNanos(483), false)).isEqualTo("8 min 3 s");
-        assertThat(MemoryLimit.duration(TimeUnit.SECONDS.toNanos(6330), true)).isEqualTo("1 h 45 min");
+        assertThat(MemoryGuard.duration(TimeUnit.MILLISECONDS.toNanos(400))).isEqualTo("less than 1 s");
+        assertThat(MemoryGuard.duration(TimeUnit.SECONDS.toNanos(42))).isEqualTo("42 s");
+        assertThat(MemoryGuard.duration(TimeUnit.SECONDS.toNanos(483))).isEqualTo("8 min 3 s");
+        assertThat(MemoryGuard.duration(TimeUnit.SECONDS.toNanos(6330))).isEqualTo("1 h 45 min");
     }
 
     @Test
@@ -174,12 +173,12 @@ class MemoryLimitTest {
 
         assertThat(exit).isEqualTo(MemoryLimit.EXIT_CODE);
         String said = captured.toString(StandardCharsets.UTF_8);
-        assertThat(said).contains("memória insuficiente").contains("95 MB").contains("-Xmx")
-                .doesNotContain("no começo");
+        assertThat(said).contains("not enough memory").contains("95 MB").contains("-Xmx")
+                .doesNotContain("at the start");
         String manifest = Files.readString(out.resolve("manifest.json"));
         assertThat(manifest).contains("FAILED").contains(MemoryGuard.PREFIX);
         // the terminal and the manifest give the same fraction
-        Matcher toldHere = Pattern.compile("interrompida em (\\d+)% da simulação, depois de ").matcher(said);
+        Matcher toldHere = Pattern.compile("stopped at (\\d+)% of the simulation, after ").matcher(said);
         Matcher recorded = Pattern.compile("stopped at (\\d+)% of the simulation, after ").matcher(manifest);
         assertThat(toldHere.find()).as(said).isTrue();
         assertThat(recorded.find()).as(manifest).isTrue();

@@ -13,6 +13,7 @@ import br.remoto.core.simulation.setup.NerveVO;
 import br.remoto.core.simulation.setup.MotorUnitVO;
 import br.remoto.core.simulation.setup.NeuronVO;
 import br.remoto.core.simulation.setup.PresynapticInhibitionVO;
+import br.remoto.core.text.Texts;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
@@ -1640,12 +1641,13 @@ public final class LegacySettings {
     /** A list of pairs [time, value] as the flattened series (t0, v0, t1, v1...), checked. */
     private static double[] points(Object raw, String key) {
         if (!(raw instanceof List<?> points)) {
-            throw new IllegalArgumentException(key + ": os pontos são uma lista de pares [tempo, valor]");
+            throw new IllegalArgumentException(Texts.text("settings.points",
+                    "{0}: the points are a list of pairs [time, value]", key));
         }
         double[] flat = new double[points.size() * 2];
         for (int i = 0; i < points.size(); i++) {
             if (!(points.get(i) instanceof List<?> pair) || pair.size() != 2) {
-                throw new IllegalArgumentException(key + ": cada ponto é [tempo, valor]");
+                throw new IllegalArgumentException(Texts.text("settings.point", "{0}: each point is [time, value]", key));
             }
             flat[2 * i] = ((Number) number(pair.get(0))).doubleValue();
             flat[2 * i + 1] = ((Number) number(pair.get(1))).doubleValue();
@@ -1657,12 +1659,14 @@ public final class LegacySettings {
     /** The pairs [time, order] of {@link #TRACT_ORDER_SERIES}, one or more; the NeuronVO checks them. */
     private static double[] orderPoints(Object raw) {
         if (!(raw instanceof List<?> points) || points.isEmpty()) {
-            throw new IllegalArgumentException(TRACT_ORDER_SERIES + ": os pontos são uma lista de pares [tempo, ordem]");
+            throw new IllegalArgumentException(Texts.text("settings.orderPoints",
+                    "{0}: the points are a list of pairs [time, order]", TRACT_ORDER_SERIES));
         }
         double[] flat = new double[points.size() * 2];
         for (int i = 0; i < points.size(); i++) {
             if (!(points.get(i) instanceof List<?> pair) || pair.size() != 2) {
-                throw new IllegalArgumentException(TRACT_ORDER_SERIES + ": cada ponto é [tempo, ordem]");
+                throw new IllegalArgumentException(Texts.text("settings.orderPoint",
+                        "{0}: each point is [time, order]", TRACT_ORDER_SERIES));
             }
             flat[2 * i] = ((Number) number(pair.get(0))).doubleValue();
             flat[2 * i + 1] = ((Number) number(pair.get(1))).doubleValue();
@@ -1672,7 +1676,8 @@ public final class LegacySettings {
 
     /** The trains of {@link #TRACT_SPIKE_TRAINS}, one list of times per axon; the NeuronVO checks the times. */
     private static double[][] spikeTrains(Object raw) {
-        String shape = TRACT_SPIKE_TRAINS + ": os trens são uma lista com uma lista de instantes (ms) por axônio";
+        String shape = Texts.text("settings.tractSpikeTrains.shape",
+                "{0}: the trains are a list with one list of times (ms) for each axon", TRACT_SPIKE_TRAINS);
         if (!(raw instanceof List<?> trains)) {
             throw new IllegalArgumentException(shape);
         }
@@ -1694,8 +1699,9 @@ public final class LegacySettings {
      * when the quantity of the tract changed after the trains were read.
      */
     public static String trainCountMessage(String tract, int axons, int trains) {
-        return br.remoto.core.text.Texts.text("settings.tractSpikeTrains.count",
-                "tractSpikeTrains: o trato {0} tem {1} axônios e recebeu {2} trens; dê um trem a cada axônio, ou mude a quantidade do trato",
+        return Texts.text("settings.tractSpikeTrains.count",
+                "tractSpikeTrains: the tract {0} has {1} axons and got {2} trains; give one train to each axon, "
+                        + "or change the quantity of the tract",
                 tract, Integer.toString(axons), Integer.toString(trains));
     }
 
@@ -1747,7 +1753,7 @@ public final class LegacySettings {
         } catch (IntrospectionException e) {
             throw new IllegalStateException(e);
         }
-        throw new IllegalStateException("ModulatingSignal não tem a propriedade " + property);
+        throw new IllegalStateException("ModulatingSignal has no property " + property);
     }
 
     private static Object number(Object raw) {
@@ -1791,14 +1797,14 @@ public final class LegacySettings {
         } catch (IntrospectionException e) {
             throw new IllegalStateException(e);
         }
-        throw new IllegalStateException("Configuration não tem a propriedade " + property);
+        throw new IllegalStateException("Configuration has no property " + property);
     }
 
     private static Object invoke(java.lang.reflect.Method method, Object target, Object... args) {
         try {
             return method.invoke(target, args);
         } catch (IllegalAccessException | InvocationTargetException e) {
-            throw new IllegalStateException("falha em " + method.getName(), e);
+            throw new IllegalStateException("failure in " + method.getName(), e);
         }
     }
 }

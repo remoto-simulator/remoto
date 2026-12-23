@@ -111,8 +111,7 @@ remoto run scenarios/legacy-soleus-contraction.json --duration-ms 300 -o results
 In words: run (`run`) the scenario of the soleus contraction, for 300 ms of simulated time
 (`--duration-ms 300`, in place of the duration stored in the scenario), and write everything to the
 folder `results/soleus` (`-o`, for *output*). The folder must be new or empty; if it already has files,
-the command stops and says so (in Portuguese: *a pasta de saída já existe e não está vazia*), so that two
-simulations never mix.
+the command stops and says so, so that two simulations never mix.
 
 While it runs, the terminal shows the progress every 10 % and, at the end, the full path of the folder:
 
@@ -173,9 +172,8 @@ remoto <command> <scenario file> [options]
 - `remoto --help` lists the commands, and `remoto <command> --help` explains every option of one of
   them.
 
-The messages of the commands, and their help, are in Portuguese. In a pipe or redirected to a file they
-are written in UTF-8; an old Windows console may show the accents wrongly, which does not affect the files
-written.
+In a pipe or redirected to a file, the messages of the commands are written in UTF-8; an old Windows
+console may show a symbol such as µ wrongly, which does not affect the files written.
 
 ## Reference of the commands
 
@@ -273,7 +271,7 @@ Each halving of the step doubles the time: three steps cost seven simulations, p
 
 ### remoto validate — check before running
 
-`remoto validate a.json b.json ...` says of each file `ok` or `inválido` (invalid) with the errors. It is
+`remoto validate a.json b.json ...` says of each file `ok` or `invalid` with the errors. It is
 the cheap test before spending hours of machine time on a scenario edited by hand.
 
 ### remoto emg-noise — the noise of a real recording
@@ -473,7 +471,7 @@ examples of sweeps, calibration, servers and export.
 | `UnsupportedClassVersionError` | The Java found is older than 25. Check `java -version` and fix `JAVA_HOME` and the `PATH` |
 | `mvnw` is not recognized (PowerShell) | Type `.\mvnw`, with the dot and the backslash |
 | `Unable to access jarfile` | The path of the JAR is wrong, or the build did not finish. Check that `remoto-cli/target/remoto-cli.jar` exists |
-| `a pasta de saída já existe e não está vazia` (the output folder exists and is not empty) | Use another folder in `-o`, or delete the old one |
+| `the output folder already exists and is not empty` | Use another folder in `-o`, or delete the old one |
 | `--values 5,15,30` becomes three arguments (PowerShell) | Use the `remoto` function of *A shortcut*, or quote the value: `--values "5,15,30"` |
 | The simulation stops saying how much memory it would need | Give Java more memory with `-Xmx`, before `-jar`, with the value the message suggests |
 | `FileNotFoundError: remoto-cli.jar not found` in Python | Run the script from the folder of the repository or set `REMOTO_JAR` (see *Where pyremoto finds Java and the JAR*) |

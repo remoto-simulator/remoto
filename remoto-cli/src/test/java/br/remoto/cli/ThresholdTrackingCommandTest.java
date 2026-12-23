@@ -36,7 +36,7 @@ class ThresholdTrackingCommandTest {
         Path file = tmp.resolve("t.json");
         Run r = run("threshold-tracking", "--axon", "motor", "--temperature", "34", "-o", file.toString());
         assertThat(r.exit()).as(r.err()).isZero();
-        assertThat(r.out()).contains("Axônio motor, 34 °C").contains("strengthDurationTimeConstant")
+        assertThat(r.out()).contains("Motor axon, 34 °C").contains("strengthDurationTimeConstant")
                 .doesNotContain("sensitivo");
         ThresholdTrackingCommand.Report report = new JsonCodec().read(file, ThresholdTrackingCommand.Report.class);
         assertThat(report.engine()).startsWith("remoto-legacy-");
@@ -53,7 +53,7 @@ class ThresholdTrackingCommandTest {
     void itRefusesAnImpossibleConditionWithOneLine() {
         Run r = run("threshold-tracking", "--axon", "motor", "--conditioning", "0.5");
         assertThat(r.exit()).isEqualTo(2);
-        assertThat(r.err()).startsWith("erro:").hasLineCount(1);
+        assertThat(r.err()).startsWith("error:").hasLineCount(1);
         assertThat(run("threshold-tracking", "--axon", "other").exit()).isEqualTo(2);
     }
 }

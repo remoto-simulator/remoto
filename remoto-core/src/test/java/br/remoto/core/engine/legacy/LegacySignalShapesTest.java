@@ -60,7 +60,7 @@ class LegacySignalShapesTest {
 
         assertThat(ScenarioValidator.validate(s)).singleElement().asString()
                 .startsWith("legacy: settings.jointAngleSignal")
-                .contains("700 a 1000 ms").contains("3 × width = 30 ms").contains("TFIN = 730");
+                .contains("700 to 1000 ms").contains("3 × width = 30 ms").contains("TFIN = 730");
     }
 
     @Test
@@ -79,7 +79,7 @@ class LegacySignalShapesTest {
     @Test
     void aZeroWidthIsRefused() throws IOException {
         assertThat(LegacySignalShapes.problems(withAngleSignal("trapezoid", 700, 0))).singleElement().asString()
-                .contains("width maior que zero");
+                .contains("a width greater than zero");
     }
 
     @Test

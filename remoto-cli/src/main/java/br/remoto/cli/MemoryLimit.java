@@ -46,7 +46,6 @@ final class MemoryLimit {
     static final double FRACTION = 0.8;
 
     private static final double GIB = 1024.0 * 1024 * 1024;
-    private static final long SECOND = 1_000_000_000L;
 
     private final MemoryGuard guard;
     private final LongSupplier clock;
@@ -158,17 +157,17 @@ final class MemoryLimit {
         long elapsedNanos = run.elapsedNanos;
         long needed = verdict.neededBytes();
         return String.format(Locale.ROOT,
-                "erro: memória insuficiente: esta simulação precisaria de cerca de %d MB, e a JVM deixa uma "
-                        + "simulação usar %d MB (%.0f%% de %d MB de heap). Ela foi interrompida em %d%% da "
-                        + "simulação, depois de %s de execução. Rode com mais heap, por exemplo: java -Xmx%dg "
-                        + "-jar remoto-cli.jar ...",
+                "error: not enough memory: this simulation would need about %d MB, and the JVM lets one simulation "
+                        + "use %d MB (%.0f%% of a %d MB heap). It was stopped at %d%% of the simulation, after "
+                        + "%s of running. Run it with more heap, for example: java -Xmx%dg -jar remoto-cli.jar "
+                        + "...",
                 megabytes(needed), megabytes(verdict.limitBytes()), FRACTION * 100,
                 megabytes(Runtime.getRuntime().maxMemory()), percent(verdict.fraction()),
-                duration(elapsedNanos, true), suggestedGigabytes(needed));
+                MemoryGuard.duration(elapsedNanos), suggestedGigabytes(needed));
     }
 
     /**
-     * The same facts as {@link #message()}, in English, for the {@code error} field of the manifest.
+     * The same facts as {@link #message()} for the {@code error} field of the manifest.
      * It starts with {@link MemoryGuard#PREFIX} and keeps the words the web page reads the two
      * numbers by ("about N MB", "allows N MB").
      */
@@ -187,7 +186,7 @@ final class MemoryLimit {
     /** What to tell the user when the JVM ran out of memory before the guard could measure. */
     static String outOfMemoryMessage() {
         return String.format(Locale.ROOT,
-                "erro: a memória acabou (%d MB de heap). Rode com mais heap, por exemplo: java -Xmx%dg -jar "
+                "error: out of memory (a %d MB heap). Run it with more heap, for example: java -Xmx%dg -jar "
                         + "remoto-cli.jar ...",
                 megabytes(Runtime.getRuntime().maxMemory()),
                 Math.max(2, (long) Math.ceil(2 * Runtime.getRuntime().maxMemory() / GIB)));
@@ -196,11 +195,6 @@ final class MemoryLimit {
     /** The smallest whole -Xmx, in GB, under which the run fits in {@link #FRACTION} of the heap. */
     static long suggestedGigabytes(long neededBytes) {
         return Math.max(1, (long) Math.ceil(neededBytes / FRACTION / GIB));
-    }
-
-    /** A wall-clock time to the second, as "42 s", "8 min 3 s" or "1 h 45 min" ({@link MemoryGuard#duration}). */
-    static String duration(long nanos, boolean portuguese) {
-        return portuguese && nanos < SECOND ? "menos de 1 s" : MemoryGuard.duration(nanos);
     }
 
     private static long percent(double fraction) {

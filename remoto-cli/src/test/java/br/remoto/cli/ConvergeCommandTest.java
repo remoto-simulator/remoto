@@ -11,72 +11,72 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * O verificador de convergência: ele existe para que ninguém publique um número sensível ao passo
- * sem saber que ele é sensível, então o que importa é o veredito e o motivo, não o formato.
+ * The convergence check: it exists so that nobody publishes a number that is sensitive to the step
+ * without knowing that it is, so what matters is the verdict and the reason, not the format.
  */
 class ConvergeCommandTest {
 
-    private static final Path CENARIO =
+    private static final Path SCENARIO =
             Path.of("..", "scenarios", "legacy-soleus-contraction.json");
 
     @Test
-    void comparaOsPassosEDaUmVeredito() throws Exception {
-        Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1");
+    void comparesTheStepsAndGivesAVerdict() throws Exception {
+        Result r = run("--duration-ms", "30", "--refinements", "2", "--threads", "1");
 
-        // 0 = estável, 3 = sensível: os dois são respostas, o que não pode é erro
-        assertThat(r.codigo).isIn(0, 3);
-        assertThat(r.saida).contains("cenário", "ms simulados", "seed");
-        assertThat(r.saida).contains("núcleo", "força (grosso)", "força (fino)");
-        assertThat(r.saida).containsAnyOf("ESTÁVEL", "SENSÍVEL AO PASSO");
+        // 0 = stable, 3 = sensitive: both are answers, and what cannot happen is an error
+        assertThat(r.code).isIn(0, 3);
+        assertThat(r.out).contains("scenario", "ms simulated", "seed");
+        assertThat(r.out).contains("muscle", "force (coarse)", "force (fine)");
+        assertThat(r.out).containsAnyOf("STABLE", "SENSITIVE TO THE STEP");
     }
 
     @Test
-    void umRefinamentoSoNaoDaParaComparar() throws Exception {
-        Resultado r = roda("--refinements", "1");
+    void oneStepAloneLeavesNothingToCompare() throws Exception {
+        Result r = run("--refinements", "1");
 
-        assertThat(r.codigo).isEqualTo(2);
-        assertThat(r.erro).contains("ao menos 2");
+        assertThat(r.code).isEqualTo(2);
+        assertThat(r.err).contains("at least 2");
     }
 
     /**
-     * O piso de ruído é a diferença entre a ferramenta dizer algo verdadeiro e algo falso.
+     * The noise floor is the difference between the tool saying something true and something false.
      *
-     * <p>Refinar o passo dobra os sorteios dos geradores estocásticos e troca a realização, então
-     * parte da variação entre dois passos é sorteio e não discretização. Medido em 29/11/2026:
-     * num cenário de realização fixa a convergência é de ordem 1,01 e o erro no passo padrão é de
-     * 0,15%; no mesmo cenário com Poisson e aferentes a primeira divisão dá 1,71% ± 1,20. Sem o
-     * piso, esta ferramenta chamava a segunda de "sensível ao passo".
+     * <p>Refining the step doubles the draws of the stochastic generators and changes the realization,
+     * so part of the change between two steps is the draw and not the discretization. Measured on
+     * 2026-11-29: in a scenario with a fixed realization the convergence is of order 1.01 and the error
+     * at the default step is 0.15%; in the same scenario with Poisson and afferents the first halving
+     * gives 1.71% ± 1.20. Without the floor, this tool called the second one "sensitive to the step".
      */
     @Test
-    void oPisoDeRuidoEntraNoRelatorio() throws Exception {
-        Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1",
+    void theNoiseFloorIsInTheReport() throws Exception {
+        Result r = run("--duration-ms", "30", "--refinements", "2", "--threads", "1",
                 "--seeds", "2");
 
-        assertThat(r.saida)
-                .as("o piso tem de aparecer com quantas sementes e em que passo foi medido")
-                .contains("piso de ruído", "2 sementes");
+        assertThat(r.out)
+                .as("the floor has to come with how many seeds and at which step it was measured")
+                .contains("noise floor: 2 seeds at the step");
     }
 
     @Test
-    void comSementeUnicaOComandoAvisaQueNaoSeparouSorteioDePasso() throws Exception {
-        Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1",
+    void withASingleSeedTheCommandSaysThatItDidNotTellTheDrawFromTheStep() throws Exception {
+        Result r = run("--duration-ms", "30", "--refinements", "2", "--threads", "1",
                 "--seeds", "1");
 
-        assertThat(r.saida)
-                .as("sem piso de ruído o veredito não distingue sorteio de discretização, e isso "
-                        + "tem de estar dito quando o veredito é de sensibilidade")
-                .doesNotContain("piso de ruído:");
-        if (r.codigo == 3) {
-            assertThat(r.saida).contains("--seeds 1 desligou o piso");
+        assertThat(r.out)
+                .as("without the noise floor the verdict does not tell the draw from the discretization, and "
+                        + "that has to be said when the verdict is of sensitivity")
+                .doesNotContain("noise floor:");
+        if (r.code == 3) {
+            assertThat(r.out).contains("--seeds 1 turned the noise floor off");
         }
     }
 
     @Test
-    void aToleranciaEntraNoRelatorio() throws Exception {
-        Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1",
+    void theToleranceIsInTheReport() throws Exception {
+        Result r = run("--duration-ms", "30", "--refinements", "2", "--threads", "1",
                 "--tolerance", "0.25");
 
-        assertThat(r.saida).contains("0.25%");
+        assertThat(r.out).contains("0.25%");
     }
 
     // ----------------------------------------------------------------- the measurement window
@@ -92,11 +92,11 @@ class ConvergeCommandTest {
      */
     @Test
     void theWindowStartsWhereTheScenariosFirstInputStarts() throws Exception {
-        Resultado r = rodaCom(H_REFLEX, "--refinements", "2", "--threads", "1", "--seeds", "1");
+        Result r = runWith(H_REFLEX, "--refinements", "2", "--threads", "1", "--seeds", "1");
 
-        assertThat(r.codigo).as(r.erro).isIn(0, 3);
-        assertThat(r.saida).as("the report says where it measured, and why there")
-                .contains("janela de medição: 20 a 100 ms", "a primeira entrada com janela começa em 20 ms");
+        assertThat(r.code).as(r.err).isIn(0, 3);
+        assertThat(r.out).as("the report says where it measured, and why there")
+                .contains("measurement window: 20 to 100 ms", "the first timed input starts at 20 ms");
     }
 
     /**
@@ -106,34 +106,34 @@ class ConvergeCommandTest {
      */
     @Test
     void aRunThatEndsBeforeTheScenarioStartsIsRefused() throws Exception {
-        Resultado r = rodaCom(WATANABE, "--duration-ms", "1000", "--refinements", "2", "--threads", "1");
+        Result r = runWith(WATANABE, "--duration-ms", "1000", "--refinements", "2", "--threads", "1");
 
-        assertThat(r.codigo).as("an error of use, not a verdict").isEqualTo(2);
-        assertThat(r.erro).contains("começa em 3000 ms", "termina em 1000 ms", "não há o que medir");
-        assertThat(r.saida).as("nothing was simulated").doesNotContain("de parede");
+        assertThat(r.code).as("an error of use, not a verdict").isEqualTo(2);
+        assertThat(r.err).contains("starts at 3000 ms", "ends at 1000 ms", "nothing to measure");
+        assertThat(r.out).as("nothing was simulated").doesNotContain("wall clock");
     }
 
     @Test
     void aScenarioWithoutTimedInputsIsMeasuredOverTheWholeRun() throws Exception {
-        Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1", "--seeds", "1");
+        Result r = run("--duration-ms", "30", "--refinements", "2", "--threads", "1", "--seeds", "1");
 
-        assertThat(r.saida).contains("janela de medição: 0 a 30 ms", "a execução inteira");
+        assertThat(r.out).contains("measurement window: 0 to 30 ms", "the whole run");
     }
 
     @Test
     void theWindowCanBeGivenByHand() throws Exception {
-        Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1", "--seeds", "1",
+        Result r = run("--duration-ms", "30", "--refinements", "2", "--threads", "1", "--seeds", "1",
                 "--window-ms", "10:");
 
-        assertThat(r.saida).contains("janela de medição: 10 a 30 ms (dada em --window-ms)");
+        assertThat(r.out).contains("measurement window: 10 to 30 ms (given in --window-ms)");
     }
 
     @Test
     void aMalformedWindowIsRefusedWithTheReason() throws Exception {
-        assertThat(roda("--duration-ms", "30", "--window-ms", "abc").erro).contains("INÍCIO:FIM");
-        assertThat(roda("--duration-ms", "30", "--window-ms", "20:10").erro).contains("depois do início");
-        assertThat(roda("--duration-ms", "30", "--window-ms", "10:40").erro).contains("depois do fim da execução");
-        assertThat(roda("--duration-ms", "30", "--window-ms", "10:40").codigo).isEqualTo(2);
+        assertThat(run("--duration-ms", "30", "--window-ms", "abc").err).contains("START:END");
+        assertThat(run("--duration-ms", "30", "--window-ms", "20:10").err).contains("after the start");
+        assertThat(run("--duration-ms", "30", "--window-ms", "10:40").err).contains("after the end of the run");
+        assertThat(run("--duration-ms", "30", "--window-ms", "10:40").code).isEqualTo(2);
     }
 
     /** Half open, [from, to): a sample at the end of one window is not counted in the next one too. */
@@ -146,39 +146,39 @@ class ConvergeCommandTest {
         assertThat(w.contains(100)).isFalse();
     }
 
-    private record Resultado(int codigo, String saida, String erro) {
+    private record Result(int code, String out, String err) {
     }
 
-    private static Resultado roda(String... opcoes) throws Exception {
-        return rodaCom(CENARIO, opcoes);
+    private static Result run(String... options) throws Exception {
+        return runWith(SCENARIO, options);
     }
 
-    private static Resultado rodaCom(Path cenario, String... opcoes) throws Exception {
-        String[] args = new String[opcoes.length + 1];
-        args[0] = cenario.toString();
-        System.arraycopy(opcoes, 0, args, 1, opcoes.length);
+    private static Result runWith(Path scenario, String... options) throws Exception {
+        String[] args = new String[options.length + 1];
+        args[0] = scenario.toString();
+        System.arraycopy(options, 0, args, 1, options.length);
 
-        ByteArrayOutputStream saida = new ByteArrayOutputStream();
-        ByteArrayOutputStream erro = new ByteArrayOutputStream();
-        PrintStream antesOut = System.out;
-        PrintStream antesErr = System.err;
-        int codigo;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteArrayOutputStream err = new ByteArrayOutputStream();
+        PrintStream formerOut = System.out;
+        PrintStream formerErr = System.err;
+        int code;
         try {
-            System.setOut(new PrintStream(saida, true, StandardCharsets.UTF_8));
-            System.setErr(new PrintStream(erro, true, StandardCharsets.UTF_8));
-            codigo = new CommandLine(new RemotoCli()).execute(prefixa(args));
+            System.setOut(new PrintStream(out, true, StandardCharsets.UTF_8));
+            System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
+            code = new CommandLine(new RemotoCli()).execute(withCommand(args));
         } finally {
-            System.setOut(antesOut);
-            System.setErr(antesErr);
+            System.setOut(formerOut);
+            System.setErr(formerErr);
         }
-        return new Resultado(codigo, saida.toString(StandardCharsets.UTF_8),
-                erro.toString(StandardCharsets.UTF_8));
+        return new Result(code, out.toString(StandardCharsets.UTF_8),
+                err.toString(StandardCharsets.UTF_8));
     }
 
-    private static String[] prefixa(String[] args) {
-        String[] com = new String[args.length + 1];
-        com[0] = "converge";
-        System.arraycopy(args, 0, com, 1, args.length);
-        return com;
+    private static String[] withCommand(String[] args) {
+        String[] all = new String[args.length + 1];
+        all[0] = "converge";
+        System.arraycopy(args, 0, all, 1, args.length);
+        return all;
     }
 }

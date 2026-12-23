@@ -137,7 +137,7 @@ class TractSpikeTrainsTest {
         misc.setStep(0.05);
         assertThat(new NeuralTract(tract, 1, misc, true).firesGivenTrain()).isTrue();
         assertThatThrownBy(() -> new NeuralTract(tract, 2, misc, true))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("2 trens");
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("2 trains");
     }
 
     @Test

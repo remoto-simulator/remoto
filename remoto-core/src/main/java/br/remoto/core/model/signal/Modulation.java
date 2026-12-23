@@ -5,37 +5,37 @@ import br.remoto.core.model.random.Draws;
 import br.remoto.core.model.random.Rng;
 
 /**
- * Sinal que modula um comando descendente, uma corrente injetada, a estimulação de um nervo ou uma
- * entrada biomecânica. Vale 0 fora da janela {@code [tini, tfin + T_TOLERANCE]} (ms).
+ * A signal that modulates a descending command, an injected current, the stimulation of a nerve or a
+ * biomechanical input. It is 0 outside the window {@code [tini, tfin + T_TOLERANCE]} (ms).
  *
- * <p>As expressões são as do ReMoto original, com as particularidades de algumas formas:
+ * <p>The expressions are those of the original ReMoto, with the particularities of some shapes:
  * <ul>
- *   <li>a senoide perde 7 depois de 120 s;</li>
- *   <li>a forma "custom" é a quadrada com amplitude fixa, 12,35 nos primeiros 10 s depois de
- *   {@code tini} e 13,75 depois disso, qualquer que seja {@code amp}. O original gravava essa
- *   amplitude de volta no sinal; aqui o sinal não muda, e o valor calculado é o mesmo;</li>
- *   <li>as formas aleatória e gama sorteiam a cada avaliação, em {@link Rng}.</li>
+ *   <li>the sine loses 7 after 120 s;</li>
+ *   <li>the "custom" shape is the square one with a fixed amplitude, 12.35 in the first 10 s after
+ *   {@code tini} and 13.75 after that, whatever {@code amp} is. The original wrote that amplitude back
+ *   into the signal; here the signal does not change, and the value computed is the same;</li>
+ *   <li>the random and the gamma shapes draw at each evaluation, from {@link Rng}.</li>
  * </ul>
  *
- * <p>A forma "series", que o original não tinha (o ReMoto em Fortran aceita uma série de taxas
- * qualquer), é uma série de pontos (tempo em ms, valor) com interpolação linear; dois pontos no
- * mesmo tempo fazem um degrau. A janela vai do primeiro ao último ponto.
+ * <p>The "series" shape, which the original did not have (the ReMoto in Fortran accepts any series of
+ * rates), is a series of points (time in ms, value) with linear interpolation; two points at the same
+ * time make a step. The window goes from the first to the last point.
  *
- * @param freq frequência (Hz) da senoide, da AM e da quadrada
- * @param width largura (ms) do pulso da quadrada e das rampas; na gama, a ordem
- * @param delay atraso (ms) da senoide e da AM
- * @param modFreq frequência (Hz) da modulante da AM
- * @param modFactor profundidade da modulação da AM
- * @param series os pontos da forma "series", tempo e valor alternados ({@code t0, v0, t1, v1...});
- *     null nas outras formas
+ * @param freq frequency (Hz) of the sine, of the AM and of the square
+ * @param width width (ms) of the pulse of the square and of the ramps; in the gamma, the order
+ * @param delay delay (ms) of the sine and of the AM
+ * @param modFreq frequency (Hz) of the modulating wave of the AM
+ * @param modFactor depth of the modulation of the AM
+ * @param series the points of the "series" shape, time and value in turn ({@code t0, v0, t1, v1...});
+ *     null in the other shapes
  */
 public record Modulation(Shape shape, double tini, double tfin, double amp, double freq,
         double width, double delay, double modFreq, double modFactor, double[] series) {
 
-    /** Folga nas comparações de tempo (ms), a mesma do original. */
+    /** Slack in the comparisons of time (ms), the same as in the original. */
     public static final double T_TOLERANCE = 0.001;
 
-    /** As formas do sinal, pelos códigos da configuração. */
+    /** The shapes of the signal, by the codes of the configuration. */
     public enum Shape {
         NONE("none"),
         CONSTANT("constant"),
@@ -48,11 +48,11 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
         TRAPEZOID("trapezoid"),
         STOCHASTIC_GAMMA("stochastic"),
         AM("AM"),
-        /** Série de pontos (tempo, valor), interpolada; não existia no original. */
+        /** Series of points (time, value), interpolated; it did not exist in the original. */
         SERIES("series"),
         /**
-         * Sinal sem código (nulo na base). Como no original, vale 0 fora da janela e falha ao ser
-         * avaliado dentro dela.
+         * A signal without a code (null in the database). As in the original, it is 0 outside the window and
+         * fails when it is evaluated inside it.
          */
         UNDEFINED(null);
 
@@ -62,12 +62,12 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
             this.code = code;
         }
 
-        /** O código desta forma na configuração; null para {@link #UNDEFINED}. */
+        /** The code of this shape in the configuration; null for {@link #UNDEFINED}. */
         public String code() {
             return code;
         }
 
-        /** A forma de um código da configuração; um código desconhecido não modula (vale 0). */
+        /** The shape of a code of the configuration; an unknown code does not modulate (it is 0). */
         public static Shape of(String code) {
             if (code == null) {
                 return UNDEFINED;
@@ -83,20 +83,20 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
 
     public Modulation {
         if (shape == null) {
-            throw new IllegalArgumentException("forma do sinal nula: use Shape.UNDEFINED");
+            throw new IllegalArgumentException("the shape of the signal is null: use Shape.UNDEFINED");
         }
         if (shape == Shape.SERIES) {
             checkSeries(series);
         }
     }
 
-    /** As formas do original, sem série. */
+    /** The shapes of the original, without a series. */
     public Modulation(Shape shape, double tini, double tfin, double amp, double freq,
             double width, double delay, double modFreq, double modFactor) {
         this(shape, tini, tfin, amp, freq, width, delay, modFreq, modFactor, null);
     }
 
-    /** Uma série de pontos ({@code t0, v0, t1, v1...}), com a janela do primeiro ao último. */
+    /** A series of points ({@code t0, v0, t1, v1...}), with the window from the first to the last. */
     public static Modulation series(double[] points) {
         checkSeries(points);
         return new Modulation(Shape.SERIES, points[0], points[points.length - 2], 0, 0, 0, 0, 0, 0,
@@ -104,27 +104,30 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
     }
 
     /**
-     * Confere uma série: pelo menos dois pontos, números finitos e tempos que não voltam.
+     * Checks a series: at least two points, finite numbers and times that do not go back.
      *
-     * @throws IllegalArgumentException se não for válida
+     * @throws IllegalArgumentException if it is not valid
      */
     public static void checkSeries(double[] points) {
         if (points == null || points.length < 4 || points.length % 2 != 0) {
-            throw new IllegalArgumentException(Texts.text("series.tooShort", "a série precisa de pelo menos dois pontos (tempo e valor)"));
+            throw new IllegalArgumentException(Texts.text("series.tooShort", "the series needs at least two "
+                    + "points (time and value)"));
         }
         for (int i = 0; i < points.length; i++) {
             if (!Double.isFinite(points[i])) {
-                throw new IllegalArgumentException(Texts.text("series.notNumber", "a série tem um valor que não é número: {0}", String.valueOf(points[i])));
+                throw new IllegalArgumentException(Texts.text("series.notNumber", "the series has a value that "
+                        + "is not a number: {0}", String.valueOf(points[i])));
             }
             if (i % 2 == 0 && i >= 2 && points[i] < points[i - 2]) {
-                throw new IllegalArgumentException(Texts.text("series.timesBack", "os tempos da série não podem voltar: {0} e depois {1}", String.valueOf(points[i - 2]), String.valueOf(points[i])));
+                throw new IllegalArgumentException(Texts.text("series.timesBack", "the times of the series "
+                        + "cannot go back: {0} and then {1}", String.valueOf(points[i - 2]), String.valueOf(points[i])));
             }
         }
     }
 
     /**
-     * Lê uma série escrita como pontos separados por ";" ou quebra de linha, cada um com o tempo
-     * (ms) e o valor separados por espaço ou ":" ("0 20; 1000 40"), com ponto decimal.
+     * Reads a series written as points separated by ";" or a line break, each with the time (ms) and the
+     * value separated by a space or ":" ("0 20; 1000 40"), with the point as the decimal mark.
      */
     public static double[] parseSeries(String text) {
         if (text == null || text.isBlank()) {
@@ -139,13 +142,15 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
             }
             String[] f = pair.trim().split("\\s*:\\s*|\\s+");
             if (f.length != 2) {
-                throw new IllegalArgumentException(Texts.text("series.pointFormat", "cada ponto da série é um tempo (ms) e um valor: \"{0}\"", pair));
+                throw new IllegalArgumentException(Texts.text("series.pointFormat", "each point of the series is "
+                        + "a time (ms) and a value: \"{0}\"", pair));
             }
             try {
                 points[n++] = Double.parseDouble(f[0]);
                 points[n++] = Double.parseDouble(f[1]);
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException(Texts.text("series.badNumber", "número inválido na série (use ponto decimal): \"{0}\"", pair));
+                throw new IllegalArgumentException(Texts.text("series.badNumber", "invalid number in the series "
+                        + "(use a decimal point): \"{0}\"", pair));
             }
         }
         double[] result = java.util.Arrays.copyOf(points, n);
@@ -169,7 +174,7 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
         return v == Math.rint(v) && Math.abs(v) < 1e15 ? Long.toString((long) v) : Double.toString(v);
     }
 
-    /** Valor do sinal em {@code time} (ms). */
+    /** The value of the signal at {@code time} (ms). */
     public double value(double time) {
         if (time < tini || time > tfin + T_TOLERANCE) {
             return 0;
@@ -187,13 +192,13 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
             case STOCHASTIC_GAMMA -> Draws.gamma(amp, width);
             case AM -> am(time);
             case SERIES -> interpolate(time);
-            case UNDEFINED -> throw new IllegalStateException("sinal modulante sem código");
+            case UNDEFINED -> throw new IllegalStateException("a modulating signal without a code");
         };
     }
 
     private double interpolate(double time) {
         int n = series.length / 2;
-        // o último ponto com tempo até time
+        // the last point with a time up to time
         int lo = 0;
         int hi = n - 1;
         while (lo < hi) {

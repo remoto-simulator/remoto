@@ -74,7 +74,7 @@ public final class TractTrainsCsv {
      */
     public static double[][] read(Reader in, Integer axons) throws IOException {
         if (axons != null && (axons < 1 || axons > MAX_AXONS)) {
-            throw new IllegalArgumentException(text("axons", "o número de axônios vai de 1 a {0}",
+            throw new IllegalArgumentException(text("axons", "the number of axons goes from 1 to {0}",
                     Integer.toString(MAX_AXONS)));
         }
         int limit = axons == null ? MAX_AXONS : axons;
@@ -102,9 +102,9 @@ public final class TractTrainsCsv {
                 }
                 String shown = line.length() > 60 ? line.substring(0, 60) + "…" : line;
                 throw new IllegalArgumentException(line.contains(";")
-                        ? text("line.semicolon", "linha {0}: esperado axônio,instante_ms, e veio \"{1}\"; o"
-                                + " separador é a vírgula, e o decimal, o ponto", Integer.toString(number), shown)
-                        : text("line", "linha {0}: esperado axônio,instante_ms, e veio \"{1}\"",
+                        ? text("line.semicolon", "line {0}: expected axon,time_ms; got \"{1}\"; the separator is "
+                                + "the comma, and the decimal mark the point", Integer.toString(number), shown)
+                        : text("line", "line {0}: expected axon,time_ms; got \"{1}\"",
                                 Integer.toString(number), shown));
             }
             long axon;
@@ -114,18 +114,19 @@ public final class TractTrainsCsv {
                 axon = axonText.startsWith("-") ? -1 : Long.MAX_VALUE;
             }
             if (axon < 0) {
-                throw new IllegalArgumentException(text("negative", "linha {0}: os axônios contam a partir de 0",
+                throw new IllegalArgumentException(text("negative", "line {0}: the axons are counted from 0",
                         Integer.toString(number)));
             }
             if (axon >= limit) {
                 throw new IllegalArgumentException(axons == null
-                        ? text("axons.max", "linha {0}: o axônio {1}, mas um trato tem no máximo {2} axônios",
+                        ? text("axons.max", "line {0}: axon {1}, but a tract has at most {2} axons",
                                 Integer.toString(number), Long.toString(axon), Integer.toString(MAX_AXONS))
-                        : text("axons.given", "linha {0}: o axônio {1}, mas o trato tem {2} axônios",
+                        : text("axons.given", "line {0}: axon {1}, but the tract has {2} axons",
                                 Integer.toString(number), Long.toString(axon), Integer.toString(axons)));
             }
             if (++spikes > MAX_SPIKES) {
-                throw new IllegalArgumentException(text("spikes.max", "mais de {0} disparos: o limite de um trato",
+                throw new IllegalArgumentException(text("spikes.max",
+                        "more than {0} spikes, the most a tract takes",
                         Integer.toString(MAX_SPIKES)));
             }
             while (byAxon.size() <= axon) {
@@ -135,7 +136,7 @@ public final class TractTrainsCsv {
             highest = (int) Math.max(highest, axon);
         }
         if (spikes == 0) {
-            throw new IllegalArgumentException(text("empty", "o arquivo não tem nenhum disparo"));
+            throw new IllegalArgumentException(text("empty", "the file has no spike"));
         }
         int count = axons == null ? highest + 1 : axons;
         double[][] trains = new double[count][];
@@ -145,11 +146,11 @@ public final class TractTrainsCsv {
             Arrays.sort(times);
             for (int k = 0; k < times.length; k++) {
                 if (!Double.isFinite(times[k]) || times[k] < 0) {
-                    throw new IllegalArgumentException(text("times", "axônio {0}: os instantes são finitos e a partir"
-                            + " de 0 ms", Integer.toString(axon)));
+                    throw new IllegalArgumentException(text("times",
+                            "axon {0}: the times are finite and from 0 ms", Integer.toString(axon)));
                 }
                 if (k > 0 && times[k] == times[k - 1]) {
-                    throw new IllegalArgumentException(text("twice", "axônio {0}: o mesmo instante duas vezes",
+                    throw new IllegalArgumentException(text("twice", "axon {0}: the same time twice",
                             Integer.toString(axon)));
                 }
             }

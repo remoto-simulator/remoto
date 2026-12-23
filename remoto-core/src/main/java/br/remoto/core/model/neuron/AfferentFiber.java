@@ -6,29 +6,29 @@ import java.util.Arrays;
 import java.util.function.DoubleSupplier;
 
 /**
- * Fibra aferente (Ia e II do fuso, Ib do órgão tendinoso de Golgi): o axônio dispara quando o
- * estímulo do nervo passa do limiar ou quando a taxa do receptor, acima do limiar de recrutamento,
- * integrada num processo gama de ordem inteira, atinge o limiar sorteado (algoritmo de Gabbiani e
- * Cox, 2010). Cada disparo chega à medula depois da latência de condução.
+ * Afferent fibre (Ia and II of the spindle, Ib of the Golgi tendon organ): the axon fires when the
+ * stimulus of the nerve passes the threshold or when the rate of the receptor, above the recruitment
+ * threshold, integrated in a gamma process of whole order, reaches the threshold drawn (algorithm of
+ * Gabbiani and Cox, 2010). Each spike reaches the spinal cord after the conduction latency.
  *
- * <p>Fiel ao ReMoto original:
+ * <p>Faithful to the original ReMoto:
  * <ul>
- *   <li>cada reset sorteia os limiares dos três tipos (ordens 25, 30 e 400), embora a fibra use só
- *   o do seu; a integral da taxa não volta a zero no reset;</li>
- *   <li>a taxa recebe a cada passo um ruído gaussiano de média 5 Hz e desvio 0,5 Hz;</li>
- *   <li>o disparo pelo receptor é anotado no axônio com a latência até a placa motora somada ao
- *   instante atual;</li>
- *   <li>depois do primeiro disparo, a fibra II sorteia o limiar com a ordem da Ia (25), não com a
- *   sua (400).</li>
+ *   <li>each reset draws the thresholds of the three types (orders 25, 30 and 400), although the
+ *   fibre uses only its own; the integral of the rate does not go back to zero at the reset;</li>
+ *   <li>the rate gets, at each step, a Gaussian noise of mean 5 Hz and deviation 0.5 Hz;</li>
+ *   <li>the spike by the receptor is written on the axon with the latency to the end plate added to
+ *   the present time;</li>
+ *   <li>after the first spike, the fibre II draws its threshold with the order of the Ia (25), not
+ *   with its own (400).</li>
  * </ul>
  *
- * <p>Com o nó de Ranvier no ponto do estímulo ({@link #useAxonNode()}), é o modelo do nó que
- * decide quando o estímulo faz o axônio disparar, com a sua própria refratariedade.
+ * <p>With the node of Ranvier at the point of the stimulus ({@link #useAxonNode()}), it is the model
+ * of the node that decides when the stimulus makes the axon fire, with its own refractoriness.
  *
- * <p>Com uma ordem escolhida (como no ReMoto em Fortran, por tipo e músculo), a fibra usa essa
- * ordem no seu limiar, no reset e depois de cada disparo; os outros dois sorteios do reset
- * continuam os do original. Ordem maior deixa o disparo mais regular: o coeficiente de variação
- * dos intervalos, com a taxa constante, é {@code 1/sqrt(ordem)}.
+ * <p>With a chosen order (as in the ReMoto in Fortran, by type and muscle), the fibre uses that order
+ * in its threshold, at the reset and after each spike; the other two draws of the reset are still
+ * those of the original. A larger order makes the firing more regular: the coefficient of variation
+ * of the intervals, at a constant rate, is {@code 1/sqrt(order)}.
  */
 public final class AfferentFiber {
 
@@ -39,15 +39,15 @@ public final class AfferentFiber {
     private static final double GAMMA_ORDER_IB = 30;
     private static final double GAMMA_ORDER_II = 400;
 
-    /** Taxa mínima (Hz) somada, com ruído, à taxa do receptor. */
+    /** Minimal rate (Hz) added, with noise, to the rate of the receptor. */
     private static final double MINIMAL_FIRING = 5;
 
-    /** Os tipos de fibra, pelos códigos da configuração. */
+    /** The types of fibre, by the codes of the configuration. */
     public enum Kind {
         IA("Ia"),
         IB("Ib"),
         II("II"),
-        /** Tipo sem receptor: só o nervo a faz disparar. */
+        /** A type without a receptor: only the nerve makes it fire. */
         OTHER(null);
 
         private final String code;
@@ -60,7 +60,7 @@ public final class AfferentFiber {
             return code;
         }
 
-        /** O tipo de um código da configuração; um código desconhecido não tem receptor. */
+        /** The type of a code of the configuration; an unknown code has no receptor. */
         public static Kind of(String code) {
             for (Kind kind : values()) {
                 if (kind.code != null && kind.code.equals(code)) {
@@ -71,17 +71,17 @@ public final class AfferentFiber {
         }
     }
 
-    /** Para onde vão os disparos que chegam à medula. */
+    /** Where the spikes that reach the spinal cord go. */
     public interface Output {
 
-        /** Um disparo chegou à medula em {@code t}: segue para as sinapses e para as saídas. */
+        /** A spike reached the spinal cord at {@code t}: it goes on to the synapses and to the outputs. */
         void deliver(double t);
     }
 
     private final Kind kind;
     private final AfferentSettings settings;
     private final Output output;
-    /** A ordem escolhida para esta fibra; 0 = as do original. */
+    /** The order chosen for this fibre; 0 = those of the original. */
     private final int gammaOrder;
 
     private DoubleSupplier firingRate;
@@ -99,7 +99,7 @@ public final class AfferentFiber {
     private double thres;
     private double yInt = 0;
 
-    /** O nó de Ranvier no ponto do estímulo; null = limiar de corrente (ou de carga) do nervo. */
+    /** The node of Ranvier at the point of the stimulus; null = current (or charge) threshold of the nerve. */
     private AxonNode axonNode;
 
     public AfferentFiber(Kind kind, AfferentSettings settings, Output output) {
@@ -107,15 +107,15 @@ public final class AfferentFiber {
     }
 
     /**
-     * @param gammaOrder a ordem do processo gama do disparo pelo receptor, inteira; 0 para as do
-     *     original
+     * @param gammaOrder the order of the gamma process of the firing by the receptor, a whole number; 0
+     *     for those of the original
      */
     public AfferentFiber(Kind kind, AfferentSettings settings, Output output, int gammaOrder) {
         if (kind == null || settings == null || output == null) {
-            throw new IllegalArgumentException("tipo, parâmetros e saída são obrigatórios");
+            throw new IllegalArgumentException("the kind, the parameters and the output are required");
         }
         if (gammaOrder < 0) {
-            throw new IllegalArgumentException("a ordem gama deve ser 0 (a do original) ou positiva: " + gammaOrder);
+            throw new IllegalArgumentException("the gamma order has to be 0 (as in the original) or positive: " + gammaOrder);
         }
         this.kind = kind;
         this.settings = settings;
@@ -123,7 +123,7 @@ public final class AfferentFiber {
         this.gammaOrder = gammaOrder;
     }
 
-    /** Volta ao início da simulação: sorteia os limiares e esvazia o axônio. */
+    /** Goes back to the start of the simulation: draws the thresholds and empties the axon. */
     public void reset() {
         double thresIa = Draws.gamma(1 / order(Kind.IA, GAMMA_ORDER_IA), order(Kind.IA, GAMMA_ORDER_IA));
         double thresIb = Draws.gamma(1 / order(Kind.IB, GAMMA_ORDER_IB), order(Kind.IB, GAMMA_ORDER_IB));
@@ -144,19 +144,19 @@ public final class AfferentFiber {
         indexSpike = 0;
     }
 
-    /** Os disparos no ponto de estímulo do axônio (ms), na ordem em que ocorreram. */
+    /** The spikes at the point of the stimulus of the axon (ms), in the order in which they happened. */
     public double[] axonSpikeTimes() {
         return Arrays.copyOf(axonSpikes, axonSpikeCount);
     }
 
-    /** Reserva espaço para {@code size} disparos no axônio. */
+    /** Reserves room for {@code size} spikes on the axon. */
     public void ensureCapacity(int size) {
         if (axonSpikes.length < size) {
             axonSpikes = Arrays.copyOf(axonSpikes, size);
         }
     }
 
-    /** Entrega à medula o próximo disparo do axônio, se a condução dele terminou até {@code t}. */
+    /** Gives the spinal cord the next spike of the axon, if its conduction ended by {@code t}. */
     public void deliver(double t) {
         if (indexSpike < axonSpikeCount) {
             nextSpike = axonSpikes[indexSpike] + latencyStimulusSpinal;
@@ -169,10 +169,10 @@ public final class AfferentFiber {
     }
 
     /**
-     * Gera os disparos do axônio em {@code t}: pelo estímulo do nervo e, fora do refratário, pela
-     * taxa do receptor.
+     * Makes the spikes of the axon at {@code t}: by the stimulus of the nerve and, outside the refractory
+     * period, by the rate of the receptor.
      *
-     * @param stimulus intensidade do estímulo elétrico do nervo neste passo
+     * @param stimulus the intensity of the electrical stimulus of the nerve at this step
      */
     public void generate(double t, double stimulus) {
         double refractory = settings.afferentAxonRefractoryPeriod();
@@ -215,7 +215,7 @@ public final class AfferentFiber {
         return gammaOrder > 0 && type == kind ? gammaOrder : original;
     }
 
-    /** A ordem escolhida para esta fibra; 0 = as do original. */
+    /** The order chosen for this fibre; 0 = those of the original. */
     public int gammaOrder() {
         return gammaOrder;
     }
@@ -228,12 +228,12 @@ public final class AfferentFiber {
     }
 
     /**
-     * Latências de condução, arredondadas para o passo: do ponto de estímulo à medula e à placa
-     * motora.
+     * Conduction latencies, rounded to the step: from the point of the stimulus to the spinal cord and to
+     * the end plate.
      *
-     * @param axonVelocity velocidade de condução (m/s); abaixo de 0,01, 0,01
-     * @param stimulusSpinalDistance distância do estímulo à entrada na medula (m)
-     * @param stimulusEndPlateDistance distância do estímulo à placa motora (m)
+     * @param axonVelocity conduction velocity (m/s); below 0.01, 0.01
+     * @param stimulusSpinalDistance distance from the stimulus to the entry of the spinal cord (m)
+     * @param stimulusEndPlateDistance distance from the stimulus to the end plate (m)
      */
     public void setLatency(double axonVelocity, double stimulusSpinalDistance, double stimulusEndPlateDistance) {
         if (axonVelocity < 0.01) {
@@ -248,9 +248,9 @@ public final class AfferentFiber {
     }
 
     /**
-     * Passa a usar um nó de Ranvier (de axônio sensitivo) no ponto do estímulo: é ele, e não o
-     * limiar de corrente, que decide quando o estímulo faz o axônio disparar. O limiar do axônio
-     * continua sendo a intensidade de um pulso de 1 ms.
+     * Starts to use a node of Ranvier (of a sensory axon) at the point of the stimulus: it is the node,
+     * and not the current threshold, that decides when the stimulus makes the axon fire. The threshold of
+     * the axon is still the intensity of a pulse of 1 ms.
      */
     public void useAxonNode() {
         useAxonNode(Temperature.REFERENCE_NODE);
@@ -261,12 +261,12 @@ public final class AfferentFiber {
         axonNode = new AxonNode(AxonNode.Kind.SENSORY, settings.step(), Math.max(axonThreshold, 1e-9), celsius);
     }
 
-    /** O nó de Ranvier no ponto do estímulo, ou null. */
+    /** The node of Ranvier at the point of the stimulus, or null. */
     public AxonNode axonNode() {
         return axonNode;
     }
 
-    /** A taxa de disparo (Hz) do receptor desta fibra; null = sem receptor ligado. */
+    /** The firing rate (Hz) of the receptor of this fibre; null = no receptor connected. */
     public void setFiringRate(DoubleSupplier firingRate) {
         this.firingRate = firingRate;
     }
@@ -295,7 +295,7 @@ public final class AfferentFiber {
         return kind;
     }
 
-    /** Disparos anotados no axônio desde o último reset (ms). */
+    /** Spikes written on the axon since the last reset (ms). */
     public double[] axonSpikes() {
         return Arrays.copyOf(axonSpikes, axonSpikeCount);
     }

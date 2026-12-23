@@ -56,7 +56,7 @@ class KnownColumnsTest {
                 LegacyTablesReader.read(1, Map.of(name, withOneRow(withExtra)));
                 accepted.add(name);
             } catch (IllegalArgumentException e) {
-                assertThat(e).hasMessage("coluna desconhecida em " + name + ": EXTRA");
+                assertThat(e).hasMessage("unknown column in " + name + ": EXTRA");
             }
         });
 
@@ -66,7 +66,7 @@ class KnownColumnsTest {
     @Test
     void theReaderRefusesATableOutsideTheList() {
         assertThatThrownBy(() -> LegacyTablesReader.read(1, Map.of("NEURON_TYP", withOneRow(List.of("X")))))
-                .hasMessage("tabela desconhecida: NEURON_TYP");
+                .hasMessage("unknown table: NEURON_TYP");
     }
 
     private static TableData withOneRow(List<String> columns) {

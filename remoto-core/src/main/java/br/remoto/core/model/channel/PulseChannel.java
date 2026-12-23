@@ -1,17 +1,17 @@
 package br.remoto.core.model.channel;
 
 /**
- * Condutância iônica no modelo de pulsos (Destexhe, 1997), como no ReMoto original: cada disparo
- * do neurônio abre um pulso de duração fixa, e as comportas seguem soluções fechadas dentro e fora
- * dele, em vez das equações de Hodgkin-Huxley integradas a cada passo.
+ * Ionic conductance in the pulse model (Destexhe, 1997), as in the original ReMoto: each spike of the
+ * neuron opens a pulse of fixed duration, and the gates follow closed-form solutions inside and
+ * outside it, instead of the Hodgkin-Huxley equations integrated at each step.
  *
- * <p>Duas famílias: {@link SodiumChannel}, com ativação e inativação (m³h), e
- * {@link GatedChannel}, com uma comporta elevada a um expoente (potássio rápido n⁴, potássio lento
- * q², cálcio persistente p).
+ * <p>Two families: {@link SodiumChannel}, with activation and inactivation (m³h), and
+ * {@link GatedChannel}, with one gate raised to an exponent (fast potassium n⁴, slow potassium q²,
+ * persistent calcium p).
  */
 public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
 
-    /** Condutância máxima (µS). */
+    /** Maximal conductance (µS). */
     protected final double gmax;
     /** Potencial de reversão (mV). */
     protected final double e;
@@ -32,7 +32,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         return value(t) * (e - v);
     }
 
-    /** Condutância (µS) no instante {@code t}; o pulso termina sozinho depois da duração. */
+    /** Conductance (µS) at the time {@code t}; the pulse ends by itself after its duration. */
     public final double value(double t) {
         boolean rising = false;
         if (inPulse) {
@@ -44,14 +44,14 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         }
         double computed = conductance(t, rising);
         if (Double.isNaN(computed)) {
-            // O original substituía pelo último valor calculado e seguia. Isso faz o único ponto
-            // do modelo que detecta divergência numérica ser também o que a esconde: a condutância
-            // congela e a simulação termina com um número que parece bom. Uma condutância NaN só
-            // aparece com parâmetro impossível (beta <= 0, ou gmax 0 com a comporta divergindo),
-            // e nesse caso o resultado não vale nada — melhor parar e dizer onde.
-            throw new IllegalStateException("condutância NaN em " + getClass().getSimpleName()
-                    + " no instante " + t + " ms (gmax=" + gmax + ", e=" + e
-                    + ", duração do pulso=" + pulseDuration + " ms): confira os parâmetros do canal");
+            // The original put the last computed value in its place and went on. That makes the only
+            // point of the model that detects a numerical divergence also the one that hides it: the
+            // conductance freezes and the simulation ends with a number that looks good. A NaN
+            // conductance only comes from an impossible parameter (beta <= 0, or gmax 0 with the gate
+            // diverging), and then the result is worth nothing: better to stop and say where.
+            throw new IllegalStateException("NaN conductance in " + getClass().getSimpleName()
+                    + " at " + t + " ms (gmax=" + gmax + ", e=" + e
+                    + ", pulse duration=" + pulseDuration + " ms): check the parameters of the channel");
         }
         value = computed;
         return value;
@@ -62,7 +62,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         changeState(t);
     }
 
-    /** A última condutância calculada (µS). */
+    /** The last conductance computed (µS). */
     public final double lastValue() {
         return value;
     }
@@ -79,7 +79,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         changeGates(t);
     }
 
-    /** gmax vezes o produto das comportas, com elas subindo ({@code rising}) ou decaindo. */
+    /** gmax times the product of the gates, with them rising ({@code rising}) or decaying. */
     abstract double conductance(double t, boolean rising);
 
     abstract void changeGates(double t);

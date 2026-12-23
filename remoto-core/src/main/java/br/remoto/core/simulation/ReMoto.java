@@ -310,7 +310,7 @@ public class ReMoto
 	 */
 	public static IllegalArgumentException unknownModel(String setting, String value, List<String> accepted) {
 		return new IllegalArgumentException(Texts.text("legacy.value.unknown",
-				"{0}: valor desconhecido \"{1}\" (aceitos: {2})", setting, String.valueOf(value), String.join(", ", accepted)));
+				"{0}: unknown value \"{1}\" (accepted: {2})", setting, String.valueOf(value), String.join(", ", accepted)));
 	}
 
 	/** The isometric ankle and its variant with an imposed angle share the same objects. */

@@ -43,7 +43,7 @@ class MuscleFatigueTest {
         assertThat(LegacyConfigurations.store(LegacyConfigurations.load(zero), zero).settings())
                 .as("0, the default, is not stored").doesNotContainKey("muscleFatigue");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("muscleFatigue", Map.of("MG:FF", -0.1)))))
-                .hasMessageContaining("fadigabilidade");
+                .hasMessageContaining("fatigability");
     }
 
     /**

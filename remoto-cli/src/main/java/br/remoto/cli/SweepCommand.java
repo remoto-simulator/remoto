@@ -60,147 +60,145 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Without the option nothing changes.
  */
 @Command(name = "sweep",
-        description = {"Roda o cenário uma vez para cada valor de um parâmetro e grava as medidas de cada"
-                + " simulação em sweep.csv.",
-                "Protocolos prontos: --protocol hm (curva de recrutamento do reflexo H e da onda M, variando"
-                        + " a intensidade do estímulo do nervo), --protocol ct (condicionamento do reflexo H,"
-                        + " variando o intervalo condicionamento-teste entre o pulso de um nervo e o do outro) e"
-                        + " --protocol force (variabilidade da força, variando o intervalo médio de um trato"
-                        + " descendente; num trato declarado por um sinal constante, o intervalo substitui o"
-                        + " sinal).",
-                "Ou um lote qualquer: --param e --measure (ver abaixo).",
-                "Ou um plano, com vários parâmetros por simulação: --design e --measure, uma linha do plano por"
-                        + " simulação.",
-                "Uma simulação é uma amostra: num cenário com entrada aleatória (tratos, aferentes, ruído),"
-                        + " outra semente dá outro número. Com --seeds N cada valor roda com N sementes, e"
-                        + " sweep-summary.csv traz a média, o desvio-padrão, o erro-padrão e o intervalo de"
-                        + " confiança de 95%% de cada medida."},
+        description = {"Runs the scenario once for each value of a parameter and writes the measures of each"
+                + " simulation in sweep.csv.",
+                "Ready protocols: --protocol hm (recruitment curve of the H reflex and the M wave, varying the"
+                        + " intensity of the nerve stimulus), --protocol ct (conditioning of the H reflex, varying"
+                        + " the conditioning-test interval between the pulse on one nerve and that on another) and"
+                        + " --protocol force (force variability, varying the mean interval of a descending tract; in"
+                        + " a tract set by a constant signal, the interval replaces the signal).",
+                "Or any batch: --param and --measure (see below).",
+                "Or a design, with several parameters per simulation: --design and --measure, one row of the design"
+                        + " per simulation.",
+                "One simulation is one sample: in a scenario with random input (tracts, afferents, noise), another"
+                        + " seed gives another number. With --seeds N each value runs with N seeds, and"
+                        + " sweep-summary.csv has the mean, the standard deviation, the standard error and the 95%%"
+                        + " confidence interval of each measure."},
         sortOptions = false)
 final class SweepCommand implements Callable<Integer> {
 
-    @Parameters(index = "0", description = "arquivo JSON do cenário")
+    @Parameters(index = "0", description = "JSON file of the scenario")
     Path scenarioFile;
 
-    @Option(names = "--protocol", description = "hm, ct ou force")
+    @Option(names = "--protocol", description = "hm, ct or force")
     String protocol;
 
-    @Option(names = "--param", description = "o parâmetro que varia: TABELA:CHAVE=VALOR[,CHAVE=VALOR]:COLUNA"
-            + " (ex.: NERVE:CD_NERVE=PTN:PEAK), settings.caminho (ex.: settings.nerveStimulus.PTN.pulseWidth),"
-            + " seed ou durationMs")
+    @Option(names = "--param", description = "the parameter that varies: TABLE:KEY=VALUE[,KEY=VALUE]:COLUMN"
+            + " (e.g. NERVE:CD_NERVE=PTN:PEAK), settings.path (e.g. settings.nerveStimulus.PTN.pulseWidth),"
+            + " seed or durationMs")
     String param;
 
-    @Option(names = "--measure", description = "uma medida de cada simulação: [nome=]função(saída[,de,até]),"
-            + " com a janela em ms; funções p2p, max, min, mean, sd, cv (séries), latency e duration (latência"
-            + " e duração de uma resposta evocada na janela, em ms), amp e area (da linha de base ao pico da"
-            + " primeira fase da resposta e a área dessa fase, na unidade da série e nela vezes ms; para as"
-            + " quatro, o quarto argumento é o instante do estímulo, e sem ele o estímulo é o começo da janela),"
-            + " count, units (disparos) e,"
-            + " unidade por unidade, rate (taxa média de disparo, Hz), isicv (CV dos intervalos entre disparos)"
-            + " e cv2 (CV2 dos intervalos): o nome sozinho é a mediana entre as unidades; com _mean e _sd, a"
-            + " média e o desvio-padrão entre elas; com _coverage, a cobertura geométrica (%%) de uma"
-            + " distribuição de referência (--reference). Estas três aceitam um quarto argumento, o maior"
-            + " intervalo que conta, em ms (acima dele é pausa); só entra a unidade com três intervalos ou"
-            + " mais. E coherence(disparos,de,até,Hz,Hz[,unidades]), a coerência média, de uma frequência a outra,"
-            + " entre os trens cumulativos de dois grupos de unidades, cada um com o número de unidades do último"
-            + " argumento (sem ele, metade das ativas): os dois do mesmo trem, ou um de cada com os dois juntos por +"
-            + " (disparos-SOL+disparos-MG); a janela tem 2 s ou mais."
-            + " Ex.: M=p2p(emg-SOL,7,25), cv2(disparos-SOL,2000,5000,300), coherence(disparos-TA,2000,32000,1,5,12)."
-            + " Pode repetir.")
+    @Option(names = "--measure", description = "a measure of each simulation: [name=]function(output[,from,to]),"
+            + " with the window in ms; functions p2p, max, min, mean, sd, cv (series), latency and duration (latency"
+            + " and duration of an evoked response in the window, in ms), amp and area (from the baseline to the peak"
+            + " of the first phase of the response, and the area of that phase, in the unit of the series and in it"
+            + " times ms; for these four, the fourth argument is the time of the stimulus, and without it the"
+            + " stimulus is the start of the window), count, units (spikes) and,"
+            + " unit by unit, rate (mean firing rate, Hz), isicv (CV of the intervals between spikes)"
+            + " and cv2 (CV2 of the intervals): the name alone is the median across the units; with _mean and _sd,"
+            + " the mean and the standard deviation across them; with _coverage, the geometric coverage (%%) of a"
+            + " reference distribution (--reference). These three take a fourth argument, the longest interval that"
+            + " counts, in ms (above it is a pause); only a unit with three intervals or more is counted."
+            + " And coherence(spikes,from,to,Hz,Hz[,units]), the mean coherence, from one frequency to another,"
+            + " between the cumulative trains of two groups of units, each with the number of units of the last"
+            + " argument (without it, half of the active ones): both of the same train, or one of each with the two"
+            + " joined by + (disparos-SOL+disparos-MG); the window has 2 s or more."
+            + " E.g. M=p2p(emg-SOL,7,25), cv2(disparos-SOL,2000,5000,300), coherence(disparos-TA,2000,32000,1,5,12)."
+            + " Can be repeated.")
     List<String> measures = new ArrayList<>();
 
-    @Option(names = "--reference", paramLabel = "GRANDEZA=ARQUIVO[:COLUNA]",
-            description = "a distribuição de referência das medidas _coverage: os valores de rate, isicv ou"
-                    + " cv2 de unidades registradas, um por linha de uma coluna de um CSV (a coluna pelo nome"
-                    + " do cabeçalho ou pelo número, a partir de 1; sem ela, a única ou a que tem o nome da"
-                    + " grandeza). No lugar da grandeza pode ir o nome de uma medida. Ex.:"
-                    + " --reference rate=registros.csv:taxa. Pode repetir.")
+    @Option(names = "--reference", paramLabel = "QUANTITY=FILE[:COLUMN]",
+            description = "the reference distribution of the _coverage measures: the values of rate, isicv or cv2 of"
+                    + " recorded units, one per line of a column of a CSV (the column by the name in the header or"
+                    + " by its number, from 1; without it, the only one or the one with the name of the quantity)."
+                    + " The name of a measure can go in place of the quantity. E.g."
+                    + " --reference rate=recordings.csv:rate. Can be repeated.")
     List<String> references = new ArrayList<>();
 
-    @Option(names = "--values", split = ",", description = "os valores do parâmetro, separados por vírgula")
+    @Option(names = "--values", split = ",", description = "the values of the parameter, separated by commas")
     List<Double> values;
 
-    @Option(names = "--range", description = "os valores de DE a ATÉ de PASSO em PASSO: DE:ATÉ:PASSO (ex.: 5:40:1)")
+    @Option(names = "--range", description = "the values from FROM to TO in steps of STEP: FROM:TO:STEP (e.g. 5:40:1)")
     String range;
 
-    @Option(names = "--design", paramLabel = "ARQUIVO.csv",
-            description = "um plano: um CSV com uma linha por simulação e uma coluna por parâmetro, com o endereço"
-                    + " de --param no cabeçalho (entre aspas quando tem vírgulas), e a coluna seed, opcional, com a"
-                    + " semente de cada linha. Cada linha roda como o cenário com esses parâmetros e essa semente"
-                    + " rodaria sozinho; sweep.csv traz os parâmetros como o plano os escreve, a seed, o motor"
-                    + " (engineVersion) e as medidas, na ordem do plano, e com --keep-runs a run-k/ de cada linha tem"
-                    + " o manifest.json e o config.json, como a pasta do run. O separador decimal é o ponto. Não"
-                    + " combina com --protocol, --param,"
-                    + " --values, --range nem --seeds; sem a coluna seed, toda linha usa a seed do cenário (ou a de"
-                    + " --seed).")
+    @Option(names = "--design", paramLabel = "FILE.csv",
+            description = "a design: a CSV with one row per simulation and one column per parameter, with the address of"
+                    + " --param in the header (in quotes when it has commas), and the column seed, optional, with the"
+                    + " seed of each row. Each row runs as the scenario with those parameters and that seed would run"
+                    + " alone; sweep.csv has the parameters as the design writes them, the seed, the engine"
+                    + " (engineVersion) and the measures, in the order of the design, and with --keep-runs the"
+                    + " run-k/ of each row has manifest.json and config.json, as the folder of run. The decimal mark"
+                    + " is the point. Not to be used with --protocol, --param, --values, --range or --seeds; without"
+                    + " the column seed, every row uses the seed of the scenario (or that of --seed).")
     Path design;
 
     @Option(names = "--nerve", defaultValue = "PTN",
-            description = "hm e ct: o nervo estimulado, que em ct é o do pulso teste (padrão: ${DEFAULT-VALUE})")
+            description = "hm and ct: the nerve stimulated, which in ct is that of the test pulse (default: ${DEFAULT-VALUE})")
     String nerve;
 
     @Option(names = "--cond-nerve", defaultValue = "CPN",
-            description = "ct: o nervo do pulso condicionante (padrão: ${DEFAULT-VALUE})")
+            description = "ct: the nerve of the conditioning pulse (default: ${DEFAULT-VALUE})")
     String condNerve;
 
-    @Option(names = "--cond-peak", description = "ct: a intensidade do pulso condicionante (mA);"
-            + " sem ela, a do cenário")
+    @Option(names = "--cond-peak", description = "ct: the intensity of the conditioning pulse (mA);"
+            + " without it, that of the scenario")
     Double condPeak;
 
-    @Option(names = "--muscle", defaultValue = "SOL", description = "hm, ct e force: o músculo medido (padrão: ${DEFAULT-VALUE})")
+    @Option(names = "--muscle", defaultValue = "SOL", description = "hm, ct and force: the muscle measured (default: ${DEFAULT-VALUE})")
     String muscle;
 
-    @Option(names = "--m-window", description = "hm e ct: janela da onda M, em ms depois do início do estímulo: DE:ATÉ"
-            + " (padrão: 2:20)")
+    @Option(names = "--m-window", description = "hm and ct: window of the M wave, in ms after the start of the stimulus: FROM:TO"
+            + " (default: 2:20)")
     String mWindow;
 
-    @Option(names = "--h-window", description = "hm e ct: janela do reflexo H: DE:ATÉ (padrão: 20:50)")
+    @Option(names = "--h-window", description = "hm and ct: window of the H reflex: FROM:TO (default: 20:50)")
     String hWindow;
 
-    @Option(names = "--tract", defaultValue = "CM_ext", description = "force: o trato descendente (padrão: ${DEFAULT-VALUE})")
+    @Option(names = "--tract", defaultValue = "CM_ext", description = "force: the descending tract (default: ${DEFAULT-VALUE})")
     String tract;
 
-    @Option(names = "--from", description = "force: início da janela das medidas (ms; padrão: metade da simulação)")
+    @Option(names = "--from", description = "force: start of the window of the measures (ms; default: half of the simulation)")
     Double from;
 
-    @Option(names = "--to", description = "force: fim da janela (ms; padrão: fim da simulação)")
+    @Option(names = "--to", description = "force: end of the window (ms; default: end of the simulation)")
     Double to;
 
-    @Option(names = {"-o", "--out"}, description = "diretório de saída (padrão: ./varredura)")
+    @Option(names = {"-o", "--out"}, description = "output folder (default: ./varredura)")
     Path out = Path.of("varredura");
 
-    @Option(names = "--keep-runs", description = "grava também os resultados de cada simulação (run-1/, run-2/...)")
+    @Option(names = "--keep-runs", description = "writes the results of each simulation too (run-1/, run-2/...)")
     boolean keepRuns;
 
-    @Option(names = "--seed", description = "sobrescreve a seed do cenário")
+    @Option(names = "--seed", description = "replaces the seed of the scenario")
     Long seed;
 
     @Option(names = "--seeds", paramLabel = "N",
-            description = "repete cada valor com N sementes: a repetição i, de 0 a N-1, usa a seed do cenário (ou a"
-                    + " de --seed) mais i, e a repetição 0 é a simulação sem --seeds. sweep.csv ganha a coluna"
-                    + " seed, com uma linha por simulação, e sweep-summary.csv traz, por valor e por medida, n,"
-                    + " a média, o desvio-padrão (com n-1), o erro-padrão e o intervalo de confiança de 95%% da"
-                    + " média (t de Student). Cada valor é uma amostra independente: a mesma semente não emparelha"
-                    + " dois valores, porque o valor pode mudar quantos sorteios a simulação faz. Não combina com"
-                    + " --param seed.")
+            description = "repeats each value with N seeds: repetition i, from 0 to N-1, uses the seed of the scenario"
+                    + " (or that of --seed) plus i, and repetition 0 is the simulation without --seeds. sweep.csv"
+                    + " gets the column seed, with one row per simulation, and sweep-summary.csv has, for each value"
+                    + " and each measure, n, the mean, the standard deviation (with n-1), the standard error and the"
+                    + " 95%% confidence interval of the mean (Student's t). Each value is an independent sample: the"
+                    + " same seed does not pair two values, because the value can change how many draws the simulation"
+                    + " makes. Not to be used with --param seed.")
     Integer seeds;
 
-    @Option(names = "--duration-ms", description = "sobrescreve a duração simulada (ms)")
+    @Option(names = "--duration-ms", description = "replaces the simulated duration (ms)")
     Double durationMs;
 
-    @Option(names = "--threads", description = "threads do motor original em cada simulação (padrão: núcleos da"
-            + " CPU; com --parallel, os núcleos divididos entre as simulações)")
+    @Option(names = "--threads", description = "threads of the engine in each simulation (default: the cores of"
+            + " the CPU; with --parallel, the cores divided among the simulations)")
     Integer threads;
 
     @Option(names = "--parallel", paramLabel = "P",
-            description = "roda até P simulações do lote ao mesmo tempo (padrão: 1, uma depois da outra). Sem"
-                    + " --threads, cada uma usa os núcleos da CPU divididos por P (ou pelo número de simulações do"
-                    + " lote, se for menor), pelo menos 1. sweep.csv, sweep-summary.csv e run-k/ saem na ordem do"
-                    + " lote e iguais, byte a byte, aos da execução em sequência, qualquer que seja a ordem em que as"
-                    + " simulações terminem; a linha [k/total] sai quando cada uma começa, e Ctrl+C para todas. Cada"
-                    + " simulação em andamento ocupa a sua memória e o seu arquivo temporário das séries, então P"
-                    + " delas pedem cerca de P vezes o heap e o disco de uma; enquanto mais de uma roda, o vigia de"
-                    + " memória só as para quando a memória em uso passa do limite, sem projetar o crescimento de"
-                    + " cada uma.")
+            description = "runs up to P simulations of the batch at the same time (default: 1, one after another)."
+                    + " Without --threads, each one uses the cores of the CPU divided by P (or by the number of"
+                    + " simulations of the batch, if smaller), at least 1. sweep.csv, sweep-summary.csv and run-k/"
+                    + " come out in the order of the batch and equal, byte for byte, to those of the runs one after"
+                    + " another, whatever the order in which the simulations end; the line [k/total] comes out when"
+                    + " each one starts, and Ctrl+C stops them all. Each simulation in progress takes its own memory"
+                    + " and its own temporary file of the series, so P of them ask for about P times the heap and the"
+                    + " disk of one; while more than one runs, the memory guard only stops them when the memory in"
+                    + " use passes the limit, without projecting the growth of each one.")
     Integer parallel;
 
     /** The Ctrl+C of the batch; visible so that a test can cancel it. */
@@ -225,11 +223,11 @@ final class SweepCommand implements Callable<Integer> {
         }
         List<String> errors = ScenarioValidator.validate(scenario);
         if (!errors.isEmpty()) {
-            errors.forEach(e -> System.err.println("erro: " + e));
+            errors.forEach(e -> System.err.println("error: " + e));
             return 2;
         }
         if (parallel != null && parallel < 1) {
-            System.err.println("erro: --parallel é quantas simulações rodar ao mesmo tempo, 1 ou mais: " + parallel);
+            System.err.println("error: --parallel is how many simulations to run at the same time, 1 or more: " + parallel);
             return 2;
         }
         if (design != null) {
@@ -241,8 +239,8 @@ final class SweepCommand implements Callable<Integer> {
         try {
             List<Double> list = values();
             if (protocol != null && !references.isEmpty()) {
-                throw new IllegalArgumentException("--reference é das medidas _coverage de --measure; o protocolo "
-                        + protocol + " tem as suas medidas e não a usaria");
+                throw new IllegalArgumentException("--reference is for the _coverage measures of --measure; the protocol "
+                        + protocol + " has its own measures and would not use it");
             }
             if ("hm".equals(protocol)) {
                 Protocols.Prepared p = Protocols.hmCurve(scenario, nerve, muscle, list, window(mWindow), window(hWindow));
@@ -258,10 +256,10 @@ final class SweepCommand implements Callable<Integer> {
                 base = p.scenario();
                 sweep = p.sweep();
             } else if (protocol != null) {
-                throw new IllegalArgumentException("protocolo desconhecido: " + protocol + " (há hm, ct e force)");
+                throw new IllegalArgumentException("unknown protocol: " + protocol + " (there are hm, ct and force)");
             } else {
                 if (param == null || measures.isEmpty()) {
-                    throw new IllegalArgumentException("sem --protocol, dê --param e pelo menos uma --measure");
+                    throw new IllegalArgumentException("without --protocol, give --param and at least one --measure");
                 }
                 base = scenario;
                 sweep = new Sweep(ScenarioParameter.parse(param), list, measures());
@@ -270,7 +268,7 @@ final class SweepCommand implements Callable<Integer> {
             sweep.parameter().apply(base, list.get(0));
             checkSeeds(sweep, base);
         } catch (IllegalArgumentException e) {
-            System.err.println("erro: " + e.getMessage());
+            System.err.println("error: " + e.getMessage());
             return 2;
         }
 
@@ -327,7 +325,7 @@ final class SweepCommand implements Callable<Integer> {
                 System.err.println(memory.message());
                 return MemoryLimit.EXIT_CODE;
             }
-            System.err.println("varredura cancelada");
+            System.err.println("sweep cancelled");
             return 130;
         } catch (OutOfMemoryError e) {
             System.err.println(MemoryLimit.outOfMemoryMessage());
@@ -366,29 +364,29 @@ final class SweepCommand implements Callable<Integer> {
         List<Measure> list;
         try {
             if (protocol != null || param != null || values != null || range != null || seeds != null) {
-                throw new IllegalArgumentException("--design já diz o que muda em cada simulação e não combina com"
-                        + " --protocol, --param, --values, --range nem --seeds. Para repetir uma linha com outras"
-                        + " sementes, ponha no plano uma linha para cada semente, com a coluna seed.");
+                throw new IllegalArgumentException("--design already says what changes in each simulation and is not to be"
+                        + " used with --protocol, --param, --values, --range or --seeds. To repeat a row with other"
+                        + " seeds, put in the design one row for each seed, with the column seed.");
             }
             if (measures.isEmpty()) {
-                throw new IllegalArgumentException("com --design, dê pelo menos uma --measure");
+                throw new IllegalArgumentException("with --design, give at least one --measure");
             }
             plan = DesignFile.read(design);
             if (seed != null && plan.seeded()) {
-                throw new IllegalArgumentException("--seed e a coluna seed do plano não combinam: a coluna já dá a"
-                        + " semente de cada linha");
+                throw new IllegalArgumentException("--seed is not to be used with the column seed of the design: the"
+                        + " column already gives the seed of each row");
             }
             if (durationMs != null && plan.names().contains("durationMs")) {
-                throw new IllegalArgumentException("--duration-ms e a coluna durationMs do plano não combinam: a"
-                        + " coluna já dá a duração de cada linha");
+                throw new IllegalArgumentException("--duration-ms is not to be used with the column durationMs of the"
+                        + " design: the column already gives the duration of each row");
             }
             list = measures();
             for (Measure m : list) {
                 if (plan.names().contains(m.name()) || m.name().equals(DesignFile.SEED)
                         || m.name().equals(DesignFile.ENGINE)) {
-                    throw new IllegalArgumentException("a medida " + m.name() + " tem o nome de uma coluna que o"
-                            + " sweep.csv do plano já tem (os parâmetros, " + DesignFile.SEED + " e "
-                            + DesignFile.ENGINE + "); dê a ela outro nome");
+                    throw new IllegalArgumentException("the measure " + m.name() + " has the name of a column that"
+                            + " the sweep.csv of the design already has (the parameters, " + DesignFile.SEED + " and "
+                            + DesignFile.ENGINE + "); give it another name");
                 }
             }
             for (DesignFile.Row row : plan.rows()) {
@@ -396,7 +394,7 @@ final class SweepCommand implements Callable<Integer> {
                 try {
                     scenario = plan.scenario(base, row);
                 } catch (IllegalArgumentException e) {
-                    throw new IllegalArgumentException("plano " + design + ", linha " + row.line() + ": "
+                    throw new IllegalArgumentException("design " + design + ", line " + row.line() + ": "
                             + e.getMessage());
                 }
                 List<String> wrong = new ArrayList<>(ScenarioValidator.validate(scenario));
@@ -410,12 +408,12 @@ final class SweepCommand implements Callable<Integer> {
                     }
                 }
                 if (!wrong.isEmpty()) {
-                    throw new IllegalArgumentException("plano " + design + ", linha " + row.line() + ": "
+                    throw new IllegalArgumentException("design " + design + ", line " + row.line() + ": "
                             + String.join("; ", wrong));
                 }
             }
         } catch (IllegalArgumentException e) {
-            System.err.println("erro: " + e.getMessage());
+            System.err.println("error: " + e.getMessage());
             return 2;
         }
 
@@ -464,7 +462,7 @@ final class SweepCommand implements Callable<Integer> {
                         if (watch.exceeded()) {
                             kept.finish(json, RunStatus.FAILED, watch.manifestError());
                         } else {
-                            kept.finish(json, RunStatus.CANCELED, "cancelada");
+                            kept.finish(json, RunStatus.CANCELED, "cancelled");
                         }
                     }
                     throw cancelled;
@@ -484,7 +482,7 @@ final class SweepCommand implements Callable<Integer> {
                 System.err.println(memory.message());
                 return MemoryLimit.EXIT_CODE;
             }
-            System.err.println("varredura cancelada");
+            System.err.println("sweep cancelled");
             return 130;
         } catch (OutOfMemoryError e) {
             System.err.println(MemoryLimit.outOfMemoryMessage());
@@ -527,16 +525,16 @@ final class SweepCommand implements Callable<Integer> {
             return;
         }
         if (seeds < 1) {
-            throw new IllegalArgumentException("--seeds é quantas sementes rodar em cada valor, 1 ou mais: " + seeds);
+            throw new IllegalArgumentException("--seeds is how many seeds to run at each value, 1 or more: " + seeds);
         }
         if (sweep.parameter().spec().equals("seed")) {
-            throw new IllegalArgumentException("--seeds e --param seed não combinam: com --param seed os valores já"
-                    + " são as sementes. Para repetir cada valor de outro parâmetro com várias sementes, use --seeds;"
-                    + " para rodar sementes escolhidas, --param seed --values.");
+            throw new IllegalArgumentException("--seeds is not to be used with --param seed: with --param seed the"
+                    + " values already are the seeds. To repeat each value of another parameter with several seeds, use"
+                    + " --seeds; to run chosen seeds, --param seed --values.");
         }
         if (base.seed() > Long.MAX_VALUE - (seeds - 1)) {
-            throw new IllegalArgumentException("com --seeds " + seeds + ", a última semente passaria do maior"
-                    + " inteiro a partir da seed " + base.seed() + "; use --seed com um número menor");
+            throw new IllegalArgumentException("with --seeds " + seeds + ", the last seed would pass the largest"
+                    + " whole number, counting from the seed " + base.seed() + "; use --seed with a smaller number");
         }
     }
 
@@ -556,7 +554,7 @@ final class SweepCommand implements Callable<Integer> {
             each = Math.max(1, Runtime.getRuntime().availableProcessors() / atOnce);
         }
         if (atOnce > 1) {
-            System.err.printf("até %d simulações ao mesmo tempo, com %d threads cada%n", atOnce, each);
+            System.err.printf("up to %d simulations at the same time, with %d threads each%n", atOnce, each);
         }
         return RemotoCli.engines(each).forScenario(base);
     }
@@ -625,13 +623,13 @@ final class SweepCommand implements Callable<Integer> {
         for (String reference : references) {
             int equals = reference.indexOf('=');
             if (equals <= 0 || equals == reference.length() - 1) {
-                throw new IllegalArgumentException("--reference é GRANDEZA=ARQUIVO[:COLUNA], por exemplo"
-                        + " rate=registros.csv:taxa (grandezas: rate, isicv, cv2): " + reference);
+                throw new IllegalArgumentException("--reference is QUANTITY=FILE[:COLUMN], for example"
+                        + " rate=recordings.csv:rate (quantities: rate, isicv, cv2): " + reference);
             }
             String key = reference.substring(0, equals).trim();
             String quantity = key.toLowerCase(Locale.ROOT);
             if (files.put(key, ReferenceFile.read(reference.substring(equals + 1), quantity)) != null) {
-                throw new IllegalArgumentException("--reference dada duas vezes para " + key);
+                throw new IllegalArgumentException("--reference given twice for " + key);
             }
         }
         Set<String> used = new HashSet<>();
@@ -645,8 +643,8 @@ final class SweepCommand implements Callable<Integer> {
                 String key = files.containsKey(m.name()) ? m.name() : quantity;
                 ReferenceFile file = files.get(key);
                 if (file == null) {
-                    throw new IllegalArgumentException("a medida " + m.name() + " precisa de uma distribuição de"
-                            + " referência: --reference " + quantity + "=ARQUIVO[:COLUNA]");
+                    throw new IllegalArgumentException("the measure " + m.name() + " needs a reference distribution:"
+                            + " --reference " + quantity + "=FILE[:COLUMN]");
                 }
                 used.add(key);
                 m = m.withReference(file.values());
@@ -655,11 +653,11 @@ final class SweepCommand implements Callable<Integer> {
         }
         for (Map.Entry<String, ReferenceFile> e : files.entrySet()) {
             if (!used.contains(e.getKey())) {
-                throw new IllegalArgumentException("--reference " + e.getKey() + " não serve a nenhuma medida: as"
-                        + " grandezas são rate, isicv e cv2, das medidas rate_coverage, isicv_coverage e"
+                throw new IllegalArgumentException("--reference " + e.getKey() + " is of no use to any measure: the"
+                        + " quantities are rate, isicv and cv2, of the measures rate_coverage, isicv_coverage and"
                         + " cv2_coverage");
             }
-            System.err.printf("referência de %s: %s, coluna %s, %d valores%n", e.getKey(), e.getValue().file(),
+            System.err.printf("reference of %s: %s, column %s, %d values%n", e.getKey(), e.getValue().file(),
                     e.getValue().column(), e.getValue().values().length);
         }
         return result;
@@ -667,7 +665,7 @@ final class SweepCommand implements Callable<Integer> {
 
     private List<Double> values() {
         if (values != null && range != null) {
-            throw new IllegalArgumentException("use --values ou --range, não os dois");
+            throw new IllegalArgumentException("use --values or --range, not both");
         }
         if (values != null && !values.isEmpty()) {
             return values;
@@ -675,11 +673,11 @@ final class SweepCommand implements Callable<Integer> {
         if (range != null) {
             String[] f = range.split(":");
             if (f.length != 3) {
-                throw new IllegalArgumentException("--range é DE:ATÉ:PASSO, por exemplo 5:40:1");
+                throw new IllegalArgumentException("--range is FROM:TO:STEP, for example 5:40:1");
             }
             return Sweep.range(Double.parseDouble(f[0]), Double.parseDouble(f[1]), Double.parseDouble(f[2]));
         }
-        throw new IllegalArgumentException("dê os valores do parâmetro com --values ou --range");
+        throw new IllegalArgumentException("give the values of the parameter with --values or --range");
     }
 
     private static double[] window(String text) {
@@ -688,7 +686,7 @@ final class SweepCommand implements Callable<Integer> {
         }
         String[] f = text.split(":");
         if (f.length != 2) {
-            throw new IllegalArgumentException("janela inválida: " + text + " (use DE:ATÉ, em ms)");
+            throw new IllegalArgumentException("invalid window: " + text + " (use FROM:TO, in ms)");
         }
         return new double[] {Double.parseDouble(f[0]), Double.parseDouble(f[1])};
     }
@@ -715,8 +713,8 @@ final class SweepCommand implements Callable<Integer> {
         if (!off) {
             return Optional.empty();
         }
-        return Optional.of("aviso: o nervo de " + param.trim() + " está desligado (ACTIVE=0) no cenário, e --param"
-                + " só muda o valor: todas as linhas vão sair iguais. Ligue o nervo no cenário ("
-                + parts[0] + ":" + parts[1] + ":ACTIVE) ou use --protocol hm ou ct, que o ligam.");
+        return Optional.of("warning: the nerve of " + param.trim() + " is off (ACTIVE=0) in the scenario, and --param"
+                + " only changes the value: every row will come out the same. Turn the nerve on in the scenario ("
+                + parts[0] + ":" + parts[1] + ":ACTIVE) or use --protocol hm or ct, which turn it on.");
     }
 }

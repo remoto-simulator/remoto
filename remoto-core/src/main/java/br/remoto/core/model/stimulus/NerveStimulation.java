@@ -3,16 +3,17 @@ package br.remoto.core.model.stimulus;
 import br.remoto.core.model.signal.Modulation;
 
 /**
- * Estimulação elétrica de um nervo: pulsos de {@code pulseWidth} ms ({@link #PULSE_WIDTH} no
- * original, que não deixava mudar) entre {@code tini} e
- * {@code tfin}, com o período modulado por um sinal, e opcionalmente um segundo trem de pulsos
- * (pareado) que começa {@code delayPaired} ms depois. A intensidade de cada passo vai para os
- * axônios dos motoneurônios e das fibras aferentes do nervo.
+ * Electrical stimulation of a nerve: pulses of {@code pulseWidth} ms ({@link #PULSE_WIDTH} in the
+ * original, which did not let it change) between {@code tini} and {@code tfin}, with the period
+ * modulated by a signal, and optionally a second train of pulses (paired) that starts
+ * {@code delayPaired} ms later. The intensity of each step goes to the axons of the motoneurons and of
+ * the afferent fibres of the nerve.
  *
- * <p>Fiel ao ReMoto original: o sinal soma à frequência (o período é {@code 1000/(freq + sinal)});
- * o trem principal avança um período sempre que o tempo se afasta do início do último pulso por
- * um período ou mais, e o pulso dura enquanto o tempo está a até {@code pulseWidth} desse
- * início, inclusive; o trem pareado é calculado pelos ciclos desde o seu próprio início.
+ * <p>Faithful to the original ReMoto: the signal adds to the frequency (the period is
+ * {@code 1000/(freq + signal)}); the main train advances one period whenever the time is one period or
+ * more past the start of the last pulse, and the pulse lasts while the time is within
+ * {@code pulseWidth} of that start, both ends included; the paired train is computed from the cycles
+ * since its own start.
  *
  * <p>Under that rule the pulses of a train last a different number of steps (issue #156): a 1 ms
  * pulse that starts on the grid of the step lasts 21 steps of 0.05 ms, both ends included, and one
@@ -59,10 +60,10 @@ public final class NerveStimulation {
     /** A time this close to the start of a paired pulse (ms) is at it: the rounding of {@code i · step}. */
     private static final double ROUNDING = 1e-6;
 
-    /** Duração de um pulso (ms), o pulseWidth do original. */
+    /** Duration of a pulse (ms), the pulseWidth of the original. */
     public static final double PULSE_WIDTH = 1.0;
 
-    /** O T_MAX do original (ms): abaixo de 1000/T_MAX, a frequência é zero. */
+    /** The T_MAX of the original (ms): below 1000/T_MAX, the frequency is zero. */
     private static final double T_MAX = 1000000;
 
     private final double tini;
@@ -93,11 +94,11 @@ public final class NerveStimulation {
     private int stepsLeftPaired;
 
     /**
-     * @param freq frequência dos pulsos (Hz); abaixo de 1000/T_MAX vira 0 e acima de 1000/step,
-     *     um pulso por passo
-     * @param signal o sinal somado à frequência
-     * @param freqPaired frequência do trem pareado (Hz); abaixo de 1000/T_MAX, a do trem principal
-     * @param step passo de integração (ms)
+     * @param freq frequency of the pulses (Hz); below 1000/T_MAX it becomes 0, and above 1000/step, one
+     *     pulse per step
+     * @param signal the signal added to the frequency
+     * @param freqPaired frequency of the paired train (Hz); below 1000/T_MAX, that of the main train
+     * @param step integration step (ms)
      */
     public NerveStimulation(double tini, double tfin, double amp, double freq, Modulation signal,
             boolean paired, double delayPaired, double ampPaired, double freqPaired, double step) {
@@ -105,7 +106,7 @@ public final class NerveStimulation {
     }
 
     /**
-     * @param pulseWidth duração de cada pulso (ms), maior que zero; o original usava
+     * @param pulseWidth duration of each pulse (ms), greater than zero; the original used
      *     {@link #PULSE_WIDTH}
      */
     public NerveStimulation(double tini, double tfin, double amp, double freq, Modulation signal,
@@ -123,7 +124,7 @@ public final class NerveStimulation {
             boolean paired, double delayPaired, double ampPaired, double freqPaired, double step,
             double pulseWidth, PulseSteps steps) {
         if (signal == null) {
-            throw new IllegalArgumentException("o sinal do nervo é obrigatório");
+            throw new IllegalArgumentException("the signal of the nerve is required");
         }
         if (freq < 1000 / T_MAX) {
             freq = 0;
@@ -144,7 +145,7 @@ public final class NerveStimulation {
         this.ampPaired = ampPaired;
         this.freqPaired = freqPaired;
         if (!(pulseWidth > 0)) {
-            throw new IllegalArgumentException("a duração do pulso deve ser maior que zero: " + pulseWidth);
+            throw new IllegalArgumentException("the duration of the pulse has to be greater than zero: " + pulseWidth);
         }
         this.pulseWidth = pulseWidth;
         this.start = tini;
@@ -168,7 +169,7 @@ public final class NerveStimulation {
         return Math.max(1, steps);
     }
 
-    /** Calcula a intensidade do estímulo em {@code t}. */
+    /** Computes the intensity of the stimulus at {@code t}. */
     public void step(double t) {
         double before = intensity;
         if (pulseSteps > 0) {
@@ -268,7 +269,7 @@ public final class NerveStimulation {
         }
     }
 
-    /** Intensidade do estímulo no último passo calculado. */
+    /** Intensity of the stimulus at the last step computed. */
     public double intensity() {
         return intensity;
     }
@@ -278,17 +279,17 @@ public final class NerveStimulation {
         return stimuli;
     }
 
-    /** Período do trem principal (ms) no último passo calculado dentro de [tini, tfin]. */
+    /** Period of the main train (ms) at the last step computed inside [tini, tfin]. */
     public double period() {
         return period;
     }
 
-    /** Frequência dos pulsos (Hz), já limitada pelo passo. */
+    /** Frequency of the pulses (Hz), already limited by the step. */
     public double freq() {
         return freq;
     }
 
-    /** Duração de cada pulso (ms). */
+    /** Duration of each pulse (ms). */
     public double pulseWidth() {
         return pulseWidth;
     }
@@ -298,7 +299,7 @@ public final class NerveStimulation {
         return pulseSteps;
     }
 
-    /** Frequência do trem pareado (Hz). */
+    /** Frequency of the paired train (Hz). */
     public double freqPaired() {
         return freqPaired;
     }

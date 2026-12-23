@@ -20,33 +20,33 @@ import java.util.TreeMap;
 import java.util.concurrent.Callable;
 
 /**
- * Diz se o resultado de um cenário depende do passo de integração.
+ * Tells whether the result of a scenario depends on the integration step.
  *
- * <p>Por que existe: o ReMoto é um sistema híbrido — equações contínuas integradas por
- * Runge-Kutta de 4ª ordem, mais eventos discretos de limiar detectados só na fronteira do passo.
- * Um disparo cujo pico cruza o limiar entre duas amostras não existe, e mudar o passo muda quais
- * cruzamentos marginais são vistos.
+ * <p>Why it exists: ReMoto is a hybrid system, with continuous equations integrated by a 4th-order
+ * Runge-Kutta and discrete threshold events detected only at the boundary of a step. A spike whose
+ * peak crosses the threshold between two samples does not exist, and changing the step changes which
+ * marginal crossings are seen.
  *
- * <p><b>Mas o motor converge, e a maior parte do que esta ferramenta mede não é isso.</b> Medido
- * em 29/11/2026 com um cenário de realização fixa de propósito — trato descendente gaussiano, que
- * sorteia por disparo em vez de por passo, e sem aferentes —, a convergência é de <b>ordem
- * 1,01</b> e o erro de discretização no passo padrão de 0,05 ms é de <b>0,15%</b>. No cenário
- * equivalente com Poisson e aferentes, a primeira divisão do passo dá <b>1,71% ± 1,20</b>: vinte
- * e duas vezes maior, com dispersão cento e cinquenta vezes maior.
+ * <p><b>But the engine converges, and most of what this tool measures is not that.</b> Measured on
+ * 2026-11-29 with a scenario whose realization is fixed on purpose (a Gaussian descending tract,
+ * which draws per spike and not per step, and no afferents), the convergence is of <b>order 1.01</b>
+ * and the discretization error at the default step of 0.05 ms is <b>0.15%</b>. In the equivalent
+ * scenario with Poisson and afferents, the first halving of the step gives <b>1.71% ± 1.20</b>:
+ * twenty-two times larger, with a spread a hundred and fifty times larger.
  *
- * <p>A diferença é que os geradores estocásticos sorteiam <b>uma vez por passo</b>
- * ({@code TractSpikeGenerator.poisson}, {@code AfferentFiber.generate}), então dividir o passo
- * dobra os sorteios e <b>troca a realização</b>. Cada degrau da escada é uma amostra diferente, e
- * não uma aproximação melhor da mesma trajetória.
+ * <p>The difference is that the stochastic generators draw <b>once per step</b>
+ * ({@code TractSpikeGenerator.poisson}, {@code AfferentFiber.generate}), so halving the step doubles
+ * the draws and <b>changes the realization</b>. Each rung of the ladder is a different sample, and
+ * not a better approximation of the same trajectory.
  *
- * <p>Por isso o comando mede também o <b>piso de ruído</b>: a mesma configuração, no mesmo passo,
- * com sementes diferentes ({@code --seeds}). Variação que não passa desse piso é sorteio, não
- * passo, e é reportada à parte. Sem ele — como esta ferramenta era até 29/11/2026 — o veredito
- * "SENSÍVEL AO PASSO" saía para cenários cujo motor converge bem.
+ * <p>That is why the command also measures the <b>noise floor</b>: the same configuration, at the
+ * same step, with different seeds ({@code --seeds}). A variation that does not pass that floor is
+ * the draw, not the step, and is reported apart. Without it, as this tool was until 2026-11-29, the
+ * verdict "SENSITIVE TO THE STEP" came out for scenarios whose engine converges well.
  *
- * <p>O comando roda o mesmo cenário com o passo do arquivo, a metade e assim por diante, e
- * compara: força média por núcleo, contagem de disparos e instante do primeiro disparo. Devolve 0
- * quando as medidas são estáveis dentro da tolerância e 3 quando não são.
+ * <p>The command runs the same scenario with the step of the file, half of it and so on, and
+ * compares the mean force of each muscle, the spike count and the time of the first spike. It
+ * returns 0 when the measures are stable within the tolerance and 3 when they are not.
  *
  * <p><b>The measurement window is the scenario's.</b> Every measure is taken from the moment the
  * first timed input of the scenario starts (a descending command, an injected current, a nerve
@@ -59,36 +59,36 @@ import java.util.concurrent.Callable;
  * the whole run, as before; {@code --window-ms} sets the window by hand.
  */
 @Command(name = "converge",
-        description = "Roda o cenário com passos cada vez menores e diz se o resultado é estável.")
+        description = "Runs the scenario with smaller and smaller steps and says whether the result is stable.")
 final class ConvergeCommand implements Callable<Integer> {
 
-    @Parameters(arity = "1", description = "arquivo JSON do cenário")
+    @Parameters(arity = "1", description = "JSON file of the scenario")
     Path file;
 
-    @Option(names = "--duration-ms", description = "sobrescreve a duração simulada (ms)")
+    @Option(names = "--duration-ms", description = "replaces the simulated duration (ms)")
     Double durationMs;
 
-    @Option(names = "--refinements", description = "quantos passos comparar, cada um a metade do "
-            + "anterior (padrão: ${DEFAULT-VALUE})")
+    @Option(names = "--refinements", description = "how many steps to compare, each one half of the "
+            + "one before (default: ${DEFAULT-VALUE})")
     int refinements = 3;
 
-    @Option(names = "--tolerance", description = "variação relativa aceita entre dois passos, em "
-            + "por cento (padrão: ${DEFAULT-VALUE})")
+    @Option(names = "--tolerance", description = "relative change accepted between two steps, in "
+            + "percent (default: ${DEFAULT-VALUE})")
     double tolerance = 1.0;
 
-    @Option(names = "--threads", description = "threads do motor (padrão: núcleos da CPU)")
+    @Option(names = "--threads", description = "threads of the engine (default: the cores of the CPU)")
     Integer threads;
 
-    @Option(names = "--seed", description = "sobrescreve a seed do cenário")
+    @Option(names = "--seed", description = "replaces the seed of the scenario")
     Long seed;
 
-    @Option(names = "--seeds", description = "quantas sementes rodar no passo mais grosso para "
-            + "medir o piso de ruído de realização; 1 desliga (padrão: ${DEFAULT-VALUE})")
+    @Option(names = "--seeds", description = "how many seeds to run at the coarsest step, to "
+            + "measure the noise floor between realizations; 1 turns it off (default: ${DEFAULT-VALUE})")
     int seeds = 3;
 
-    @Option(names = "--window-ms", paramLabel = "INÍCIO:FIM",
-            description = "janela de medição em ms, como 2000:12000 ou 2000: (até o fim); padrão: do início "
-                    + "da primeira entrada com janela do cenário até o fim da execução")
+    @Option(names = "--window-ms", paramLabel = "START:END",
+            description = "measurement window in ms, as 2000:12000 or 2000: (to the end); default: from the start "
+                    + "of the first timed input of the scenario to the end of the run")
     String windowMs;
 
     Cancellation cancellation;
@@ -120,7 +120,7 @@ final class ConvergeCommand implements Callable<Integer> {
 
     private Integer converge() {
         if (refinements < 2) {
-            System.err.println("--refinements tem de ser ao menos 2: sem dois passos não há o que comparar");
+            System.err.println("--refinements has to be at least 2: without two steps there is nothing to compare");
             return 2;
         }
         if (cancellation == null) {
@@ -152,230 +152,232 @@ final class ConvergeCommand implements Callable<Integer> {
             return 2;
         }
 
-        System.out.printf("cenário %s, %.0f ms simulados, seed %d%n",
+        System.out.printf("scenario %s, %.0f ms simulated, seed %d%n",
                 base.id() == null ? file.getFileName() : base.id(), base.durationMs(), base.seed());
-        System.out.printf("janela de medição: %s a %s ms (%s)%n", trim(window.from()), trim(window.to()),
+        System.out.printf("measurement window: %s to %s ms (%s)%n", trim(window.from()), trim(window.to()),
                 window.reason());
-        System.out.printf("tolerância: %s%% entre dois passos consecutivos%n%n", trim(tolerance));
+        System.out.printf("tolerance: %s%% between two consecutive steps%n%n", trim(tolerance));
 
-        List<Double> passos = new ArrayList<>();
-        Map<Double, Measures> porPasso = new LinkedHashMap<>();
-        double passo = base.stepMs();
+        List<Double> steps = new ArrayList<>();
+        Map<Double, Measures> byStep = new LinkedHashMap<>();
+        double step = base.stepMs();
         for (int i = 0; i < refinements; i++) {
             if (cancellation.cancelled()) {
-                System.err.println("cancelado");
+                System.err.println("cancelled");
                 return 130;
             }
-            passos.add(passo);
-            long ini = System.nanoTime();
+            steps.add(step);
+            long started = System.nanoTime();
             try {
-                porPasso.put(passo, measure(engine, base.withStep(passo)));
+                byStep.put(step, measure(engine, base.withStep(step)));
             } catch (SimulationCancelledException e) {
                 if (memory.exceeded()) {
                     throw e;
                 }
-                System.err.println("cancelado");
+                System.err.println("cancelled");
                 return 130;
             }
-            System.out.printf("passo %-9s %6.1f s de parede%n", trim(passo), (System.nanoTime() - ini) / 1e9);
-            passo /= 2;
+            System.out.printf("step %-9s %6.1f s of wall clock%n", trim(step), (System.nanoTime() - started) / 1e9);
+            step /= 2;
         }
 
-        return report(passos, porPasso, piso(engine, base, passos.get(0)));
+        return report(steps, byStep, floor(engine, base, steps.get(0)));
     }
 
     /**
-     * O piso de ruído de realização: a mesma configuração, no mesmo passo, com sementes
-     * diferentes. Devolve a dispersão relativa da força de cada núcleo, em por cento.
+     * The noise floor between realizations: the same configuration, at the same step, with different
+     * seeds. It gives the relative spread of the force of each muscle, in percent, and that of the
+     * first spike, in ms.
      *
-     * <p><b>Por que isto existe.</b> Refinar o passo não compara duas aproximações da mesma
-     * trajetória: os geradores estocásticos do ReMoto sorteiam uma vez por passo
-     * ({@code TractSpikeGenerator.poisson}, {@code AfferentFiber.generate}), então dividir o passo
-     * dobra os sorteios e <b>troca a realização</b>. Cada degrau da escada é uma amostra
-     * diferente, e sem este piso a ferramenta reportava como "sensível ao passo" uma variação que
-     * é, na maior parte, o sorteio sendo redesenhado.
+     * <p><b>Why this exists.</b> Refining the step does not compare two approximations of the same
+     * trajectory: the stochastic generators of ReMoto draw once per step
+     * ({@code TractSpikeGenerator.poisson}, {@code AfferentFiber.generate}), so halving the step
+     * doubles the draws and <b>changes the realization</b>. Each rung of the ladder is a different
+     * sample, and without this floor the tool reported as "sensitive to the step" a variation that is,
+     * for the most part, the draw being made again.
      *
-     * <p>Medido em 29/11/2026: num cenário com realização fixa de propósito — trato gaussiano,
-     * que sorteia por disparo, e sem aferentes — a convergência é de ordem 1,01 e o erro de
-     * discretização no passo padrão é de 0,15%. No mesmo cenário com Poisson e aferentes, a
-     * primeira divisão dá 1,71% ± 1,20. Vinte e duas vezes maior, e quase tudo realização.
+     * <p>Measured on 2026-11-29: in a scenario whose realization is fixed on purpose (a Gaussian tract,
+     * which draws per spike, and no afferents) the convergence is of order 1.01 and the discretization
+     * error at the default step is 0.15%. In the same scenario with Poisson and afferents, the first
+     * halving gives 1.71% ± 1.20: twenty-two times larger, and almost all of it realization.
      */
-    private record Piso(Map<String, Double> forca, Map<String, Double> primeiro) {
+    private record Floor(Map<String, Double> force, Map<String, Double> first) {
     }
 
-    private Piso piso(SimulationEngine engine, Scenario base, double passo) {
-        Map<String, Double> dispersao = new TreeMap<>();
-        Map<String, Double> dispersaoPrimeiro = new TreeMap<>();
+    private Floor floor(SimulationEngine engine, Scenario base, double step) {
+        Map<String, Double> spread = new TreeMap<>();
+        Map<String, Double> firstSpread = new TreeMap<>();
         if (seeds <= 1) {
-            return new Piso(dispersao, dispersaoPrimeiro);
+            return new Floor(spread, firstSpread);
         }
-        System.out.printf("%npiso de ruído: %d sementes no passo %s%n", seeds, trim(passo));
+        System.out.printf("%nnoise floor: %d seeds at the step %s%n", seeds, trim(step));
 
-        Map<String, List<Double>> amostras = new TreeMap<>();
-        Map<String, List<Double>> amostrasPrimeiro = new TreeMap<>();
+        Map<String, List<Double>> samples = new TreeMap<>();
+        Map<String, List<Double>> firstSamples = new TreeMap<>();
         for (int i = 0; i < seeds; i++) {
             if (cancellation.cancelled()) {
-                return new Piso(dispersao, dispersaoPrimeiro);
+                return new Floor(spread, firstSpread);
             }
-            Scenario amostra = base.withStep(passo).withSeed(base.seed() + i * 1000L + 1);
+            Scenario sample = base.withStep(step).withSeed(base.seed() + i * 1000L + 1);
             try {
-                Measures m = measure(engine, amostra);
-                m.forca().forEach((n, f) -> amostras.computeIfAbsent(n, k -> new ArrayList<>()).add(f));
-                m.primeiro().forEach((n, f) ->
-                        amostrasPrimeiro.computeIfAbsent(n, k -> new ArrayList<>()).add(f));
+                Measures m = measure(engine, sample);
+                m.force().forEach((n, f) -> samples.computeIfAbsent(n, k -> new ArrayList<>()).add(f));
+                m.first().forEach((n, f) ->
+                        firstSamples.computeIfAbsent(n, k -> new ArrayList<>()).add(f));
             } catch (SimulationCancelledException e) {
                 if (memory.exceeded()) {
                     throw e;
                 }
-                return new Piso(dispersao, dispersaoPrimeiro);
+                return new Floor(spread, firstSpread);
             }
         }
-        amostras.forEach((nucleo, valores) -> {
-            double media = valores.stream().mapToDouble(Double::doubleValue).average().orElse(0);
-            if (media == 0) {
+        samples.forEach((name, values) -> {
+            double mean = values.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+            if (mean == 0) {
                 return;
             }
-            double menor = valores.stream().mapToDouble(Double::doubleValue).min().orElse(0);
-            double maior = valores.stream().mapToDouble(Double::doubleValue).max().orElse(0);
-            dispersao.put(nucleo, (maior - menor) / StrictMath.abs(media) * 100);
+            double min = values.stream().mapToDouble(Double::doubleValue).min().orElse(0);
+            double max = values.stream().mapToDouble(Double::doubleValue).max().orElse(0);
+            spread.put(name, (max - min) / StrictMath.abs(mean) * 100);
         });
-        amostrasPrimeiro.forEach((nucleo, valores) -> {
-            double menor = valores.stream().mapToDouble(Double::doubleValue).min().orElse(0);
-            double maior = valores.stream().mapToDouble(Double::doubleValue).max().orElse(0);
-            dispersaoPrimeiro.put(nucleo, maior - menor);
+        firstSamples.forEach((name, values) -> {
+            double min = values.stream().mapToDouble(Double::doubleValue).min().orElse(0);
+            double max = values.stream().mapToDouble(Double::doubleValue).max().orElse(0);
+            firstSpread.put(name, max - min);
         });
-        dispersao.forEach((n, d) -> System.out.printf(
-                "  %-6s dispersão entre sementes: %+.3g%% na força, %.4g ms no primeiro disparo%n",
-                n, d, dispersaoPrimeiro.getOrDefault(n, Double.NaN)));
-        return new Piso(dispersao, dispersaoPrimeiro);
+        spread.forEach((n, d) -> System.out.printf(
+                "  %-6s spread between seeds: %+.3g%% in the force, %.4g ms in the first spike%n",
+                n, d, firstSpread.getOrDefault(n, Double.NaN)));
+        return new Floor(spread, firstSpread);
     }
 
-    // ----------------------------------------------------------------- comparação
+    // ----------------------------------------------------------------- comparison
 
-    private Integer report(List<Double> passos, Map<Double, Measures> porPasso, Piso pisos) {
-        Map<String, Double> piso = pisos.forca();
-        List<String> sensiveis = new ArrayList<>();
-        List<String> abafados = new ArrayList<>();
+    private Integer report(List<Double> steps, Map<Double, Measures> byStep, Floor floors) {
+        Map<String, Double> floor = floors.force();
+        List<String> sensitive = new ArrayList<>();
+        List<String> withinNoise = new ArrayList<>();
 
-        for (int i = 1; i < passos.size(); i++) {
-            double grosso = passos.get(i - 1);
-            double fino = passos.get(i);
-            Measures a = porPasso.get(grosso);
-            Measures b = porPasso.get(fino);
+        for (int i = 1; i < steps.size(); i++) {
+            double coarse = steps.get(i - 1);
+            double fine = steps.get(i);
+            Measures a = byStep.get(coarse);
+            Measures b = byStep.get(fine);
 
-            System.out.printf("%n%s -> %s%n", trim(grosso), trim(fino));
+            System.out.printf("%n%s -> %s%n", trim(coarse), trim(fine));
             System.out.printf("  %-6s %14s %14s %10s %12s%n",
-                    "núcleo", "força (grosso)", "força (fino)", "variação", "disparos");
+                    "muscle", "force (coarse)", "force (fine)", "change", "spikes");
 
-            for (String nucleo : a.forca.keySet()) {
-                double fa = a.forca.get(nucleo);
-                Double fb = b.forca.get(nucleo);
-                int da = a.disparos.getOrDefault(nucleo, 0);
-                int dbq = b.disparos.getOrDefault(nucleo, 0);
+            for (String name : a.force.keySet()) {
+                double fa = a.force.get(name);
+                Double fb = b.force.get(name);
+                int da = a.spikes.getOrDefault(name, 0);
+                int db = b.spikes.getOrDefault(name, 0);
 
-                String variacao;
+                String change;
                 if (fb == null) {
-                    variacao = "série ausente";
-                    sensiveis.add("%s: a série de força desaparece com passo %s".formatted(nucleo, trim(fino)));
+                    change = "no series";
+                    sensitive.add("%s: the force series disappears with the step %s".formatted(name, trim(fine)));
                 } else if (fa == 0 && fb == 0) {
-                    variacao = "0 = 0";
+                    change = "0 = 0";
                 } else {
-                    double rel = relativo(fa, fb);
-                    variacao = "%+.3g%%".formatted(rel);
-                    Double ruido = piso.get(nucleo);
+                    double rel = relative(fa, fb);
+                    change = "%+.3g%%".formatted(rel);
+                    Double noise = floor.get(name);
                     if (rel > tolerance) {
-                        String frase = "%s: força média varia %+.3g%% de %s para %s"
-                                .formatted(nucleo, rel, trim(grosso), trim(fino));
-                        if (ruido != null && rel <= ruido) {
-                            abafados.add(frase + ", abaixo do piso de %+.3g%%".formatted(ruido));
+                        String text = "%s: the mean force changes %+.3g%% from %s to %s"
+                                .formatted(name, rel, trim(coarse), trim(fine));
+                        if (noise != null && rel <= noise) {
+                            withinNoise.add(text + ", below the floor of %+.3g%%".formatted(noise));
                         } else {
-                            sensiveis.add(ruido == null ? frase
-                                    : frase + " (piso de ruído: %+.3g%%)".formatted(ruido));
+                            sensitive.add(noise == null ? text
+                                    : text + " (noise floor: %+.3g%%)".formatted(noise));
                         }
                     }
                 }
 
-                System.out.printf("  %-6s %14.6g %14s %10s %12s%n", nucleo, fa,
-                        fb == null ? "-" : "%.6g".formatted(fb), variacao, "%d -> %d".formatted(da, dbq));
+                System.out.printf("  %-6s %14.6g %14s %10s %12s%n", name, fa,
+                        fb == null ? "-" : "%.6g".formatted(fb), change, "%d -> %d".formatted(da, db));
 
-                // Aparecer ou desaparecer disparo é categórico: não é variação pequena, é outro
-                // resultado. É o caso que mais importa, e nenhuma tolerância o cobre.
-                if ((da == 0) != (dbq == 0)) {
-                    sensiveis.add(("%s: há %d disparo(s) com passo %s e %d com %s — o passo "
-                            + "decide se o neurônio dispara")
-                            .formatted(nucleo, da, trim(grosso), dbq, trim(fino)));
-                } else if (da > 0 && relativo(da, dbq) > tolerance) {
-                    String frase = "%s: contagem de disparos varia %+.3g%% de %s para %s"
-                            .formatted(nucleo, relativo(da, dbq), trim(grosso), trim(fino));
-                    Double ruidoDisparos = piso.get(nucleo);
-                    if (ruidoDisparos != null && relativo(da, dbq) <= ruidoDisparos) {
-                        abafados.add(frase + ", abaixo do piso de %+.3g%%".formatted(ruidoDisparos));
+                // A spike that appears or disappears is categorical: not a small variation, but another
+                // result. It is the case that matters most, and no tolerance covers it.
+                if ((da == 0) != (db == 0)) {
+                    sensitive.add(("%s: %d spike(s) with the step %s and %d with %s — the step "
+                            + "decides whether the neuron fires")
+                            .formatted(name, da, trim(coarse), db, trim(fine)));
+                } else if (da > 0 && relative(da, db) > tolerance) {
+                    String text = "%s: the spike count changes %+.3g%% from %s to %s"
+                            .formatted(name, relative(da, db), trim(coarse), trim(fine));
+                    Double spikeNoise = floor.get(name);
+                    if (spikeNoise != null && relative(da, db) <= spikeNoise) {
+                        withinNoise.add(text + ", below the floor of %+.3g%%".formatted(spikeNoise));
                     } else {
-                        sensiveis.add(frase);
+                        sensitive.add(text);
                     }
                 }
 
-                Double pa = a.primeiro.get(nucleo);
-                Double pb = b.primeiro.get(nucleo);
-                if (pa != null && pb != null && StrictMath.abs(pb - pa) > grosso) {
-                    double anda = StrictMath.abs(pb - pa);
-                    Double pisoPrimeiro = pisos.primeiro().get(nucleo);
-                    String frase = "%s: o primeiro disparo anda %.4g ms de %s para %s, mais que um passo"
-                            .formatted(nucleo, anda, trim(grosso), trim(fino));
-                    if (pisoPrimeiro != null && anda <= pisoPrimeiro) {
-                        abafados.add(frase + ", abaixo do piso de %.4g ms".formatted(pisoPrimeiro));
+                Double pa = a.first.get(name);
+                Double pb = b.first.get(name);
+                if (pa != null && pb != null && StrictMath.abs(pb - pa) > coarse) {
+                    double shift = StrictMath.abs(pb - pa);
+                    Double firstFloor = floors.first().get(name);
+                    String text = "%s: the first spike moves %.4g ms from %s to %s, more than one step"
+                            .formatted(name, shift, trim(coarse), trim(fine));
+                    if (firstFloor != null && shift <= firstFloor) {
+                        withinNoise.add(text + ", below the floor of %.4g ms".formatted(firstFloor));
                     } else {
-                        sensiveis.add(pisoPrimeiro == null ? frase
-                                : frase + " (piso de ruído: %.4g ms)".formatted(pisoPrimeiro));
+                        sensitive.add(firstFloor == null ? text
+                                : text + " (noise floor: %.4g ms)".formatted(firstFloor));
                     }
                 }
             }
         }
 
         System.out.println();
-        if (!abafados.isEmpty()) {
-            System.out.println("DENTRO DO RUÍDO DE REALIZAÇÃO (não é sensibilidade ao passo):");
-            abafados.forEach(s -> System.out.println("  - " + s));
+        if (!withinNoise.isEmpty()) {
+            System.out.println("WITHIN THE NOISE BETWEEN REALIZATIONS (not a sensitivity to the step):");
+            withinNoise.forEach(s -> System.out.println("  - " + s));
             System.out.println();
         }
-        if (sensiveis.isEmpty()) {
-            System.out.println(abafados.isEmpty()
-                    ? "ESTÁVEL: nenhuma medida variou além da tolerância ao refinar o passo."
-                    : "ESTÁVEL: o que variou não passa do piso de ruído entre sementes.");
+        if (sensitive.isEmpty()) {
+            System.out.println(withinNoise.isEmpty()
+                    ? "STABLE: no measure changed beyond the tolerance when the step was refined."
+                    : "STABLE: what changed does not pass the noise floor between seeds.");
             return 0;
         }
-        System.out.println("SENSÍVEL AO PASSO:");
-        sensiveis.forEach(s -> System.out.println("  - " + s));
+        System.out.println("SENSITIVE TO THE STEP:");
+        sensitive.forEach(s -> System.out.println("  - " + s));
         System.out.println();
-        System.out.println("O resultado deste cenário varia com o passo ALÉM do que a troca de semente");
-        System.out.println("já explica. Antes de publicar, declare o passo usado e trate como incerto o");
-        System.out.println("que varia com ele. Disparo que aparece ou desaparece costuma ser cruzamento");
-        System.out.println("de limiar bem na fronteira do passo, e não imprecisão da integração.");
+        System.out.println("The result of this scenario changes with the step BEYOND what a change of seed");
+        System.out.println("already explains. Before publishing, state the step used and treat what changes");
+        System.out.println("with it as uncertain. A spike that appears or disappears is usually a threshold");
+        System.out.println("crossing right at the boundary of a step, and not a lack of precision of the");
+        System.out.println("integration.");
         if (seeds <= 1) {
             System.out.println();
-            System.out.println("ATENÇÃO: --seeds 1 desligou o piso de ruído. Refinar o passo dobra os");
-            System.out.println("sorteios dos geradores estocásticos e TROCA a realização, então parte do");
-            System.out.println("que está acima pode ser sorteio e não discretização. Rode sem --seeds 1.");
+            System.out.println("NOTE: --seeds 1 turned the noise floor off. Refining the step doubles the draws");
+            System.out.println("of the stochastic generators and CHANGES the realization, so part of what is above");
+            System.out.println("can be the draw and not the discretization. Run it without --seeds 1.");
         }
         return 3;
     }
 
-    private static double relativo(double a, double b) {
+    private static double relative(double a, double b) {
         return a == 0 ? Double.POSITIVE_INFINITY : StrictMath.abs(b - a) / StrictMath.abs(a) * 100;
     }
 
-    // ----------------------------------------------------------------- medição
+    // ----------------------------------------------------------------- measurement
 
-    private record Measures(Map<String, Double> forca,
-                            Map<String, Integer> disparos,
-                            Map<String, Double> primeiro) {
+    private record Measures(Map<String, Double> force,
+                            Map<String, Integer> spikes,
+                            Map<String, Double> first) {
     }
 
     private Measures measure(SimulationEngine engine, Scenario scenario) {
         memory.next();
-        Map<String, Double> forca = new TreeMap<>();
-        Map<String, Integer> disparos = new TreeMap<>();
-        Map<String, Double> primeiro = new TreeMap<>();
+        Map<String, Double> force = new TreeMap<>();
+        Map<String, Integer> spikes = new TreeMap<>();
+        Map<String, Double> first = new TreeMap<>();
 
         engine.run(scenario, new RunContext() {
             @Override
@@ -393,21 +395,21 @@ final class ConvergeCommand implements Callable<Integer> {
                 return new ResultSink() {
                     @Override
                     public void series(String name, String unit, double[] timeMs, double[] values) {
-                        // só a força do músculo inteiro: a de cada unidade depende de quais
-                        // unidades o cenário manda guardar, e não é comparável entre cenários
+                        // only the force of the whole muscle: that of each unit depends on which
+                        // units the scenario stores, and cannot be compared between scenarios
                         if (!name.startsWith("forca-") || name.startsWith("forca-um-")) {
                             return;
                         }
                         // only the samples inside the measurement window
-                        double soma = 0;
+                        double sum = 0;
                         int n = 0;
                         for (int i = 0; i < values.length; i++) {
                             if (window.contains(timeMs[i])) {
-                                soma += values[i];
+                                sum += values[i];
                                 n++;
                             }
                         }
-                        forca.put(name.substring("forca-".length()), n == 0 ? Double.NaN : soma / n);
+                        force.put(name.substring("forca-".length()), n == 0 ? Double.NaN : sum / n);
                     }
 
                     @Override
@@ -416,18 +418,18 @@ final class ConvergeCommand implements Callable<Integer> {
                             return;
                         }
                         // spikes inside the window; the first one is the first after the window opens
-                        String nucleo = name.substring("disparos-".length());
+                        String muscle = name.substring("disparos-".length());
                         int n = 0;
-                        double menor = Double.POSITIVE_INFINITY;
+                        double min = Double.POSITIVE_INFINITY;
                         for (double t : timeMs) {
                             if (window.contains(t)) {
                                 n++;
-                                menor = StrictMath.min(menor, t);
+                                min = StrictMath.min(min, t);
                             }
                         }
-                        disparos.put(nucleo, n);
+                        spikes.put(muscle, n);
                         if (n > 0) {
-                            primeiro.put(nucleo, menor);
+                            first.put(muscle, min);
                         }
                     }
 
@@ -437,7 +439,7 @@ final class ConvergeCommand implements Callable<Integer> {
                 };
             }
         });
-        return new Measures(forca, disparos, primeiro);
+        return new Measures(force, spikes, first);
     }
 
     /**
@@ -453,8 +455,8 @@ final class ConvergeCommand implements Callable<Integer> {
         if (option != null) {
             String[] parts = option.split(":", -1);
             if (parts.length != 2 || parts[0].isBlank()) {
-                throw new IllegalArgumentException("--window-ms espera INÍCIO:FIM em ms, como 2000:12000, ou INÍCIO:"
-                        + " para ir até o fim; veio \"" + option + "\"");
+                throw new IllegalArgumentException("--window-ms takes START:END in ms, as 2000:12000, or START:"
+                        + " to go to the end; got \"" + option + "\"");
             }
             double from;
             double to;
@@ -462,41 +464,41 @@ final class ConvergeCommand implements Callable<Integer> {
                 from = Double.parseDouble(parts[0].trim());
                 to = parts[1].isBlank() ? end : Double.parseDouble(parts[1].trim());
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("--window-ms: \"" + option + "\" não são dois números em ms");
+                throw new IllegalArgumentException("--window-ms: \"" + option + "\" is not two numbers in ms");
             }
             if (from < 0 || to <= from) {
-                throw new IllegalArgumentException("--window-ms: o fim (" + trim(to) + " ms) tem de vir depois do"
-                        + " início (" + trim(from) + " ms), e o início não pode ser negativo");
+                throw new IllegalArgumentException("--window-ms: the end (" + trim(to) + " ms) has to come after the"
+                        + " start (" + trim(from) + " ms), and the start cannot be negative");
             }
             if (to > end) {
-                throw new IllegalArgumentException("--window-ms: a janela vai até " + trim(to) + " ms, depois do fim"
-                        + " da execução (" + trim(end) + " ms); aumente --duration-ms ou encurte a janela");
+                throw new IllegalArgumentException("--window-ms: the window goes to " + trim(to) + " ms, after the end"
+                        + " of the run (" + trim(end) + " ms); raise --duration-ms or shorten the window");
             }
-            w = new Window(from, to, "dada em --window-ms");
+            w = new Window(from, to, "given in --window-ms");
         } else {
             OptionalDouble start = LegacyCommandWindows.firstStart(scenario);
             if (start.isPresent() && start.getAsDouble() > 0) {
                 w = new Window(start.getAsDouble(), end,
-                        "do cenário: a primeira entrada com janela começa em " + trim(start.getAsDouble()) + " ms");
+                        "from the scenario: the first timed input starts at " + trim(start.getAsDouble()) + " ms");
             } else {
-                w = new Window(0, end, start.isPresent() ? "do cenário: as entradas começam em 0 ms"
-                        : "a execução inteira: o cenário não tem entrada com janela");
+                w = new Window(0, end, start.isPresent() ? "from the scenario: the inputs start at 0 ms"
+                        : "the whole run: the scenario has no timed input");
             }
         }
         if (w.from() >= end) {
-            throw new IllegalArgumentException(("a janela de medição começa em %s ms (%s), e a execução termina em"
-                    + " %s ms: não há o que medir. Aumente --duration-ms ou dê a janela em --window-ms.")
+            throw new IllegalArgumentException(("the measurement window starts at %s ms (%s), and the run ends at"
+                    + " %s ms: there is nothing to measure. Raise --duration-ms or give the window in --window-ms.")
                     .formatted(trim(w.from()), w.reason(), trim(end)));
         }
         return w;
     }
 
     /**
-     * O passo como a pessoa o escreveu, e não a expansão binária exata dele.
+     * The step as the person wrote it, and not its exact binary expansion.
      *
-     * <p>{@code new BigDecimal(0.05)} dá 0.05000000000000000277555756156289135105907917022705078125,
-     * que é o valor binário verdadeiro e deixa o relatório ilegível.
-     * {@code BigDecimal.valueOf} passa pelo {@code Double.toString} e dá "0.05".
+     * <p>{@code new BigDecimal(0.05)} gives 0.05000000000000000277555756156289135105907917022705078125,
+     * which is the true binary value and makes the report unreadable. {@code BigDecimal.valueOf} goes
+     * through {@code Double.toString} and gives "0.05".
      */
     private static String trim(double v) {
         return java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString();

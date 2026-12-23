@@ -16,8 +16,8 @@ import java.util.Locale;
 import java.util.concurrent.Callable;
 
 /**
- * {@code remoto export-legacy --db legacy-db/remoto --out exported} converte configurações
- * do banco HSQLDB do ReMoto original em cenários JSON da nova plataforma.
+ * {@code remoto export-legacy --db legacy-db/remoto --out exported} converts configurations of
+ * the HSQLDB database of the original ReMoto into JSON scenarios of the present platform.
  *
  * <p>The files are named as the public scenarios of the repository that came from the same
  * configurations (legacy-soleus-contraction...), and those were corrected after the
@@ -26,26 +26,26 @@ import java.util.concurrent.Callable;
  * {@code --force} (issue #61: exporting into scenarios/ overwrote three of them without a word).
  */
 @Command(name = "export-legacy",
-        description = "Converte configurações do banco do ReMoto original em cenários JSON.")
+        description = "Converts configurations of the database of the original ReMoto into JSON scenarios.")
 final class ExportLegacyCommand implements Callable<Integer> {
 
     @Option(names = "--db", required = true,
-            description = "banco legado, sem extensão (ex.: legacy-db/remoto)")
+            description = "legacy database, without the extension (e.g. legacy-db/remoto)")
     Path database;
 
-    @Option(names = "--out", description = "pasta de saída (padrão: ./exported)")
+    @Option(names = "--out", description = "output folder (default: ./exported)")
     Path out = Path.of("exported");
 
-    @Option(names = "--force", description = "sobrescreve os arquivos que já existem na pasta de saída")
+    @Option(names = "--force", description = "overwrites the files that already exist in the output folder")
     boolean force;
 
-    @Option(names = "--id", split = ",", description = "IDs das configurações (ex.: 17,24,42)")
+    @Option(names = "--id", split = ",", description = "IDs of the configurations (e.g. 17,24,42)")
     List<Integer> ids;
 
-    @Option(names = "--owner", description = "só as configurações deste usuário do site antigo (ex.: guest)")
+    @Option(names = "--owner", description = "only the configurations of this user of the old site (e.g. guest)")
     String owner;
 
-    @Option(names = "--list", description = "só lista as configurações, sem exportar")
+    @Option(names = "--list", description = "only lists the configurations, without exporting")
     boolean list;
 
     @Override
@@ -66,8 +66,8 @@ final class ExportLegacyCommand implements Callable<Integer> {
                     }
                 }
                 if (!existing.isEmpty()) {
-                    existing.forEach(f -> System.err.println("já existe: " + f));
-                    System.err.println("nada foi gravado; use outra pasta (--out) ou --force para sobrescrever");
+                    existing.forEach(f -> System.err.println("already exists: " + f));
+                    System.err.println("nothing was written; use another folder (--out), or --force to overwrite");
                     return 2;
                 }
             }
@@ -82,7 +82,7 @@ final class ExportLegacyCommand implements Callable<Integer> {
                 System.out.println(file);
             }
             if (selected.isEmpty()) {
-                System.err.println("nenhuma configuração encontrada com esses filtros");
+                System.err.println("no configuration found with these filters");
                 return 2;
             }
             return 0;

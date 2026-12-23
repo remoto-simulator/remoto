@@ -19,29 +19,30 @@ public final class ScenarioValidator {
 
     public static List<String> validate(Scenario s) {
         if (s == null) {
-            return List.of(Texts.text("scenario.missing", "cenário ausente"));
+            return List.of(Texts.text("scenario.missing", "scenario missing"));
         }
         List<String> errors = new ArrayList<>();
         if (s.name() == null || s.name().isBlank()) {
-            errors.add(Texts.text("scenario.name.required", "name: obrigatório"));
+            errors.add(Texts.text("scenario.name.required", "name: required"));
         }
         if (s.schemaVersion() != Scenario.CURRENT_SCHEMA_VERSION) {
-            errors.add(Texts.text("scenario.schemaVersion", "schemaVersion: esperado {0}", Integer.toString(Scenario.CURRENT_SCHEMA_VERSION)));
+            errors.add(Texts.text("scenario.schemaVersion", "schemaVersion: expected {0} (the file is of another "
+                    + "version of the scenario format)", Integer.toString(Scenario.CURRENT_SCHEMA_VERSION)));
         }
         if (!(s.durationMs() > 0)) {
-            errors.add(Texts.text("scenario.duration.positive", "durationMs: deve ser maior que zero"));
+            errors.add(Texts.text("scenario.duration.positive", "durationMs: must be greater than zero"));
         }
         if (!(s.stepMs() > 0)) {
-            errors.add(Texts.text("scenario.step.positive", "stepMs: deve ser maior que zero"));
+            errors.add(Texts.text("scenario.step.positive", "stepMs: must be greater than zero"));
         } else if (s.durationMs() > 0 && s.totalSteps() > MAX_STEPS) {
-            errors.add(Texts.text("scenario.steps.max", "durationMs/stepMs: no máximo {0} passos por simulação", Long.toString(MAX_STEPS)));
+            errors.add(Texts.text("scenario.steps.max", "durationMs/stepMs: at most {0} steps per simulation", Long.toString(MAX_STEPS)));
         }
         String engine = s.engineOrDefault();
         if (!Scenario.KNOWN_ENGINES.contains(engine)) {
-            errors.add(Texts.text("scenario.engine.unknown", "engine: motor desconhecido \"{0}\" (disponíveis: {1})", engine, knownEngines()));
+            errors.add(Texts.text("scenario.engine.unknown", "engine: unknown engine \"{0}\" (available: {1})", engine, knownEngines()));
         }
         if (Scenario.ENGINE_LEGACY.equals(engine) && (s.legacy() == null || s.legacy().isEmpty())) {
-            errors.add(Texts.text("scenario.legacy.required", "legacy: obrigatório (a configuração do modelo)"));
+            errors.add(Texts.text("scenario.legacy.required", "legacy: required (the configuration of the model)"));
         } else if (Scenario.ENGINE_LEGACY.equals(engine)) {
             // names the engine would ignore without a word: tables, columns, keys of the settings, and the
             // values that are one of a few names, such as the model of the muscle

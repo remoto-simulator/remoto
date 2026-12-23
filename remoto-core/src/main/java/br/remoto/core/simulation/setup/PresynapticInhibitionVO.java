@@ -65,7 +65,7 @@ public class PresynapticInhibitionVO implements Serializable {
     public void setGain(double gain) {
         if (!(gain >= 0 && gain <= 1)) {
             throw new IllegalArgumentException(br.remoto.core.text.Texts.text("presynaptic.gain",
-                    "o ganho da inibição pré-sináptica vai de 0 a 1"));
+                    "the gain of the presynaptic inhibition goes from 0 to 1"));
         }
         this.gain = gain;
     }
@@ -78,7 +78,7 @@ public class PresynapticInhibitionVO implements Serializable {
     public void setLatency(double latency) {
         if (!(latency > 0) || Double.isInfinite(latency)) {
             throw new IllegalArgumentException(br.remoto.core.text.Texts.text("presynaptic.latency",
-                    "a latência da inibição pré-sináptica deve ser maior que 0 ms"));
+                    "the latency of the presynaptic inhibition must be above 0 ms"));
         }
         this.latency = latency;
     }
@@ -91,7 +91,7 @@ public class PresynapticInhibitionVO implements Serializable {
     public void setTau(double tau) {
         if (!(tau > 0) || Double.isInfinite(tau)) {
             throw new IllegalArgumentException(br.remoto.core.text.Texts.text("presynaptic.tau",
-                    "a constante de tempo da inibição pré-sináptica deve ser maior que 0 ms"));
+                    "the time constant of the presynaptic inhibition must be above 0 ms"));
         }
         this.tau = tau;
     }

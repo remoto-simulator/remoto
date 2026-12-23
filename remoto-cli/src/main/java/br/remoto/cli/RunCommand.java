@@ -29,32 +29,32 @@ import java.util.concurrent.Callable;
  * <p>One run is one sample, and the help says so (issue #50): repeating a run here would only give
  * N folders, with no measure to summarize, so the repetitions are in {@code sweep --seeds}.
  */
-@Command(name = "run", description = {"Roda um cenário e grava os resultados (CSV.gz) com manifesto.",
-        "Uma execução é uma amostra: num cenário com entrada aleatória (tratos, aferentes, ruído), outra semente"
-                + " dá outro resultado. Para medir a dispersão entre sementes, com a média e o intervalo de"
-                + " confiança de cada medida, use remoto sweep --seeds N."})
+@Command(name = "run", description = {"Runs a scenario and writes the results (CSV.gz) with a manifest.",
+        "One run is one sample: in a scenario with random input (tracts, afferents, noise), another seed gives"
+                + " another result. To measure the spread between seeds, with the mean and the confidence"
+                + " interval of each measure, use remoto sweep --seeds N."})
 final class RunCommand implements Callable<Integer> {
 
-    @Parameters(index = "0", description = "arquivo JSON do cenário")
+    @Parameters(index = "0", description = "JSON file of the scenario")
     Path scenarioFile;
 
-    @Option(names = {"-o", "--out"}, description = "diretório de saída (padrão: ./resultados/<id>)")
+    @Option(names = {"-o", "--out"}, description = "output folder (default: ./resultados/<id>)")
     Path out;
 
-    @Option(names = "--seed", description = "sobrescreve a seed do cenário")
+    @Option(names = "--seed", description = "replaces the seed of the scenario")
     Long seed;
 
-    @Option(names = "--duration-ms", description = "sobrescreve a duração simulada (ms)")
+    @Option(names = "--duration-ms", description = "replaces the simulated duration (ms)")
     Double durationMs;
 
     @Option(names = "--threads",
-            description = "threads do motor original (padrão: núcleos da CPU; 1 = laço sequencial). "
-                    + "O resultado é o mesmo com qualquer valor.")
+            description = "threads of the engine (default: the cores of the CPU; 1 = sequential loop). "
+                    + "The result is the same with any value.")
     Integer threads;
 
     /**
-     * O cancelamento desta execução. Fica visível para o teste poder entregar um já cancelado;
-     * em uso normal é criado em {@link #call()} e ligado ao Ctrl+C.
+     * The cancellation of this run. Visible so that a test can hand over one already cancelled; in
+     * normal use it is created in {@link #call()} and tied to Ctrl+C.
      */
     Cancellation cancellation;
 
@@ -90,7 +90,7 @@ final class RunCommand implements Callable<Integer> {
         }
         List<String> errors = ScenarioValidator.validate(scenario);
         if (!errors.isEmpty()) {
-            errors.forEach(e -> System.err.println("erro: " + e));
+            errors.forEach(e -> System.err.println("error: " + e));
             return 2;
         }
         if (durationMs != null) {
@@ -99,8 +99,8 @@ final class RunCommand implements Callable<Integer> {
         // A folder of an earlier run kept its results next to the new ones, and a reader of the
         // folder could not tell them apart (issue #73, G22).
         if (out != null && !empty(out)) {
-            System.err.println("erro: a pasta de saída já existe e não está vazia: " + out
-                    + " (os arquivos dela se misturariam aos desta simulação; use outra pasta ou apague esta)");
+            System.err.println("error: the output folder already exists and is not empty: " + out
+                    + " (its files would mix with those of this simulation; use another folder or delete this one)");
             return 2;
         }
 
@@ -157,8 +157,8 @@ final class RunCommand implements Callable<Integer> {
                 return MemoryLimit.EXIT_CODE;
             }
             json.writeAtomically(dir.resolve("manifest.json"),
-                    manifest.finished(RunStatus.CANCELED, Instant.now(), "cancelada"));
-            System.err.println("simulação cancelada");
+                    manifest.finished(RunStatus.CANCELED, Instant.now(), "cancelled"));
+            System.err.println("simulation cancelled");
             System.out.println(dir.toAbsolutePath());
             return 130;
         } catch (OutOfMemoryError e) {

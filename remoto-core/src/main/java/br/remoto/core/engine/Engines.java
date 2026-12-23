@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Motores disponíveis, escolhidos pelo campo {@code engine} de cada cenário. */
+/** The engines available, chosen by the {@code engine} field of each scenario. */
 public final class Engines {
 
     private final Map<String, SimulationEngine> byId = new LinkedHashMap<>();
@@ -20,12 +20,12 @@ public final class Engines {
         }
     }
 
-    /** @throws IllegalArgumentException se o cenário pede um motor que não existe aqui */
+    /** @throws IllegalArgumentException if the scenario asks for an engine that does not exist here */
     public SimulationEngine forScenario(Scenario scenario) {
         SimulationEngine engine = byId.get(scenario.engineOrDefault());
         if (engine == null) {
-            throw new IllegalArgumentException("motor desconhecido: " + scenario.engineOrDefault()
-                    + " (disponíveis: " + String.join(", ", byId.keySet()) + ")");
+            throw new IllegalArgumentException("unknown engine: " + scenario.engineOrDefault()
+                    + " (available: " + String.join(", ", byId.keySet()) + ")");
         }
         return engine;
     }

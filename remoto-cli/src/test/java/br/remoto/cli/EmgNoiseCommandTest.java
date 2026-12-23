@@ -70,7 +70,7 @@ class EmgNoiseCommandTest {
         Run r = run("emg-noise", recording().toString(), "--fs", "2048", "--unit", "mV",
                 "--rest", "0:4", "--rest", "8:12");
         assertThat(r.exit()).as(r.err()).isZero();
-        assertThat(r.out()).contains("2 trecho(s) de repouso, 8.0 s").contains("frequência detectada")
+        assertThat(r.out()).contains("2 stretch(es) of rest, 8.0 s").contains("frequency detected")
                 .contains("type=biomechanical&nucleus=SOL&graphic=EMG&emgNoiseModel=layered&emgSnrDb=none");
         assertThat(param(r.out(), "emgFloorUv")).isCloseTo(5, within(0.4));
         assertThat(param(r.out(), "emgSlope")).isCloseTo(-0.5, within(0.15));
@@ -102,7 +102,7 @@ class EmgNoiseCommandTest {
         Run r = run("emg-noise", file.toString(), "--fs", "2048", "--column", "2", "--mains", "50");
         assertThat(r.exit()).as(r.err()).isZero();
         assertThat(param(r.out(), "emgFloorUv")).isCloseTo(5, within(0.4));
-        assertThat(r.out()).contains("frequência dada");
+        assertThat(r.out()).contains("frequency given");
     }
 
     @Test
@@ -113,9 +113,9 @@ class EmgNoiseCommandTest {
         assertThat(shortRest.err()).contains("at least");
         Run outside = run("emg-noise", file.toString(), "--fs", "2048", "--rest", "10:20");
         assertThat(outside.exit()).isEqualTo(2);
-        assertThat(outside.err()).contains("fora do registro");
+        assertThat(outside.err()).contains("is outside the recording");
         Run unit = run("emg-noise", file.toString(), "--fs", "2048", "--unit", "nV");
         assertThat(unit.exit()).isEqualTo(2);
-        assertThat(unit.err()).contains("unidade desconhecida");
+        assertThat(unit.err()).contains("unknown unit");
     }
 }

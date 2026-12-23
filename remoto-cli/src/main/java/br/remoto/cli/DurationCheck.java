@@ -42,8 +42,9 @@ final class DurationCheck {
             return Optional.empty();
         }
         return Optional.of(String.format(Locale.ROOT,
-                "aviso: a simulação vai até %s ms, mas o último comando do cenário termina em %s ms e depois disso "
-                        + "não age. Para estender a tarefa, aumente também o TFIN (ou o STOP do nervo) no cenário.",
+                "warning: the simulation goes to %s ms, but the last command of the scenario ends at %s ms and has no "
+                        + "effect after that. To extend the task, raise TFIN (or the STOP of the nerve) in the "
+                        + "scenario too.",
                 ms(scenario.durationMs()), ms(end)));
     }
 

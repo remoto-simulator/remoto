@@ -117,7 +117,7 @@ class ThresholdFluctuationTest {
         for (double wrong : new double[] {-0.01, 1}) {
             assertThatThrownBy(() -> LegacyConfigurations.load(
                     with(base, Map.of("nerveStimulus", Map.of("PTN", Map.of("thresholdFluctuation", wrong))))))
-                    .hasMessageContaining("flutuação do limiar");
+                    .hasMessageContaining("fluctuation of the threshold");
         }
     }
 

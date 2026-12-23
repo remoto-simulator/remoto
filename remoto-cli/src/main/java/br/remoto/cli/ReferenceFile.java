@@ -40,7 +40,7 @@ record ReferenceFile(Path file, String column, double[] values) {
             int colon = spec.lastIndexOf(':');
             Path before = colon > 0 ? path(spec.substring(0, colon)) : null;
             if (before == null || !Files.isRegularFile(before)) {
-                throw new IllegalArgumentException("arquivo de referência não encontrado: " + spec);
+                throw new IllegalArgumentException("reference file not found: " + spec);
             }
             file = before;
             column = spec.substring(colon + 1).trim();
@@ -49,7 +49,7 @@ record ReferenceFile(Path file, String column, double[] values) {
         try {
             lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new IllegalArgumentException("não foi possível ler " + file + " (CSV em UTF-8): " + e.getMessage());
+            throw new IllegalArgumentException("could not read " + file + " (CSV in UTF-8): " + e.getMessage());
         }
         List<String[]> rows = new ArrayList<>();
         List<Integer> numbers = new ArrayList<>();
@@ -67,7 +67,7 @@ record ReferenceFile(Path file, String column, double[] values) {
             numbers.add(i + 1);
         }
         if (rows.isEmpty()) {
-            throw new IllegalArgumentException("o arquivo de referência " + file + " está vazio");
+            throw new IllegalArgumentException("the reference file " + file + " is empty");
         }
         String[] header = isHeader(rows.get(0)) ? rows.get(0) : null;
         int index = column(header, rows.get(0).length, column, quantity, file);
@@ -84,13 +84,13 @@ record ReferenceFile(Path file, String column, double[] values) {
                     values.add(v);
                 }
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException(file + ", linha " + numbers.get(r) + ": \"" + cells[index]
-                        + "\" não é um número (coluna " + name + "; decimal com ponto)");
+                throw new IllegalArgumentException(file + ", line " + numbers.get(r) + ": \"" + cells[index]
+                        + "\" is not a number (column " + name + "; the decimal mark is the point)");
             }
         }
         if (values.size() < 2) {
-            throw new IllegalArgumentException("a coluna " + name + " de " + file + " tem " + values.size()
-                    + " valor(es): uma distribuição de referência precisa de pelo menos dois");
+            throw new IllegalArgumentException("the column " + name + " of " + file + " has " + values.size()
+                    + " value(s): a reference distribution needs at least two");
         }
         return new ReferenceFile(file, name, values.stream().mapToDouble(Double::doubleValue).toArray());
     }
@@ -119,7 +119,7 @@ record ReferenceFile(Path file, String column, double[] values) {
     }
 
     private static int column(String[] header, int width, String column, String quantity, Path file) {
-        String columns = header != null ? String.join(", ", header) : "1 a " + width;
+        String columns = header != null ? String.join(", ", header) : "1 to " + width;
         if (column == null || column.isEmpty()) {
             if (width == 1) {
                 return 0;
@@ -128,8 +128,8 @@ record ReferenceFile(Path file, String column, double[] values) {
             if (byQuantity >= 0) {
                 return byQuantity;
             }
-            throw new IllegalArgumentException(file + " tem " + width + " colunas (" + columns + "): diga qual com "
-                    + file.getFileName() + ":COLUNA");
+            throw new IllegalArgumentException(file + " has " + width + " columns (" + columns + "): say which with "
+                    + file.getFileName() + ":COLUMN");
         }
         int byName = find(header, column);
         if (byName >= 0) {
@@ -143,7 +143,7 @@ record ReferenceFile(Path file, String column, double[] values) {
         } catch (NumberFormatException e) {
             // not a number: an unknown name, reported below
         }
-        throw new IllegalArgumentException(file + " não tem a coluna " + column + " (há " + columns + ")");
+        throw new IllegalArgumentException(file + " has no column " + column + " (it has " + columns + ")");
     }
 
     private static int find(String[] header, String name) {

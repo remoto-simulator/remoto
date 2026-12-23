@@ -1,6 +1,7 @@
 package br.remoto.core.protocol;
 
 import br.remoto.core.protocol.DischargeStatistics.Quantity;
+import br.remoto.core.text.Texts;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -163,33 +164,33 @@ public record Measure(String name, Function function, String output, double from
         }
         Matcher m = TEXT.matcher(text == null ? "" : text);
         if (!m.matches()) {
-            throw new IllegalArgumentException("medida inválida: " + text + " (use nome=função(saída,de,até),"
-                    + " por exemplo M=p2p(emg-SOL,7,25))");
+            throw refused("invalid", "invalid measure: {0} (use name=function(output,from,to), for example "
+                    + "M=p2p(emg-SOL,7,25))", String.valueOf(text));
         }
         Function function;
         try {
             function = Function.valueOf(m.group(2).toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("função desconhecida: " + m.group(2) + " (há "
-                    + Arrays.stream(Function.values()).map(Function::text).collect(Collectors.joining(", ")) + ")");
+            throw refused("function", "unknown function: {0} (there are {1})", m.group(2),
+                    Arrays.stream(Function.values()).map(Function::text).collect(Collectors.joining(", ")));
         }
         double from = Double.NEGATIVE_INFINITY;
         double to = Double.POSITIVE_INFINITY;
         double maxIsi = Double.POSITIVE_INFINITY;
         double stimulus = Double.NaN;
         if (function.response() && m.group(4) == null) {
-            throw new IllegalArgumentException(function.text() + " precisa da janela da resposta: " + text
-                    + " (por exemplo latency(emg-bruto-SOL,25,50,5), com o estímulo em 5 ms)");
+            throw refused("response", "{0} needs the window of the response: {1} (for example "
+                    + "latency(emg-bruto-SOL,25,50,5), with the stimulus at 5 ms)", function.text(), text);
         }
         if (m.group(4) != null) {
             try {
                 from = Double.parseDouble(m.group(4));
                 to = Double.parseDouble(m.group(5));
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("janela inválida em " + text);
+                throw refused("window", "invalid window in {0}", text);
             }
             if (to < from) {
-                throw new IllegalArgumentException("janela ao contrário em " + text);
+                throw refused("window.reversed", "the window ends before it starts in {0}", text);
             }
         }
         if (m.group(6) != null && function.response()) {
@@ -199,14 +200,13 @@ public record Measure(String name, Function function, String output, double from
                 stimulus = Double.NaN;
             }
             if (!Double.isFinite(stimulus) || stimulus > from) {
-                throw new IllegalArgumentException("instante do estímulo inválido em " + text
-                        + " (ms, no começo da janela ou antes dele)");
+                throw refused("stimulus", "invalid time of the stimulus in {0} (ms, at the start of the window or "
+                        + "before it)", text);
             }
         } else if (m.group(6) != null) {
             if (function.quantity() == null) {
-                throw new IllegalArgumentException("o quarto argumento só vale para rate, isicv e cv2 (o maior"
-                        + " intervalo entre disparos) e para latency, duration, amp e area (o instante do estímulo): "
-                        + text);
+                throw refused("fourth", "the fourth argument is only for rate, isicv and cv2 (the longest interval "
+                        + "between spikes) and for latency, duration, amp and area (the time of the stimulus): {0}", text);
             }
             try {
                 maxIsi = Double.parseDouble(m.group(6));
@@ -214,8 +214,7 @@ public record Measure(String name, Function function, String output, double from
                 maxIsi = Double.NaN;
             }
             if (!(maxIsi > 0)) {
-                throw new IllegalArgumentException("maior intervalo entre disparos inválido em " + text
-                        + " (ms, maior que zero)");
+                throw refused("interval", "invalid longest interval between spikes in {0} (ms, above zero)", text);
             }
         }
         String name = m.group(1) != null ? m.group(1) : text.trim();
@@ -223,10 +222,10 @@ public record Measure(String name, Function function, String output, double from
     }
 
     private static Measure parseCoherence(String text, String name, String[] arguments) {
-        String example = " (por exemplo coherence(disparos-TA,2000,32000,1,5,12): de 1 a 5 Hz, entre dois grupos de"
-                + " 12 unidades, ou coherence(disparos-SOL+disparos-MG,2000,32000,1,5) entre dois músculos)";
         if (arguments.length < 5 || arguments.length > 6) {
-            throw new IllegalArgumentException("coherence precisa da janela e da faixa de frequência: " + text + example);
+            throw refused("coherence.window", "coherence needs the window and the frequency band: {0} (for example "
+                    + "coherence(disparos-TA,2000,32000,1,5,12): from 1 to 5 Hz, between two groups of 12 units, or "
+                    + "coherence(disparos-SOL+disparos-MG,2000,32000,1,5) between two muscles)", text);
         }
         String[] outputs = arguments[0].trim().split("\\+", -1);
         boolean named = outputs.length <= 2;
@@ -234,8 +233,9 @@ public record Measure(String name, Function function, String output, double from
             named &= !output.isEmpty() && output.equals(output.strip()) && output.chars().noneMatch(Character::isWhitespace);
         }
         if (!named) {
-            throw new IllegalArgumentException("coherence é de um trem de disparos ou de dois, juntos por +: " + text
-                    + example);
+            throw refused("coherence.trains", "coherence is of one spike train, or of two joined by +: {0} (for "
+                    + "example coherence(disparos-TA,2000,32000,1,5,12): from 1 to 5 Hz, between two groups of 12 "
+                    + "units, or coherence(disparos-SOL+disparos-MG,2000,32000,1,5) between two muscles)", text);
         }
         double[] numbers = new double[4];
         for (int i = 0; i < numbers.length; i++) {
@@ -245,24 +245,24 @@ public record Measure(String name, Function function, String output, double from
                 numbers[i] = Double.NaN;
             }
             if (!Double.isFinite(numbers[i])) {
-                throw new IllegalArgumentException((i < 2 ? "janela inválida em " : "faixa de frequência inválida em ")
-                        + text);
+                throw i < 2 ? refused("window", "invalid window in {0}", text)
+                        : refused("coherence.band", "invalid frequency band in {0}", text);
             }
         }
         double from = numbers[0];
         double to = numbers[1];
         if (to < from) {
-            throw new IllegalArgumentException("janela ao contrário em " + text);
+            throw refused("window.reversed", "the window ends before it starts in {0}", text);
         }
         if (CumulativeCoherence.segments(from, to) < 2) {
-            throw new IllegalArgumentException("a janela de uma coherence precisa de 2 s ou mais (a estimativa é a média"
-                    + " de janelas de 1 s): " + text);
+            throw refused("coherence.short", "the window of a coherence needs 2 s or more (the estimate is the mean "
+                    + "of windows of 1 s): {0}", text);
         }
         double low = numbers[2];
         double high = numbers[3];
         if (low < 0 || Math.ceil(low) > Math.min(Math.floor(high), CumulativeCoherence.MAX_HZ)) {
-            throw new IllegalArgumentException("faixa de frequência inválida em " + text + " (a estimativa vai de 0 a "
-                    + CumulativeCoherence.MAX_HZ + " Hz, de 1 em 1 Hz)");
+            throw refused("coherence.range", "invalid frequency band in {0} (the estimate goes from 0 to {1} Hz, in "
+                    + "steps of 1 Hz)", text, String.valueOf(CumulativeCoherence.MAX_HZ));
         }
         int units = 0;
         if (arguments.length == 6) {
@@ -272,13 +272,18 @@ public record Measure(String name, Function function, String output, double from
                 units = 0;
             }
             if (units < 1) {
-                throw new IllegalArgumentException("número de unidades por grupo inválido em " + text
-                        + " (um inteiro, 1 ou mais)");
+                throw refused("coherence.units", "invalid number of units per group in {0} (a whole number, 1 or "
+                        + "more)", text);
             }
         }
         return new Measure(name != null ? name : text.trim(), Function.COHERENCE, outputs[0], from, to,
                 Double.POSITIVE_INFINITY, null, Double.NaN,
                 new Groups(outputs.length == 2 ? outputs[1] : null, low, high, units));
+    }
+
+    /** Why a text is not a measure, in the language of who reads it: the batch page of the site shows it. */
+    private static IllegalArgumentException refused(String key, String text, Object... args) {
+        return new IllegalArgumentException(Texts.text("measure." + key, text, args));
     }
 
     /** The outputs the measure reads: one, or the two of a coherence between two spike trains. */
@@ -334,7 +339,7 @@ public record Measure(String name, Function function, String output, double from
             case MEAN -> mean;
             case SD -> sd;
             case CV -> sd / mean;
-            default -> throw new IllegalStateException(function + " é de disparos");
+            default -> throw new IllegalStateException(function + " is a measure of spikes");
         };
     }
 
@@ -413,7 +418,7 @@ public record Measure(String name, Function function, String output, double from
                     case DURATION -> end - onset;
                     case AMP -> peak;
                     case AREA -> area;
-                    default -> throw new IllegalStateException(function + " não é de uma resposta");
+                    default -> throw new IllegalStateException(function + " is not a measure of a response");
                 };
             }
             peak = Math.max(peak, now);
@@ -428,7 +433,7 @@ public record Measure(String name, Function function, String output, double from
      */
     public double ofSpikes(int[] units, double[] timeMs, int[] otherUnits, double[] otherTimeMs) {
         if (function != Function.COHERENCE) {
-            throw new IllegalStateException(function + " é de um trem só");
+            throw new IllegalStateException(function + " is a measure of a single train");
         }
         return otherUnits == null
                 ? CumulativeCoherence.within(units, timeMs, from, to, groups.lowHz(), groups.highHz(), groups.units())
@@ -440,7 +445,7 @@ public record Measure(String name, Function function, String output, double from
     public double ofSpikes(int[] units, double[] timeMs) {
         if (function == Function.COHERENCE) {
             if (groups.other() != null) {
-                throw new IllegalStateException("a medida " + name + " é entre dois trens de disparos");
+                throw new IllegalStateException("the measure " + name + " is between two spike trains");
             }
             return ofSpikes(units, timeMs, null, null);
         }
@@ -458,7 +463,7 @@ public record Measure(String name, Function function, String output, double from
         return switch (function) {
             case COUNT -> count;
             case UNITS -> fired.size();
-            default -> throw new IllegalStateException(function + " é de séries");
+            default -> throw new IllegalStateException(function + " is a measure of series");
         };
     }
 
@@ -476,7 +481,7 @@ public record Measure(String name, Function function, String output, double from
             case SD -> DischargeStatistics.sd(values);
             case COVERAGE -> {
                 if (reference == null) {
-                    throw new IllegalStateException("a medida " + name + " precisa da distribuição de referência");
+                    throw new IllegalStateException("the measure " + name + " needs the reference distribution");
                 }
                 yield GeometricCoverage.percent(reference.stream().mapToDouble(Double::doubleValue).toArray(), values);
             }

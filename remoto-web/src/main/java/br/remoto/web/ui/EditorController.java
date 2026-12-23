@@ -44,9 +44,9 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 /**
- * Editor de cenários no modelo do site antigo: menu lateral com as mesmas telas (Structure,
- * Parameters, Stimulation...) e os mesmos campos. Só edita cenários do próprio usuário;
- * cenários públicos são copiados antes ("Copiar").
+ * The scenario editor on the model of the old site: a side menu with the same screens (Structure,
+ * Parameters, Stimulation...) and the same fields. It only edits scenarios of the user; public
+ * scenarios are copied first ("Copy").
  */
 @Controller
 @RequestMapping("/editor/{id}")
@@ -56,7 +56,7 @@ class EditorController {
     /** The Descending Commands screen, where the spike trains of a tract are imported (issue #138). */
     static final String INPUT = "input";
     private static final String SELECTION_PREFIX = "sel.";
-    /** Parâmetros da URL que não são seletores de tela. */
+    /** Parameters of the URL that are not selectors of a screen. */
     private static final java.util.Set<String> NOT_SELECTORS = java.util.Set.of(
             "screen", "saved", "erro", "etag", "name", "description", "seed", "subjectSeed", "durationMs", "stepMs",
             "_csrf", "lang");
@@ -387,8 +387,8 @@ class EditorController {
         if (!GENERAL.equals(screen) && (!legacy || LegacyScreens.find(screen).isEmpty())) {
             screen = GENERAL;
         } else if (!GENERAL.equals(screen)) {
-            // um nome antigo (muscleSpindle, biomechanicalElements) abre a tela de hoje com o nome
-            // dela, para o menu marcar o item e a figura da tela aparecer
+            // an old name (muscleSpindle, biomechanicalElements) opens the screen of today with its
+            // name, so that the menu marks the item and the figure of the screen shows
             screen = LegacyScreens.find(screen).orElseThrow().id();
         }
         model.addAttribute("scenario", scenario);
@@ -478,8 +478,8 @@ class EditorController {
      */
     static List<String> inEditorTerms(List<String> problems, Scenario before, Scenario updated,
                                       String screen) {
-        String nameRequired = Texts.text("scenario.name.required", "name: obrigatório");
-        String stepsMax = Texts.text("scenario.steps.max", "durationMs/stepMs: no máximo {0} passos por simulação",
+        String nameRequired = Texts.text("scenario.name.required", "name: required");
+        String stepsMax = Texts.text("scenario.steps.max", "durationMs/stepMs: at most {0} steps per simulation",
                 Long.toString(ScenarioValidator.MAX_STEPS));
         List<String> out = new ArrayList<>();
         for (String problem : problems) {
@@ -592,18 +592,18 @@ class EditorController {
 
     private static void requireLegacy(Scenario scenario) {
         if (!Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault())) {
-            throw new IllegalArgumentException("motor desconhecido: " + scenario.engine());
+            throw new IllegalArgumentException("unknown engine: " + scenario.engine());
         }
     }
 
-    /** Parâmetros "sel.pool" etc. da requisição, ou "pool" direto na URL. */
+    /** Parameters "sel.pool" etc. of the request, or "pool" directly in the URL. */
     private static Map<String, String> selection(Map<String, String> params) {
         Map<String, String> selection = new LinkedHashMap<>();
         params.forEach((k, v) -> {
             if (k.startsWith(SELECTION_PREFIX)) {
                 selection.put(k.substring(SELECTION_PREFIX.length()), v);
             } else if (k.matches("[A-Za-z]+") && !NOT_SELECTORS.contains(k)) {
-                // seletores da tela na URL (pool, type, typePre...); a tela ignora os que não conhece
+                // selectors of the screen in the URL (pool, type, typePre...); the screen ignores those it does not know
                 selection.putIfAbsent(k, v);
             }
         });

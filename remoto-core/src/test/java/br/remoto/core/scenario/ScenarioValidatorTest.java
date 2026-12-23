@@ -32,11 +32,11 @@ class ScenarioValidatorTest {
         Scenario s = new Scenario(null, " ", "", 99, 1, -1, 0, null, null);
 
         assertThat(ScenarioValidator.validate(s)).containsExactlyInAnyOrder(
-                "name: obrigatório",
-                "schemaVersion: esperado 1",
-                "durationMs: deve ser maior que zero",
-                "stepMs: deve ser maior que zero",
-                "legacy: obrigatório (a configuração do modelo)");
+                "name: required",
+                "schemaVersion: expected 1 (the file is of another version of the scenario format)",
+                "durationMs: must be greater than zero",
+                "stepMs: must be greater than zero",
+                "legacy: required (the configuration of the model)");
     }
 
     @Test
@@ -73,7 +73,7 @@ class ScenarioValidatorTest {
         Scenario s = new Scenario(null, "ok", "", 1, 1, 100, 0.05, "remoto2", CONFIG);
 
         assertThat(ScenarioValidator.validate(s))
-                .containsExactly("engine: motor desconhecido \"remoto2\" (disponíveis: legacy)");
+                .containsExactly("engine: unknown engine \"remoto2\" (available: legacy)");
     }
 
     /**
@@ -101,9 +101,9 @@ class ScenarioValidatorTest {
         Scenario s = new Scenario(null, " ", "", 1, 1, -1, 0.05, "nenhum", CONFIG);
 
         assertThat(ScenarioValidator.validate(s)).containsExactlyInAnyOrder(
-                "name: obrigatório",
-                "durationMs: deve ser maior que zero",
-                "engine: motor desconhecido \"nenhum\" (disponíveis: legacy)");
+                "name: required",
+                "durationMs: must be greater than zero",
+                "engine: unknown engine \"nenhum\" (available: legacy)");
     }
 
     /**
@@ -123,9 +123,9 @@ class ScenarioValidatorTest {
         legacy.put("settings", new LinkedHashMap<>(Map.of("cdJointModle", "imposed")));
 
         assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
-                "legacy.tables.NEURON_TYP: tabela desconhecida (quis dizer NEURON_TYPE?)",
-                "legacy.tables.CONDUCTANCE_TYPE.columns[4]: coluna desconhecida \"GMAXX\" (quis dizer GMAX?)",
-                "legacy.settings.cdJointModle: campo desconhecido (quis dizer cdJointModel?)");
+                "legacy.tables.NEURON_TYP: unknown table (did you mean NEURON_TYPE?)",
+                "legacy.tables.CONDUCTANCE_TYPE.columns[4]: unknown column \"GMAXX\" (did you mean GMAX?)",
+                "legacy.settings.cdJointModle: unknown key (did you mean cdJointModel?)");
     }
 
     /**
@@ -140,9 +140,9 @@ class ScenarioValidatorTest {
                 "MARKOV_TYPE", table(List.of("CD_MARKOV_TYPE", "ID_CONFIGURATION", "TPEAKS")),
                 "SOMETHING_ELSE", table(List.of("X")))))))
                 .containsExactlyInAnyOrder(
-                        "legacy.tables.neuron_type: tabela desconhecida (quis dizer NEURON_TYPE?)",
-                        "legacy.tables.MARKOV_TYPE.columns[2]: coluna desconhecida \"TPEAKS\" (quis dizer TPEAK?)",
-                        "legacy.tables.SOMETHING_ELSE: tabela desconhecida");
+                        "legacy.tables.neuron_type: unknown table (did you mean NEURON_TYPE?)",
+                        "legacy.tables.MARKOV_TYPE.columns[2]: unknown column \"TPEAKS\" (did you mean TPEAK?)",
+                        "legacy.tables.SOMETHING_ELSE: unknown table");
     }
 
     /** NOTHING and SCENARIO_MODELS are in every public scenario, and nothing reads them. */
@@ -165,9 +165,9 @@ class ScenarioValidatorTest {
                 "tractStd", Map.of("DT:CM_ext", 2)));
 
         assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
-                "legacy.settings.jointAngleSignal.ampl: campo desconhecido (quis dizer amp?)",
-                "legacy.settings.nerveStimulus.PTN.pulseWidht: campo desconhecido (quis dizer pulseWidth?)",
-                "legacy.settings.positionJoint.stifness: campo desconhecido (quis dizer stiffness?)");
+                "legacy.settings.jointAngleSignal.ampl: unknown key (did you mean amp?)",
+                "legacy.settings.nerveStimulus.PTN.pulseWidht: unknown key (did you mean pulseWidth?)",
+                "legacy.settings.positionJoint.stifness: unknown key (did you mean stiffness?)");
     }
 
     /**
@@ -213,34 +213,34 @@ class ScenarioValidatorTest {
         legacy.put("settings", settings);
 
         assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
-                "legacy.settings.persistentSodium.SOL:SS: não existe neste cenário (quis dizer SOL:S?)",
-                "legacy.settings.motoneuronLoss.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.reinnervation.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.reinnervationRule.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.recurrentDischarge.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.fasciculationRate.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.fasciculationOrigin.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.tractSizeWeight.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.persistentModulation.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.afferentLoss.SOL:Iaa: não existe neste cenário (quis dizer SOL:Ia?)",
-                "legacy.settings.presynapticInhibition.Ia>SOLL: não existe neste cenário (quis dizer Ia>SOL?)",
-                "legacy.settings.axonVelocityDistribution.SOL:S: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.tractOrderSeries.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
-                "legacy.settings.tractSynapticDelay.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
-                "legacy.settings.muapModel.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.muapFirstOrderFraction.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.hillActivation.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.hillAcceleration.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.momentArmScale.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.hillShortRangeStiffness.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.emgCrosstalk.SOL>SOL: não existe neste cenário",
-                "legacy.settings.tractStd.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
-                "legacy.settings.tractSeries.MG:S: não existe neste cenário",
-                "legacy.settings.axonConductionBlock.SOLL: não existe neste cenário (quis dizer SOL?)",
-                "legacy.settings.motorUnitForce.MG:SS: não existe neste cenário (quis dizer MG:S?)",
-                "legacy.settings.muscleFatigue.MG:FFF: não existe neste cenário (quis dizer MG:FF?)",
-                "legacy.settings.synapseDistanceDecay.nothing>MG:x: não existe neste cenário",
-                "legacy.settings.nerveStimulus.PTM: não existe neste cenário (quis dizer PTN?)");
+                "legacy.settings.persistentSodium.SOL:SS: not in this scenario (did you mean SOL:S?)",
+                "legacy.settings.motoneuronLoss.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.reinnervation.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.reinnervationRule.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.recurrentDischarge.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.fasciculationRate.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.fasciculationOrigin.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.tractSizeWeight.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.persistentModulation.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.afferentLoss.SOL:Iaa: not in this scenario (did you mean SOL:Ia?)",
+                "legacy.settings.presynapticInhibition.Ia>SOLL: not in this scenario (did you mean Ia>SOL?)",
+                "legacy.settings.axonVelocityDistribution.SOL:S: not in this scenario (did you mean SOL?)",
+                "legacy.settings.tractOrderSeries.DT:CM_ex: not in this scenario (did you mean DT:CM_ext?)",
+                "legacy.settings.tractSynapticDelay.DT:CM_ex: not in this scenario (did you mean DT:CM_ext?)",
+                "legacy.settings.muapModel.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.muapFirstOrderFraction.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.hillActivation.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.hillAcceleration.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.momentArmScale.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.hillShortRangeStiffness.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.emgCrosstalk.SOL>SOL: not in this scenario",
+                "legacy.settings.tractStd.DT:CM_ex: not in this scenario (did you mean DT:CM_ext?)",
+                "legacy.settings.tractSeries.MG:S: not in this scenario",
+                "legacy.settings.axonConductionBlock.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.motorUnitForce.MG:SS: not in this scenario (did you mean MG:S?)",
+                "legacy.settings.muscleFatigue.MG:FFF: not in this scenario (did you mean MG:FF?)",
+                "legacy.settings.synapseDistanceDecay.nothing>MG:x: not in this scenario",
+                "legacy.settings.nerveStimulus.PTM: not in this scenario (did you mean PTN?)");
     }
 
     /** {@code LegacySettings.apply} reads these only when they are objects, and skips anything else. */
@@ -250,8 +250,8 @@ class ScenarioValidatorTest {
         legacy.put("settings", Map.of("tractStd", 2, "nerveStimulus", Map.of("PTN", 0.5)));
 
         assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
-                "legacy.settings.tractStd: deve ser um objeto",
-                "legacy.settings.nerveStimulus.PTN: deve ser um objeto");
+                "legacy.settings.tractStd: must be an object",
+                "legacy.settings.nerveStimulus.PTN: must be an object");
     }
 
     /** The keys and the format of the field itself, which used to fail only when the scenario ran. */
@@ -260,12 +260,12 @@ class ScenarioValidatorTest {
         assertThat(ScenarioValidator.validate(legacyScenario(Map.of(
                 "format", "remoto-legacy-db/2", "setings", Map.of()))))
                 .containsExactlyInAnyOrder(
-                        "legacy.setings: campo desconhecido (quis dizer settings?)",
-                        "legacy.format: formato não suportado \"remoto-legacy-db/2\" (esperado remoto-legacy-db/1)");
+                        "legacy.setings: unknown key (did you mean settings?)",
+                        "legacy.format: unsupported format \"remoto-legacy-db/2\" (expected remoto-legacy-db/1)");
         assertThat(ScenarioValidator.validate(legacyScenario(Map.of("tables", Map.of()))))
-                .containsExactly("legacy.format: obrigatório (remoto-legacy-db/1)");
+                .containsExactly("legacy.format: required (remoto-legacy-db/1)");
         assertThat(ScenarioValidator.validate(legacyScenario(Map.of("format", "remoto-legacy-db/1", "tables", 1))))
-                .containsExactly("legacy.tables: deve ser um objeto");
+                .containsExactly("legacy.tables: must be an object");
     }
 
     static Stream<Path> publicScenarios() throws IOException {

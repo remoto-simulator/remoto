@@ -76,7 +76,7 @@ class MeasureTest {
         assertThat(Measure.parse("rate(disparos-SOL)").needsReference()).isFalse();
         assertThat(Measure.parse("count(disparos-SOL)").needsReference()).isFalse();
         assertThatThrownBy(() -> coverage.ofSpikes(UNITS, TIMES)).isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("referência");
+                .hasMessageContaining("reference");
 
         Measure same = coverage.withReference(new double[] {10, 20, 40});
         assertThat(same.name()).isEqualTo("cob");
@@ -95,7 +95,7 @@ class MeasureTest {
         assertThatThrownBy(() -> new Sweep(seed, java.util.List.of(1.0), java.util.List.of(coverage)))
                 .as("otherwise the batch would run to the end of the first simulation before failing")
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("cv2_coverage")
-                .hasMessageContaining("referência");
+                .hasMessageContaining("reference");
         assertThat(new Sweep(seed, java.util.List.of(1.0),
                 java.util.List.of(coverage.withReference(new double[] {0.1, 0.2}))).measures()).hasSize(1);
     }
@@ -103,12 +103,12 @@ class MeasureTest {
     @Test
     void theTextIsCheckedWhereItIsWrong() {
         assertThatThrownBy(() -> Measure.parse("p2p(emg-SOL,1,3,300)")).as("a longest interval means nothing on a"
-                + " series").hasMessageContaining("quarto argumento");
-        assertThatThrownBy(() -> Measure.parse("count(disparos-SOL,1,3,300)")).hasMessageContaining("quarto argumento");
-        assertThatThrownBy(() -> Measure.parse("cv2(disparos-SOL,0,10,0)")).hasMessageContaining("maior que zero");
-        assertThatThrownBy(() -> Measure.parse("cv2(disparos-SOL,0,10,abc)")).hasMessageContaining("maior que zero");
+                + " series").hasMessageContaining("fourth argument");
+        assertThatThrownBy(() -> Measure.parse("count(disparos-SOL,1,3,300)")).hasMessageContaining("fourth argument");
+        assertThatThrownBy(() -> Measure.parse("cv2(disparos-SOL,0,10,0)")).hasMessageContaining("above zero");
+        assertThatThrownBy(() -> Measure.parse("cv2(disparos-SOL,0,10,abc)")).hasMessageContaining("above zero");
         assertThatThrownBy(() -> Measure.parse("cv3(disparos-SOL)")).as("the message lists the functions there are")
-                .hasMessageContaining("função desconhecida").hasMessageContaining("cv2_coverage")
+                .hasMessageContaining("unknown function").hasMessageContaining("cv2_coverage")
                 .hasMessageContaining("p2p");
         assertThat(Measure.parse("ISICV_SD(disparos-SOL)").function()).isEqualTo(Measure.Function.ISICV_SD);
     }

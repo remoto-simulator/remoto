@@ -510,7 +510,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 				valid = Double.isFinite(points[i]) && points[i + 1] > 0 && Double.isFinite(points[i + 1])
 						&& (i == 0 || points[i] >= points[i - 2]);
 			if( !valid )
-				throw new IllegalArgumentException(Texts.text("neuron.orderSeries", "a série de ordens é uma lista de pares [tempo, ordem], com tempos que não voltam e ordens positivas"));
+				throw new IllegalArgumentException(Texts.text("neuron.orderSeries", "the series of orders is a list of pairs "
+            + "[time, order], with times that do not go back and positive orders"));
 		}
 		this.orderSeries = points == null ? null : points.clone();
 	}
@@ -547,7 +548,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 				for( int k = 0; valid && k < train.length; k++ )
 					valid = Double.isFinite(train[k]) && train[k] >= 0 && (k == 0 || train[k] > train[k - 1]);
 				if( !valid )
-					throw new IllegalArgumentException(Texts.text("neuron.spikeTrains", "cada trem é uma lista de instantes (ms) a partir de 0, que só avançam"));
+					throw new IllegalArgumentException(Texts.text("neuron.spikeTrains", "each train is a list of times (ms) "
+             + "from 0 that only go forward"));
 				copy[i] = train.clone();
 			}
 		}
@@ -558,7 +560,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setGammaOrder(int gammaOrder) {
 		if( gammaOrder < 0 )
-			throw new IllegalArgumentException(Texts.text("neuron.gammaOrder", "a ordem gama deve ser 0 (a do original) ou positiva"));
+			throw new IllegalArgumentException(Texts.text("neuron.gammaOrder", "the gamma order must be 0 (the original) "
+           + "or positive"));
 		this.gammaOrder = gammaOrder;
 	}
 	public double getBlockedAxons() {
@@ -566,7 +569,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setBlockedAxons(double blockedAxons) {
 		if( blockedAxons < 0 || blockedAxons > 1 )
-			throw new IllegalArgumentException(Texts.text("neuron.blockedAxons", "a fração bloqueada vai de 0 (nenhum) a 1 (a piscina inteira)"));
+			throw new IllegalArgumentException(Texts.text("neuron.blockedAxons", "the blocked fraction goes from 0 (none) "
+           + "to 1 (the whole pool)"));
 		this.blockedAxons = blockedAxons;
 	}
 	public br.remoto.core.model.neuron.AxonSegment getAxonSegment() {
@@ -616,7 +620,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	private static double persistentSodium(double value) {
 		if( !(value >= 0) || Double.isInfinite(value) )
-			throw new IllegalArgumentException(Texts.text("neuron.persistentSodium", "a condutância do sódio persistente é um número igual ou maior que zero"));
+			throw new IllegalArgumentException(Texts.text("neuron.persistentSodium", "the persistent sodium conductance "
+           + "is a number equal to or greater than zero"));
 		return value;
 	}
 	public double getSlowPotassiumActivation1() {
@@ -637,7 +642,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	private static double slowPotassiumActivation(double value) {
 		if( Double.isNaN(value) || Double.isInfinite(value) )
-			throw new IllegalArgumentException(Texts.text("neuron.slowPotassiumActivation", "o potencial de ativação do potássio lento é um número"));
+			throw new IllegalArgumentException(Texts.text("neuron.slowPotassiumActivation", "the activation potential of "
+           + "the slow potassium is a number"));
 		return value;
 	}
 	public double getMotoneuronLoss() {
@@ -645,7 +651,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setMotoneuronLoss(double motoneuronLoss) {
 		if( !(motoneuronLoss >= 0 && motoneuronLoss <= 1) )
-			throw new IllegalArgumentException(Texts.text("neuron.motoneuronLoss", "a fração perdida vai de 0 (nenhuma) a 1 (o núcleo inteiro)"));
+			throw new IllegalArgumentException(Texts.text("neuron.motoneuronLoss", "the lost fraction goes from 0 (none) "
+           + "to 1 (the whole pool)"));
 		this.motoneuronLoss = motoneuronLoss;
 	}
 	public double getReinnervation() {
@@ -653,7 +660,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setReinnervation(double reinnervation) {
 		if( !(reinnervation >= 0 && reinnervation <= 1) )
-			throw new IllegalArgumentException(Texts.text("neuron.reinnervation", "a fração reinervada vai de 0 (nenhuma) a 1 (todas as fibras dos perdidos)"));
+			throw new IllegalArgumentException(Texts.text("neuron.reinnervation", "the reinnervated fraction goes from 0 "
+           + "(none) to 1 (every fiber of the lost ones)"));
 		this.reinnervation = reinnervation;
 	}
 	/** The rule of the reinnervation: null for {@link #REINNERVATION_UNIFORM}, or {@link #REINNERVATION_NEIGHBORS}. */
@@ -663,7 +671,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	public void setReinnervationRule(String reinnervationRule) {
 		if( reinnervationRule != null && !REINNERVATION_UNIFORM.equals(reinnervationRule)
 				&& !REINNERVATION_NEIGHBORS.equals(reinnervationRule) )
-			throw new IllegalArgumentException(Texts.text("neuron.reinnervationRule", "a regra da reinervação é \"uniform\" (o mesmo fator em todas) ou \"neighbors\""));
+			throw new IllegalArgumentException(Texts.text("neuron.reinnervationRule", "the rule of the reinnervation is "
+           + "\"uniform\" (the same factor in every unit) or \"neighbors\""));
 		this.reinnervationRule = REINNERVATION_UNIFORM.equals(reinnervationRule) ? null : reinnervationRule;
 	}
 	public double getRecurrentDischarge() {
@@ -671,7 +680,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setRecurrentDischarge(double recurrentDischarge) {
 		if( !(recurrentDischarge >= 0 && recurrentDischarge <= 1) )
-			throw new IllegalArgumentException(Texts.text("neuron.recurrentDischarge", "a probabilidade da descarga recorrente vai de 0 (nunca, sem onda F) a 1 (a cada invasão)"));
+			throw new IllegalArgumentException(Texts.text("neuron.recurrentDischarge", "the probability of the recurrent "
+           + "discharge goes from 0 (never, no F wave) to 1 (at every invasion)"));
 		this.recurrentDischarge = recurrentDischarge;
 	}
 	public double getFasciculationRate() {
@@ -679,7 +689,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setFasciculationRate(double fasciculationRate) {
 		if( !(fasciculationRate >= 0 && fasciculationRate <= FASCICULATION_MAX_HZ) )
-			throw new IllegalArgumentException(Texts.text("neuron.fasciculationRate", "a taxa das fasciculações de cada motoneurônio vai de 0 (nenhuma) a 100 Hz"));
+			throw new IllegalArgumentException(Texts.text("neuron.fasciculationRate", "the rate of the fasciculations of "
+           + "each motoneuron goes from 0 (none) to 100 Hz"));
 		this.fasciculationRate = fasciculationRate;
 	}
 	public String getFasciculationOrigin() {
@@ -688,7 +699,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	public void setFasciculationOrigin(String fasciculationOrigin) {
 		if( fasciculationOrigin != null && !FASCICULATION_DISTAL.equals(fasciculationOrigin)
 				&& !FASCICULATION_PROXIMAL.equals(fasciculationOrigin) )
-			throw new IllegalArgumentException(Texts.text("neuron.fasciculationOrigin", "as fasciculações começam no terminal do axônio (\"distal\") ou na sua ponta junto ao soma (\"proximal\")"));
+			throw new IllegalArgumentException(Texts.text("neuron.fasciculationOrigin", "the fasciculations start at the "
+           + "terminal of the axon (\"distal\") or at its soma end (\"proximal\")"));
 		this.fasciculationOrigin = FASCICULATION_DISTAL.equals(fasciculationOrigin) ? null : fasciculationOrigin;
 	}
 	public double getTractSizeWeight() {
@@ -696,7 +708,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setTractSizeWeight(double tractSizeWeight) {
 		if( !(tractSizeWeight >= 0 && tractSizeWeight <= TRACT_SIZE_WEIGHT_MAX) )
-			throw new IllegalArgumentException(Texts.text("neuron.tractSizeWeight", "o expoente do peso do trato pelo tamanho vai de 0 (nenhum, como no original) a 4"));
+			throw new IllegalArgumentException(Texts.text("neuron.tractSizeWeight", "the exponent of the weight of the "
+           + "tract by size goes from 0 (none, as in the original) to 4"));
 		this.tractSizeWeight = tractSizeWeight;
 	}
 	public double getSynapticDelaySpread() {
@@ -704,7 +717,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setSynapticDelaySpread(double synapticDelaySpread) {
 		if( !(synapticDelaySpread >= 0 && synapticDelaySpread <= TRACT_SYNAPTIC_DELAY_MAX) )
-			throw new IllegalArgumentException(Texts.text("neuron.synapticDelaySpread", "a dispersão dos atrasos das sinapses do trato vai de 0 (nenhuma, como no original) a 20 ms"));
+			throw new IllegalArgumentException(Texts.text("neuron.synapticDelaySpread", "the spread of the delays of the "
+           + "synapses of the tract goes from 0 (none, as in the original) to 20 ms"));
 		this.synapticDelaySpread = synapticDelaySpread;
 	}
 	public double getAfferentLoss() {
@@ -712,7 +726,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setAfferentLoss(double afferentLoss) {
 		if( !(afferentLoss >= 0 && afferentLoss <= 1) )
-			throw new IllegalArgumentException(Texts.text("neuron.afferentLoss", "a fração perdida vai de 0 (nenhuma) a 1 (todas as fibras do tipo)"));
+			throw new IllegalArgumentException(Texts.text("neuron.afferentLoss", "the lost fraction goes from 0 (none) to "
+           + "1 (every fiber of the type)"));
 		this.afferentLoss = afferentLoss;
 	}
 	public double getPersistentModulation() {
@@ -720,7 +735,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setPersistentModulation(double persistentModulation) {
 		if( !(persistentModulation >= 0 && Double.isFinite(persistentModulation)) )
-			throw new IllegalArgumentException(Texts.text("neuron.persistentModulation", "o fator das correntes persistentes vai de 0 (nenhuma) para cima; 1 as deixa como estão"));
+			throw new IllegalArgumentException(Texts.text("neuron.persistentModulation", "the factor of the persistent "
+           + "currents goes from 0 (none) up; 1 leaves them as they are"));
 		this.persistentModulation = persistentModulation;
 	}
 	/** {mean, sd, min, max} of the truncated Gaussian of the axon velocities (m/s), or null. */
@@ -731,7 +747,9 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		try {
 			br.remoto.core.model.random.TruncatedGaussian.check(mean, sd, min, max);
 		} catch (IllegalArgumentException e) {
-			throw new IllegalArgumentException(Texts.text("neuron.velocityDistribution", "a gaussiana truncada das velocidades pede desvio-padrão positivo, mínimo menor que o máximo e o intervalo a menos de seis desvios da média"), e);
+			throw new IllegalArgumentException(Texts.text("neuron.velocityDistribution", "the truncated Gaussian of the "
+           + "velocities needs a positive standard deviation, a minimum below the maximum and the window within "
+           + "six standard deviations of the mean"), e);
 		}
 		this.velocityDistribution = new double[] {mean, sd, min, max};
 	}

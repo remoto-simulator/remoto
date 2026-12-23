@@ -12,10 +12,10 @@ import java.util.Locale;
  * sentence that explains a refusal reached half of the users in a language they may not read
  * (interface risk 18 of the 2026-11-28 checklist). The core does not know the language of the
  * person, and should not: the web application does, per request, and the command line speaks
- * Portuguese.
+ * English (issue #181).
  *
  * <p>So each text has a key and a default. With nothing installed, the default is used, which is
- * the Portuguese the command line has always printed. The web application installs a
+ * the English that the command line prints. The web application installs a
  * {@link Resolver} that looks the key up in its own bundles, in the language of the request, under
  * {@code core.<key>}, and falls back to the default when a key has no translation.
  *

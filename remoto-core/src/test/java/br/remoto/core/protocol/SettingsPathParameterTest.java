@@ -21,17 +21,17 @@ class SettingsPathParameterTest {
     void aMisspelledKeyOfTheSettingsIsRefused() {
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.gammaDinamic"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageStartingWith("campo desconhecido no settings: gammaDinamic em settings.gammaDinamic");
+                .hasMessageStartingWith("unknown key of the settings: gammaDinamic in settings.gammaDinamic");
     }
 
     @Test
     void aMisspelledFieldOfANerveStimulusOrOfASignalIsRefused() {
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.nerveStimulus.PTN.pulseWidht"))
-                .hasMessageStartingWith("campo desconhecido no settings: pulseWidht");
+                .hasMessageStartingWith("unknown key of the settings: pulseWidht");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.jointAngleSignal.ampl"))
-                .hasMessageStartingWith("campo desconhecido no settings: ampl");
+                .hasMessageStartingWith("unknown key of the settings: ampl");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.persistentSodium.SOL:S.too"))
-                .hasMessageStartingWith("campo desconhecido no settings: too");
+                .hasMessageStartingWith("unknown key of the settings: too");
     }
 
     /**
@@ -44,7 +44,7 @@ class SettingsPathParameterTest {
             assertThat(ScenarioParameter.parse("settings." + key + ".SOL").spec()).isEqualTo("settings." + key + ".SOL");
         }
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.hillAceleration.SOL"))
-                .hasMessageStartingWith("campo desconhecido no settings: hillAceleration");
+                .hasMessageStartingWith("unknown key of the settings: hillAceleration");
     }
 
     /** The entry is data, so it is checked against the scenario when the parameter is applied. */
@@ -55,15 +55,15 @@ class SettingsPathParameterTest {
                         Scenario.class);
 
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.tractStd.DT:CM_ex").apply(scenario, 2))
-                .hasMessageStartingWith("DT:CM_ex não existe neste cenário");
+                .hasMessageStartingWith("DT:CM_ex is not in this scenario");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.nerveStimulus.PTM.pulseWidth").apply(scenario, 2))
-                .hasMessageStartingWith("PTM não existe neste cenário");
+                .hasMessageStartingWith("PTM is not in this scenario");
         ScenarioParameter tract = ScenarioParameter.parse("settings.tractStd.DT:CM_ext");
         assertThat(String.valueOf(tract.read(tract.apply(scenario, 2)))).isEqualTo("2.0");
         ScenarioParameter sodium = ScenarioParameter.parse("settings.persistentSodium.SOL:FR.to");
         assertThat(String.valueOf(sodium.read(sodium.apply(scenario, 0.8)))).isEqualTo("0.8");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.persistentSodium.SOL:Ia.to").apply(scenario, 2))
-                .hasMessageStartingWith("SOL:Ia não existe neste cenário");
+                .hasMessageStartingWith("SOL:Ia is not in this scenario");
         ScenarioParameter activation = ScenarioParameter.parse("settings.slowPotassiumActivation.SOL:FF.from");
         assertThat(String.valueOf(activation.read(activation.apply(scenario, 40)))).isEqualTo("40.0");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.slowPotassiumActivation.SOL:FF.too"))
@@ -71,7 +71,7 @@ class SettingsPathParameterTest {
         ScenarioParameter loss = ScenarioParameter.parse("settings.motoneuronLoss.SOL");
         assertThat(String.valueOf(loss.read(loss.apply(scenario, 0.2)))).isEqualTo("0.2");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.motoneuronLoss.SOLL").apply(scenario, 0.2))
-                .hasMessageStartingWith("SOLL não existe neste cenário");
+                .hasMessageStartingWith("SOLL is not in this scenario");
         ScenarioParameter reinnervation = ScenarioParameter.parse("settings.reinnervation.SOL");
         assertThat(String.valueOf(reinnervation.read(reinnervation.apply(scenario, 0.5)))).isEqualTo("0.5");
         ScenarioParameter afferentLoss = ScenarioParameter.parse("settings.afferentLoss.SOL:Ia");

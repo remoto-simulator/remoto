@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
-/** Os protocolos em lote: o parâmetro, as medidas e os dois protocolos prontos. */
+/** The batch protocols: the parameter, the measures and the two ready protocols. */
 class SweepTest {
 
     private static LegacyDatabase db;
@@ -38,31 +38,31 @@ class SweepTest {
     }
 
     @Test
-    void parametroNumaCelulaDeTabela() {
+    void aParameterInACellOfATable() {
         ScenarioParameter peak = ScenarioParameter.parse("NERVE:CD_NERVE=PTN:PEAK");
         Scenario changed = peak.apply(s17, 12.5);
         assertThat(((Number) peak.read(changed)).doubleValue()).isEqualTo(12.5);
-        assertThat(((Number) peak.read(s17)).doubleValue()).isZero(); // o original não muda
+        assertThat(((Number) peak.read(s17)).doubleValue()).isZero(); // the original does not change
         assertThat(((Number) ScenarioParameter.parse("NERVE:CD_NERVE=CPN:PEAK").read(changed)).doubleValue()).isZero();
 
         ScenarioParameter mean = ScenarioParameter.parse("NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN");
         assertThat(((Number) mean.read(mean.apply(s17, 6))).doubleValue()).isEqualTo(6);
-        // a coluna inteira continua inteira
+        // the integer column is still an integer
         ScenarioParameter quantity = ScenarioParameter.parse("NEURON_TYPE:CD_NUCLEUS=SOL,CD_NEURON_TYPE=S:QUANTITY");
         assertThat(quantity.read(quantity.apply(s17, 200))).isEqualTo(200);
         assertThat(ScenarioParameter.parse("NERVE:CD_NERVE=PTN:PEAK").read(peak.apply(s17, 14))).isEqualTo(14);
 
         assertThatThrownBy(() -> ScenarioParameter.parse("NERVO:CD_NERVE=PTN:PEAK").apply(s17, 1))
-                .hasMessageContaining("tabela desconhecida");
+                .hasMessageContaining("unknown table");
         assertThatThrownBy(() -> ScenarioParameter.parse("NERVE:CD_NERVE=XX:PEAK").apply(s17, 1))
-                .hasMessageContaining("nenhuma linha");
+                .hasMessageContaining("no row");
         assertThatThrownBy(() -> ScenarioParameter.parse("NERVE:CD_NERVE=PTN:PICO").apply(s17, 1))
-                .hasMessageContaining("não tem a coluna");
+                .hasMessageContaining("has no column");
         assertThatThrownBy(() -> ScenarioParameter.parse("NERVE:PEAK")).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void parametroNoSettingsNaSeedENaDuracao() {
+    void aParameterInTheSettingsInTheSeedAndInTheDuration() {
         ScenarioParameter width = ScenarioParameter.parse("settings.nerveStimulus.PTN.pulseWidth");
         Scenario changed = width.apply(s17, 0.5);
         assertThat(((Number) width.read(changed)).doubleValue()).isEqualTo(0.5);
@@ -74,7 +74,7 @@ class SweepTest {
     }
 
     @Test
-    void medidas() {
+    void measures() {
         Measure m = Measure.parse("M=p2p(emg-SOL,1,3)");
         assertThat(m.name()).isEqualTo("M");
         assertThat(m.output()).isEqualTo("emg-SOL");
@@ -89,18 +89,19 @@ class SweepTest {
         assertThat(units.ofSpikes(new int[] {1, 1, 2, 3}, new double[] {0, 5, 6, 11})).isEqualTo(2);
         assertThat(Measure.parse("count(disparos-SOL,0,10)").ofSpikes(new int[] {1, 1, 2, 3}, new double[] {0, 5, 6, 11}))
                 .isEqualTo(2);
-        assertThatThrownBy(() -> Measure.parse("media(x)")).hasMessageContaining("função desconhecida");
-        assertThatThrownBy(() -> Measure.parse("p2p(x,5,1)")).hasMessageContaining("ao contrário");
-        assertThatThrownBy(() -> Measure.parse("p2p x")).hasMessageContaining("medida inválida");
+        assertThatThrownBy(() -> Measure.parse("media(x)")).hasMessageContaining("unknown function");
+        assertThatThrownBy(() -> Measure.parse("p2p(x,5,1)")).hasMessageContaining("ends before it starts");
+        assertThatThrownBy(() -> Measure.parse("p2p x")).hasMessageContaining("invalid measure");
         assertThat(Sweep.range(5, 7, 0.5)).containsExactly(5.0, 5.5, 6.0, 6.5, 7.0);
     }
 
     /**
-     * A curva H/M na configuração 17 (sóleo com aferentes Ia), com o estímulo do nervo tibial em
-     * 5 ms: sem corrente, nada; com mais corrente, a onda M recruta mais motoneurônios, até todos.
+     * The H/M curve in configuration 17 (soleus with Ia afferents), with the stimulus of the tibial nerve
+     * at 5 ms: without current, nothing; with more current, the M wave recruits more motoneurons, up to
+     * all of them.
      */
     @Test
-    void curvaHM() {
+    void theRecruitmentCurve() {
         Scenario base = ScenarioParameter.parse("NERVE:CD_NERVE=PTN:START").apply(s17, 5);
         Protocols.Prepared hm = Protocols.hmCurve(base, "PTN", "SOL", List.of(0.0, 14.0, 40.0), null, null);
         assertThat(hm.scenario().durationMs()).isEqualTo(65);
@@ -125,14 +126,14 @@ class SweepTest {
     }
 
     /**
-     * O condicionamento do reflexo H na configuração 18 (sóleo com aferentes Ia, aferentes Ia do
-     * tibial anterior e interneurônios Ia), com o pulso teste do nervo tibial em 100 ms, baixado
-     * dos 50 mA gravados para 13, onde há reflexo H: o que varia é o intervalo CT, e no cenário de
-     * cada simulação o pulso condicionante do fibular comum está CT ms antes do teste. A coluna do
-     * parâmetro é o intervalo, não o instante.
+     * The conditioning of the H reflex in configuration 18 (soleus with Ia afferents, Ia afferents of the
+     * tibialis anterior and Ia interneurons), with the test pulse of the tibial nerve at 100 ms, lowered
+     * from the 50 mA stored to 13, where there is an H reflex: what varies is the CT interval, and in the
+     * scenario of each simulation the conditioning pulse of the common fibular nerve is CT ms before the
+     * test. The column of the parameter is the interval, not the time.
      */
     @Test
-    void condicionamentoTeste() {
+    void theConditioningTestProtocol() {
         Scenario s18 = ScenarioParameter.parse("NERVE:CD_NERVE=PTN:PEAK").apply(db.exportScenario(18), 13);
         Protocols.Prepared ct = Protocols.conditioningTest(s18, "PTN", "CPN", "SOL", 15.0,
                 List.of(0.0, 1.0, 20.0), null, null);
@@ -143,7 +144,7 @@ class SweepTest {
         ScenarioParameter condActive = ScenarioParameter.parse("NERVE:CD_NERVE=CPN:ACTIVE");
         assertThat(((Number) condPeak.read(ct.scenario())).doubleValue()).isEqualTo(15);
         assertThat(((Number) condActive.read(ct.scenario())).intValue()).isEqualTo(1);
-        // o pulso condicionante de cada simulação: CT ms antes do teste, que fica em 100 ms
+        // the conditioning pulse of each simulation: CT ms before the test, which stays at 100 ms
         for (double interval : ct.sweep().values()) {
             Scenario one = ct.sweep().parameter().apply(ct.scenario(), interval);
             assertThat(((Number) condStart.read(one)).doubleValue()).as("CT de %s ms", interval)
@@ -155,14 +156,14 @@ class SweepTest {
 
         List<Sweep.Row> rows = ct.sweep().run(ct.scenario(), new LegacyEngine(1), null, null);
         assertThat(rows).extracting(Sweep.Row::value).containsExactly(0.0, 1.0, 20.0);
-        // o reflexo H do pulso teste aparece nas três, e a inibição recíproca o derruba no
-        // intervalo de 1 ms, que é onde o potencial inibitório encontra o excitatório
+        // the H reflex of the test pulse is in the three of them, and the reciprocal inhibition brings it
+        // down at the interval of 1 ms, which is where the inhibitory potential meets the excitatory one
         double[] h = rows.stream().mapToDouble(r -> r.measures()[1]).toArray();
         for (double amplitude : h) {
             assertThat(amplitude).isGreaterThan(0);
         }
         assertThat(h[1]).isLessThan(h[0] / 10).isLessThan(h[2] / 10);
-        // a onda M não muda: o condicionamento age na medula, não nos axônios motores
+        // the M wave does not change: the conditioning acts on the spinal cord, not on the motor axons
         double[] m = rows.stream().mapToDouble(r -> r.measures()[0]).toArray();
         assertThat(m[1]).isCloseTo(m[0], within(m[0] / 100));
         assertThat(m[2]).isCloseTo(m[0], within(m[0] / 100));
@@ -175,16 +176,16 @@ class SweepTest {
         }
         assertThat(csv.toString()).startsWith("CT[ms],M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios\n0,");
 
-        // um intervalo maior que o instante do pulso teste jogaria o condicionante para antes de zero
+        // an interval longer than the time of the test pulse would put the conditioning one before zero
         assertThatThrownBy(() -> Protocols.conditioningTest(s18, "PTN", "CPN", "SOL", null, List.of(200.0), null, null))
-                .hasMessageContaining("antes do início da simulação");
+                .hasMessageContaining("before the start of the simulation");
         assertThatThrownBy(() -> Protocols.conditioningTest(s18, "PTN", "PTN", "SOL", null, List.of(1.0), null, null))
-                .hasMessageContaining("o mesmo");
+                .hasMessageContaining("are the same");
     }
 
-    /** Com o intervalo médio do trato maior, a força média cai. */
+    /** With a longer mean interval of the tract, the mean force falls. */
     @Test
-    void variabilidadeDaForca() {
+    void theForceVariability() {
         Scenario base = s17.withDuration(200);
         Protocols.Prepared force = Protocols.forceVariability(base, "CM_ext", "SOL", List.of(3.0, 9.0), 100.0, 200.0);
         List<Sweep.Row> rows = force.sweep().run(force.scenario(), new LegacyEngine(1), null, null);
@@ -225,7 +226,7 @@ class SweepTest {
                 .as("the tract of this scenario goes from 40 to 250 spikes/s along a series: an interval added to"
                         + " it would not be the interval of the tract")
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("não tem um intervalo médio")
+                .hasMessageContaining("has no mean interval")
                 .hasMessageContaining("series");
     }
 

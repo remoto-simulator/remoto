@@ -117,7 +117,7 @@ class SweepParallelTest {
 
         String said = call(cmd, 130);
 
-        assertThat(said).contains("varredura cancelada");
+        assertThat(said).contains("sweep cancelled");
         assertThat(out.resolve("sweep.csv")).as("no table").doesNotExist();
         List<RunManifest> manifests = manifests(out);
         assertThat(manifests).as("the rows that started").isNotEmpty();
@@ -140,7 +140,7 @@ class SweepParallelTest {
 
         String said = call(cmd, MemoryLimit.EXIT_CODE);
 
-        assertThat(said).contains("memória insuficiente").contains("95 MB");
+        assertThat(said).contains("not enough memory").contains("95 MB");
         assertThat(out.resolve("sweep.csv")).doesNotExist();
         List<RunManifest> manifests = manifests(out);
         assertThat(manifests).anyMatch(m -> m.status() == RunStatus.FAILED && m.error().startsWith(MemoryGuard.PREFIX));

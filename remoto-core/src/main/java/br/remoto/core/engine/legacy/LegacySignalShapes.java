@@ -82,11 +82,12 @@ public final class LegacySignalShapes {
             return;
         }
         if (!(width > 0)) {
-            problems.add(Texts.text("shape.width.positive", "{0}: o sinal {1} precisa de width maior que zero", where, code));
+            problems.add(Texts.text("shape.width.positive",
+                    "{0}: the {1} signal needs a width greater than zero", where, code));
         } else if (tfin - tini > widths * width + Modulation.T_TOLERANCE) {
             problems.add(Texts.text("shape.window.long",
-                    "{0}: o sinal {1} vai de {2} a {3} ms, mas a forma termina em {4} × width = {5} ms; depois disso "
-                            + "a descida continua abaixo de zero. Use TFIN = {6} ou width = {7}",
+                    "{0}: the {1} signal goes from {2} to {3} ms, but the shape ends at {4} × width = {5} ms; "
+                            + "after that its fall keeps going below zero. Use TFIN = {6} or width = {7}",
                     where, code, ms(tini), ms(tfin), Integer.toString(widths), ms(widths * width),
                     ms(tini + widths * width), ms((tfin - tini) / widths)));
         }

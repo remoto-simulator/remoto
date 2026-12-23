@@ -5,8 +5,8 @@ import br.remoto.core.simulation.setup.MiscellaneousVO;
 import br.remoto.core.simulation.setup.NeuronVO;
 
 /**
- * Pequenos "beans" para campos que, no site antigo, eram propriedades do formulário ligadas
- * direto à {@code Configuration} (e não a uma lista de VOs).
+ * Small "beans" for fields that, on the old site, were properties of the form bound straight to the
+ * {@code Configuration} (and not to a list of VOs).
  */
 public final class ConfAdapters {
 
@@ -82,10 +82,10 @@ public final class ConfAdapters {
     }
 
     /**
-     * Uma constante da tabela MISCELLANEOUS, na tela do que ela regula. No site antigo todas
-     * ficavam juntas na tela "Miscellaneous", dentro de Parâmetros biomecânicos, onde um período
-     * refratário ou o ruído do EMG não se procuram (01/12/2026). A tabela e os cenários não mudam:
-     * só onde cada valor é editado.
+     * A constant of the table MISCELLANEOUS, on the screen of what it regulates. On the old site all of
+     * them were together on the "Miscellaneous" screen, inside the biomechanical parameters, where nobody
+     * looks for a refractory period or for the noise of the EMG (2026-12-01). The table and the scenarios
+     * do not change: only where each value is edited.
      */
     public static final class MiscValue {
         private final Configuration conf;
@@ -98,7 +98,7 @@ public final class ConfAdapters {
             this.label = label;
         }
 
-        /** A constante, se o cenário a tem; o rótulo é a descrição dela na tabela. */
+        /** The constant, if the scenario has it; the label is its description in the table. */
         static java.util.Optional<MiscValue> of(Configuration conf, String property) {
             for (Object o : conf.getMiscellaneous()) {
                 if (o instanceof MiscellaneousVO vo && property.equals(vo.getProperty())) {
@@ -214,14 +214,14 @@ public final class ConfAdapters {
                 String[] f = pair.trim().split("\\s*:\\s*|\\s+");
                 if (f.length != 2) {
                     throw new IllegalArgumentException(br.remoto.core.text.Texts.text("series.pointFormat",
-                            "cada ponto da série é um tempo (ms) e um valor: \"{0}\"", pair));
+                            "each point of the series is a time (ms) and a value: \"{0}\"", pair));
                 }
                 try {
                     values.add(Double.parseDouble(f[0]));
                     values.add(Double.parseDouble(f[1]));
                 } catch (NumberFormatException e) {
                     throw new IllegalArgumentException(br.remoto.core.text.Texts.text("series.badNumber",
-                            "número inválido na série (use ponto decimal): \"{0}\"", pair));
+                            "invalid number in the series (use a decimal point): \"{0}\"", pair));
                 }
             }
             return values.stream().mapToDouble(Double::doubleValue).toArray();

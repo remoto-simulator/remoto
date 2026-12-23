@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
  * Puts the texts of the core in the language of the request.
  *
  * <p>The validator, the value classes of the configuration, the series parser and the import of a
- * run speak to the user through {@link Texts}, which on its own gives the Portuguese the command
+ * run speak to the user through {@link Texts}, which on its own gives the English that the command
  * line prints. Here the application installs a resolver that looks each key up as
  * {@code core.<key>} in {@code messages.properties} and {@code messages_pt.properties}, in the
  * language of the current request, so that the sentence that explains why a scenario was refused

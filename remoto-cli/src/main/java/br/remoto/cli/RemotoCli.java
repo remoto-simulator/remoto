@@ -21,8 +21,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * ReMoto sem servidor: roda os mesmos cenários JSON do site, para scripts, cluster ou HPC.
- * Substitui os ~30 scripts {@code main()} copiados em br.remoto.teste do código legado.
+ * ReMoto without a server: it runs the same JSON scenarios of the site, for scripts, a cluster or HPC.
+ * It replaces the 30 or so {@code main()} scripts copied in br.remoto.teste of the legacy code.
  */
 @Command(name = "remoto",
         // -h/--help and -V/--version on every subcommand too: "remoto sweep --help" began with
@@ -30,7 +30,7 @@ import java.util.List;
         scope = ScopeType.INHERIT,
         mixinStandardHelpOptions = true,
         versionProvider = RemotoCli.Version.class,
-        description = "Executa cenários do ReMoto sem servidor (mesmo JSON do site).",
+        description = "Runs ReMoto scenarios without a server (the same JSON as on the site).",
         subcommands = {RunCommand.class, SweepCommand.class, ConvergeCommand.class,
                 ValidateCommand.class, ExportLegacyCommand.class, EmgNoiseCommand.class,
                 ThresholdTrackingCommand.class})
@@ -55,7 +55,7 @@ public final class RemotoCli implements Runnable {
     static CommandLine commandLine() {
         CommandLine cli = new CommandLine(new RemotoCli());
         cli.setExecutionExceptionHandler((e, cmd, parsed) -> {
-            cmd.getErr().println("erro inesperado: " + e);
+            cmd.getErr().println("unexpected error: " + e);
             cmd.getErr().flush();
             return 1;
         });
@@ -87,13 +87,13 @@ public final class RemotoCli implements Runnable {
     static Scenario readScenario(Path file) {
         String former = former(file);
         if (former != null) {
-            System.err.println("erro: " + former);
+            System.err.println("error: " + former);
             return null;
         }
         try {
             return new JsonCodec().read(file, Scenario.class);
         } catch (RuntimeException e) {
-            System.err.println("erro: não foi possível ler " + file + ": " + e.getMessage());
+            System.err.println("error: could not read " + file + ": " + e.getMessage());
             return null;
         }
     }
@@ -103,18 +103,18 @@ public final class RemotoCli implements Runnable {
      * (issue #195) or was renamed (issue #193): what to use now and the last release that has it. Null for any other file.
      */
     static String former(Path file) {
-        return FormerScenarios.missing(file).map(f -> "o cenário " + f.id() + " (" + f.code() + ") " + (f.renamed()
-                ? "agora se chama " + f.use() + ". A última versão com o nome antigo é a "
-                : "foi retirado. Use " + f.use() + " no lugar. A última versão que o tem é a ")
+        return FormerScenarios.missing(file).map(f -> "the scenario " + f.id() + " (" + f.code() + ") " + (f.renamed()
+                ? "is now called " + f.use() + ". The last release with the old name is "
+                : "was withdrawn. Use " + f.use() + " instead. The last release that has it is ")
                 + f.lastRelease() + ".").orElse(null);
     }
 
-    /** Os mesmos motores do site. */
+    /** The same engines as the site. */
     static Engines engines() {
         return engines(null);
     }
 
-    /** @param threads threads do motor original; null = núcleos da CPU */
+    /** @param threads the threads of the engine; null = the cores of the CPU */
     static Engines engines(Integer threads) {
         LegacyEngine legacy = threads == null ? new LegacyEngine() : new LegacyEngine(threads);
         return new Engines(List.of(legacy));

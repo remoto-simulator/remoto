@@ -6,15 +6,15 @@ import br.remoto.core.scenario.Scenario;
 import java.util.List;
 
 /**
- * Os protocolos em lote prontos, sobre um cenário que já tem o que eles variam.
+ * The ready batch protocols, on a scenario that already has what they vary.
  */
 public final class Protocols {
 
-    /** Um protocolo pronto para rodar: o cenário ajustado e o lote. */
+    /** A protocol ready to run: the adjusted scenario and the batch. */
     public record Prepared(Scenario scenario, Sweep sweep) {
     }
 
-    /** Janelas padrão (ms depois do início do estímulo) da onda M e do reflexo H. */
+    /** Default windows (ms after the start of the stimulus) of the M wave and of the H reflex. */
     public static final double[] M_WINDOW = {2, 20};
     public static final double[] H_WINDOW = {20, 50};
 
@@ -22,15 +22,16 @@ public final class Protocols {
     }
 
     /**
-     * A curva de recrutamento do reflexo H e da onda M: a intensidade (mA) do estímulo de um nervo
-     * varia, e cada simulação mede o pico a pico do EMG do músculo nas janelas da onda M e do
-     * reflexo H, e quantos motoneurônios dispararam em cada uma. O nervo é ativado, e o primeiro
-     * pulso é o do início do estímulo (o START da tabela NERVE); se o nervo não tem janela de
-     * estímulo (STOP até o START), ela passa a ter 5 ms: um pulso só, na frequência 0. A simulação
-     * vai até o fim da janela do H, mais 10 ms, se o cenário for mais longo.
+     * The recruitment curve of the H reflex and the M wave: the intensity (mA) of the stimulus of a
+     * nerve varies, and each simulation measures the peak to peak of the EMG of the muscle in the
+     * windows of the M wave and of the H reflex, and how many motoneurons fired in each. The nerve is
+     * turned on, and the first pulse is that at the start of the stimulus (the START of the table
+     * NERVE); if the nerve has no stimulus window (STOP up to START), it gets one of 5 ms: a single
+     * pulse, at frequency 0. The simulation goes to the end of the H window plus 10 ms, if the scenario
+     * is longer.
      *
-     * @param mWindow janela da onda M (ms depois do início do estímulo); null para {@link #M_WINDOW}
-     * @param hWindow janela do reflexo H; null para {@link #H_WINDOW}
+     * @param mWindow window of the M wave (ms after the start of the stimulus); null for {@link #M_WINDOW}
+     * @param hWindow window of the H reflex; null for {@link #H_WINDOW}
      */
     public static Prepared hmCurve(Scenario scenario, String nerve, String muscle, List<Double> intensities,
             double[] mWindow, double[] hWindow) {
@@ -46,29 +47,29 @@ public final class Protocols {
     }
 
     /**
-     * O condicionamento do reflexo H: o pulso teste fica onde está, num nervo, e o pulso
-     * condicionante, no outro, muda de lugar — o que varia é o intervalo condicionamento-teste
-     * (CT, em ms, contado para trás a partir do pulso teste, como na literatura: 3 ms é o
-     * condicionante 3 ms antes do teste). Cada simulação mede o pico a pico do EMG do músculo nas
-     * janelas da onda M e do reflexo H do pulso teste, e quantos motoneurônios dispararam em cada
-     * uma; a tabela do lote é a curva da inibição (ou da facilitação) do reflexo H pelo intervalo,
-     * e a coluna do parâmetro é o próprio CT.
+     * The conditioning of the H reflex: the test pulse stays where it is, on one nerve, and the
+     * conditioning pulse, on the other, moves: what varies is the conditioning-test interval (CT, in ms,
+     * counted backwards from the test pulse, as in the literature: 3 ms is the conditioning pulse 3 ms
+     * before the test). Each simulation measures the peak to peak of the EMG of the muscle in the windows
+     * of the M wave and of the H reflex of the test pulse, and how many motoneurons fired in each; the
+     * table of the batch is the curve of the inhibition (or facilitation) of the H reflex by the
+     * interval, and the column of the parameter is the CT itself.
      *
-     * <p>É o protocolo da inibição recíproca Ia: o teste no nervo tibial posterior e o
-     * condicionante no fibular comum, que recruta as aferentes Ia do tibial anterior e, por meio
-     * dos interneurônios Ia, inibe os motoneurônios do sóleo. Os dois nervos ficam ativos, cada
-     * um com um pulso só (frequência 0).
+     * <p>It is the protocol of reciprocal Ia inhibition: the test on the posterior tibial nerve and the
+     * conditioning on the common fibular one, which recruits the Ia afferents of the tibialis anterior
+     * and, through the Ia interneurons, inhibits the motoneurons of the soleus. Both nerves are on, each
+     * with a single pulse (frequency 0).
      *
-     * @param intervals os intervalos CT (ms); 0 é o condicionante junto com o teste, e um valor
-     *     negativo, depois dele
-     * @param condPeak a intensidade (mA) do pulso condicionante; null mantém a do cenário
-     * @param mWindow janela da onda M (ms depois do pulso teste); null para {@link #M_WINDOW}
-     * @param hWindow janela do reflexo H; null para {@link #H_WINDOW}
+     * @param intervals the CT intervals (ms); 0 is the conditioning pulse together with the test, and a
+     *     negative value, after it
+     * @param condPeak the intensity (mA) of the conditioning pulse; null keeps that of the scenario
+     * @param mWindow window of the M wave (ms after the test pulse); null for {@link #M_WINDOW}
+     * @param hWindow window of the H reflex; null for {@link #H_WINDOW}
      */
     public static Prepared conditioningTest(Scenario scenario, String testNerve, String condNerve, String muscle,
             Double condPeak, List<Double> intervals, double[] mWindow, double[] hWindow) {
         if (testNerve.equals(condNerve)) {
-            throw new IllegalArgumentException("o nervo do teste e o do condicionamento são o mesmo: " + testNerve);
+            throw new IllegalArgumentException("the nerve of the test and that of the conditioning are the same: " + testNerve);
         }
         double[] m = mWindow != null ? mWindow : M_WINDOW;
         double[] h = hWindow != null ? hWindow : H_WINDOW;
@@ -77,13 +78,14 @@ public final class Protocols {
         double longest = intervals.stream().mapToDouble(Double::doubleValue).max().orElse(0);
         double shortest = intervals.stream().mapToDouble(Double::doubleValue).min().orElse(0);
         if (t0 - longest < 0) {
-            throw new IllegalArgumentException("com o intervalo de " + longest + " ms o pulso condicionante cairia"
-                    + " antes do início da simulação: adie o pulso teste do nervo " + testNerve + ", que está em "
+            throw new IllegalArgumentException("with the interval of " + longest + " ms the conditioning pulse would"
+                    + " fall before the start of the simulation: delay the test pulse of the nerve " + testNerve
+                    + ", which is at "
                     + t0 + " ms");
         }
-        // o condicionante: ativo, um pulso só no START, que é o que varia, e a janela de estímulo
-        // acaba depois do último pulso possível, para o intervalo poder ser negativo (condicionante
-        // depois do teste)
+        // the conditioning nerve: on, a single pulse at START, which is what varies, and the stimulus
+        // window ends after the last possible pulse, so that the interval can be negative (the
+        // conditioning pulse after the test)
         active = nerve(condNerve, "ACTIVE").apply(active, 1);
         active = nerve(condNerve, "FREQUENCY").apply(active, 0);
         active = nerve(condNerve, "STOP").apply(active, t0 + Math.max(5, 1 - shortest));
@@ -109,12 +111,12 @@ public final class Protocols {
                 new Measure("H_motoneuronios", Measure.Function.UNITS, spikes, t0 + h[0], t0 + h[1]));
     }
 
-    /** Uma coluna da linha de um nervo na tabela NERVE. */
+    /** A column of the row of a nerve in the table NERVE. */
     private static ScenarioParameter nerve(String nerve, String column) {
         return ScenarioParameter.parse("NERVE:CD_NERVE=" + nerve + ":" + column);
     }
 
-    /** O nervo ativo e com janela de estímulo: sem ela (STOP até o START), passa a ter 5 ms. */
+    /** The nerve on and with a stimulus window: without one (STOP up to START), it gets 5 ms. */
     private static Scenario singlePulse(Scenario scenario, String nerve) {
         Scenario active = nerve(nerve, "ACTIVE").apply(scenario, 1);
         double t0 = start(active, nerve);
@@ -125,7 +127,7 @@ public final class Protocols {
         return active;
     }
 
-    /** O instante do primeiro pulso do nervo (ms). */
+    /** The time of the first pulse of the nerve (ms). */
     private static double start(Scenario scenario, String nerve) {
         return nerve(nerve, "START").read(scenario) instanceof Number n ? n.doubleValue() : 0;
     }
@@ -192,8 +194,8 @@ public final class Protocols {
             if (base > Modulation.T_TOLERANCE) {
                 return new TractInterval(scenario, mean);
             }
-            throw new IllegalArgumentException("o trato " + tract + " não tem um intervalo médio para variar: a taxa"
-                    + " dele segue o sinal \"" + shape.code() + "\" ao longo do tempo (DESCENDING_COMMANDS)");
+            throw new IllegalArgumentException("the tract " + tract + " has no mean interval to vary: its rate"
+                    + " follows the signal \"" + shape.code() + "\" over time (DESCENDING_COMMANDS)");
         }
         boolean onRate = "rate".equals(signalCell(scenario, keys, "MOD_TYPE", ""));
         ScenarioParameter amplitude = ScenarioParameter.parse("DESCENDING_COMMANDS:" + keys + ":AMP");

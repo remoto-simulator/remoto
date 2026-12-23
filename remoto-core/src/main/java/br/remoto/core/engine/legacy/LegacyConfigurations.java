@@ -14,20 +14,21 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Converte entre as tabelas de um cenário e a {@code Configuration} do ReMoto original, sem banco
- * de dados.
+ * Converts between the tables of a scenario and the {@code Configuration} of the original ReMoto,
+ * without a database.
  *
- * <p>Para rodar ou editar, as tabelas viram parâmetros tipados ({@link ModelConfig}, lidos pelo
- * {@link LegacyTablesReader} com a semântica do HSQLDB), e o {@link ConfigurationAssembler} monta a
- * {@code Configuration} com o mesmo mapeamento do {@code ConfigurationDAO} original. Para gravar,
- * o {@link ConfigurationTables} gera as linhas que o {@code saveConfiguration} original gravaria.
+ * <p>To run or to edit, the tables become typed parameters ({@link ModelConfig}, read by the
+ * {@link LegacyTablesReader} with the semantics of HSQLDB), and the {@link ConfigurationAssembler}
+ * builds the {@code Configuration} with the same mapping as the original {@code ConfigurationDAO}. To
+ * store, {@link ConfigurationTables} makes the rows that the original {@code saveConfiguration}
+ * would write.
  */
 public final class LegacyConfigurations {
 
     private LegacyConfigurations() {
     }
 
-    /** A partir das linhas exportadas (cenário JSON). */
+    /** From the exported rows (JSON scenario). */
     public static Configuration load(LegacyConfig config) {
         Configuration conf = ConfigurationAssembler.assemble(modelConfig(config));
         LegacySettings.apply(conf, config.settings());
@@ -35,17 +36,17 @@ public final class LegacyConfigurations {
         return conf;
     }
 
-    /** As tabelas do cenário como parâmetros tipados, na ordem em que o DAO original as lia. */
+    /** The tables of the scenario as typed parameters, in the order in which the original DAO read them. */
     public static ModelConfig modelConfig(LegacyConfig config) {
         return LegacyTablesReader.read(config.idConfiguration(), tables(config));
     }
 
     /**
-     * Grava uma {@code Configuration} editada de volta no formato do cenário, como o site antigo
-     * fazia ao salvar. As tabelas que o DAO original não gravava (as globais, SCENARIO_MODELS...)
-     * ficam como estavam.
+     * Writes an edited {@code Configuration} back in the format of the scenario, as the old site did on
+     * saving. The tables that the original DAO did not write (the global ones, SCENARIO_MODELS...) stay
+     * as they were.
      *
-     * @throws IllegalStateException se o banco original recusaria a gravação
+     * @throws IllegalStateException if the original database would refuse to store it
      */
     public static LegacyConfig store(Configuration conf, LegacyConfig original) {
         conf.setId(original.idConfiguration());
@@ -54,7 +55,7 @@ public final class LegacyConfigurations {
         for (Object o : conf.getNeuronTypes(ReMoto.DT, ReMoto.TR)) {
             NeuronVO tract = (NeuronVO) o;
             if (tract.hasSpikeTrains() && tract.getQuantity() != tract.getSpikeTrainCount()) {
-                throw new IllegalStateException("não foi possível gravar a configuração: "
+                throw new IllegalStateException("could not store the configuration: "
                         + LegacySettings.trainCountMessage(tract.getCdNucleus() + ":" + tract.getType(),
                                 tract.getQuantity(), tract.getSpikeTrainCount()));
             }
@@ -63,12 +64,12 @@ public final class LegacyConfigurations {
         try {
             written = ConfigurationTables.write(conf, owner(original), LocalDateTime.now(), tables(original));
         } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("não foi possível gravar a configuração: " + e.getMessage(), e);
+            throw new IllegalStateException("could not store the configuration: " + e.getMessage(), e);
         }
         Map<String, LegacyConfig.Table> tables = new LinkedHashMap<>();
         written.forEach((name, t) -> tables.put(name, new LegacyConfig.Table(t.columns(), t.rows())));
-        // NOTHING: o saveConfiguration original insere linhas a cada gravação e nunca as apaga, e
-        // nenhum código lê essa tabela. Mantém o conteúdo original para não crescer a cada edição.
+        // NOTHING: the original saveConfiguration inserts rows on every save and never deletes them, and
+        // no code reads that table. The original content is kept, so that it does not grow at each edit.
         if (original.tables().containsKey("NOTHING")) {
             tables.put("NOTHING", original.tables().get("NOTHING"));
         }
@@ -82,7 +83,7 @@ public final class LegacyConfigurations {
         return tables;
     }
 
-    /** CD_USER da linha de CONFIGURATION (o DAO grava a configuração em nome de um usuário). */
+    /** CD_USER of the CONFIGURATION row (the DAO stores the configuration in the name of a user). */
     private static String owner(LegacyConfig config) {
         LegacyConfig.Table table = config.tables().get("CONFIGURATION");
         if (table != null && !table.rows().isEmpty()) {

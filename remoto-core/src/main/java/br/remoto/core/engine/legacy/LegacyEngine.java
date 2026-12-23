@@ -15,16 +15,16 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Roda os modelos originais do ReMoto (motoneurônios, interneurônios, sinapses, músculo, fuso,
- * OTG, articulação) dentro da nova plataforma.
+ * Runs the original models of ReMoto (motoneurons, interneurons, synapses, muscle, spindle, GTO,
+ * joint) inside the present platform.
  *
- * <p>O código numérico é o mesmo do site antigo, com duas diferenças: a aleatoriedade, agora
- * derivada da seed do cenário ({@link Rng}), o que torna cada execução reprodutível; e a
- * correção do decaimento das condutâncias sinápticas (hoje {@code SynapseGroup}, no remoto-core), que
- * desde 2016 ficavam congeladas entre um evento e outro.
+ * <p>The numerical code is that of the old site, with two differences: the randomness, now derived
+ * from the seed of the scenario ({@link Rng}), which makes each run reproducible; and the correction
+ * of the decay of the synaptic conductances (today {@code SynapseGroup}, in remoto-core), which since
+ * 2016 stayed frozen between one event and the next.
  *
- * <p>Os neurônios de cada passo podem ser atualizados por várias threads ({@code NeuronUpdater}
- * no modelo), com exatamente o mesmo resultado do laço sequencial.
+ * <p>The neurons of each step can be updated by several threads ({@code NeuronUpdater} in the
+ * model), with exactly the same result as the sequential loop.
  */
 public final class LegacyEngine implements SimulationEngine {
 
@@ -206,14 +206,14 @@ public final class LegacyEngine implements SimulationEngine {
     /** Whether the stored series go to a file during the run; off only in the test that compares both. */
     private final boolean spillSeries;
 
-    /** Uma thread por núcleo da CPU para atualizar os neurônios de cada execução. */
+    /** One thread per CPU core to update the neurons of each run. */
     public LegacyEngine() {
         this(Runtime.getRuntime().availableProcessors());
     }
 
     /**
-     * @param threads threads para atualizar os neurônios de cada execução; 1 mantém o laço
-     *                sequencial original. O resultado é o mesmo, bit a bit, com qualquer valor.
+     * @param threads threads to update the neurons of each run; 1 keeps the original sequential loop.
+     *                The result is the same, bit for bit, with any value.
      */
     public LegacyEngine(int threads) {
         this(threads, true);
@@ -225,7 +225,7 @@ public final class LegacyEngine implements SimulationEngine {
      */
     LegacyEngine(int threads, boolean spillSeries) {
         if (threads < 1) {
-            throw new IllegalArgumentException("threads deve ser pelo menos 1: " + threads);
+            throw new IllegalArgumentException("threads has to be at least 1: " + threads);
         }
         this.threads = threads;
         this.spillSeries = spillSeries;
@@ -236,8 +236,8 @@ public final class LegacyEngine implements SimulationEngine {
     }
 
     /**
-     * Threads desta execução: o orçamento que o hospedeiro deu, se deu algum, senão o número com
-     * que o motor foi construído. O resultado é o mesmo com qualquer valor; muda só a espera.
+     * The threads of this run: the budget that the host gave, if it gave one, or else the number the
+     * engine was built with. The result is the same with any value; only the wait changes.
      */
     private int threadsFor(RunContext context) {
         int budget = context.threadBudget();
@@ -260,12 +260,12 @@ public final class LegacyEngine implements SimulationEngine {
         run(conf, scenario.seed(), scenario.durationMs(), scenario.stepMs(), context);
     }
 
-    /** Também usado nos testes para rodar uma Configuration lida direto do banco original. */
+    /** Also used in the tests to run a Configuration read straight from the original database. */
     void run(Configuration conf, long seed, double durationMs, double stepMs, RunContext context) {
         conf.setTFin(durationMs);
         conf.setStep(stepMs);
         conf.setStoreResults(false);
-        conf.setStoreSignals(true);    // necessário para guardar força, torque e disparos
+        conf.setStoreSignals(true);    // needed to keep force, torque and spikes
         conf.setChangedConfiguration(true);
         conf.setKeepProperties(false);
 
@@ -320,7 +320,7 @@ public final class LegacyEngine implements SimulationEngine {
         context.progress(1.0);
     }
 
-    /** Repassa os resultados e anota os nomes gravados, para o catálogo. */
+    /** Passes the results on and takes note of the names written, for the catalogue. */
     private static final class NamedSink implements ResultSink {
         private final ResultSink target;
         private final java.util.Set<String> names = new java.util.LinkedHashSet<>();

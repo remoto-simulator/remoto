@@ -3,20 +3,20 @@ package br.remoto.core.model.muscle;
 import br.remoto.core.model.random.Rng;
 
 /**
- * Unidade motora: os disparos do motoneurônio na placa motora, os parâmetros do abalo de cada
- * modelo de músculo, o estado que esses modelos avançam a cada passo e o potencial de ação da
- * unidade (MUAP) no EMG de superfície, com a posição da unidade na secção do músculo.
+ * Motor unit: the spikes of the motoneuron at the end plate, the parameters of the twitch of each
+ * muscle model, the state that those models advance at each step and the action potential of the unit
+ * (MUAP) in the surface EMG, with the position of the unit in the cross-section of the muscle.
  *
- * <p>O MUAP é uma função de Hermite-Rodriguez (Lo Conte et al.): de 1ª ordem nas unidades de
- * índice par, de 2ª nas de índice ímpar, alargado e atenuado com a distância até a pele (Fuglevand
- * et al., 1992; Hermens et al., 1992).
+ * <p>The MUAP is a Hermite-Rodriguez function (Lo Conte et al.): of 1st order in the units of even
+ * index, of 2nd in those of odd index, widened and attenuated with the distance to the skin
+ * (Fuglevand et al., 1992; Hermens et al., 1992).
  */
 public final class MotorUnit {
 
     /** O T_MAX do original (ms). */
     private static final double T_MAX = 1000000;
 
-    /** Os disparos que chegam à placa motora, na ordem em que acontecem. */
+    /** The spikes that reach the end plate, in the order in which they happen. */
     public interface EndPlate {
 
         int size();
@@ -62,7 +62,7 @@ public final class MotorUnit {
     private double bRaikova;
     private double twTetRaikova;
 
-    // estado dos modelos de músculo
+    // state of the muscle models
     private int indexSpike;
     private int iteration;
     private double tSpike;
@@ -79,13 +79,13 @@ public final class MotorUnit {
     private double tSpikeEmg;
 
     /**
-     * @param index índice do motoneurônio no núcleo, de 1 em diante
-     * @param type tipo do motoneurônio (S, FR, FF)
-     * @param cd código do motoneurônio
+     * @param index the index of the motoneuron in the nucleus, from 1 on
+     * @param type the type of the motoneuron (S, FR, FF)
+     * @param cd the code of the motoneuron
      */
     public MotorUnit(int index, String type, String cd, EndPlate endPlate) {
         if (endPlate == null) {
-            throw new IllegalArgumentException("a placa motora é obrigatória");
+            throw new IllegalArgumentException("the end plate is required");
         }
         this.index = index;
         this.type = type;
@@ -94,7 +94,7 @@ public final class MotorUnit {
         this.hrType = index % 2 == 0 ? 1 : 2;
     }
 
-    /** Recomeça a leitura dos disparos para o EMG. */
+    /** Starts reading the spikes for the EMG again. */
     public void resetEmg(boolean emgAttenuation) {
         this.emgAttenuation = emgAttenuation;
 
@@ -107,7 +107,7 @@ public final class MotorUnit {
         }
     }
 
-    /** A contribuição desta unidade para o EMG em {@code t} (mV). Avança um passo por chamada. */
+    /** The contribution of this unit to the EMG at {@code t} (mV). It advances one step per call. */
     public double emg(double t) {
         double out = 0;
 
@@ -144,7 +144,7 @@ public final class MotorUnit {
 
             double tA = t - tPreviousSpike - 3 * timeCte;
 
-            // o MUAP já voltou ao repouso
+            // the MUAP is already back at rest
             if (tA > 6 * timeCte) {
                 break;
             }
@@ -174,8 +174,8 @@ public final class MotorUnit {
     }
 
     /**
-     * Sorteia a posição da unidade num círculo da secção do músculo (desiste depois de 11
-     * tentativas e fica no diâmetro horizontal).
+     * Draws the position of the unit in a circle of the cross-section of the muscle (it gives up after 11
+     * attempts and stays on the horizontal diameter).
      */
     public void randomSpatialDistribution(double muscleThickness, double skinLayer, double tauAttenuation,
             double cteWidening) {
@@ -204,7 +204,7 @@ public final class MotorUnit {
         place(y, z, distance, tauAttenuation, cteWidening);
     }
 
-    /** Distribui as unidades em linha, da pele à espessura do músculo. */
+    /** Spreads the units in a line, from the skin to the thickness of the muscle. */
     public void linearSpatialDistribution(double muscleThickness, double skinLayer, double tauAttenuation,
             double cteWidening, int muNumber, int muTotal) {
         double y = (double) muNumber / (muTotal - 1);
@@ -215,7 +215,7 @@ public final class MotorUnit {
         place(y, z, y, tauAttenuation, cteWidening);
     }
 
-    /** Uma posição fixa, da configuração. */
+    /** A fixed position, from the configuration. */
     public void presetSpatialDistribution(double y, double z, double tauAttenuation, double cteWidening) {
         double distance = Math.sqrt(StrictMath.pow(y, 2) + StrictMath.pow(z, 2));
 
@@ -376,7 +376,7 @@ public final class MotorUnit {
         this.twTetRaikova = twTetRaikova;
     }
 
-    /** O próximo disparo a entrar no abalo (índice na placa motora). */
+    /** The next spike to enter the twitch (index at the end plate). */
     public int indexSpike() {
         return indexSpike;
     }

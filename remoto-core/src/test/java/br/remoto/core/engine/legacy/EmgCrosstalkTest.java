@@ -103,7 +103,7 @@ class EmgCrosstalkTest {
     void aFractionOutOfItsRangeIsRefused() {
         for (double fraction : new double[] {-0.1, 1.5, Double.NaN}) {
             assertThatThrownBy(() -> run(Map.of("emgCrosstalk", Map.of("MG>SOL", fraction))))
-                    .as("%s", fraction).hasMessageContaining("vai de 0 (nenhuma) a 1");
+                    .as("%s", fraction).hasMessageContaining("goes from 0 (none) to 1");
         }
     }
 

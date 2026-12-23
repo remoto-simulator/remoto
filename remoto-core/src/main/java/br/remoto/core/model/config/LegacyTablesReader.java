@@ -1,5 +1,7 @@
 package br.remoto.core.model.config;
 
+import br.remoto.core.text.Texts;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
@@ -219,7 +221,7 @@ public final class LegacyTablesReader {
             String name = e.getKey();
             if (e.getValue() != null && !e.getValue().rows().isEmpty()
                     && !KNOWN.contains(name) && !IGNORED.contains(name)) {
-                throw new IllegalArgumentException("tabela desconhecida: " + name);
+                throw new IllegalArgumentException(Texts.text("tables.table", "unknown table: {0}", name));
             }
         }
     }
@@ -261,7 +263,8 @@ public final class LegacyTablesReader {
         }
         for (String column : data.columns()) {
             if (!spec.columns.containsKey(column)) {
-                throw new IllegalArgumentException("coluna desconhecida em " + spec.name + ": " + column);
+                throw new IllegalArgumentException(Texts.text("tables.column", "unknown column in {0}: {1}",
+                        spec.name, column));
             }
         }
 
@@ -277,7 +280,8 @@ public final class LegacyTablesReader {
             if (!spec.primaryKey.isEmpty()) {
                 List<Object> key = spec.primaryKey.stream().map(row::get).toList();
                 if (!keys.add(key)) {
-                    throw new IllegalArgumentException("chave primária repetida em " + spec.name + ": " + key);
+                    throw new IllegalArgumentException(Texts.text("tables.key", "repeated primary key in {0}: {1}",
+                            spec.name, key.toString()));
                 }
             }
             converted.add(row);
@@ -434,10 +438,12 @@ public final class LegacyTablesReader {
             try {
                 return new BigDecimal(s.trim());
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("valor não numérico em " + table + "." + column + ": " + s, e);
+                throw new IllegalArgumentException(Texts.text("tables.number", "not a number in {0}.{1}: {2}",
+                        table, column, s), e);
             }
         }
-        throw new IllegalArgumentException("valor inválido em " + table + "." + column + ": " + value);
+        throw new IllegalArgumentException(Texts.text("tables.value", "invalid value in {0}.{1}: {2}",
+                table, column, String.valueOf(value)));
     }
 
     /** A row already converted, read as the DAO read it: null becomes 0, false or null. */

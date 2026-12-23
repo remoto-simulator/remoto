@@ -48,7 +48,7 @@ simulation; the second, with the simulator in the browser; the third, with the c
 | `UnsupportedClassVersionError` | The Java found is older than 25. Check `java -version` and fix `JAVA_HOME` and the `PATH` |
 | `mvnw` is not recognized (PowerShell) | Type `.\mvnw`, with the dot and the backslash |
 | `Unable to access jarfile` | The path of the JAR is wrong, or the build did not finish. Check that `remoto-cli/target/remoto-cli.jar` exists |
-| `a pasta de saída já existe e não está vazia` (the output folder already exists and is not empty) | Use another folder in `-o`, or delete the old one |
+| `the output folder already exists and is not empty` | Use another folder in `-o`, or delete the old one |
 | `--values 5,15,30` becomes three arguments (PowerShell) | Quote the value: `--values "5,15,30"` |
 | The simulation stops saying how much memory it would need (exit code 3) | Give Java more memory with `-Xmx`, before `-jar`, with the value the message suggests: `java -Xmx6g -jar ...` |
 | A measure of the sweep comes out empty (`nan`, in Python) | The output does not exist in that simulation, the window is outside the duration, or no unit has three intervals |

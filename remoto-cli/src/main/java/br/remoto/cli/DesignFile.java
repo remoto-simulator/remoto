@@ -82,7 +82,7 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
         try {
             lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new IllegalArgumentException("não foi possível ler o plano " + file + " (CSV em UTF-8): "
+            throw new IllegalArgumentException("could not read the design " + file + " (CSV in UTF-8): "
                     + e.getMessage());
         }
         List<String> header = null;
@@ -104,12 +104,12 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
                 for (int c = 0; c < header.size(); c++) {
                     String name = header.get(c);
                     if (name.isEmpty()) {
-                        throw new IllegalArgumentException(where(file, number) + ": a coluna " + (c + 1)
-                                + " do cabeçalho está vazia");
+                        throw new IllegalArgumentException(where(file, number) + ": column " + (c + 1)
+                                + " of the header is empty");
                     }
                     if (!seen.add(name)) {
-                        throw new IllegalArgumentException(where(file, number) + ": a coluna " + name
-                                + " aparece duas vezes no cabeçalho");
+                        throw new IllegalArgumentException(where(file, number) + ": the column " + name
+                                + " is twice in the header");
                     }
                     if (name.equals(SEED)) {
                         seedColumn = c;
@@ -118,7 +118,7 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
                     try {
                         parameters.add(ScenarioParameter.parse(name));
                     } catch (IllegalArgumentException e) {
-                        throw new IllegalArgumentException(where(file, number) + ", coluna " + name + ": "
+                        throw new IllegalArgumentException(where(file, number) + ", column " + name + ": "
                                 + e.getMessage());
                     }
                     names.add(name);
@@ -127,9 +127,9 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
             }
             List<String> cells = split(line, separator, file, number);
             if (cells.size() != header.size()) {
-                throw new IllegalArgumentException(where(file, number) + ": " + cells.size() + " células, e o"
-                        + " cabeçalho tem " + header.size() + " colunas"
-                        + (separator == ',' ? " (o separador decimal é o ponto: 12.5, e não 12,5)" : ""));
+                throw new IllegalArgumentException(where(file, number) + ": " + cells.size() + " cells, and the"
+                        + " header has " + header.size() + " columns"
+                        + (separator == ',' ? " (the decimal mark is the point: 12.5, not 12,5)" : ""));
             }
             List<String> texts = new ArrayList<>();
             double[] values = new double[names.size()];
@@ -141,8 +141,8 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
                     try {
                         seed = Long.parseLong(cell);
                     } catch (NumberFormatException e) {
-                        throw new IllegalArgumentException(where(file, number) + ", coluna seed: " + quoted(cell)
-                                + " não é um número inteiro");
+                        throw new IllegalArgumentException(where(file, number) + ", column seed: " + quoted(cell)
+                                + " is not a whole number");
                     }
                     continue;
                 }
@@ -153,12 +153,12 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
             rows.add(new Row(number, texts, values, seed));
         }
         if (header == null) {
-            throw new IllegalArgumentException("o plano " + file + " está vazio: a primeira linha é o cabeçalho, com"
-                    + " uma coluna por parâmetro, e cada linha seguinte é uma simulação");
+            throw new IllegalArgumentException("the design " + file + " is empty: the first line is the header, with one"
+                    + " column per parameter, and each line after it is a simulation");
         }
         if (rows.isEmpty()) {
-            throw new IllegalArgumentException("o plano " + file + " só tem o cabeçalho: cada linha depois dele é"
-                    + " uma simulação");
+            throw new IllegalArgumentException("the design " + file + " has only the header: each line after it is a"
+                    + " simulation");
         }
         return new DesignFile(file, names, parameters, seedColumn >= 0, rows);
     }
@@ -174,13 +174,13 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
 
     private static double number(String cell, Path file, int line, String column) {
         if (!NUMBER.matcher(cell).matches()) {
-            throw new IllegalArgumentException(where(file, line) + ", coluna " + column + ": " + quoted(cell)
-                    + " não é um número (o separador decimal é o ponto: 12.5)");
+            throw new IllegalArgumentException(where(file, line) + ", column " + column + ": " + quoted(cell)
+                    + " is not a number (the decimal mark is the point: 12.5)");
         }
         double value = Double.parseDouble(cell);
         if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException(where(file, line) + ", coluna " + column + ": " + quoted(cell)
-                    + " não é um número finito");
+            throw new IllegalArgumentException(where(file, line) + ", column " + column + ": " + quoted(cell)
+                    + " is not a finite number");
         }
         return value;
     }
@@ -214,24 +214,24 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
                 cell.setLength(0);
                 quoted = false;
             } else if (quoted && !Character.isWhitespace(c)) {
-                throw new IllegalArgumentException(where(file, number) + ": texto depois das aspas que fecham uma"
-                        + " célula");
+                throw new IllegalArgumentException(where(file, number) + ": text after the quotes that close a"
+                        + " cell");
             } else {
                 cell.append(c);
             }
         }
         if (inQuotes) {
-            throw new IllegalArgumentException(where(file, number) + ": aspas abertas e não fechadas");
+            throw new IllegalArgumentException(where(file, number) + ": quotes opened and not closed");
         }
         cells.add(cell.toString().trim());
         return cells;
     }
 
     private static String where(Path file, int line) {
-        return "plano " + file + ", linha " + line;
+        return "design " + file + ", line " + line;
     }
 
     private static String quoted(String cell) {
-        return cell.isEmpty() ? "a célula vazia" : "\"" + cell + "\"";
+        return cell.isEmpty() ? "the empty cell" : "\"" + cell + "\"";
     }
 }

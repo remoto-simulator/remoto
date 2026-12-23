@@ -55,7 +55,7 @@ public final class TractSpikeGenerator {
         /** The distribution of a code of the configuration; the code must not be null. */
         public static Distribution of(String code) {
             if (code == null) {
-                throw new NullPointerException("distribuição do trato nula");
+                throw new NullPointerException("the distribution of the tract is null");
             }
             for (Distribution d : values()) {
                 if (code.equals(d.code)) {
@@ -127,7 +127,7 @@ public final class TractSpikeGenerator {
     public TractSpikeGenerator(Distribution distribution, double mean, double std, Modulation signal,
             boolean modulatesRate, double step, Output output, double[] orderSeries) {
         if (distribution == null || signal == null || output == null) {
-            throw new IllegalArgumentException("distribuição, sinal e saída são obrigatórios");
+            throw new IllegalArgumentException("the distribution, the signal and the output are required");
         }
         this.distribution = distribution;
         this.mean = mean;

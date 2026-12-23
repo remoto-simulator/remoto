@@ -1,5 +1,7 @@
 package br.remoto.core.model.config;
 
+import br.remoto.core.text.Texts;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -20,13 +22,14 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * O esquema do banco HSQLDB do ReMoto original ({@code legacy-schema.sql}: colunas, tipos,
- * {@code NOT NULL} e chave primária de cada tabela) e o que o banco fazia ao guardar um valor.
+ * The schema of the HSQLDB database of the original ReMoto ({@code legacy-schema.sql}: columns,
+ * types, {@code NOT NULL} and the primary key of each table) and what the database did when it stored
+ * a value.
  *
- * <p>Serve para gravar as tabelas de um cenário sem o banco, com o mesmo resultado que um
- * {@code INSERT} seguido de {@code SELECT}: {@code NUMERIC(128,4)} arredonda para 4 casas com a
- * metade para baixo, um decimal numa coluna {@code INTEGER} é truncado, e as linhas voltam na
- * ordem da chave primária (ou na de inserção, nas tabelas sem chave).
+ * <p>It serves to write the tables of a scenario without the database, with the same result as an
+ * {@code INSERT} followed by a {@code SELECT}: {@code NUMERIC(128,4)} rounds to 4 decimals with the
+ * half going down, a decimal in an {@code INTEGER} column is truncated, and the rows come back in the
+ * order of the primary key (or in that of insertion, in the tables without a key).
  */
 public final class LegacySchema {
 
@@ -35,7 +38,7 @@ public final class LegacySchema {
     public record Column(String name, Type type, boolean notNull) {
     }
 
-    /** @param primaryKey colunas da chave primária; vazia nas tabelas sem chave */
+    /** @param primaryKey the columns of the primary key; empty in the tables without a key */
     public record Table(String name, List<Column> columns, List<String> primaryKey) {
 
         public List<String> columnNames() {
@@ -51,7 +54,7 @@ public final class LegacySchema {
             return -1;
         }
 
-        /** A tabela pertence a uma configuração (tem ID_CONFIGURATION). */
+        /** Whether the table belongs to a configuration (has ID_CONFIGURATION). */
         public boolean byConfiguration() {
             return indexOf("ID_CONFIGURATION") >= 0;
         }
@@ -62,7 +65,7 @@ public final class LegacySchema {
     private LegacySchema() {
     }
 
-    /** As tabelas, em ordem de nome (a ordem em que o export do banco as listava). */
+    /** The tables, in the order of their names (the order in which the export of the database listed them). */
     public static List<Table> tables() {
         return TABLES.values().stream().sorted(Comparator.comparing(Table::name)).toList();
     }
@@ -72,24 +75,26 @@ public final class LegacySchema {
     }
 
     /**
-     * Uma linha como o banco a guardaria e o export a devolveria: os valores convertidos para o
-     * tipo de cada coluna, na forma em que vão para o JSON do cenário (texto, {@code Integer},
-     * {@code Long}, {@code BigDecimal} sem zeros à direita, data e hora em texto).
+     * A row as the database would store it and the export would return it: the values converted to the
+     * type of each column, in the form in which they go to the JSON of the scenario (text,
+     * {@code Integer}, {@code Long}, {@code BigDecimal} without trailing zeros, date and time as text).
      *
-     * @param values coluna → valor; as colunas ausentes ficam nulas, como num INSERT sem elas
-     * @throws IllegalArgumentException coluna desconhecida, nulo numa coluna NOT NULL ou valor inválido
+     * @param values column → value; the missing columns are null, as in an INSERT without them
+     * @throws IllegalArgumentException unknown column, null in a NOT NULL column or invalid value
      */
     public static List<Object> row(Table table, Map<String, ?> values) {
         for (String column : values.keySet()) {
             if (table.indexOf(column) < 0) {
-                throw new IllegalArgumentException("coluna desconhecida em " + table.name() + ": " + column);
+                throw new IllegalArgumentException(Texts.text("tables.column", "unknown column in {0}: {1}",
+                        table.name(), column));
             }
         }
         List<Object> row = new ArrayList<>(table.columns().size());
         for (Column c : table.columns()) {
             Object value = stored(table, c, values.get(c.name()));
             if (value == null && c.notNull()) {
-                throw new IllegalArgumentException("nulo na coluna NOT NULL " + table.name() + "." + c.name());
+                throw new IllegalArgumentException(Texts.text("tables.null", "{0}.{1} cannot be empty",
+                        table.name(), c.name()));
             }
             row.add(value);
         }
@@ -97,11 +102,11 @@ public final class LegacySchema {
     }
 
     /**
-     * As linhas na ordem em que o banco as devolvia: a da chave primária, que é a ordem do índice
-     * que ele percorre (texto por código de caractere, números pelo valor, nulo primeiro); nas
-     * tabelas sem chave, a ordem de inserção.
+     * The rows in the order in which the database returned them: that of the primary key, which is the
+     * order of the index it goes through (text by character code, numbers by value, null first); in the
+     * tables without a key, the order of insertion.
      *
-     * @throws IllegalArgumentException chave primária repetida, como no INSERT
+     * @throws IllegalArgumentException repeated primary key, as in the INSERT
      */
     public static List<List<Object>> inStoredOrder(Table table, List<List<Object>> rows) {
         List<List<Object>> sorted = new ArrayList<>(rows);
@@ -117,7 +122,8 @@ public final class LegacySchema {
                 k.add(v instanceof BigDecimal d ? d.stripTrailingZeros() : v);
             }
             if (!seen.add(k)) {
-                throw new IllegalArgumentException("chave primária repetida em " + table.name() + ": " + k);
+                throw new IllegalArgumentException(Texts.text("tables.key", "repeated primary key in {0}: {1}",
+                        table.name(), k.toString()));
             }
         }
         Comparator<List<Object>> comparator = (a, b) -> 0;
@@ -152,8 +158,8 @@ public final class LegacySchema {
                 case TIMESTAMP -> timestamp(value);
             };
         } catch (ArithmeticException | IllegalArgumentException e) {
-            throw new IllegalArgumentException("valor inválido em " + table.name() + "." + column.name() + ": "
-                    + value, e);
+            throw new IllegalArgumentException(Texts.text("tables.value", "invalid value in {0}.{1}: {2}",
+                    table.name(), column.name(), String.valueOf(value)), e);
         }
     }
 
@@ -165,7 +171,7 @@ public final class LegacySchema {
         return decimal(value).setScale(0, RoundingMode.DOWN).longValueExact();
     }
 
-    /** O mesmo valor que o JDBC entregava ao banco: {@code setDouble} passa por {@code BigDecimal.valueOf}. */
+    /** The same value that JDBC gave to the database: {@code setDouble} goes through {@code BigDecimal.valueOf}. */
     private static BigDecimal decimal(Object value) {
         if (value instanceof BigDecimal d) {
             return d;
@@ -185,10 +191,10 @@ public final class LegacySchema {
         if (value instanceof String s) {
             return new BigDecimal(s.trim());
         }
-        throw new IllegalArgumentException("não numérico: " + value);
+        throw new IllegalArgumentException("not a number: " + value);
     }
 
-    /** Como o export do banco gravava um NUMERIC no JSON: sem zeros à direita, inteiro sem casas. */
+    /** How the export of the database wrote a NUMERIC in the JSON: no trailing zeros, a whole number without decimals. */
     private static BigDecimal json(BigDecimal value) {
         BigDecimal stripped = value.stripTrailingZeros();
         return stripped.scale() <= 0 ? value.setScale(0) : stripped;
@@ -210,7 +216,7 @@ public final class LegacySchema {
         String text;
         try (InputStream in = LegacySchema.class.getResourceAsStream("legacy-schema.sql")) {
             if (in == null) {
-                throw new IllegalStateException("legacy-schema.sql ausente");
+                throw new IllegalStateException("legacy-schema.sql is missing");
             }
             text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -245,7 +251,7 @@ public final class LegacySchema {
                         : rest.startsWith("TIMESTAMP") ? Type.TIMESTAMP
                         : null;
                 if (type == null) {
-                    throw new IllegalStateException("tipo desconhecido em " + name + ": " + part);
+                    throw new IllegalStateException("unknown type in " + name + ": " + part);
                 }
                 boolean pk = rest.contains("PRIMARY KEY");
                 columns.add(new Column(tokens[0], type, rest.contains("NOT NULL") || pk));

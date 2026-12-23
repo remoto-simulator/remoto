@@ -45,7 +45,7 @@ public class EmgCrosstalkVO implements Serializable {
     public void setFraction(double fraction) {
         if (!(fraction >= 0 && fraction <= 1)) {
             throw new IllegalArgumentException(br.remoto.core.text.Texts.text("emg.crosstalk",
-                    "a fração do EMG de um músculo no eletrodo de outro vai de 0 (nenhuma) a 1"));
+                    "the fraction of the EMG of a muscle at the electrode over another goes from 0 (none) to 1"));
         }
         this.fraction = fraction;
     }

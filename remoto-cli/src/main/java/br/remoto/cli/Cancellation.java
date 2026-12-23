@@ -3,22 +3,22 @@ package br.remoto.cli;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Cancelamento de uma execução da linha de comando, por Ctrl+C.
+ * The cancellation of a run of the command line, by Ctrl+C.
  *
- * <p>Existe porque o motor consulta {@code RunContext.isCancelled()} de dentro da thread virtual
- * que acompanha o progresso, e não da thread que chamou {@code run}. Enquanto a CLI respondia
- * {@code Thread.currentThread().isInterrupted()}, ela lia a flag da própria thread do vigia: o
- * cancelamento era código morto e não havia como parar uma simulação a não ser matando a JVM, o
- * que deixava o manifesto preso em {@code RUNNING}. A resposta tem de vir de um estado
- * compartilhado, que é o que esta classe guarda.
+ * <p>It exists because the engine asks {@code RunContext.isCancelled()} from the virtual thread that
+ * follows the progress, and not from the thread that called {@code run}. While the command line
+ * answered {@code Thread.currentThread().isInterrupted()}, it read the flag of the watcher's own
+ * thread: the cancellation was dead code, and the only way to stop a simulation was to kill the JVM,
+ * which left the manifest in {@code RUNNING} for good. The answer has to come from a shared state,
+ * which is what this class holds.
  *
- * <p>O gancho de desligamento espera a thread principal terminar, com um teto de tempo: sem essa
- * espera a JVM encerraria antes de o manifesto ser gravado, e a execução cancelada ficaria
- * indistinguível de uma que ainda está rodando.
+ * <p>The shutdown hook waits for the main thread to end, up to a limit: without that wait the JVM
+ * would exit before the manifest is written, and a cancelled run would look the same as one still
+ * running.
  */
 final class Cancellation {
 
-    /** Quanto o desligamento espera a thread principal gravar o manifesto. */
+    /** How long the shutdown waits for the main thread to write the manifest. */
     private static final long CLEANUP_MS = 10_000;
 
     private final AtomicBoolean cancelled = new AtomicBoolean();
@@ -33,10 +33,10 @@ final class Cancellation {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-        }, "cancelar-simulacao");
+        }, "cancel-simulation");
     }
 
-    /** Liga o Ctrl+C ao cancelamento. Chame de dentro da thread que vai rodar a simulação. */
+    /** Ties Ctrl+C to the cancellation. Call it from the thread that will run the simulation. */
     static Cancellation onShutdown() {
         Cancellation c = new Cancellation();
         Runtime.getRuntime().addShutdownHook(c.hook);
@@ -47,17 +47,17 @@ final class Cancellation {
         return cancelled.get();
     }
 
-    /** Cancela sem passar pelo Ctrl+C (usado nos testes). */
+    /** Cancels without Ctrl+C (used by the tests). */
     void cancel() {
         cancelled.set(true);
     }
 
-    /** Desfaz o gancho quando a execução termina por conta própria. */
+    /** Removes the hook when the run ends by itself. */
     void close() {
         try {
             Runtime.getRuntime().removeShutdownHook(hook);
         } catch (IllegalStateException alreadyShuttingDown) {
-            // a JVM já está encerrando: o gancho está rodando e não há o que desfazer
+            // the JVM is already exiting: the hook is running and there is nothing to remove
         }
     }
 }

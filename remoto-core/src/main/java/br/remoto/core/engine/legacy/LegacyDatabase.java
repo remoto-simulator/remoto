@@ -18,17 +18,18 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Lê o banco HSQLDB do ReMoto original e exporta configurações como cenários JSON, sem o HSQLDB.
+ * Reads the HSQLDB database of the original ReMoto and exports configurations as JSON scenarios,
+ * without HSQLDB.
  *
- * <p>O banco é um arquivo de texto ({@code remoto.script}) com o {@code CREATE TABLE} de cada
- * tabela e um {@code INSERT} por linha, na ordem em que o banco as percorria. Cada valor vira o que
- * o JDBC devolvia ({@code Integer}, {@code BigDecimal}, texto, data e hora em texto), e as linhas
- * de cada tabela saem na ordem do arquivo, como saíam do {@code SELECT}. O arquivo nunca é
- * alterado, e a tabela USER (dados pessoais) nunca é exportada.
+ * <p>The database is a text file ({@code remoto.script}) with the {@code CREATE TABLE} of each table
+ * and one {@code INSERT} per row, in the order in which the database went through them. Each value
+ * becomes what JDBC returned ({@code Integer}, {@code BigDecimal}, text, date and time as text), and
+ * the rows of each table come out in the order of the file, as they came out of the {@code SELECT}.
+ * The file is never changed, and the table USER (personal data) is never exported.
  */
 public final class LegacyDatabase implements AutoCloseable {
 
-    /** Tabelas compartilhadas por todas as configurações. */
+    /** Tables shared by all the configurations. */
     static final Set<String> GLOBAL_TABLES = Set.of("CATEGORY", "NUCLEUS", "JOINTS", "MU_POSITION");
     /** Nunca exportada (dados pessoais). */
     static final Set<String> SKIPPED_TABLES = Set.of("USER");
@@ -48,12 +49,12 @@ public final class LegacyDatabase implements AutoCloseable {
     }
 
     /**
-     * @param databasePath caminho sem extensão, por exemplo {@code legacy-db/remoto}
+     * @param databasePath the path without the extension, for example {@code legacy-db/remoto}
      */
     public static LegacyDatabase open(Path databasePath) {
         Path script = Path.of(databasePath + ".script");
         if (!Files.isRegularFile(script)) {
-            throw new IllegalArgumentException("banco legado não encontrado: " + script);
+            throw new IllegalArgumentException("legacy database not found: " + script);
         }
         try {
             return new LegacyDatabase(parse(Files.readAllLines(script, StandardCharsets.ISO_8859_1)));
@@ -83,7 +84,7 @@ public final class LegacyDatabase implements AutoCloseable {
             }
             int id = t.columns().indexOf("ID_CONFIGURATION");
             if (!GLOBAL_TABLES.contains(t.name()) && id < 0) {
-                continue; // tabela que não pertence a nenhuma configuração
+                continue; // a table that belongs to no configuration
             }
             List<List<Object>> rows = new ArrayList<>();
             for (List<Object> row : t.rows()) {
@@ -94,17 +95,17 @@ public final class LegacyDatabase implements AutoCloseable {
             exported.put(t.name(), new LegacyConfig.Table(t.columns(), rows));
         }
         if (!exported.containsKey("CONFIGURATION") || exported.get("CONFIGURATION").rows().isEmpty()) {
-            throw new IllegalArgumentException("configuração " + idConfiguration + " não existe no banco legado");
+            throw new IllegalArgumentException("configuration " + idConfiguration + " is not in the legacy database");
         }
         return new LegacyConfig(LegacyConfig.FORMAT, idConfiguration, exported);
     }
 
-    /** Cenário pronto para o site ou a CLI, com a duração e o passo originais. */
+    /** A scenario ready for the site or the command line, with the original duration and step. */
     public Scenario exportScenario(int idConfiguration) {
         ConfigurationInfo info = configurations().stream()
                 .filter(c -> c.id() == idConfiguration)
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("configuração " + idConfiguration + " não existe"));
+                .orElseThrow(() -> new IllegalArgumentException("configuration " + idConfiguration + " does not exist"));
         String description = (info.description() == null || info.description().isBlank())
                 ? "Configuração " + idConfiguration + " do ReMoto original."
                 : info.description();
@@ -121,7 +122,7 @@ public final class LegacyDatabase implements AutoCloseable {
     private Table table(String name) {
         Table t = tables.get(name);
         if (t == null) {
-            throw new IllegalStateException("tabela " + name + " ausente no banco legado");
+            throw new IllegalStateException("the table " + name + " is not in the legacy database");
         }
         return t;
     }
@@ -138,7 +139,7 @@ public final class LegacyDatabase implements AutoCloseable {
         return value == null ? 0 : ((Number) value).doubleValue();
     }
 
-    /** Como o export pelo JDBC gravava cada valor no JSON. */
+    /** How the export through JDBC wrote each value in the JSON. */
     private static List<Object> jsonRow(List<Object> row) {
         List<Object> json = new ArrayList<>(row.size());
         for (Object value : row) {
@@ -179,11 +180,11 @@ public final class LegacyDatabase implements AutoCloseable {
                 String name = unqualified(line.substring(insert.length(), values).trim());
                 Table t = tables.get(name);
                 if (t == null) {
-                    throw new IllegalStateException("INSERT numa tabela sem CREATE TABLE: " + name);
+                    throw new IllegalStateException("INSERT into a table without CREATE TABLE: " + name);
                 }
                 List<String> tokens = values(line.substring(values + " VALUES(".length(), line.lastIndexOf(')')));
                 if (tokens.size() != t.columns().size()) {
-                    throw new IllegalStateException("linha de " + name + " com " + tokens.size() + " valores");
+                    throw new IllegalStateException("a row of " + name + " with " + tokens.size() + " values");
                 }
                 List<Object> row = new ArrayList<>(tokens.size());
                 for (int i = 0; i < tokens.size(); i++) {
@@ -200,7 +201,7 @@ public final class LegacyDatabase implements AutoCloseable {
         return dot < 0 ? name : name.substring(dot + 1);
     }
 
-    /** O que o {@code getObject} do JDBC devolvia para cada tipo de coluna. */
+    /** What the {@code getObject} of JDBC returned for each type of column. */
     private static Object value(String type, String token) {
         if (token.equals("NULL")) {
             return null;
@@ -219,7 +220,7 @@ public final class LegacyDatabase implements AutoCloseable {
         };
     }
 
-    /** Os valores de um VALUES(...): números, NULL e textos entre aspas (com '' para a aspa). */
+    /** The values of a VALUES(...): numbers, NULL and texts in quotes (with '' for the quote). */
     private static List<String> values(String text) {
         List<String> tokens = new ArrayList<>();
         int i = 0;

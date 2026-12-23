@@ -48,7 +48,7 @@ simulação; a segunda, do simulador no navegador; a terceira, da linha de coman
 | `UnsupportedClassVersionError` | O Java achado é anterior ao 25. Confira `java -version` e ajuste `JAVA_HOME` e o `PATH` |
 | `mvnw` não é reconhecido (PowerShell) | Escreva `.\mvnw`, com o ponto e a barra |
 | `Unable to access jarfile` | O caminho do JAR está errado, ou a compilação não terminou. Confira se `remoto-cli/target/remoto-cli.jar` existe |
-| A pasta de saída já existe e não está vazia | Use outra pasta em `-o`, ou apague a anterior |
+| `the output folder already exists and is not empty` (a pasta de saída já existe e não está vazia) | Use outra pasta em `-o`, ou apague a anterior |
 | Um `--values 5,15,30` vira três argumentos (PowerShell) | Ponha o valor entre aspas: `--values "5,15,30"` |
 | A simulação para dizendo quanta memória precisaria (código de saída 3) | Dê mais memória ao Java com `-Xmx`, antes do `-jar`, com o valor que a mensagem sugere: `java -Xmx6g -jar ...` |
 | Uma medida da varredura sai vazia (`nan`, no Python) | A saída não existe naquela simulação, a janela está fora da duração, ou nenhuma unidade tem três intervalos |

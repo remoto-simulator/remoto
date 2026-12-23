@@ -154,7 +154,7 @@ final class CumulativeCoherence {
             this.low = (int) Math.ceil(lowHz);
             this.frequencies = (int) Math.floor(Math.min(highHz, MAX_HZ)) - low + 1;
             if (segments < 2 || frequencies < 1) {
-                throw new IllegalArgumentException("coherence: janela ou faixa sem estimativa");
+                throw new IllegalArgumentException("coherence: no estimate for this window or band");
             }
             for (int k = 0; k < WINDOW; k++) {
                 cos[k] = StrictMath.cos(2 * Math.PI * k / WINDOW);

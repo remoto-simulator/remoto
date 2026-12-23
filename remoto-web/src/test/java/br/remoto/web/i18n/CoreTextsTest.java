@@ -10,11 +10,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -74,15 +82,67 @@ class CoreTextsTest {
     }
 
     @Test
-    void everyCoreKeyHasTheSameDefaultAsItsPortugueseTranslation() {
-        // the Portuguese bundle repeats the defaults written in the code: with no resolver (the
-        // command line) and with the resolver in Portuguese, the reader gets the same sentence
-        LocaleContextHolder.setLocale(Locale.forLanguageTag("pt-BR"));
+    void withoutAResolverTheReaderGetsTheEnglishTranslation() {
+        // the English bundle repeats the defaults written in the code: with no resolver (the
+        // command line) and with the resolver in English, the reader gets the same sentence
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
         List<Scenario> scenarios = List.of(TOO_LONG, MISSPELLED, ALL_LEGACY_PROBLEMS, NO_FORMAT, unknownTract());
         List<String> withoutResolver = scenarios.stream().map(s -> ScenarioValidator.validate(s).toString()).toList();
         install();
         assertThat(scenarios.stream().map(s -> ScenarioValidator.validate(s).toString()).toList())
                 .isEqualTo(withoutResolver);
+    }
+
+    /**
+     * The same for every text of the core, including those that no scenario above gives: the default
+     * in the code is the English translation of its key, word for word, and the key has a Portuguese
+     * one. A text whose key is missing would reach a Portuguese reader of the site in English.
+     */
+    @Test
+    void everyDefaultInTheCodeIsTheEnglishTranslationOfItsKey() throws IOException {
+        Properties english = bundle("messages.properties");
+        Properties portuguese = bundle("messages_pt.properties");
+        String literal = "\"(?:[^\"\\\\]|\\\\.)*\"";
+        // Texts.text(key, default...), and the two helpers that put a prefix before the key
+        Pattern call = Pattern.compile("\\b(?:text|refused)\\(\\s*\"([\\w.]+)\"\\s*,\\s*(" + literal + "(?:\\s*\\+\\s*"
+                + literal + ")*)");
+        List<String> wrong = new ArrayList<>();
+        int texts = 0;
+        for (String module : List.of("remoto-core", "remoto-storage")) {
+            try (var files = Files.walk(Path.of("..", module, "src", "main", "java"))) {
+                for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                    String source = Files.readString(file);
+                    if (!source.contains("Texts.text(")) {
+                        continue;
+                    }
+                    Matcher m = call.matcher(source);
+                    while (m.find()) {
+                        texts++;
+                        String key = m.group(1);
+                        String inCode = Pattern.compile(literal).matcher(m.group(2)).results()
+                                .map(r -> r.group().substring(1, r.group().length() - 1))
+                                .collect(Collectors.joining()).translateEscapes();
+                        List<String> keys = english.stringPropertyNames().stream()
+                                .filter(k -> k.equals("core." + key) || k.startsWith("core.") && k.endsWith("." + key)
+                                        && !source.contains("Texts.text(\"" + key + "\"")).toList();
+                        if (keys.stream().noneMatch(k -> inCode.equals(english.getProperty(k))
+                                && portuguese.getProperty(k) != null)) {
+                            wrong.add(file.getFileName() + ": " + key + " = " + inCode);
+                        }
+                    }
+                }
+            }
+        }
+        assertThat(texts).isGreaterThan(100);
+        assertThat(wrong).isEmpty();
+    }
+
+    private static Properties bundle(String name) throws IOException {
+        Properties p = new Properties();
+        try (Reader in = Files.newBufferedReader(Path.of("src", "main", "resources", name))) {
+            p.load(in);
+        }
+        return p;
     }
 
     @Test

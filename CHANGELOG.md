@@ -42,6 +42,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     title is still recognized as a copy.
   - B15, B16 and B17 are not under *Legacy* any more: they have the parameters of B11 and B12, which are calibrated.
 
+- **The command line speaks English** (issue #181): the help, the progress, the warnings and the errors of every command
+  of `remoto`, and the report of `remoto converge`, were in Portuguese. A script that looked for one of those texts
+  (`aviso:`, `erro:`, `inválido`, `SENSÍVEL AO PASSO`) has to look for the English one (`warning:`, `error:`, `invalid`,
+  `SENSITIVE TO THE STEP`); the exit codes, the options, the default folders (`./resultados`, `./varredura`), the names
+  of the outputs and every value written are the same. The manifest of a cancelled run says `cancelled` in `error`,
+  which was `cancelada`. On the site, the messages of the simulator are in the language of the page, as before, and
+  some that were always in Portuguese follow it now: a measure written wrong on the page of a batch, and a value of the
+  tables or of the settings that an imported file has wrong.
+
 ### Removed
 
 - **35 calibrated clones that were never compared with people** (issue #195). The original of each is what to use

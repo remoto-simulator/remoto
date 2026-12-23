@@ -311,9 +311,9 @@ class FasciculationTest {
                 .as("0 and \"distal\", the defaults, are not stored")
                 .doesNotContainKeys("fasciculationRate", "fasciculationOrigin");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("fasciculationRate", Map.of("SOL", -1)))))
-                .hasMessageContaining("fasciculações");
+                .hasMessageContaining("fasciculations");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("fasciculationRate", Map.of("SOL", 101)))))
-                .hasMessageContaining("fasciculações");
+                .hasMessageContaining("fasciculations");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("fasciculationOrigin", Map.of("SOL", "soma")))))
                 .hasMessageContaining("fasciculationOrigin.SOL").hasMessageContaining("distal, proximal");
     }

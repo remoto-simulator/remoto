@@ -74,7 +74,9 @@ public class MotorUnitVO implements Serializable
 	public void setHillShortRangeStiffness(double[] values) {
 		if( values != null && (values.length != 3 || !(values[0] >= 0) || Double.isInfinite(values[0])
 				|| !(values[1] > 0) || Double.isInfinite(values[1]) || !(values[2] > 0) || Double.isInfinite(values[2])) )
-			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillShortRangeStiffness", "a rigidez de curto alcance do músculo de Hill são três números: gama (0 ou mais), o estiramento crítico (mais que 0) e a constante de tempo do comprimento de referência em ms (mais que 0)"));
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillShortRangeStiffness", "the "
+           + "short-range stiffness of the Hill muscle is three numbers: gamma (0 or more), the critical stretch "
+           + "(more than 0) and the time constant of the reference length in ms (more than 0)"));
 		this.hillShortRangeStiffness = values == null || values[0] == 0 ? null : values.clone();
 	}
 
@@ -83,7 +85,9 @@ public class MotorUnitVO implements Serializable
 	}
 	public void setFatigability(double fatigability) {
 		if( !(fatigability >= 0) || Double.isInfinite(fatigability) )
-			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.fatigability", "a fadigabilidade é 0 (a unidade não cansa) ou mais, a fração da capacidade perdida por segundo de ativação plena"));
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.fatigability", "the fatigability "
+           + "is 0 (the unit does not tire) or more, the fraction of the capacity lost per second of full "
+           + "activation"));
 		this.fatigability = fatigability;
 	}
 
@@ -92,7 +96,8 @@ public class MotorUnitVO implements Serializable
 	}
 	public void setMuapModel(String muapModel) {
 		if( muapModel != null && !MUAP_FORTRAN.equals(muapModel) && !MUAP_REMOTO.equals(muapModel) )
-			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.muapModel", "o modelo do MUAP é \"remoto\" (o do original) ou \"fortran\""));
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.muapModel", "the model of the "
+           + "MUAP is \"remoto\" (that of the original) or \"fortran\""));
 		this.muapModel = MUAP_REMOTO.equals(muapModel) ? null : muapModel;
 	}
 
@@ -101,7 +106,8 @@ public class MotorUnitVO implements Serializable
 	}
 	public void setMuapFirstOrderFraction(Double fraction) {
 		if( fraction != null && !(fraction >= 0 && fraction <= 1) )
-			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.muapFirstOrderFraction", "a fração de unidades com a curva de 1ª ordem vai de 0 a 1 (0,5 é a do original)"));
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.muapFirstOrderFraction", "the "
+           + "fraction of the units with the first-order curve goes from 0 to 1 (0.5 is that of the original)"));
 		this.muapFirstOrderFraction = fraction == null || fraction == 0.5 ? null : fraction;
 	}
 
@@ -110,7 +116,8 @@ public class MotorUnitVO implements Serializable
 	}
 	public void setHillActivation(String hillActivation) {
 		if( hillActivation != null && !HILL_RAIKOVA.equals(hillActivation) && !HILL_SOCDS.equals(hillActivation) )
-			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillActivation", "a ativação do músculo de Hill é \"socds\" (a do original) ou \"raikova\""));
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillActivation", "the activation "
+           + "of the Hill muscle is \"socds\" (that of the original) or \"raikova\""));
 		this.hillActivation = HILL_SOCDS.equals(hillActivation) ? null : hillActivation;
 	}
 
@@ -119,7 +126,8 @@ public class MotorUnitVO implements Serializable
 	}
 	public void setHillAcceleration(String hillAcceleration) {
 		if( hillAcceleration != null && !HILL_ACCELERATION_FORTRAN.equals(hillAcceleration) && !HILL_ACCELERATION_REMOTO.equals(hillAcceleration) )
-			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillAcceleration", "a aceleração do músculo de Hill é \"remoto\" (a do original) ou \"fortran\""));
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillAcceleration", "the "
+           + "acceleration of the Hill muscle is \"remoto\" (that of the original) or \"fortran\""));
 		this.hillAcceleration = HILL_ACCELERATION_REMOTO.equals(hillAcceleration) ? null : hillAcceleration;
 	}
 
@@ -128,7 +136,8 @@ public class MotorUnitVO implements Serializable
 	}
 	public void setMomentArmScale(Double scale) {
 		if( scale != null && !(scale > 0 && scale <= MOMENT_ARM_SCALE_MAX) )
-			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.momentArmScale", "a escala do braço de momento é mais que 0 e no máximo 3 (1 é o braço do original)"));
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.momentArmScale", "the scale of "
+           + "the moment arm is more than 0 and at most 3 (1 is the arm of the original)"));
 		this.momentArmScale = scale == null || scale == 1 ? null : scale;
 	}
 

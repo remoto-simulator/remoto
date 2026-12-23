@@ -58,14 +58,14 @@ class SweepReferenceTest {
         Path one = file("one.csv", "rate\n8.5\n");
 
         assertThatThrownBy(() -> ReferenceFile.read(tmp.resolve("absent.csv").toString(), "rate"))
-                .hasMessageContaining("não encontrado");
+                .hasMessageContaining("not found");
         assertThatThrownBy(() -> ReferenceFile.read(csv + ":taxa", "rate")).as("the message lists the columns")
-                .hasMessageContaining("não tem a coluna taxa").hasMessageContaining("unit, rate, cv2");
+                .hasMessageContaining("has no column taxa").hasMessageContaining("unit, rate, cv2");
         assertThatThrownBy(() -> ReferenceFile.read(csv.toString(), "isicv")).as("three columns and none named as"
-                + " the quantity: guessing would compare with the wrong data").hasMessageContaining("diga qual");
+                + " the quantity: guessing would compare with the wrong data").hasMessageContaining("say which");
         assertThatThrownBy(() -> ReferenceFile.read(comma + ":taxa", "rate")).as("a decimal comma is not read as"
-                + " a number 1000 times larger").hasMessageContaining("linha 2").hasMessageContaining("não é um número");
-        assertThatThrownBy(() -> ReferenceFile.read(one.toString(), "rate")).hasMessageContaining("pelo menos dois");
+                + " a number 1000 times larger").hasMessageContaining("line 2").hasMessageContaining("is not a number");
+        assertThatThrownBy(() -> ReferenceFile.read(one.toString(), "rate")).hasMessageContaining("at least two");
     }
 
     /**

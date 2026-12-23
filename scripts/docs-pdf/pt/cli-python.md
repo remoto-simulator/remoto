@@ -167,12 +167,11 @@ remoto <comando> <arquivo do cenário> [opções]
 - Um valor com espaços, parênteses ou aspas vai **entre aspas**: `--measure "H=p2p(emg-SOL,25,55)"`.
 - Um comando longo pode ser quebrado em várias linhas: com `\` no fim da linha, no bash; com o acento
   grave `` ` ``, no PowerShell. Ou escreva tudo numa linha.
-- `remoto --help` lista os comandos, e `remoto <comando> --help` explica todas as opções de um deles, em
-  português.
+- `remoto --help` lista os comandos, e `remoto <comando> --help` explica todas as opções de um deles.
 
-As mensagens dos comandos são em português, e os nomes das saídas também (`forca`, `disparos`). Num pipe
-ou redirecionadas para um arquivo, saem em UTF-8; um console antigo do Windows pode mostrar os acentos
-errados, o que não afeta os arquivos gravados.
+A ajuda e as mensagens dos comandos são em inglês; os nomes das saídas, em português (`forca`,
+`disparos`). Num pipe ou redirecionadas para um arquivo, as mensagens saem em UTF-8; um console antigo do
+Windows pode mostrar errado um símbolo como µ, o que não afeta os arquivos gravados.
 
 ## Referência dos comandos
 
@@ -269,7 +268,7 @@ Cada metade do passo dobra o tempo: três passos custam sete simulações, mais 
 
 ### remoto validate — conferir antes de rodar
 
-`remoto validate a.json b.json ...` diz, de cada arquivo, `ok` ou `inválido` com os erros. É o teste
+`remoto validate a.json b.json ...` diz, de cada arquivo, `ok` ou `invalid` com os erros. É o teste
 barato antes de gastar horas de máquina num cenário editado à mão.
 
 ### remoto emg-noise — o ruído de um registro real
@@ -468,7 +467,7 @@ varredura, calibração, servidor e exportação.
 | `UnsupportedClassVersionError` | O Java achado é anterior ao 25. Confira `java -version` e ajuste `JAVA_HOME` e o `PATH` |
 | `mvnw` não é reconhecido (PowerShell) | Escreva `.\mvnw`, com o ponto e a barra |
 | `Unable to access jarfile` | O caminho do JAR está errado, ou a compilação não terminou. Confira se `remoto-cli/target/remoto-cli.jar` existe |
-| `a pasta de saída já existe e não está vazia` | Use outra pasta em `-o`, ou apague a anterior |
+| `the output folder already exists and is not empty` (a pasta de saída já existe e não está vazia) | Use outra pasta em `-o`, ou apague a anterior |
 | Um `--values 5,15,30` vira três argumentos (PowerShell) | Use a função `remoto` de *Um atalho*, ou ponha o valor entre aspas: `--values "5,15,30"` |
 | A simulação para dizendo quanta memória precisaria | Dê mais memória ao Java com `-Xmx`, antes do `-jar`, com o valor que a mensagem sugere |
 | `FileNotFoundError: remoto-cli.jar not found` no Python | Rode o script da pasta do repositório ou defina `REMOTO_JAR` (veja *Onde o pyremoto acha o Java e o JAR*) |

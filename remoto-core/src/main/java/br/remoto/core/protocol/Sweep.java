@@ -16,17 +16,17 @@ import java.util.Set;
 import java.util.function.IntFunction;
 
 /**
- * Um protocolo em lote: o mesmo cenário rodado uma vez para cada valor de um parâmetro, com
- * medidas de cada simulação. É o que o ReMoto em Fortran fazia em scripts, como a curva de
- * recrutamento do reflexo H e da onda M (a intensidade do estímulo) e a variabilidade da força
- * (o comando descendente); os protocolos prontos estão em {@link Protocols}.
+ * A batch protocol: the same scenario run once for each value of a parameter, with measures of each
+ * simulation. It is what the ReMoto in Fortran did in scripts, as the recruitment curve of the H
+ * reflex and the M wave (the intensity of the stimulus) and the force variability (the descending
+ * command); the ready protocols are in {@link Protocols}.
  *
- * <p>As simulações rodam uma depois da outra, cada uma com a seed do cenário (para repetições com
- * sorteios diferentes, o parâmetro é a própria {@code seed}).
+ * <p>The simulations run one after another, each with the seed of the scenario (for repetitions with
+ * different draws, the parameter is the {@code seed} itself).
  */
 public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measure> measures) {
 
-    /** O resultado de uma simulação: o valor do parâmetro e as medidas, na ordem de {@link #measures}. */
+    /** The result of a simulation: the value of the parameter and the measures, in the order of {@link #measures}. */
     public record Row(double value, double[] measures) {
     }
 
@@ -36,7 +36,7 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         default void started(int index, double value) {
         }
 
-        /** Fração da simulação {@code index} já rodada. */
+        /** The fraction of the simulation {@code index} already run. */
         default void progress(int index, double fraction) {
         }
 
@@ -44,9 +44,9 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         }
 
         /**
-         * Se o lote foi cancelado. É consultado de dentro do vigia de progresso do motor, numa
-         * thread que não é a de quem chamou {@link Sweep#run}, então a resposta tem de vir de um
-         * estado compartilhado — nunca do estado da thread corrente.
+         * Whether the batch was cancelled. It is asked from inside the progress watcher of the engine, on
+         * a thread that is not that of the caller of {@link Sweep#run}, so the answer has to come from a
+         * shared state, never from the state of the current thread.
          */
         default boolean cancelled() {
             return false;
@@ -55,15 +55,15 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
 
     public Sweep {
         if (parameter == null || values == null || values.isEmpty() || measures == null || measures.isEmpty()) {
-            throw new IllegalArgumentException("o lote precisa de um parâmetro, valores e medidas");
+            throw new IllegalArgumentException("a batch needs a parameter, values and measures");
         }
         values = List.copyOf(values);
         measures = List.copyOf(measures);
         for (Measure m : measures) {
             // before the first simulation, not at the end of it
             if (m.needsReference() && m.reference() == null) {
-                throw new IllegalArgumentException("a medida " + m.name() + " (" + m.function().text()
-                        + ") precisa de uma distribuição de referência");
+                throw new IllegalArgumentException("the measure " + m.name() + " (" + m.function().text()
+                        + ") needs a reference distribution");
             }
         }
     }
@@ -71,12 +71,12 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
     /** Os valores de {@code from} a {@code to} (inclusive), de {@code step} em {@code step}. */
     public static List<Double> range(double from, double to, double step) {
         if (!(step > 0) || to < from) {
-            throw new IllegalArgumentException("intervalo inválido: de " + from + " a " + to + " com passo " + step);
+            throw new IllegalArgumentException("invalid range: from " + from + " to " + to + " in steps of " + step);
         }
         List<Double> values = new ArrayList<>();
         int n = (int) Math.floor((to - from) / step + 1e-9);
         if (n > 10_000) {
-            throw new IllegalArgumentException("valores demais: " + (n + 1));
+            throw new IllegalArgumentException("too many values: " + (n + 1));
         }
         for (int i = 0; i <= n; i++) {
             values.add(Math.round((from + i * step) * 1e9) / 1e9);
@@ -85,11 +85,11 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
     }
 
     /**
-     * Roda o lote.
+     * Runs the batch.
      *
-     * @param base o cenário de partida
-     * @param extra para cada simulação, um destino a mais para todos os resultados (para guardá-los);
-     *     null para só medir
+     * @param base the scenario to start from
+     * @param extra for each simulation, one more sink for all the results (to store them); null to
+     *     measure only
      */
     public List<Row> run(Scenario base, SimulationEngine engine, IntFunction<ResultSink> extra, Listener listener) {
         Listener l = listener != null ? listener : new Listener() {
@@ -167,7 +167,7 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         return text.contains(",") || text.contains("\"") ? "\"" + text.replace("\"", "\"\"") + "\"" : text;
     }
 
-    /** Guarda as saídas que as medidas usam e repassa tudo ao destino extra, se houver. */
+    /** Keeps the outputs that the measures use and passes everything on to the extra sink, if any. */
     private static final class Collector implements ResultSink {
 
         private final List<Measure> measures;
@@ -227,7 +227,7 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         for (int k = 0; k < result.length; k++) {
             Measure m = measures.get(k);
             if (m.function().spikes()) {
-                // trem que não veio: nenhum disparo (o motor só grava trens com disparos)
+                // a train that did not come: no spike (the engine only writes trains with spikes)
                 Object[] none = {new int[0], new double[0]};
                 Object[] s = spikes.getOrDefault(m.output(), none);
                 if (m.outputs().size() == 2) {
@@ -239,8 +239,8 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
             } else {
                 double[][] s = series.get(m.output());
                 if (s == null) {
-                    throw new IllegalArgumentException("a simulação não tem a série " + m.output()
-                            + " (medida " + m.name() + ")");
+                    throw new IllegalArgumentException("the simulation has no series " + m.output()
+                            + " (measure " + m.name() + ")");
                 }
                 result[k] = m.ofSeries(s[0], s[1]);
             }

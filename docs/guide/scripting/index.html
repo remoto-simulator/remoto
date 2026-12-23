@@ -143,9 +143,9 @@
         <div class="prose">
           <p class="mt-14">The JSON comes from the simulator (<b>Export</b> on a scenario's card downloads the file,
             and the results screen has the exact <b>Configuration (JSON)</b> of a simulation) or from the
-            <code>scenarios/</code> folder of the repository, which holds the public scenarios. The commands speak
-            Portuguese, and so do the names of the outputs (<code>forca</code> is force, <code>disparos</code> are
-            spikes); a catalog in every result describes each output in English. Through a pipe or into a file
+            <code>scenarios/</code> folder of the repository, which holds the public scenarios. The names of the
+            outputs are in Portuguese (<code>forca</code> is force, <code>disparos</code> are spikes); a catalog in every
+            result describes each one in English. Through a pipe or into a file
             (Git Bash, pyremoto, <code>&gt; log.txt</code>) the commands write UTF-8; a Windows console keeps its
             own code page, which is the one it shows.</p>
         </div>
@@ -738,22 +738,21 @@ same</pre>
         <pre class="term"><span class="p">$</span> remoto converge scenarios/legacy-soleus-contraction.json \
     --duration-ms 200 --refinements 2 --seeds 2
 ...
-piso de ruído: 2 sementes no passo 0.05
-  SOL    dispersão entre sementes: +13,9% na força, 1,450 ms no primeiro disparo
+noise floor: 2 seeds at the step 0.05
+  SOL    spread between seeds: +13.9% in the force, 1.450 ms in the first spike
 
 0.05 -> 0.025
-  núcleo força (grosso)   força (fino)   variação     disparos
-  SOL           71,8001        66,4862     +7,40%   748 -> 672
+  muscle force (coarse)   force (fine)     change       spikes
+  SOL           71.8001        66.4862     +7.40%   748 -> 672
 
-DENTRO DO RUÍDO DE REALIZAÇÃO (não é sensibilidade ao passo):
-  - SOL: força média varia +7,40% de 0.05 para 0.025, abaixo do piso de +13,9%
+WITHIN THE NOISE BETWEEN REALIZATIONS (not a sensitivity to the step):
+  - SOL: the mean force changes +7.40% from 0.05 to 0.025, below the floor of +13.9%
   ...
-SENSÍVEL AO PASSO:
-  - SOL: o primeiro disparo anda 1,900 ms de 0.05 para 0.025, mais que um passo (piso de ruído: 1,450 ms)</pre>
+
+SENSITIVE TO THE STEP:
+  - SOL: the first spike moves 1.900 ms from 0.05 to 0.025, more than one step (noise floor: 1.450 ms)</pre>
         <div class="prose">
-          <p class="mt-11">The report is in Portuguese: <i>piso de ruído</i> is the noise floor, <i>dentro do ruído de
-            realização</i> what stays within it, and <i>sensível ao passo</i> what changes with the step beyond it.
-            <code>--refinements</code> says how many steps to compare (3 by default: that of the file, half and a
+          <p class="mt-11"><code>--refinements</code> says how many steps to compare (3 by default: that of the file, half and a
             quarter), and <code>--tolerance</code> the variation accepted between two steps, in % (1 by default). The
             exit code is 0 when everything is stable within the tolerance or the floor, and 3 when it is not. The cost
             grows fast: each halving of the step doubles the time, so three steps cost seven simulations, plus the
@@ -775,7 +774,7 @@ SENSÍVEL AO PASSO:
         <ol class="cat">
           <li id="validate">
             <b><code>remoto validate</code>: checking scenarios</b>
-            <p>Reads one or more files and says, for each, <code>ok</code> or <code>inválido</code> with the errors.
+            <p>Reads one or more files and says, for each, <code>ok</code> or <code>invalid</code> with the errors.
               It exits with 0 when all are valid and 2 when one is not; in a script or a continuous integration, it is
               the check before spending hours of machine time.</p>
             <p>A name that ReMoto does not know is an error too: a table, a column, a setting or, since ReMoto 4.9, the

@@ -66,7 +66,7 @@ public class Configuration implements Serializable
 	private String cdSpindleModel;
 	private String cdGtoModel;
 	private String cdEMGModel;
-	/** Membrana dos motoneurônios; sem valor, a de pulso do original. */
+	/** Membrane of the motoneurons; without a value, the pulse one of the original. */
 	private String cdMotoneuronModel = ReMoto.mnModelPulse;
 
 	private boolean isActiveAnkleExtensorMNs;
@@ -1278,7 +1278,7 @@ public class Configuration implements Serializable
 		this.cdJoint = cdJoint;
 	}
 
-	/** Membrana dos motoneurônios: {@link ReMoto#mnModelPulse} (padrão) ou
+	/** Membrane of the motoneurons: {@link ReMoto#mnModelPulse} (default) or
 	 * {@link ReMoto#mnModelContinuous}. */
 	public String getCdMotoneuronModel() {
 		return cdMotoneuronModel == null ? ReMoto.mnModelPulse : cdMotoneuronModel;
@@ -1368,7 +1368,7 @@ public class Configuration implements Serializable
 	public void setSpindleMass(String spindleMass) {
 		if (spindleMass != null && MileusnicSpindle.Mass.of(spindleMass) == null)
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("spindle.mass.unknown",
-					"massa das fibras intrafusais desconhecida: {0} (\"original\" ou \"none\")", spindleMass));
+					"unknown mass of the intrafusal fibers: {0} (\"original\" or \"none\")", spindleMass));
 		this.spindleMass = spindleMass == null ? MileusnicSpindle.Mass.ORIGINAL.code() : spindleMass;
 	}
 
@@ -1381,7 +1381,7 @@ public class Configuration implements Serializable
 	public void setFastDepressionTau(double fastDepressionTau) {
 		if (!(fastDepressionTau >= 0) || Double.isInfinite(fastDepressionTau))
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("fast.depression.tau",
-					"constante de tempo da depressão rápida inválida: {0} ms (0 ou mais)", fastDepressionTau));
+					"invalid time constant of the fast depression: {0} ms (0 or more)", fastDepressionTau));
 		this.fastDepressionTau = fastDepressionTau;
 	}
 
@@ -1398,7 +1398,7 @@ public class Configuration implements Serializable
 	public void setFastDepressionVariation(double fastDepressionVariation) {
 		if (!(fastDepressionVariation >= 0 && fastDepressionVariation < 100))
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("fast.depression.variation",
-					"queda da depressão rápida inválida: {0}% (de 0 a menos de 100)", fastDepressionVariation));
+					"invalid fall of the fast depression: {0}% (from 0 to less than 100)", fastDepressionVariation));
 		this.fastDepressionVariation = fastDepressionVariation;
 	}
 

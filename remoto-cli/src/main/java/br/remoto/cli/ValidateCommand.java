@@ -10,10 +10,10 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
 
-@Command(name = "validate", description = "Verifica se um ou mais cenários JSON são válidos.")
+@Command(name = "validate", description = "Checks whether one or more JSON scenarios are valid.")
 final class ValidateCommand implements Callable<Integer> {
 
-    @Parameters(arity = "1..*", description = "arquivos JSON de cenário")
+    @Parameters(arity = "1..*", description = "JSON files of scenarios")
     List<Path> files;
 
     @Override
@@ -26,14 +26,14 @@ final class ValidateCommand implements Callable<Integer> {
             try {
                 errors = former != null ? List.of(former) : ScenarioValidator.validate(json.read(file, Scenario.class));
             } catch (RuntimeException e) {
-                errors = List.of("não foi possível ler: " + e.getMessage());
+                errors = List.of("could not be read: " + e.getMessage());
             }
             if (errors.isEmpty()) {
                 System.out.println("ok      " + file);
             } else {
                 invalid++;
-                System.out.println("inválido " + file);
-                errors.forEach(e -> System.out.println("         - " + e));
+                System.out.println("invalid " + file);
+                errors.forEach(e -> System.out.println("        - " + e));
             }
         }
         return invalid == 0 ? 0 : 2;

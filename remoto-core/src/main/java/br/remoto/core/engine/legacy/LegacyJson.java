@@ -33,12 +33,12 @@ public final class LegacyJson {
     /** @throws IllegalArgumentException if the field is missing, has another format or is malformed */
     public static LegacyConfig toConfig(Map<String, Object> legacy) {
         if (legacy == null) {
-            throw new IllegalArgumentException("cenário sem o campo legacy");
+            throw new IllegalArgumentException("the scenario has no field legacy");
         }
         unknownKeys(legacy, KEYS, "legacy");
         Object format = legacy.get("format");
         if (!LegacyConfig.FORMAT.equals(format)) {
-            throw new IllegalArgumentException("formato legacy não suportado: " + format);
+            throw new IllegalArgumentException("unsupported format of legacy: " + format);
         }
         Map<String, LegacyConfig.Table> tables = new LinkedHashMap<>();
         for (Map.Entry<String, Object> e : map(legacy.get("tables"), "legacy.tables").entrySet()) {
@@ -78,10 +78,10 @@ public final class LegacyJson {
         }
         unknownNames(legacy.keySet(), KEYS, "legacy", problems);
         if (legacy.containsKey("format") && !LegacyConfig.FORMAT.equals(legacy.get("format"))) {
-            problems.add(Texts.text("legacy.format", "{0}: formato não suportado \"{1}\" (esperado {2})",
+            problems.add(Texts.text("legacy.format", "{0}: unsupported format \"{1}\" (expected {2})",
                     "legacy.format", String.valueOf(legacy.get("format")), LegacyConfig.FORMAT));
         } else if (!legacy.containsKey("format")) {
-            problems.add(Texts.text("legacy.format.missing", "{0}: obrigatório ({1})", "legacy.format",
+            problems.add(Texts.text("legacy.format.missing", "{0}: required ({1})", "legacy.format",
                     LegacyConfig.FORMAT));
         }
         if (object(legacy.get("tables"), "legacy.tables", problems) instanceof Map<?, ?> tables) {
@@ -119,7 +119,7 @@ public final class LegacyJson {
                 for (Object entry : map.keySet()) {
                     String name = String.valueOf(entry);
                     if (!known.contains(name)) {
-                        problems.add(Texts.text("legacy.entry.unknown", "{0}: não existe neste cenário",
+                        problems.add(Texts.text("legacy.entry.unknown", "{0}: not in this scenario",
                                 "legacy.settings." + key + "." + name) + suggestion(name, known));
                     }
                 }
@@ -133,7 +133,7 @@ public final class LegacyJson {
             String name = String.valueOf(e.getKey());
             String path = "legacy.tables." + name;
             if (!known.containsKey(name)) {
-                problems.add(Texts.text("legacy.table.unknown", "{0}: tabela desconhecida", path)
+                problems.add(Texts.text("legacy.table.unknown", "{0}: unknown table", path)
                         + suggestion(name, known.keySet()));
                 continue;
             }
@@ -147,7 +147,7 @@ public final class LegacyJson {
                 for (int i = 0; i < columns.size(); i++) {
                     String column = String.valueOf(columns.get(i));
                     if (!knownColumns.contains(column)) {
-                        problems.add(Texts.text("legacy.column.unknown", "{0}: coluna desconhecida \"{1}\"",
+                        problems.add(Texts.text("legacy.column.unknown", "{0}: unknown column \"{1}\"",
                                 path + ".columns[" + i + "]", column) + suggestion(column, knownColumns));
                     } else if (rows instanceof List<?> r) {
                         LegacyChoices.columnProblems(name, column, i, r, problems);
@@ -164,7 +164,7 @@ public final class LegacyJson {
             String key = String.valueOf(e.getKey());
             String childPath = path + "." + key;
             if (fields != null && !fields.contains(key)) {
-                problems.add(Texts.text("legacy.key.unknown", "{0}: campo desconhecido", childPath)
+                problems.add(Texts.text("legacy.key.unknown", "{0}: unknown key", childPath)
                         + suggestion(key, fields));
                 continue;
             }
@@ -181,7 +181,7 @@ public final class LegacyJson {
         for (Object n : names) {
             String name = String.valueOf(n);
             if (!known.contains(name)) {
-                problems.add(Texts.text("legacy.key.unknown", "{0}: campo desconhecido", path + "." + name)
+                problems.add(Texts.text("legacy.key.unknown", "{0}: unknown key", path + "." + name)
                         + suggestion(name, known));
             }
         }
@@ -190,7 +190,7 @@ public final class LegacyJson {
     /** The value when it is an object or missing; otherwise null, with the problem reported. */
     private static Object object(Object value, String path, List<String> problems) {
         if (value != null && !(value instanceof Map<?, ?>)) {
-            problems.add(Texts.text("legacy.object", "{0}: deve ser um objeto", path));
+            problems.add(Texts.text("legacy.object", "{0}: must be an object", path));
             return null;
         }
         return value;
@@ -199,7 +199,7 @@ public final class LegacyJson {
     /** The value when it is a list or missing; otherwise null, with the problem reported. */
     private static Object list(Object value, String path, List<String> problems) {
         if (value != null && !(value instanceof List<?>)) {
-            problems.add(Texts.text("legacy.list", "{0}: deve ser uma lista", path));
+            problems.add(Texts.text("legacy.list", "{0}: must be a list", path));
             return null;
         }
         return value;
@@ -223,7 +223,7 @@ public final class LegacyJson {
             }
         }
         return best == null || bestDistance > limit ? ""
-                : " " + Texts.text("legacy.didYouMean", "(quis dizer {0}?)", best);
+                : " " + Texts.text("legacy.didYouMean", "(did you mean {0}?)", best);
     }
 
     /** Edit distance in which swapping two neighbouring letters counts as one edit. */
@@ -274,13 +274,13 @@ public final class LegacyJson {
         Map<String, Object> t = map(raw, "legacy.tables." + name);
         unknownKeys(t, TABLE_KEYS, "legacy.tables." + name);
         List<String> columns = new ArrayList<>();
-        for (Object c : list(t.get("columns"), "colunas de " + name)) {
+        for (Object c : list(t.get("columns"), "the columns of " + name)) {
             columns.add(c == null ? null : c.toString());
         }
         List<List<Object>> rows = new ArrayList<>();
-        for (Object r : list(t.get("rows"), "linhas de " + name)) {
+        for (Object r : list(t.get("rows"), "the rows of " + name)) {
             List<Object> row = new ArrayList<>();
-            for (Object v : list(r, "linha de " + name)) {
+            for (Object v : list(r, "a row of " + name)) {
                 row.add(value(v));
             }
             rows.add(row);
@@ -312,7 +312,7 @@ public final class LegacyJson {
             return Map.of();
         }
         if (!(v instanceof Map<?, ?>)) {
-            throw new IllegalArgumentException(what + " deveria ser um objeto");
+            throw new IllegalArgumentException(what + " should be an object");
         }
         return (Map<String, Object>) v;
     }
@@ -322,7 +322,7 @@ public final class LegacyJson {
             return List.of();
         }
         if (!(v instanceof List<?> l)) {
-            throw new IllegalArgumentException(what + " deveria ser uma lista");
+            throw new IllegalArgumentException(what + " should be a list");
         }
         return l;
     }
@@ -335,14 +335,15 @@ public final class LegacyJson {
             return v instanceof Number n ? new BigDecimal(n.toString()).intValueExact()
                     : Integer.parseInt(v.toString().trim());
         } catch (ArithmeticException | NumberFormatException e) {
-            throw new IllegalArgumentException("idConfiguration inválido: " + v, e);
+            throw new IllegalArgumentException(Texts.text("legacy.idConfiguration",
+                    "invalid idConfiguration: {0}", String.valueOf(v)), e);
         }
     }
 
     private static void unknownKeys(Map<String, Object> m, Set<String> known, String what) {
         for (String key : m.keySet()) {
             if (!known.contains(key)) {
-                throw new IllegalArgumentException("campo desconhecido em " + what + ": " + key);
+                throw new IllegalArgumentException("unknown key in " + what + ": " + key);
             }
         }
     }

@@ -73,6 +73,6 @@ class DurationCheckTest {
         }
 
         assertThat(exit).isZero();
-        assertThat(captured.toString(StandardCharsets.UTF_8)).contains("aviso:").contains("60 ms").contains("50 ms");
+        assertThat(captured.toString(StandardCharsets.UTF_8)).contains("warning:").contains("60 ms").contains("50 ms");
     }
 }

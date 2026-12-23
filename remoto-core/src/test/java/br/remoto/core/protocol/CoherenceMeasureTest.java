@@ -122,21 +122,21 @@ class CoherenceMeasureTest {
 
     @Test
     void theTextIsCheckedWhereItIsWrong() {
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA)")).hasMessageContaining("janela e da faixa")
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA)")).hasMessageContaining("the window and the frequency band")
                 .hasMessageContaining("coherence(disparos-TA,2000,32000,1,5,12)");
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,32000)")).hasMessageContaining("janela e da faixa");
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,3999,1,5)")).hasMessageContaining("2 s ou mais");
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,9000,2000,1,5)")).hasMessageContaining("ao contrário");
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,x,1,5)")).hasMessageContaining("janela inválida");
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,5,1)")).hasMessageContaining("faixa");
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,32000)")).hasMessageContaining("the window and the frequency band");
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,3999,1,5)")).hasMessageContaining("2 s or more");
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,9000,2000,1,5)")).hasMessageContaining("ends before it starts");
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,x,1,5)")).hasMessageContaining("invalid window");
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,5,1)")).hasMessageContaining("frequency band");
         assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,1.2,1.8)")).as("between two"
-                + " frequencies of the estimate").hasMessageContaining("faixa");
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,501,600)")).hasMessageContaining("faixa");
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,1,5,0)")).hasMessageContaining("unidades");
-        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,1,5,2.5)")).hasMessageContaining("unidades");
-        assertThatThrownBy(() -> Measure.parse("coherence(a+b+c,2000,9000,1,5)")).hasMessageContaining("juntos por +");
-        assertThatThrownBy(() -> Measure.parse("coherence(a+,2000,9000,1,5)")).hasMessageContaining("juntos por +");
+                + " frequencies of the estimate").hasMessageContaining("frequency band");
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,501,600)")).hasMessageContaining("frequency band");
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,1,5,0)")).hasMessageContaining("units per group");
+        assertThatThrownBy(() -> Measure.parse("coherence(disparos-TA,2000,9000,1,5,2.5)")).hasMessageContaining("units per group");
+        assertThatThrownBy(() -> Measure.parse("coherence(a+b+c,2000,9000,1,5)")).hasMessageContaining("joined by +");
+        assertThatThrownBy(() -> Measure.parse("coherence(a+,2000,9000,1,5)")).hasMessageContaining("joined by +");
         assertThatThrownBy(() -> Measure.parse("rate(disparos-TA,0,10,1,5)")).as("the other measures keep their"
-                + " arguments").hasMessageContaining("medida inválida");
+                + " arguments").hasMessageContaining("invalid measure");
     }
 }

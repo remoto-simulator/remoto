@@ -80,8 +80,8 @@ class CliEntryTest {
     @Test
     void theFormerNameOfAScenarioSaysTheNewOne() {
         assertThat(RemotoCli.former(Path.of("..", "scenarios", "aidp-force-task-s1.json")))
-                .isEqualTo("o cenário aidp-force-task-s1 (G2) agora se chama legacy-force-task-demyelinated. A última"
-                        + " versão com o nome antigo é a 4.9.0.");
+                .isEqualTo("the scenario aidp-force-task-s1 (G2) is now called legacy-force-task-demyelinated. The last"
+                        + " release with the old name is 4.9.0.");
         assertThat(RemotoCli.former(Path.of("..", "scenarios", "legacy-force-task-demyelinated.json"))).isNull();
     }
 
@@ -93,8 +93,8 @@ class CliEntryTest {
     @Test
     void theFileOfAScenarioThatLeftSaysWhatToUseInstead() throws Exception {
         String file = Path.of("..", "scenarios", "remoto-16-recruitment-calibrated.json").toString();
-        String notice = "o cenário remoto-16-recruitment-calibrated (A32) foi retirado. Use legacy-recruitment-ramp no"
-                + " lugar. A última versão que o tem é a 4.9.0.";
+        String notice = "the scenario remoto-16-recruitment-calibrated (A32) was withdrawn. Use legacy-recruitment-ramp"
+                + " instead. The last release that has it is 4.9.0.";
         for (List<String> command : List.of(List.of("run", file, "-o", tmp.resolve("r").toString()),
                 List.of("sweep", file, "--param", "seed", "--values", "1,2", "-o", tmp.resolve("s").toString()),
                 List.of("converge", file), List.of("validate", file))) {
@@ -146,6 +146,6 @@ class CliEntryTest {
             out = bytes.toByteArray();
         }
         assertThat(p.waitFor()).isEqualTo(2);
-        assertThat(new String(out, StandardCharsets.UTF_8)).contains("inválido");
+        assertThat(new String(out, StandardCharsets.UTF_8)).contains("invalid");
     }
 }

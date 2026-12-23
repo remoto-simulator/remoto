@@ -125,17 +125,17 @@ class ResponseMeasureTest {
 
     @Test
     void theTextIsCheckedWhereItIsWrong() {
-        assertThatThrownBy(() -> Measure.parse("latency(emg-bruto-SOL)")).hasMessageContaining("janela");
+        assertThatThrownBy(() -> Measure.parse("latency(emg-bruto-SOL)")).hasMessageContaining("window");
         assertThatThrownBy(() -> Measure.parse("duration(emg-bruto-SOL,25,50,30)")).as("a stimulus inside the window")
-                .hasMessageContaining("estímulo");
-        assertThatThrownBy(() -> Measure.parse("latency(emg-bruto-SOL,25,50,abc)")).hasMessageContaining("estímulo");
+                .hasMessageContaining("stimulus");
+        assertThatThrownBy(() -> Measure.parse("latency(emg-bruto-SOL,25,50,abc)")).hasMessageContaining("stimulus");
         assertThat(Measure.parse("latency(emg-bruto-SOL,25,50,5)").stimulusMs()).isEqualTo(5);
         assertThat(Measure.parse("duration(emg-bruto-SOL,25,50)").stimulusMs()).isNaN();
         assertThat(Measure.parse("p2p(emg-bruto-SOL,25,50)").stimulusMs()).isNaN();
         assertThat(Measure.Function.LATENCY.response()).isTrue();
         assertThat(Measure.Function.AMP.response()).isTrue();
         assertThat(Measure.Function.AREA.response()).isTrue();
-        assertThatThrownBy(() -> Measure.parse("amp(emg-bruto-SOL)")).hasMessageContaining("janela");
+        assertThatThrownBy(() -> Measure.parse("amp(emg-bruto-SOL)")).hasMessageContaining("window");
         assertThat(Measure.parse("area(emg-bruto-SOL,25,50,5)").stimulusMs()).isEqualTo(5);
         assertThat(Measure.Function.P2P.response()).isFalse();
     }

@@ -13,14 +13,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * O leitor das tabelas do banco original. A equivalência com o HSQLDB de verdade foi conferida
- * enquanto ele era dependência; hoje os golden masters do motor original
- * ({@code br.remoto.core.engine.legacy}) cobrem as 30 configurações do banco.
+ * The reader of the tables of the original database. The equivalence with the real HSQLDB was checked
+ * while it was a dependency; today the golden masters of the original engine
+ * ({@code br.remoto.core.engine.legacy}) cover the 30 configurations of the database.
  */
 class LegacyTablesReaderTest {
 
     @Test
-    void numericArredondaComAMetadeParaBaixoEIntegerTrunca() {
+    void numericRoundsWithTheHalfGoingDownAndIntegerTruncates() {
         ModelConfig c = LegacyTablesReader.read(1, Map.of("MISCELLANEOUS", table(
                 List.of("PROPERTY", "ID_CONFIGURATION", "VALUE", "INDEX", "DIVISION"),
                 row("a", 1, new BigDecimal("0.12345"), new BigDecimal("2.7"), 1),
@@ -37,7 +37,7 @@ class LegacyTablesReaderTest {
     }
 
     @Test
-    void soEntramAsLinhasDaConfiguracao() {
+    void onlyTheRowsOfTheConfigurationComeIn() {
         ModelConfig c = LegacyTablesReader.read(2, Map.of("MISCELLANEOUS", table(
                 List.of("PROPERTY", "ID_CONFIGURATION", "VALUE"),
                 row("x", 1, 1), row("y", 2, 2))));
@@ -47,26 +47,26 @@ class LegacyTablesReaderTest {
     }
 
     @Test
-    void recusaOQueOInsertRecusava() {
+    void whatTheInsertRefusedIsRefused() {
         assertThatThrownBy(() -> LegacyTablesReader.read(1, Map.of("MISCELLANEOUS", table(
                 List.of("PROPERTY", "ID_CONFIGURATION", "NAO_EXISTE"), row("a", 1, 1)))))
-                .hasMessageContaining("coluna desconhecida");
+                .hasMessageContaining("unknown column");
         assertThatThrownBy(() -> LegacyTablesReader.read(1, Map.of("MISCELLANEOUS", table(
                 List.of("PROPERTY", "ID_CONFIGURATION"), row("a", 1), row("a", 1)))))
-                .hasMessageContaining("chave primária repetida");
+                .hasMessageContaining("repeated primary key");
         assertThatThrownBy(() -> LegacyTablesReader.read(1, Map.of("TABELA_NOVA", table(
                 List.of("X"), row(1)))))
-                .hasMessageContaining("tabela desconhecida");
+                .hasMessageContaining("unknown table");
 
-        // tabela desconhecida vazia e as tabelas que o DAO não lê são aceitas
+        // an unknown table that is empty and the tables that the DAO does not read are accepted
         assertThat(LegacyTablesReader.read(1, Map.of(
                 "TABELA_NOVA", table(List.of("X")),
                 "SCENARIO_MODELS", table(List.of("ID_CONFIGURATION"), row(1)))).neuronTypes()).isEmpty();
     }
 
     @Test
-    void aOrdenacaoDoHsqldbNaoEEstavelAcimaDe16Linhas() {
-        // 40 linhas com a mesma chave de ordenação: um algoritmo estável não mexeria na ordem
+    void theSortOfHsqldbIsNotStableAbove16Rows() {
+        // 40 rows with the same sort key: a stable algorithm would not change the order
         List<Integer> rows = new ArrayList<>();
         for (int i = 0; i < 40; i++) {
             rows.add(i);

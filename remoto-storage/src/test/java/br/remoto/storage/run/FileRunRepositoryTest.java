@@ -252,7 +252,7 @@ class FileRunRepositoryTest {
 
         assertThatThrownBy(() -> runs.importZip(user("bruno"), new ByteArrayInputStream(bytes.toByteArray())))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("mais de uma simulação");
+                .hasMessageContaining("more than one simulation");
         assertThat(runs.list(user("bruno"))).isEmpty();
     }
 
@@ -266,7 +266,7 @@ class FileRunRepositoryTest {
         assertThatThrownBy(() -> runs.importZip(user("bruno"),
                 new ByteArrayInputStream(zipOfFolder(original, "soleus/", '/', false))))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("nome de resultado inválido: soleus/results/forca SOL.csv.gz");
+                .hasMessageContaining("invalid result name: soleus/results/forca SOL.csv.gz");
         assertThat(runs.list(user("bruno"))).isEmpty();
     }
 

@@ -1,9 +1,9 @@
 package br.remoto.core.engine;
 
-/** Lançada pelo motor quando a execução é cancelada pelo usuário ou pelo servidor. */
+/** Thrown by the engine when the run is cancelled, by the user or by the server. */
 public class SimulationCancelledException extends RuntimeException {
 
     public SimulationCancelledException() {
-        super("simulação cancelada");
+        super("simulation cancelled");
     }
 }

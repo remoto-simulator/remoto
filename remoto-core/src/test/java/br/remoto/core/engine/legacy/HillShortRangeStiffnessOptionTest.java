@@ -69,7 +69,7 @@ class HillShortRangeStiffnessOptionTest {
                 List.of(280.0, 0.0057, 0.0), List.of(280.0, 0.0057), "280")) {
             assertThatThrownBy(() -> LegacyConfigurations.load(
                     with(base, Map.of("hillShortRangeStiffness", Map.of("SOL", wrong)))))
-                    .as("%s", wrong).hasMessageContaining("rigidez de curto alcance");
+                    .as("%s", wrong).hasMessageContaining("short-range stiffness");
         }
     }
 

@@ -29,17 +29,17 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-/** Um diretório por execução: {@code runs/<runId>/{manifest.json, config.json, results/}}. */
+/** One folder per run: {@code runs/<runId>/{manifest.json, config.json, results/}}. */
 public final class FileRunRepository implements RunRepository {
 
     private static final String MANIFEST = "manifest.json";
     private static final String CONFIG = "config.json";
     private static final String RESULTS = "results";
     private static final String RESULT_SUFFIX = ".csv.gz";
-    /** Nome de um resultado: o que o motor grava (letras, números, hífen, sublinhado e ponto). */
+    /** The name of a result: what the engine writes (letters, digits, hyphen, underscore and point). */
     private static final java.util.regex.Pattern RESULT_NAME =
             java.util.regex.Pattern.compile("^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$");
-    /** Limites da importação: arquivos dentro do .zip e bytes descompactados no total. */
+    /** Limits of the import: files inside the .zip and total bytes after decompression. */
     static final int MAX_IMPORT_ENTRIES = 5_000;
     static final long MAX_IMPORT_BYTES = 2L * 1024 * 1024 * 1024;
     /** The limit of unpacked bytes of one import; a field only so that a test can lower it. */
@@ -162,7 +162,7 @@ public final class FileRunRepository implements RunRepository {
         });
     }
 
-    /** Vazio se a execução não existe, ou deixou de existir enquanto era lida (apagada). */
+    /** Empty if the run does not exist, or ceased to exist while it was read (deleted). */
     private Optional<RunManifest> readManifest(Path runDir) {
         Path file = runDir.resolve(MANIFEST);
         if (!Files.isRegularFile(file)) {
@@ -231,7 +231,8 @@ public final class FileRunRepository implements RunRepository {
                         continue;
                     }
                     if (++entries > MAX_IMPORT_ENTRIES) {
-                        throw new IllegalArgumentException(Texts.text("import.zip.tooManyEntries", "arquivos demais no .zip (máximo {0})", Integer.toString(MAX_IMPORT_ENTRIES)));
+                        throw new IllegalArgumentException(Texts.text("import.zip.tooManyEntries", "too many "
+                                + "files in the .zip (at most {0})", Integer.toString(MAX_IMPORT_ENTRIES)));
                     }
                     // some tools on Windows write the separator of the system
                     String path = entry.getName().replace('\\', '/');
@@ -247,7 +248,8 @@ public final class FileRunRepository implements RunRepository {
                     } else if (!root.equals(entryRoot)) {
                         // a folder with several runs in it (a sweep, a whole area): bringing in the
                         // first one and saying "imported" would hide that the others were left out
-                        throw new IllegalArgumentException(Texts.text("import.zip.severalRuns", "o .zip tem mais de uma simulação: importe uma de cada vez"));
+                        throw new IllegalArgumentException(Texts.text("import.zip.severalRuns", "the .zip has "
+                                + "more than one simulation: import one at a time"));
                     }
                     String name = path.substring(root.length());
                     if (name.equals(MANIFEST)) {
@@ -259,7 +261,8 @@ public final class FileRunRepository implements RunRepository {
                     } else if (name.startsWith(RESULTS + "/") && (name.endsWith(".csv") || name.endsWith(RESULT_SUFFIX))) {
                         String result = resultOf(name);
                         if (!isResultName(result)) {
-                            throw new IllegalArgumentException(Texts.text("import.zip.badResultName", "nome de resultado inválido: {0}", path));
+                            throw new IllegalArgumentException(Texts.text("import.zip.badResultName", "invalid "
+                                    + "result name: {0}", path));
                         }
                         // a result comes as the export writes it (.csv) or as remoto run does (.csv.gz);
                         // either way what counts against the limit is what it unpacks to, and what is
@@ -272,28 +275,34 @@ public final class FileRunRepository implements RunRepository {
                         results.add(result);
                     }
                     if (total > maxImportBytes) {
-                        throw new IllegalArgumentException(Texts.text("import.zip.tooLarge", "o .zip descompactado passa de 2 GB"));
+                        throw new IllegalArgumentException(Texts.text("import.zip.tooLarge", "the unpacked .zip "
+                                + "is larger than 2 GB"));
                     }
                 }
             }
             if (manifestBytes == null || config == null) {
-                throw new IllegalArgumentException(Texts.text("import.zip.notRun", "não é uma simulação: faltam manifest.json ou config.json"));
+                throw new IllegalArgumentException(Texts.text("import.zip.notRun", "not a simulation: "
+                        + "manifest.json or config.json is missing"));
             }
             RunManifest original;
             try {
                 original = json.fromBytes(manifestBytes, RunManifest.class);
                 json.fromBytes(config, Scenario.class);
             } catch (RuntimeException e) {
-                throw new IllegalArgumentException(Texts.text("import.zip.unreadable", "manifest.json ou config.json ilegível"));
+                throw new IllegalArgumentException(Texts.text("import.zip.unreadable", "manifest.json or "
+                        + "config.json cannot be read"));
             }
             if (original.status() == null || !original.status().isTerminal()) {
-                throw new IllegalArgumentException(Texts.text("import.zip.notFinished", "só simulações terminadas podem ser importadas"));
+                throw new IllegalArgumentException(Texts.text("import.zip.notFinished", "only finished "
+                        + "simulations can be imported"));
             }
             if (!Hashing.sha256Hex(config).equals(original.scenarioSha256())) {
-                throw new IllegalArgumentException(Texts.text("import.zip.configMismatch", "config.json não confere com o manifesto"));
+                throw new IllegalArgumentException(Texts.text("import.zip.configMismatch", "config.json does not "
+                        + "match the manifest"));
             }
             if (results.isEmpty() && original.status() == RunStatus.DONE) {
-                throw new IllegalArgumentException(Texts.text("import.zip.noResults", "a simulação não tem resultados"));
+                throw new IllegalArgumentException(Texts.text("import.zip.noResults", "the simulation has no "
+                        + "results"));
             }
             RunManifest imported = new RunManifest(runId, owner.value(), original.scenarioId(),
                     original.scenarioName(), original.scenarioSha256(), original.seed(), original.engineVersion(),
@@ -308,12 +317,13 @@ public final class FileRunRepository implements RunRepository {
                     throw new IllegalStateException("the area was deleted during the import");
                 }
                 StorageFiles.writeAtomically(dir.resolve(CONFIG), configBytes);
-                json.writeAtomically(dir.resolve(MANIFEST), imported); // por último: sem ele, a execução não aparece
+                json.writeAtomically(dir.resolve(MANIFEST), imported); // last: without it, the run does not show up
                 return imported;
             });
         } catch (IOException e) {
             StorageFiles.deleteRecursively(dir);
-            throw new IllegalArgumentException(Texts.text("import.zip.cannotRead", "não foi possível ler o .zip: {0}", String.valueOf(e.getMessage())), e);
+            throw new IllegalArgumentException(Texts.text("import.zip.cannotRead", "the .zip could not be read: "
+                    + "{0}", String.valueOf(e.getMessage())), e);
         } catch (RuntimeException e) {
             StorageFiles.deleteRecursively(dir);
             throw e;
@@ -391,7 +401,8 @@ public final class FileRunRepository implements RunRepository {
         for (int n; (n = in.read(buffer)) > 0; ) {
             copied += n;
             if (copied > max) {
-                throw new IllegalArgumentException(Texts.text("import.zip.entryTooLarge", "arquivo grande demais dentro do .zip"));
+                throw new IllegalArgumentException(Texts.text("import.zip.entryTooLarge", "a file inside the "
+                        + ".zip is too large"));
             }
             out.write(buffer, 0, n);
         }

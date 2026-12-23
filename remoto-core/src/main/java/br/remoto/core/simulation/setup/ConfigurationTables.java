@@ -4,6 +4,7 @@ import br.remoto.core.model.config.LegacySchema;
 import br.remoto.core.model.config.TableData;
 import br.remoto.core.simulation.Current;
 import br.remoto.core.simulation.ReMoto;
+import br.remoto.core.text.Texts;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -13,14 +14,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Grava uma {@link Configuration} de volta nas tabelas do cenário, sem banco de dados.
+ * Writes a {@link Configuration} back into the tables of the scenario, without a database.
  *
- * <p>Repete o que o site antigo fazia ao salvar: o {@code ConfigurationDAO.saveConfiguration}
- * original apagava as linhas da configuração e inseria as novas, tabela por tabela, a partir dos
- * mesmos objetos da {@code Configuration}; depois o cenário era exportado com um {@code SELECT}.
- * Aqui cada método monta as linhas que aquele {@code INSERT} gravaria, e o {@link LegacySchema}
- * faz o que o HSQLDB fazia com elas (tipos, arredondamento, {@code NOT NULL}, chave primária e
- * ordem). As tabelas que o DAO não gravava (as globais, {@code SCENARIO_MODELS}) ficam como estavam.
+ * <p>It repeats what the old site did on saving: the original
+ * {@code ConfigurationDAO.saveConfiguration} deleted the rows of the configuration and inserted the
+ * new ones, table by table, from the same objects of the {@code Configuration}; then the scenario was
+ * exported with a {@code SELECT}. Here each method builds the rows that that {@code INSERT} would
+ * write, and {@link LegacySchema} does what HSQLDB did with them (types, rounding, {@code NOT NULL},
+ * primary key and order). The tables that the DAO did not write (the global ones,
+ * {@code SCENARIO_MODELS}) stay as they were.
  */
 public final class ConfigurationTables {
     /** Tabelas apagadas e regravadas pelo saveConfiguration original. */
@@ -28,7 +30,7 @@ public final class ConfigurationTables {
             "HILL_TYPE_MUSCULOTENDON_PARAMETERS", "NERVE", "MOTORUNIT_TYPE", "NEURON_TYPE", "DESCENDING_COMMANDS",
             "CONDUCTANCE_TYPE", "MARKOV_TYPE", "SYNAPTIC_DYNAMICS", "INJECTED_CURRENT", "MISCELLANEOUS");
 
-    /** Lidas sem filtro de configuração, compartilhadas por todas. */
+    /** Read without a filter by configuration, shared by all of them. */
     private static final Set<String> GLOBAL = Set.of("CATEGORY", "NUCLEUS", "JOINTS", "MU_POSITION");
 
     private final Configuration conf;
@@ -41,13 +43,14 @@ public final class ConfigurationTables {
     }
 
     /**
-     * @param conf     a configuração editada, com o ID_CONFIGURATION do cenário
-     * @param user     dono da configuração (CD_USER)
-     * @param now      data da gravação (DT_CONFIGURATION)
-     * @param original as tabelas do cenário antes da edição
-     * @return todas as tabelas do esquema, em ordem de nome, como o export do banco as devolveria
-     * @throws IllegalArgumentException se o banco recusaria a gravação (nulo numa coluna NOT NULL,
-     *                                  chave primária repetida, tabela ou coluna desconhecida)
+     * @param conf     the edited configuration, with the ID_CONFIGURATION of the scenario
+     * @param user     the owner of the configuration (CD_USER)
+     * @param now      the date of the save (DT_CONFIGURATION)
+     * @param original the tables of the scenario before the edit
+     * @return all the tables of the schema, in the order of their names, as the export of the database
+     *         would return them
+     * @throws IllegalArgumentException if the database would refuse to store them (null in a NOT NULL
+     *                                  column, repeated primary key, unknown table or column)
      */
     public static Map<String, TableData> write(Configuration conf, String user, LocalDateTime now,
                                                Map<String, TableData> original) {
@@ -74,7 +77,7 @@ public final class ConfigurationTables {
                 continue;
             }
             List<List<Object>> rows = new ArrayList<>();
-            // o que estava no cenário e o DAO não apagou
+            // what was in the scenario and the DAO did not delete
             TableData before = original.get(table.name());
             if (before != null && !WRITTEN.contains(table.name())) {
                 int idColumn = before.columns().indexOf("ID_CONFIGURATION");
@@ -99,7 +102,7 @@ public final class ConfigurationTables {
         }
         for (String name : original.keySet()) {
             if (LegacySchema.table(name).isEmpty() && !original.get(name).rows().isEmpty()) {
-                throw new IllegalArgumentException("tabela desconhecida: " + name);
+                throw new IllegalArgumentException(Texts.text("tables.table", "unknown table: {0}", name));
             }
         }
         return result;
@@ -111,7 +114,7 @@ public final class ConfigurationTables {
         return row;
     }
 
-    // ---- os store* do ConfigurationDAO original, na mesma ordem --------------------------------
+    // ---- the store* of the original ConfigurationDAO, in the same order ------------------------
 
     private void configuration(String user, LocalDateTime now) {
         Map<String, Object> r = insert("CONFIGURATION");
@@ -134,7 +137,7 @@ public final class ConfigurationTables {
         r.put("CD_NUCLEUS", conf.getCdNucleus());
     }
 
-    /** HILL_TYPE_MUSCULOTENDON_PARAMETERS, e a mesma coisa em NOTHING (que ninguém lê). */
+    /** HILL_TYPE_MUSCULOTENDON_PARAMETERS, and the same thing in NOTHING (which nobody reads). */
     private void muscles(String table) {
         for (Object o : conf.getMuscles()) {
             MuscleVO muscle = (MuscleVO) o;
@@ -180,7 +183,7 @@ public final class ConfigurationTables {
         }
     }
 
-    /** O DAO original não gravava o INDEX dos tipos de unidade motora: fica nulo. */
+    /** The original DAO did not write the INDEX of the types of motor unit: it stays null. */
     private void motorUnitTypes() {
         for (Object o : conf.getMotorunitsTypes()) {
             MotorUnitVO mu = (MotorUnitVO) o;
@@ -202,9 +205,9 @@ public final class ConfigurationTables {
     }
 
     /**
-     * NEURON_TYPE e, para cada trato descendente, a linha de DESCENDING_COMMANDS com o sinal dele.
-     * CD_NUCLEUS_PRE não era gravado (fica nulo); MEAN e STD (a ordem do processo) vão para colunas
-     * inteiras e são truncados.
+     * NEURON_TYPE and, for each descending tract, the row of DESCENDING_COMMANDS with its signal.
+     * CD_NUCLEUS_PRE was not written (it stays null); MEAN and STD (the order of the process) go to
+     * integer columns and are truncated.
      */
     private void neuronTypes() {
         for (Object o : conf.getNeuronTypes()) {

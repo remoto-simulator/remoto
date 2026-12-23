@@ -4,35 +4,38 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * O axônio mielinizado no ponto do estímulo do nervo: um nó de Ranvier e o internó vizinho, ligados
- * pela via de Barrett-Barrett (sob e através da mielina), no modelo de axônio humano de Bostock,
- * com os parâmetros de Howells, Trevillion, Bostock e Burke (2012, J Physiol 590:1625-1640),
- * tabelas 1 e 2 e apêndice, para axônios motores e sensitivos.
+ * The myelinated axon at the point of the stimulus of the nerve: a node of Ranvier and the
+ * neighbouring internode, connected by the Barrett-Barrett pathway (under and through the myelin), in
+ * the model of the human axon of Bostock, with the parameters of Howells, Trevillion, Bostock and
+ * Burke (2012, J Physiol 590:1625-1640), tables 1 and 2 and appendix, for motor and sensory axons.
  *
- * <p>No nó: sódio transitório ({@code m³h}) e persistente ({@code mp³}, 1,07% da permeabilidade),
- * pela equação de Goldman-Hodgkin-Katz com seletividade de 0,9 para o Na⁺; potássio rápido
- * ({@code n⁴}) e lento ({@code s}); vazamento. No internó: potássio rápido e lento, a corrente h
- * (HCN, {@code q}, seletividade de 0,097 para o Na⁺) e vazamento. As bombas de Na⁺/K⁺ são correntes
- * constantes. As capacitâncias são a do nó, a da mielina e a do axolema internodal; as
- * concentrações e as constantes de velocidade, as do artigo, a 36 °C.
+ * <p>At the node: transient ({@code m³h}) and persistent ({@code mp³}, 1.07% of the permeability)
+ * sodium, by the Goldman-Hodgkin-Katz equation with a selectivity of 0.9 for Na⁺; fast ({@code n⁴})
+ * and slow ({@code s}) potassium; leak. At the internode: fast and slow potassium, the h current
+ * (HCN, {@code q}, selectivity of 0.097 for Na⁺) and leak. The Na⁺/K⁺ pumps are constant currents. The
+ * capacitances are those of the node, of the myelin and of the internodal axolemma; the
+ * concentrations and the rate constants, those of the paper, at 36 °C.
  *
- * <p>Duas escolhas desta implementação, por o apêndice publicado no PubMed Central ter as equações
- * cortadas à esquerda:
+ * <p>Two choices of this implementation, because the appendix published in PubMed Central has the
+ * equations cut on the left:
  * <ul>
- *   <li>as equações das duas tensões são as do circuito da figura 1 (a mielina entre o espaço
- *   periaxonal e o meio externo), sem desprezar nenhum termo; o artigo divide a do internó só por
- *   {@code C_ax}, o que dá o mesmo resultado, porque a capacitância da mielina é 200 vezes menor;</li>
- *   <li>as correntes das bombas são as que mantêm os potenciais de repouso da tabela 1 (−84,4 mV no
- *   nó e −84,6 mV no internó do motor). Calculadas assim, elas dão −41 e −9,2 pA no motor, contra
- *   −33 e −7,9 pA da tabela. A 34 °C, a temperatura das gravações do artigo, dão −35,4 e −7,5: a
- *   maior parte da diferença é a temperatura (issue #128, seção 29 do MODEL-NOTES.md).</li>
+ *   <li>the equations of the two voltages are those of the circuit of figure 1 (the myelin between the
+ *   periaxonal space and the outside), without neglecting any term; the paper divides that of the
+ *   internode by {@code C_ax} alone, which gives the same result, because the capacitance of the
+ *   myelin is 200 times smaller;</li>
+ *   <li>the currents of the pumps are those that hold the resting potentials of table 1 (−84.4 mV at
+ *   the node and −84.6 mV at the internode of the motor axon). Computed so, they give −41 and −9.2 pA
+ *   in the motor axon, against −33 and −7.9 pA of the table. At 34 °C, the temperature of the
+ *   recordings of the paper, they give −35.4 and −7.5: most of the difference is the temperature
+ *   (issue #128, section 29 of MODEL-NOTES.md).</li>
  * </ul>
  *
- * <p>O estímulo entra como corrente no nó. A escala é a do limiar da configuração (a corrente, em
- * mA, de um pulso de 1 ms): a corrente injetada é {@code estímulo / limiar} vezes a corrente que
- * faz o modelo disparar com um pulso de 1 ms. Assim, os limiares de cada axônio continuam valendo,
- * e o modelo dá o resto: a curva intensidade-duração (constante de tempo de cerca de 0,4 ms no
- * motor e 0,5 ms no sensitivo), a refratariedade, a supernormalidade e a acomodação.
+ * <p>The stimulus enters as a current at the node. The scale is that of the threshold of the
+ * configuration (the current, in mA, of a pulse of 1 ms): the current injected is
+ * {@code stimulus / threshold} times the current that makes the model fire with a pulse of 1 ms. So
+ * the thresholds of each axon still hold, and the model gives the rest: the strength-duration curve
+ * (time constant of about 0.4 ms in the motor axon and 0.5 ms in the sensory one), the
+ * refractoriness, the supernormality and the accommodation.
  *
  * <p>Temperature (issue #124): {@link #AxonNode(Kind, double, double, double)} puts the node at another
  * temperature by the Q10 of {@link Temperature}: the rates of each gate and every maximal
@@ -45,26 +48,26 @@ import java.util.concurrent.ConcurrentHashMap;
  * The threshold of the configuration is that of 36 °C: the scale of the stimulus is calibrated at
  * 36 °C, so at another temperature the same stimulus finds another threshold.
  *
- * <p>A integração usa Euler exponencial nas comportas e Euler implícito linearizado nas tensões,
- * com subpassos de até {@value #FINE_STEP} ms enquanto o nó está ativo (estímulo, despolarização,
- * disparo) e um passo por passo da simulação quando ele só se recupera. Parado no repouso, o modelo
- * não calcula nada.
+ * <p>The integration uses exponential Euler for the gates and linearized implicit Euler for the
+ * voltages, with substeps of up to {@value #FINE_STEP} ms while the node is active (stimulus,
+ * depolarization, spike) and one step per step of the simulation when it only recovers. Still at rest,
+ * the model computes nothing.
  */
 public final class AxonNode {
 
-    /** Os dois conjuntos de parâmetros do artigo. */
+    /** The two sets of parameters of the paper. */
     public enum Kind {
         MOTOR, SENSORY
     }
 
-    /** Subpasso máximo (ms) enquanto o nó está ativo: o limiar fica a menos de 1% do convergido. */
+    /** Largest substep (ms) while the node is active: the threshold stays within 1% of the converged one. */
     static final double FINE_STEP = 0.005;
 
-    /** O nó dispara quando a tensão passa deste valor (mV) subindo; rearma abaixo de {@link #REARM}. */
+    /** The node fires when the voltage passes this value (mV) going up; it rearms below {@link #REARM}. */
     static final double SPIKE = 0;
     private static final double REARM = -60;
 
-    /** Acima desta tensão (mV), o nó é integrado com subpassos finos. */
+    /** Above this voltage (mV), the node is integrated with fine substeps. */
     private static final double ACTIVE = -75;
 
     private static final double FARADAY = 96485.33;
@@ -94,7 +97,7 @@ public final class AxonNode {
 
     private static final Map<String, Double> THRESHOLDS = new ConcurrentHashMap<>();
 
-    /** Os parâmetros de um tipo de axônio (tabelas 1 e 2; nS, mV, ms⁻¹). */
+    /** The parameters of a type of axon (tables 1 and 2; nS, mV, ms⁻¹). */
     private record Params(double pNa, double napFraction, double gKsNode, double gKsInternode, double gKfNode,
             double gKfInternode, double gH, double gLeakNode, double gLeakInternode, double gBB, double restNode,
             double restInternode, double[] alphaM, double[] betaM, double[] alphaMp, double[] betaMp,
@@ -152,7 +155,7 @@ public final class AxonNode {
     private final double pumpInternode;
     private final double[] restGates = new double[8];
 
-    // tensões (mV) e comportas: m, mp, h, n, s no nó; n*, s*, q no internó
+    // voltages (mV) and gates: m, mp, h, n, s at the node; n*, s*, q at the internode
     private double e;
     private double eInternode;
     private final double[] gates = new double[8];
@@ -161,9 +164,9 @@ public final class AxonNode {
     private boolean armed = true;
 
     /**
-     * @param step passo da simulação (ms)
-     * @param threshold1ms o limiar do axônio na configuração: a intensidade (mA) de um pulso de 1 ms
-     *     que o faz disparar; maior que zero
+     * @param step the step of the simulation (ms)
+     * @param threshold1ms the threshold of the axon in the configuration: the intensity (mA) of a pulse of
+     *     1 ms that makes it fire; greater than zero
      */
     public AxonNode(Kind kind, double step, double threshold1ms) {
         this(kind, step, threshold1ms, Temperature.REFERENCE_NODE);
@@ -220,9 +223,9 @@ public final class AxonNode {
     }
 
     /**
-     * Avança um passo com a intensidade do estímulo neste passo (mA).
+     * Advances one step with the intensity of the stimulus at this step (mA).
      *
-     * @return se o nó disparou neste passo
+     * @return whether the node fired at this step
      */
     public boolean step(double stimulus) {
         if (stimulus == 0 && atRest) {
@@ -252,17 +255,17 @@ public final class AxonNode {
         return fired;
     }
 
-    /** Tensão do nó (mV). */
+    /** Voltage of the node (mV). */
     public double potential() {
         return e;
     }
 
-    /** Tensão do axolema internodal (mV). */
+    /** Voltage of the internodal axolemma (mV). */
     public double internodePotential() {
         return eInternode;
     }
 
-    /** Correntes das bombas (pA) no nó e no internó, as que mantêm o repouso. */
+    /** Currents of the pumps (pA) at the node and at the internode, those that hold the rest. */
     public double[] pumps() {
         return new double[] {pumpNode, pumpInternode};
     }
@@ -283,8 +286,8 @@ public final class AxonNode {
     }
 
     /**
-     * A corrente (pA) de um pulso de 1 ms que faz o modelo disparar a partir do repouso, com o passo
-     * dado: a referência da escala do estímulo. Calculada uma vez por tipo e passo.
+     * The current (pA) of a pulse of 1 ms that makes the model fire from rest, at the given step: the
+     * reference of the scale of the stimulus. Computed once for each type and step.
      */
     public static double thresholdCurrent(Kind kind, double step) {
         return THRESHOLDS.computeIfAbsent(kind + "@" + step, k -> calibrate(kind, step));
@@ -305,7 +308,7 @@ public final class AxonNode {
         return hi;
     }
 
-    /** Se um pulso de {@code steps} passos com {@code current} pA faz o nó disparar em até 5 ms. */
+    /** Whether a pulse of {@code steps} steps with {@code current} pA makes the node fire within 5 ms. */
     static boolean fires(Kind kind, double step, double current, int steps) {
         AxonNode node = new AxonNode(kind, step, 1.0, kind == Kind.MOTOR ? MOTOR : SENSORY, Temperature.REFERENCE_NODE);
         int total = steps + (int) Math.round(5 / step);
@@ -319,7 +322,7 @@ public final class AxonNode {
 
     private static double gain(Kind kind, double step, double threshold1ms) {
         if (!(threshold1ms > 0)) {
-            throw new IllegalArgumentException("o limiar do axônio deve ser maior que zero: " + threshold1ms);
+            throw new IllegalArgumentException("the threshold of the axon has to be greater than zero: " + threshold1ms);
         }
         return thresholdCurrent(kind, step) / threshold1ms;
     }
@@ -336,10 +339,10 @@ public final class AxonNode {
         return true;
     }
 
-    // ------------------------------------------------------------------ integração
+    // ------------------------------------------------------------------ integration
 
     private void advance(double h, double injected) {
-        // comportas: Euler exponencial, com as tensões do início do subpasso
+        // gates: exponential Euler, with the voltages of the start of the substep
         relax(0, alphaM(e), betaM(e), h);
         relax(1, f1(p.alphaMp(), e), f2(p.betaMp(), e), h);
         relax(2, f2(p.alphaH(), e), betaH(e), h);
@@ -350,9 +353,9 @@ public final class AxonNode {
         double x = StrictMath.exp((eInternode - p.q()[1]) / p.q()[2]);
         relax(7, p.q()[0] * x, p.q()[0] / x, h);
 
-        // tensões: Euler implícito com as correntes linearizadas em torno das tensões atuais.
-        // (C_n + C_my) dE/dt − C_my dE*/dt = I_inj − I_nó − I_BB
-        // (C_ax + C_my) dE*/dt − C_my dE/dt = I_BB − I_internó
+        // voltages: implicit Euler with the currents linearized around the present voltages.
+        // (C_n + C_my) dE/dt − C_my dE*/dt = I_inj − I_node − I_BB
+        // (C_ax + C_my) dE*/dt − C_my dE/dt = I_BB − I_internode
         double iNode = nodeChannels(e) + pumpNode;
         double gNode = (nodeChannels(e + 1e-3) + pumpNode - iNode) / 1e-3;
         double iInternode = internodeChannels(eInternode) + pumpInternode;
@@ -376,7 +379,7 @@ public final class AxonNode {
         gates[i] = inf + (gates[i] - inf) * StrictMath.exp(-h * sum);
     }
 
-    /** Correntes iônicas do nó (pA), sem a bomba. */
+    /** Ionic currents of the node (pA), without the pump. */
     private double nodeChannels(double v) {
         double m = gates[0];
         double mp = gates[1];
@@ -390,7 +393,7 @@ public final class AxonNode {
                 + p.gLeakNode() * (v - p.restNode());
     }
 
-    /** Correntes iônicas do internó (pA), sem a bomba. */
+    /** Ionic currents of the internode (pA), without the pump. */
     private double internodeChannels(double v) {
         double n = gates[5];
         double s = gates[6];
@@ -410,7 +413,7 @@ public final class AxonNode {
         }
         double eu = StrictMath.exp(u);
         double conc = SEL_NA * (NA_O - NA_I * eu) + (1 - SEL_NA) * (K_O - K_I * eu);
-        // P (cm³/s) × F u × concentração (mM = 10⁻⁶ mol/cm³) dá A; × 10¹² dá pA
+        // P (cm³/s) × F u × concentration (mM = 10⁻⁶ mol/cm³) gives A; × 10¹² gives pA
         return p.pNa() * FARADAY * u * conc / (1 - eu) * 1e6;
     }
 
@@ -455,7 +458,7 @@ public final class AxonNode {
         return Math.abs(x) < 1e-7 ? c[0] * c[2] : c[0] * x / (1 - StrictMath.exp(-x / c[2]));
     }
 
-    /** Potencial de reversão (mV) de um canal com seletividade {@code sel} para o Na⁺ (o resto, K⁺). */
+    /** Reversal potential (mV) of a channel with selectivity {@code sel} for Na⁺ (the rest, K⁺). */
     private static double reversal(double rtF, double sel) {
         return rtF * StrictMath.log((sel * NA_O + (1 - sel) * K_O) / (sel * NA_I + (1 - sel) * K_I));
     }

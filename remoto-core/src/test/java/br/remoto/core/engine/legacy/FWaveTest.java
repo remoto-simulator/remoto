@@ -120,7 +120,7 @@ class FWaveTest {
         assertThat(LegacyConfigurations.store(LegacyConfigurations.load(zero), zero).settings())
                 .as("0, the default, is not stored").doesNotContainKey("recurrentDischarge");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("recurrentDischarge", Map.of("SOL", 1.5)))))
-                .hasMessageContaining("descarga recorrente");
+                .hasMessageContaining("recurrent discharge");
     }
 
     /**

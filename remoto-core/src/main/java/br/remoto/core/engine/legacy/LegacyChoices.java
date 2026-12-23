@@ -126,7 +126,7 @@ final class LegacyChoices {
         if (value == null || accepted.contains(String.valueOf(value))) {
             return;
         }
-        problems.add(Texts.text("legacy.value.unknown", "{0}: valor desconhecido \"{1}\" (aceitos: {2})", at,
+        problems.add(Texts.text("legacy.value.unknown", "{0}: unknown value \"{1}\" (accepted: {2})", at,
                 String.valueOf(value), String.join(", ", accepted)) + LegacyJson.suggestion(String.valueOf(value), accepted));
     }
 }

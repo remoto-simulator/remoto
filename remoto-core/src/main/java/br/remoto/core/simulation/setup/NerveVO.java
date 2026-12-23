@@ -269,7 +269,8 @@ public class NerveVO implements Serializable
 
 	public void setPulseWidth(double pulseWidth) {
 		if( !(pulseWidth > 0) )
-			throw new IllegalArgumentException(Texts.text("nerve.pulseWidth.positive", "a largura do pulso deve ser maior que zero"));
+			throw new IllegalArgumentException(Texts.text("nerve.pulseWidth.positive", "the pulse width must be greater "
+           + "than zero"));
 		this.pulseWidth = pulseWidth;
 	}
 
@@ -280,7 +281,7 @@ public class NerveVO implements Serializable
 	public void setThresholdModel(String thresholdModel) {
 		if( !CURRENT_THRESHOLD.equals(thresholdModel) && !CHARGE_THRESHOLD.equals(thresholdModel)
 				&& !NODE_THRESHOLD.equals(thresholdModel) )
-			throw new IllegalArgumentException(Texts.text("nerve.thresholdModel.unknown", "modelo de limiar desconhecido: {0}", String.valueOf(thresholdModel)));
+			throw new IllegalArgumentException(Texts.text("nerve.thresholdModel.unknown", "unknown threshold model: {0}", String.valueOf(thresholdModel)));
 		this.thresholdModel = thresholdModel;
 	}
 
@@ -290,7 +291,8 @@ public class NerveVO implements Serializable
 
 	public void setTauMotor(double tauMotor) {
 		if( !(tauMotor > 0) )
-			throw new IllegalArgumentException(Texts.text("nerve.tau.positive", "a constante de tempo deve ser maior que zero"));
+			throw new IllegalArgumentException(Texts.text("nerve.tau.positive", "the time constant must be greater than "
+           + "zero"));
 		this.tauMotor = tauMotor;
 	}
 
@@ -300,7 +302,8 @@ public class NerveVO implements Serializable
 
 	public void setTauSensory(double tauSensory) {
 		if( !(tauSensory > 0) )
-			throw new IllegalArgumentException(Texts.text("nerve.tau.positive", "a constante de tempo deve ser maior que zero"));
+			throw new IllegalArgumentException(Texts.text("nerve.tau.positive", "the time constant must be greater than "
+           + "zero"));
 		this.tauSensory = tauSensory;
 	}
 
@@ -310,7 +313,8 @@ public class NerveVO implements Serializable
 
 	public void setThresholdFluctuation(double thresholdFluctuation) {
 		if( !(thresholdFluctuation >= 0 && thresholdFluctuation < 1) )
-			throw new IllegalArgumentException(Texts.text("nerve.thresholdFluctuation", "a flutuação do limiar é um coeficiente de variação, de 0 (nenhuma) a menos de 1: {0}", thresholdFluctuation));
+			throw new IllegalArgumentException(Texts.text("nerve.thresholdFluctuation", "the fluctuation of the threshold "
+           + "is a coefficient of variation, from 0 (none) to less than 1: {0}", thresholdFluctuation));
 		this.thresholdFluctuation = thresholdFluctuation;
 	}
 
@@ -322,7 +326,8 @@ public class NerveVO implements Serializable
 	public void setPulseSteps(String pulseSteps) {
 		NerveStimulation.PulseSteps choice = NerveStimulation.PulseSteps.of(pulseSteps);
 		if( choice == null )
-			throw new IllegalArgumentException(Texts.text("nerve.pulseSteps.unknown", "regra desconhecida para os passos do pulso: {0}", String.valueOf(pulseSteps)));
+			throw new IllegalArgumentException(Texts.text("nerve.pulseSteps.unknown", "unknown rule for the steps of a "
+           + "pulse: {0}", String.valueOf(pulseSteps)));
 		this.pulseSteps = choice;
 	}
 

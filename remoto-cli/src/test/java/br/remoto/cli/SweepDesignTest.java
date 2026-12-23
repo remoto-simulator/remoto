@@ -78,31 +78,31 @@ class SweepDesignTest {
     void whatIsWrongWithADesignIsSaid() throws Exception {
         String head = "\"" + TRACT + "\",seed\n";
         assertThatThrownBy(() -> DesignFile.read(file("empty.csv", "# nothing\n\n")))
-                .hasMessageContaining("está vazio");
-        assertThatThrownBy(() -> DesignFile.read(file("head.csv", head))).hasMessageContaining("só tem o cabeçalho");
+                .hasMessageContaining("is empty");
+        assertThatThrownBy(() -> DesignFile.read(file("head.csv", head))).hasMessageContaining("has only the header");
         assertThatThrownBy(() -> DesignFile.read(file("twice.csv", "seed,durationMs,seed\n1,60,2\n")))
-                .hasMessageContaining("aparece duas vezes");
+                .hasMessageContaining("is twice in the header");
         assertThatThrownBy(() -> DesignFile.read(file("blank.csv", "seed,,durationMs\n1,2,60\n")))
-                .hasMessageContaining("coluna 2 do cabeçalho está vazia");
+                .hasMessageContaining("column 2 of the header is empty");
         assertThatThrownBy(() -> DesignFile.read(file("address.csv", "NERVE:PTN,seed\n1,2\n")))
-                .as("a column that is not a parameter").hasMessageContaining("linha 1").hasMessageContaining("NERVE:PTN");
+                .as("a column that is not a parameter").hasMessageContaining("line 1").hasMessageContaining("NERVE:PTN");
         assertThatThrownBy(() -> DesignFile.read(file("unquoted.csv", TRACT + ",seed\n3.5,1\n")))
-                .as("an address with commas and no quotes is cut at its commas").hasMessageContaining("linha 1");
+                .as("an address with commas and no quotes is cut at its commas").hasMessageContaining("line 1");
         assertThatThrownBy(() -> DesignFile.read(file("comma.csv", head + "3,5,1\n")))
-                .as("a decimal comma splits the cell").hasMessageContaining("linha 2")
-                .hasMessageContaining("3 células").hasMessageContaining("ponto");
+                .as("a decimal comma splits the cell").hasMessageContaining("line 2")
+                .hasMessageContaining("3 cells").hasMessageContaining("point");
         assertThatThrownBy(() -> DesignFile.read(file("comma-br.csv", "\"" + TRACT + "\";seed\n3,5;1\n")))
-                .hasMessageContaining("\"3,5\" não é um número");
+                .hasMessageContaining("\"3,5\" is not a number");
         for (String cell : List.of("NaN", "Infinity", "12f", "0x1p3", "")) {
             assertThatThrownBy(() -> DesignFile.read(file("cell.csv", head + cell + ",1\n")))
-                    .as("%s is not a number of a design", cell).hasMessageContaining("não é um número");
+                    .as("%s is not a number of a design", cell).hasMessageContaining("is not a");
         }
         assertThatThrownBy(() -> DesignFile.read(file("seed.csv", head + "3.5,1.5\n")))
-                .hasMessageContaining("coluna seed").hasMessageContaining("não é um número inteiro");
+                .hasMessageContaining("column seed").hasMessageContaining("is not a whole number");
         assertThatThrownBy(() -> DesignFile.read(file("open.csv", "\"" + TRACT + ",seed\n3.5,1\n")))
-                .hasMessageContaining("aspas abertas");
+                .hasMessageContaining("quotes opened");
         assertThatThrownBy(() -> DesignFile.read(file("after.csv", "\"" + TRACT + "\"x,seed\n3.5,1\n")))
-                .hasMessageContaining("depois das aspas");
+                .hasMessageContaining("after the quotes");
     }
 
     /**

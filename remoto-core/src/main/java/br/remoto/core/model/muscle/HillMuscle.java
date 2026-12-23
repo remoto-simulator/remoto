@@ -6,21 +6,21 @@ import java.util.Objects;
 import java.util.function.DoubleSupplier;
 
 /**
- * Músculo do tipo Hill: elemento contrátil com relações força-comprimento e força-velocidade
- * separadas para fibras lentas (S) e rápidas (F), elemento elástico paralelo e viscosidade, em
- * série com o tendão e com ângulo de penação; a ativação de cada tipo vem dos abalos das unidades
- * motoras, normalizada pela força máxima.
+ * Hill-type muscle: a contractile element with force-length and force-velocity relations of its own
+ * for slow (S) and fast (F) fibres, a parallel elastic element and viscosity, in series with the
+ * tendon and with a pennation angle; the activation of each type comes from the twitches of the motor
+ * units, normalized by the maximal force.
  *
- * <p>A dinâmica do músculo avança por Euler semi-implícito desde o motor {@code hill1}; o
- * original calculava os quatro estágios do Runge-Kutta, avançava por Euler explícito (só k1) e
- * guardava a força e a aceleração do 4º estágio, o que fica instável acima de ~43% de ativação no
- * sóleo (ver {@link #calculateVelocityAndLength}).
+ * <p>The dynamics of the muscle advances by semi-implicit Euler since the engine {@code hill1}; the
+ * original computed the four stages of Runge-Kutta, advanced by explicit Euler (k1 alone) and stored
+ * the force and the acceleration of the 4th stage, which is unstable above ~43% of activation in the
+ * soleus (see {@link #calculateVelocityAndLength}).
  *
- * <p>Fiel ao ReMoto original:
+ * <p>Faithful to the original ReMoto:
  * <ul>
- *   <li>a cada passo cria um gerador derivado de {@link Rng} que não usa (o sorteio muda a
- *   sequência de aleatoriedade do resto da simulação);</li>
- *   <li>o comprimento inicial é fixo por músculo (tornozelo a 3 graus).</li>
+ *   <li>at each step it creates a generator derived from {@link Rng} that it does not use (the draw
+ *   changes the random sequence of the rest of the simulation);</li>
+ *   <li>the initial length is fixed for each muscle (the ankle at 3 degrees).</li>
  * </ul>
  */
 public final class HillMuscle {
@@ -51,7 +51,7 @@ public final class HillMuscle {
     static final double W_F = 0.75;
     static final double P_F = 2.12;
 
-    /** Parâmetros de HILL_TYPE_MUSCULOTENDON_PARAMETERS de um músculo. */
+    /** Parameters of HILL_TYPE_MUSCULOTENDON_PARAMETERS of a muscle. */
     public record Parameters(double optimalLength, double pennationAngle, double slackTendonLength,
             double maximumMuscleForce, double muscleMass, double viscosityCoeficient,
             double elasticCoeficientOfParallelElement) {
@@ -110,17 +110,17 @@ public final class HillMuscle {
     private double forceNorm;
 
     /**
-     * @param units as unidades do músculo, na ordem da configuração
-     * @param twitchStep passo com que os abalos são amostrados (ms), o dos motoneurônios
-     * @param step passo da simulação (ms)
-     * @param tendonForce a força do tendão em série (N), lida no passo anterior
+     * @param units the units of the muscle, in the order of the configuration
+     * @param twitchStep the step at which the twitches are sampled (ms), that of the motoneurons
+     * @param step the step of the simulation (ms)
+     * @param tendonForce the force of the tendon in series (N), read at the previous step
      */
     public HillMuscle(String cdMuscle, MotorUnit[] units, Parameters parameters, double twitchStep, double step,
             DoubleSupplier tendonForce) {
-        this.cdMuscle = Objects.requireNonNull(cdMuscle, "músculo");
-        this.units = Objects.requireNonNull(units, "unidades");
+        this.cdMuscle = Objects.requireNonNull(cdMuscle, "muscle");
+        this.units = Objects.requireNonNull(units, "units");
         this.twitchStep = twitchStep;
-        this.tendonForce = Objects.requireNonNull(tendonForce, "força do tendão");
+        this.tendonForce = Objects.requireNonNull(tendonForce, "tendon force");
 
         this.activationFunction = new AlphaTwitch[units.length];
         for (int i = 0; i < units.length; i++) {
@@ -236,7 +236,7 @@ public final class HillMuscle {
         length = lengthNorm * optimalLength;
     }
 
-    /** Avança o músculo um passo em {@code t} (ms). */
+    /** Advances the muscle one step at {@code t} (ms). */
     public void step(double t) {
         calculateActivation(t);
 
@@ -417,9 +417,9 @@ public final class HillMuscle {
         return forceActiveFType;
     }
 
-    // visivel ao pacote, e nao privada, para que HillRelationsTest possa medir a forma
-    // destas relacoes diretamente: sao funcoes puras de relacoes publicadas, e a forma
-    // delas e um invariante fisiologico que a suite cobra.
+    // visible to the package, and not private, so that HillRelationsTest can measure the shape of these
+    // relations directly: they are pure functions of published relations, and their shape is a
+    // physiological invariant that the suite holds them to.
     static double forceLengthS(double lengthNorm) {
         return StrictMath.exp(-StrictMath.pow(Math.abs((StrictMath.pow(lengthNorm, B_S) - 1) / W_S), P_S));
     }
@@ -527,22 +527,23 @@ public final class HillMuscle {
     }
 
     /**
-     * Avança comprimento e velocidade um passo, por Euler semi-implícito (motor {@code hill1}).
+     * Advances length and velocity one step, by semi-implicit Euler (engine {@code hill1}).
      *
-     * <p>A inclinação da relação força-velocidade age como um amortecedor sobre a massa do
-     * músculo, e um amortecedor forte com Euler explícito é instável quando λ·dt passa de 2, com
-     * λ = F_max·cos²α/(m·L_opt)·(a·f_L·∂f_V/∂v + sdP). No sóleo, com o passo padrão de 0,05 ms,
-     * isso acontece a partir de ~43% de ativação: o músculo passa a oscilar com período de dois
-     * passos, a força exportada alterna ±20% e a aceleração, ±800 m/s², que o fuso de Mileusnic
-     * recebe pelo termo M·L̈ e devolve como rajadas de Ia de 450 Hz. Até {@code nrv1} a dinâmica
-     * era Euler explícito, com os estágios de um Runge-Kutta calculados e descartados, e a força e
-     * a aceleração guardadas eram as do último estágio, um ponto de teste, e não as do estado.
+     * <p>The slope of the force-velocity relation acts as a damper on the mass of the muscle, and a
+     * strong damper with explicit Euler is unstable when λ·dt passes 2, with
+     * λ = F_max·cos²α/(m·L_opt)·(a·f_L·∂f_V/∂v + sdP). In the soleus, at the default step of 0.05 ms,
+     * that happens from ~43% of activation: the muscle starts to oscillate with a period of two steps,
+     * the exported force alternates ±20% and the acceleration, ±800 m/s², which the spindle of Mileusnic
+     * receives through the term M·L̈ and gives back as Ia bursts of 450 Hz. Up to {@code nrv1} the
+     * dynamics was explicit Euler, with the stages of a Runge-Kutta computed and thrown away, and the
+     * force and the acceleration stored were those of the last stage, a trial point, and not those of
+     * the state.
      *
-     * <p>Aqui a velocidade nova entra de forma implícita no amortecimento, linearizada:
-     * {@code v' = v + dt·a(l, v) / (1 − dt·∂a/∂v)}, com a derivada por diferença finita e limitada
-     * a valores negativos, o que torna o passo estável para qualquer ativação. O comprimento avança
-     * com a velocidade nova. A força, a aceleração e as parcelas da força ficam as do estado do fim
-     * do passo. A força do tendão continua a do passo anterior, como antes.
+     * <p>Here the new velocity enters the damping implicitly, linearized:
+     * {@code v' = v + dt·a(l, v) / (1 − dt·∂a/∂v)}, with the derivative by finite difference and limited
+     * to negative values, which makes the step stable at any activation. The length advances with the new
+     * velocity. The force, the acceleration and the parts of the force are those of the state at the end
+     * of the step. The force of the tendon is still that of the previous step, as before.
      */
     private void calculateVelocityAndLength(double t) {
         double a0 = calculateAcceleration(length, velocity);
@@ -560,7 +561,7 @@ public final class HillMuscle {
         Rng.newRandom();
     }
 
-    /** Incremento de velocidade da diferença finita de ∂a/∂v (m/s). */
+    /** Velocity increment of the finite difference of ∂a/∂v (m/s). */
     static final double VELOCITY_DELTA = 1e-6;
 
     public String cdMuscle() {

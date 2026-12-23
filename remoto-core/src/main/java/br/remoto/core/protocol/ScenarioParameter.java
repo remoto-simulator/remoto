@@ -67,7 +67,7 @@ public final class ScenarioParameter {
      */
     public static ScenarioParameter mapped(String spec, ScenarioParameter target, DoubleUnaryOperator map) {
         if (spec == null || spec.isBlank() || target == null || map == null) {
-            throw new IllegalArgumentException("o parâmetro derivado precisa de nome, alvo e função");
+            throw new IllegalArgumentException("a derived parameter needs a name, a target and a function");
         }
         return new ScenarioParameter(spec, Kind.MAPPED, null, null, null, null, target, map);
     }
@@ -75,7 +75,7 @@ public final class ScenarioParameter {
     /** @throws IllegalArgumentException if the text is not a parameter */
     public static ScenarioParameter parse(String spec) {
         if (spec == null || spec.isBlank()) {
-            throw new IllegalArgumentException("parâmetro vazio");
+            throw new IllegalArgumentException("empty parameter");
         }
         String s = spec.trim();
         if (s.equals("seed")) {
@@ -87,28 +87,28 @@ public final class ScenarioParameter {
         if (s.startsWith("settings.")) {
             List<String> path = List.of(s.substring("settings.".length()).split("\\."));
             if (path.stream().anyMatch(String::isBlank)) {
-                throw new IllegalArgumentException("caminho do settings inválido: " + s);
+                throw new IllegalArgumentException("invalid path of the settings: " + s);
             }
             // a misspelled name would be created in the settings, which the engine ignores
             for (int i = 0; i < path.size(); i++) {
                 Set<String> fields = LegacySettings.fieldsAt(path.subList(0, i));
                 if (fields != null && !fields.contains(path.get(i))) {
-                    throw new IllegalArgumentException("campo desconhecido no settings: " + path.get(i) + " em " + s
-                            + " (há " + new TreeSet<>(fields) + ")");
+                    throw new IllegalArgumentException("unknown key of the settings: " + path.get(i) + " in " + s
+                            + " (there are " + new TreeSet<>(fields) + ")");
                 }
             }
             return new ScenarioParameter(s, Kind.SETTINGS, null, null, null, path);
         }
         String[] parts = s.split(":");
         if (parts.length != 3 || parts[0].isBlank() || parts[2].isBlank()) {
-            throw new IllegalArgumentException("parâmetro inválido: " + s + " (use TABELA:CHAVE=VALOR:COLUNA,"
-                    + " settings.caminho, seed ou durationMs)");
+            throw new IllegalArgumentException("invalid parameter: " + s + " (use TABLE:KEY=VALUE:COLUMN,"
+                    + " settings.path, seed or durationMs)");
         }
         Map<String, String> keys = new LinkedHashMap<>();
         for (String pair : parts[1].split(",")) {
             String[] kv = pair.split("=", 2);
             if (kv.length != 2 || kv[0].isBlank()) {
-                throw new IllegalArgumentException("chave inválida em " + s + ": " + pair);
+                throw new IllegalArgumentException("invalid key in " + s + ": " + pair);
             }
             keys.put(kv[0].trim(), kv[1].trim());
         }
@@ -164,8 +164,8 @@ public final class ScenarioParameter {
                 Set<String> entries = LegacySettings.entries(
                         ConfigurationAssembler.assemble(LegacyConfigurations.modelConfig(config))).get(path.get(0));
                 if (entries != null && !entries.contains(path.get(1))) {
-                    throw new IllegalArgumentException(path.get(1) + " não existe neste cenário, em " + spec
-                            + " (há " + entries + ")");
+                    throw new IllegalArgumentException(path.get(1) + " is not in this scenario, in " + spec
+                            + " (there are " + entries + ")");
                 }
             }
             Map<String, Object> settings = copy(config.settings());
@@ -201,7 +201,7 @@ public final class ScenarioParameter {
 
     private static LegacyConfig config(Scenario scenario) {
         if (scenario.legacy() == null) {
-            throw new IllegalArgumentException("o cenário não tem a configuração do motor original");
+            throw new IllegalArgumentException("the scenario has no configuration of the engine");
         }
         return LegacyJson.toConfig(scenario.legacy());
     }
@@ -214,12 +214,12 @@ public final class ScenarioParameter {
     private LegacyConfig.Table table(LegacyConfig config) {
         LegacyConfig.Table t = config.tables().get(table);
         if (t == null) {
-            throw new IllegalArgumentException("tabela desconhecida: " + table + " (há " + config.tables().keySet() + ")");
+            throw new IllegalArgumentException("unknown table: " + table + " (there are " + config.tables().keySet() + ")");
         }
         for (String key : keys.keySet()) {
             if (!t.columns().contains(key)) {
-                throw new IllegalArgumentException("a tabela " + table + " não tem a coluna " + key
-                        + " (há " + t.columns() + ")");
+                throw new IllegalArgumentException("the table " + table + " has no column " + key
+                        + " (it has " + t.columns() + ")");
             }
         }
         return t;
@@ -228,8 +228,8 @@ public final class ScenarioParameter {
     private int column(LegacyConfig.Table t) {
         int c = t.columns().indexOf(column);
         if (c < 0) {
-            throw new IllegalArgumentException("a tabela " + table + " não tem a coluna " + column
-                    + " (há " + t.columns() + ")");
+            throw new IllegalArgumentException("the table " + table + " has no column " + column
+                    + " (it has " + t.columns() + ")");
         }
         return c;
     }
@@ -256,7 +256,7 @@ public final class ScenarioParameter {
     }
 
     private IllegalArgumentException noRow(LegacyConfig.Table t) {
-        return new IllegalArgumentException("nenhuma linha da tabela " + table + " tem " + keys);
+        return new IllegalArgumentException("no row of the table " + table + " has " + keys);
     }
 
     /** An integer stays an integer when the value is whole (the QUANTITY column, for example). */

@@ -2,36 +2,36 @@ package br.remoto.core.engine;
 
 import java.util.List;
 
-/** Destino dos resultados de uma execução (arquivos, memória, testes...). */
+/** Where the results of a run go (files, memory, tests...). */
 public interface ResultSink {
 
-    /** Série temporal amostrada, por exemplo força muscular ou EMG. */
+    /** A sampled time series, for example a muscle force or an EMG. */
     void series(String name, String unit, double[] timeMs, double[] values);
 
     /** Trem de disparos: o i-ésimo disparo ocorreu na unidade {@code units[i]} no instante {@code timeMs[i]}. */
     void spikes(String name, int[] units, double[] timeMs);
 
     /**
-     * Tabela com colunas nomeadas, todas do mesmo tamanho: propriedades de neurônios e unidades
-     * motoras, sinais de um neurônio ao longo do tempo, o catálogo dos resultados. Destinos que não
-     * guardam tabelas podem ignorá-las.
+     * A table with named columns, all of the same size: properties of neurons and motor units,
+     * signals of a neuron over time, the catalogue of the results. A sink that does not store tables
+     * can ignore them.
      */
     default void table(String name, List<Column> columns) {
     }
 
     /**
-     * Uma coluna de uma {@link #table tabela}: números, inteiros ou textos.
+     * A column of a {@link #table table}: numbers, integers or texts.
      *
-     * @param name    nome da coluna, com a unidade entre colchetes quando houver, como nas séries
-     * @param numbers valores numéricos; null numa coluna de texto
-     * @param texts   valores de texto; null numa coluna numérica
-     * @param integer se os números são inteiros (gravados sem casas decimais)
+     * @param name    the name of the column, with the unit in brackets if there is one, as in the series
+     * @param numbers the numeric values; null in a column of texts
+     * @param texts   the text values; null in a numeric column
+     * @param integer whether the numbers are integers (written without decimals)
      */
     record Column(String name, double[] numbers, String[] texts, boolean integer) {
 
         public Column {
             if ((numbers == null) == (texts == null)) {
-                throw new IllegalArgumentException("coluna " + name + ": números ou textos, um dos dois");
+                throw new IllegalArgumentException("column " + name + ": numbers or texts, one of the two");
             }
         }
 
@@ -55,7 +55,7 @@ public interface ResultSink {
             return numbers != null ? numbers.length : texts.length;
         }
 
-        /** O valor da linha {@code i} como texto de CSV. */
+        /** The value of row {@code i} as CSV text. */
         public String cell(int i) {
             if (texts != null) {
                 return texts[i] == null ? "" : texts[i];
