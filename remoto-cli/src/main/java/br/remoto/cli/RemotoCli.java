@@ -4,6 +4,7 @@ import br.remoto.core.engine.Engines;
 import br.remoto.core.engine.legacy.LegacyEngine;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
+import br.remoto.storage.scenario.FormerScenarios;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.ScopeType;
@@ -84,12 +85,26 @@ public final class RemotoCli implements Runnable {
      * with 2, as for any invalid input.
      */
     static Scenario readScenario(Path file) {
+        String former = former(file);
+        if (former != null) {
+            System.err.println("erro: " + former);
+            return null;
+        }
         try {
             return new JsonCodec().read(file, Scenario.class);
         } catch (RuntimeException e) {
             System.err.println("erro: não foi possível ler " + file + ": " + e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * What to say of a file that is not there and has the name of a public scenario that left
+     * (issue #195): what to use instead and the last release that has it. Null for any other file.
+     */
+    static String former(Path file) {
+        return FormerScenarios.missing(file).map(f -> "o cenário " + f.id() + " (" + f.code() + ") foi retirado. Use "
+                + f.use() + " no lugar. A última versão que o tem é a " + f.lastRelease() + ".").orElse(null);
     }
 
     /** Os mesmos motores do site. */

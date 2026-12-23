@@ -43,6 +43,9 @@ class _Server:
             return _Response(content=self.export, content_type="application/zip")
         if path == "/api/scenarios/public/s17":
             return _Response(json={"name": "Soleus", "seed": 17, "durationMs": 300})
+        if path == "/api/scenarios/public/gone":
+            return _Response(410, json={"detail": "Use s17 instead.", "use": "s17", "lastRelease": "4.9.0"},
+                             content_type="application/problem+json")
         return _Response(404, json={"detail": "not here"}, content_type="application/problem+json")
 
     def request(self, method, url, headers=None, timeout=None, json=None):
@@ -94,6 +97,12 @@ def test_exactly_one_source(export):
         client.submit()
     with pytest.raises(ValueError):
         client.submit(scenario_id="a", public_scenario_id="b")
+
+
+def test_a_scenario_that_left_the_server_says_what_to_use_instead(export):
+    client = Client("http://host/simulator", session=_Server(export))
+    with pytest.raises(RuntimeError, match="410 Use s17 instead"):
+        client.public_scenario("gone")
 
 
 def test_problems_carry_the_detail(export):

@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from .run import Run
-from .scenario import Scenario
+from .scenario import Scenario, scenario_file
 
 __all__ = ["run_local", "Client", "RunFailed"]
 
@@ -44,10 +44,10 @@ def run_local(scenario: Scenario | str | Path, out: str | Path | None = None, *,
     out_dir = Path(out) if out is not None else Path(tempfile.mkdtemp(prefix="remoto-run-"))
     with tempfile.TemporaryDirectory(prefix="remoto-scenario-") as tmp:
         if isinstance(scenario, Scenario):
-            scenario_file = scenario.save(Path(tmp) / "scenario.json")
+            scenario_path = scenario.save(Path(tmp) / "scenario.json")
         else:
-            scenario_file = Path(scenario)
-        cmd = [str(java_exe), "-jar", str(jar_path), "run", str(scenario_file), "-o", str(out_dir)]
+            scenario_path = scenario_file(scenario)
+        cmd = [str(java_exe), "-jar", str(jar_path), "run", str(scenario_path), "-o", str(out_dir)]
         if duration_ms is not None:
             cmd.append(f"--duration-ms={duration_ms}")
         if seed is not None:

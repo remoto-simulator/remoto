@@ -64,6 +64,21 @@ class Table:
         return f"Table({self.name!r}, {len(self)} rows, columns={self.columns})"
 
 
+def scenario_file(path: str | Path) -> Path:
+    """The path of a scenario file. One that is not there and has the name of a public scenario that left
+    says what to use instead and the last release that has it (issue #195), as the server and the
+    command line do. ``former_scenarios.json`` is a copy of the table they read."""
+    path = Path(path)
+    if not path.exists():
+        table = json.loads(Path(__file__).with_name("former_scenarios.json").read_text(encoding="utf-8"))
+        name = path.name.removesuffix(".json")
+        for former in table["scenarios"]:
+            if former["id"] == name:
+                raise FileNotFoundError(f"{path}: the scenario {name} ({former['code']}) was withdrawn. Use {former['use']} "
+                                        f"instead. The last release that has it is {former['lastRelease']}.")
+    return path
+
+
 class Scenario:
     """A scenario file, loaded to be read, changed and run.
 
@@ -84,7 +99,7 @@ class Scenario:
 
     @classmethod
     def load(cls, path: str | Path) -> "Scenario":
-        return cls(json.loads(Path(path).read_text(encoding="utf-8")))
+        return cls(json.loads(scenario_file(path).read_text(encoding="utf-8")))
 
     @classmethod
     def from_json(cls, text: str) -> "Scenario":

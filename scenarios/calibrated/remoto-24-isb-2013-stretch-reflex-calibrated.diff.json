@@ -1,7 +1,0 @@
-{
-  "from": "remoto-24-isb-2013-stretch-reflex",
-  "name": "ISB_2013 - Stretch Reflex (calibrated)",
-  "description": "A calibrated clone of remoto-24-isb-2013-stretch-reflex (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. It keeps the command of remoto-24-isb-2013-stretch-reflex, 400 descending axons with a mean interval of 12 ms, which was not found again for the profile, and it has no stimulus: with the ankle still the Ia afferents do not fire, so its motoneurons fire by the command alone. With the profile the soleus fires 2502 spikes/s against 3457 in remoto-24-isb-2013-stretch-reflex, with the same 392 motoneurons, and the mean torque from 1 to 30 s is -11.92 N·m against -18.48 (seed 24). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is remoto-24-isb-2013-stretch-reflex.",
-  "profile": "ankle",
-  "compared": false
-}

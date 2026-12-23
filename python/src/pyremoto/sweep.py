@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 from .execute import RunFailed, _find_jar, _find_java
-from .scenario import Scenario
+from .scenario import Scenario, scenario_file
 
 __all__ = ["sweep_local"]
 
@@ -129,11 +129,11 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
     columns = {f"m{i}": name for i, name in enumerate(named)}
     with tempfile.TemporaryDirectory(prefix="remoto-sweep-") as tmp:
         if isinstance(scenario, Scenario):
-            scenario_file = scenario.save(Path(tmp) / "scenario.json")
+            scenario_path = scenario.save(Path(tmp) / "scenario.json")
         else:
-            scenario_file = Path(scenario)
+            scenario_path = scenario_file(scenario)
         out_dir = Path(out) if out is not None else Path(tmp) / "sweep"
-        cmd = [str(java_exe), "-jar", str(jar_path), "sweep", str(scenario_file)]
+        cmd = [str(java_exe), "-jar", str(jar_path), "sweep", str(scenario_path)]
         if design is None:
             cmd += ["--param", param, "--values", ",".join(_number(v) for v in values)]
         elif table_rows is None:

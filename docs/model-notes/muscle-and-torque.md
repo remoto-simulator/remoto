@@ -1037,8 +1037,8 @@ The K and the G of the middle columns are without the error that the mean of the
 | A41 | no | with 38 N/cm² the torque at 0° leaves the range the tension was chosen for |
 | calibrated clones with the ankle fixed and the SOCDS muscle | no | the arm only multiplies the torque: spikes, forces, EMG and fractions of the maximum stay, and the absolute torque, already high with 61 N/cm², goes 25% further from people (A21) |
 | E18 | no, provisional | in its favour, the reflex gain enters the range of people; against, the stiffness does not move, the gain can enter it by other paths (the strength of the Ia synapses, the mass of the spindle), and with 61 N/cm² the maximal torque of the clone, already high, would rise by 25%. The arm alone would be a fit to one measure |
-| position task and clonus (E13 to E16, E19, E20, the ageing position task) | no | the muscles act on the joint by force times the square of the arm, 1.56 times with the 61 N/cm²; their commands and gains were found with the present arm (not run) |
-| imposed ankle with the Hill muscle (E11, E12, E17) | no | E17 sets the stretch of the muscle by the angle, so the option would change the stretch it is compared at; E11 is of the tibialis anterior; E12 holds a torque with a command found for the present arm (not run) |
+| position task and clonus (E13 to E16, E19, E20, the ageing position task; E13 to E16 and E20 were withdrawn after 4.9.0, issue #195) | no | the muscles act on the joint by force times the square of the arm, 1.56 times with the 61 N/cm²; their commands and gains were found with the present arm (not run) |
+| imposed ankle with the Hill muscle (E11, E12, E17, withdrawn after 4.9.0, issue #195) | no | E17 sets the stretch of the muscle by the angle, so the option would change the stretch it is compared at; E11 is of the tibialis anterior; E12 holds a torque with a command found for the present arm (not run) |
 | the other public scenarios | no | they carry the arms of the works they come from |
 
 **The choices that close the issue**, provisional as those of section 23.10 and open to revision by the

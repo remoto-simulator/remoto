@@ -168,19 +168,19 @@
               calibration of this version already reproduces, the original left as it is. Each is written by
               <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
               <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
-              two agree. Of the first twenty-one and A41, three on top of <i>Force variability</i> (A14, A15 and A23), ten on top of <i>Trapezoidal
+              two agree. Of the first twenty-one, A41 and A42, three on top of <i>Force variability</i> (A14, A15 and A23), eleven on top of <i>Trapezoidal
               contraction of the triceps surae</i> (A16 to A18, A21, A22, A25 to A27, which are A16 to A18
-              with the continuous membrane, A28 and A41), two on top of <i>Trapezoidal contraction of the tibialis
+              with the continuous membrane, A28, A41 and A42), two on top of <i>Trapezoidal contraction of the tibialis
               anterior</i> (A19 and A29), two on top of <i>Triangular contraction of the
               tibialis anterior</i> (A20 and A24), four on top of <i>H-reflex and M-wave curve</i> (B11 to B14)
-              and one on top of <i>Position task (S0, healthy)</i> (G13). The other thirty-seven come with the calibrated profile of the ankle
-              (issue #170, section 37 of MODEL-NOTES.md): A30 to A40 are A1 to A11 with their command found again
-              for the same torque, B18 to B26 are B2, B4 to B7, B9 and B15 to B17 with their stimulus brought
-              to the same response where the profile changes it, E11 to E20 are E1 to E10, with the command of
-              E2, E3 to E6 and E8 found again for the same torque or the same angle of the ankle, D5 to D8 are D1 to D4, with the command of D1 and D4
-              found again for the same force, and F4 to F6 are F1 to F3, with the command of F1 found again for the same time to fall, in 3 s,
-              and that of F3 for the same force; no row of the <a href="../validity/">validity matrix</a> measures them yet,
-              and they are marked <i>updated, not compared</i>.</dd>
+              and one on top of <i>Position task (S0, healthy)</i> (G13). The other two come with the calibrated profile of the ankle
+              (issue #170, section 37.6 of MODEL-NOTES.md): E18 is E8 with its command found again for the same
+              torque, and E19 is E9 with its Ia gain doubled over the profile. No row of the
+              <a href="../validity/">validity matrix</a> measures them yet, and they are marked <i>updated, not
+              compared</i>. Thirty-five more clones with that profile, never compared with people, were withdrawn
+              after release 4.9.0, the last one that has them
+              (<a href="https://github.com/remoto-simulator/remoto/issues/195" target="_blank" rel="noopener">issue #195</a>):
+              asking for one answers with the scenario it was written from, which is the one to use instead.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -192,7 +192,7 @@
             correct as they can be made today. A scenario is calibrated when it has its file of differences in
             <code>scenarios/calibrated/</code>, with the source of each change; a new scenario written that way is
             calibrated too, while one written with the values of the model is legacy, however new. The codes do not
-            change: A14 is A14 wherever it appears. The themes C and H have no calibrated scenario yet.
+            change: A14 is A14 wherever it appears. The themes C, D, F and H have no calibrated scenario yet.
             Not every legacy scenario will get a clone: the next ones will be those of the recommended scenarios, or
             with a row in the validity matrix (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).
             The mark <i>updated, not compared</i> means that no row of the <a href="../validity/">validity matrix</a>
@@ -577,182 +577,6 @@
               <code>scenarios/calibrated/recruitment-ta-coherence-20-calibrated.diff.json</code>, which gives the
               source of each change.</p>
           </li>
-          <li id="remoto-17-default-soleus-contraction-calibrated">
-            <b>A30 &middot; Soleus contraction (calibrated)</b>
-            <i>5 s &middot; remoto-17-default-soleus-contraction-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The soleus contracts under a random descending command of constant rate, with the calibrated
-              parameters of the ankle. <b>Look at</b> the spikes and the force beside those of A1: the mean torque
-              is the same, so the differences come from the calibration.</p>
-            <p>A1 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the 100 axons of CM_ext fire at a constant 360.337 spikes/s in a Poisson process, in place of a mean interval of 3 ms, the value that gives the mean torque of A1 over
-              1 to 5 s in seed 1 (-14.891 against -14.930 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A1 and the file
-              <code>scenarios/calibrated/remoto-17-default-soleus-contraction-calibrated.diff.json</code>, which
-              gives the source of each change.</p>
-          </li>
-          <li id="remoto-14-isometric-contraction-calibrated">
-            <b>A31 &middot; Isometric contraction (calibrated)</b>
-            <i>5 s &middot; remoto-14-isometric-contraction-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-14-isometric-contraction-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-14-isometric-contraction-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The soleus and the two gastrocnemii contract under one command of constant rate, with the calibrated
-              parameters of the ankle. <b>Look at</b> the force and the EMG of each muscle beside those of A2: the
-              mean torque is the same, so the differences come from the calibration.</p>
-            <p>A2 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the 400 axons of CM_ext fire at a constant 102.165 spikes/s in a Poisson process, in place of a mean interval of 11 ms, the value that gives the mean torque of A2 over
-              1 to 5 s in seed 1 (-26.211 against -26.286 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A2 and the file
-              <code>scenarios/calibrated/remoto-14-isometric-contraction-calibrated.diff.json</code>, which gives
-              the source of each change.</p>
-          </li>
-          <li id="remoto-16-recruitment-calibrated">
-            <b>A32 &middot; Recruitment (calibrated)</b>
-            <i>20 s &middot; remoto-16-recruitment-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-16-recruitment-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-16-recruitment-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A growing command recruits the motoneurons of the triceps surae one after another, with the
-              calibrated parameters of the ankle. <b>Look at</b> the spikes of the soleus beside the force, against
-              those of A3: the mean torque is the same.</p>
-            <p>A3 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the mean interval of the 400 axons of CM_ext falls as a ramp from 20 ms to 3.369 ms over the first 16 s, in place of 4 ms, the value that gives the mean torque of A3 over
-              0 to 20 s in seed 1 (-69.722 against -69.748 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A3 and the file
-              <code>scenarios/calibrated/remoto-16-recruitment-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="demo-2-ramp-mg-calibrated">
-            <b>A33 &middot; Ramp activation of Medial Gastrocnemius (calibrated)</b>
-            <i>6 s &middot; demo-2-ramp-mg-calibrated &middot; <a href="../../simulator/en/?scenario=demo-2-ramp-mg-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/demo-2-ramp-mg-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A rising current injected into the motoneurons of the medial gastrocnemius recruits them without any
-              synapse, with the calibrated parameters of the ankle. <b>Look at</b> the spikes and the force beside
-              those of A4: the mean torque is the same, with a peak current of 35 nA instead of 20.</p>
-            <p>A4 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the current injected into the soma of every motoneuron of the medial gastrocnemius rises to 35.454 nA, in place of 20 nA, the value that gives the mean torque of A4 over
-              0 to 6 s in seed 1 (-22.814 against -22.926 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A4 and the file
-              <code>scenarios/calibrated/demo-2-ramp-mg-calibrated.diff.json</code>, which gives the source of each
-              change.</p>
-          </li>
-          <li id="projectfr-descending-command-calibrated">
-            <b>A34 &middot; Motor-unit pool with descending command (calibrated)</b>
-            <i>1 s &middot; projectfr-descending-command-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-descending-command-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-descending-command-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A weak contraction of the soleus under a regular descending command, with the calibrated parameters
-              of the ankle. <b>Look at</b> the EMG and the force, in one second of contraction, beside those of A5:
-              the mean torque is nearly the same.</p>
-            <p>A5 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the 400 axons of CM_ext fire at 61.832 spikes/s in the gamma process of order 10, in place of 60, the value that gives the mean torque of A5 over
-              0.2 to 1 s in seed 1 (-0.489 against -0.475 N·m). Near the threshold the torque does not follow the rate smoothly, so the search stops at 3% of it. <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A5 and the file
-              <code>scenarios/calibrated/projectfr-descending-command-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="projectfr-motor-unit-pool-emg-calibrated">
-            <b>A35 &middot; Motor-unit pool EMG (calibrated)</b>
-            <i>5 s &middot; projectfr-motor-unit-pool-emg-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-motor-unit-pool-emg-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-motor-unit-pool-emg-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The slow (S) motor units of the soleus fire under a constant current, with no synapses, and with the
-              calibrated parameters of the ankle. <b>Look at</b> the EMG beside that of A6: the mean torque is the
-              same, so the differences come from the calibration.</p>
-            <p>A6 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the constant current in the dendrite of the 800 S motoneurons of the soleus is 22.425 nA, in place of 20 nA, the value that gives the mean torque of A6 over
-              1 to 5 s in seed 1 (-52.620 against -52.498 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A6 and the file
-              <code>scenarios/calibrated/projectfr-motor-unit-pool-emg-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="projectfr-force-variability-calibrated">
-            <b>A36 &middot; Force variability (calibrated)</b>
-            <i>16 s &middot; projectfr-force-variability-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-force-variability-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds a steady force, to study how much it fluctuates, with the calibrated
-              parameters of the ankle. <b>Look at</b> the statistics of the force, under Analysis, in the second
-              half of the simulation, beside those of A7: the mean torque is the same.</p>
-            <p>A7 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the 400 axons of CM_ext fire at 165.648 spikes/s in the gamma process of order 4, in place of 140, the value that gives the mean torque of A7 over
-              6 to 16 s in seed 1 (-84.175 against -84.474 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A7 and the file
-              <code>scenarios/calibrated/projectfr-force-variability-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="remoto-32-variability-gamma-calibrated">
-            <b>A37 &middot; Variability_gamma (calibrated)</b>
-            <i>5 s &middot; remoto-32-variability-gamma-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-32-variability-gamma-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-32-variability-gamma-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A strong contraction of the triceps surae under a random command, with the calibrated parameters of
-              the ankle. <b>Look at</b> how much the force fluctuates, beside A8: the mean torque is the same, so
-              the differences come from the calibration.</p>
-            <p>A8 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the 400 axons of CM_ext fire at a constant 374.127 spikes/s in a Poisson process, in place of a mean interval of 3 ms, the value that gives the mean torque of A8 over
-              1 to 5 s in seed 1 (-208.867 against -209.731 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A8 and the file
-              <code>scenarios/calibrated/remoto-32-variability-gamma-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="remoto-39-isometrictaskam-calibrated">
-            <b>A38 &middot; IsometricTaskAM (calibrated)</b>
-            <i>8 s &middot; remoto-39-isometrictaskam-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-39-isometrictaskam-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-39-isometrictaskam-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A contraction of the triceps surae under a random command of constant rate and synaptic noise, with
-              the calibrated parameters of the ankle. <b>Look at</b> the torque and the spikes beside those of A9:
-              the mean torque is the same, so the differences come from the calibration.</p>
-            <p>A9 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the 400 axons of CM_ext fire at a constant 79.341 spikes/s in a Poisson process, in place of a mean interval of 15 ms, the value that gives the mean torque of A9 over
-              2 to 8 s in seed 1 (-21.882 against -21.922 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A9 and the file
-              <code>scenarios/calibrated/remoto-39-isometrictaskam-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="bistability-spasticity-calibrated">
-            <b>A39 &middot; Bistability and self-sustained firing (calibrated)</b>
-            <i>8 s &middot; bistability-spasticity-calibrated &middot; <a href="../../simulator/en/?scenario=bistability-spasticity-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/bistability-spasticity-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Persistent inward currents keep the motoneurons of the soleus firing after the voluntary command
-              ends, with the calibrated parameters of the ankle. <b>Look at</b> the spikes and the torque from 4 s
-              on: the command is over, and the firing goes on, as in A10.</p>
-            <p>A10 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the two bursts of the rate of the 100 axons of CM_ext peak at 463.371 spikes/s, in place of 250, the value that gives the mean torque of A10 over
-              0 to 8 s in seed 1 (-51.307 against -51.484 N·m). After the command ends the motoneurons keep firing, as in A10: the torque over 7 to 8 s is -10.9 N·m, against -14.4 N·m in A10, with the bursts at 250 or at 463 spikes/s. <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A10 and the file
-              <code>scenarios/calibrated/bistability-spasticity-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="recruitment-ta-trapezoid-calibrated">
-            <b>A40 &middot; Trapezoidal contraction of the tibialis anterior (calibrated)</b>
-            <i>20 s &middot; recruitment-ta-trapezoid-calibrated &middot; <a href="../../simulator/en/?scenario=recruitment-ta-trapezoid-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-trapezoid-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The torque of the tibialis anterior rises, holds and comes back down, the contraction that measures
-              recruitment thresholds in people, with the calibrated parameters of the ankle. <b>Look at</b> the
-              spikes beside the torque, against those of A11: the torque on the plateau is the same.</p>
-            <p>A11 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
-              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
-              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
-              task is the same: the trapezoid of the rate of the 400 axons of CM_flex rises 137.527 spikes/s above its base of 62.5, in place of 97.268, the value that gives the mean torque of A11 over
-              7 to 13 s in seed 1 (5.358 against 5.399 N·m). <b>Not yet compared with people:</b> no row of
-              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from A11 and the file
-              <code>scenarios/calibrated/recruitment-ta-trapezoid-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
           <li id="recruitment-triceps-maximal-torque-calibrated">
             <b>A41 &middot; Maximal contraction of the triceps surae at the torque of people (calibrated)</b>
             <i>2.5 s &middot; recruitment-triceps-maximal-torque-calibrated &middot; <a href="../../simulator/en/?scenario=recruitment-triceps-maximal-torque-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-maximal-torque-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
@@ -1111,147 +935,6 @@
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-root-calibrated.diff.json</code>, which gives the
               source of each change (issues #139, #148, #151 and #110).</p>
           </li>
-          <li id="remoto-18-neuroscience-meeting-2012-calibrated">
-            <b>B18 &middot; Neuroscience Meeting 2012 (calibrated)</b>
-            <i>200 ms &middot; remoto-18-neuroscience-meeting-2012-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-18-neuroscience-meeting-2012-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-18-neuroscience-meeting-2012-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A very strong pulse on the nerve gives the largest M wave of the soleus and almost no H reflex, with
-              the calibrated parameters of the ankle. <b>Look at</b> the EMG beside that of B2: the M wave is about
-              twice as large.</p>
-            <p>B2 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its pulse stays at 50 mA: with the profile it is still above the threshold of every motor axon of the soleus, so the task is the same. All 900 fire, the M wave is maximal, 15.12 mV peak to peak against 7.66 mV in B2, with the MUAP of the profile, and the H reflex almost vanishes, 0.62 mV with 3 motoneurons against 0.09 mV with 1 (seed 18, the M wave from 2 to 20 ms after the pulse and the H reflex from 20 to 50). <b>Not yet compared with
-              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from B2 and the file
-              <code>scenarios/calibrated/remoto-18-neuroscience-meeting-2012-calibrated.diff.json</code>, which
-              gives the source of each change.</p>
-          </li>
-          <li id="remoto-24-isb-2013-stretch-reflex-calibrated">
-            <b>B19 &middot; ISB_2013 - Stretch Reflex (calibrated)</b>
-            <i>30 s &middot; remoto-24-isb-2013-stretch-reflex-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-24-isb-2013-stretch-reflex-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-24-isb-2013-stretch-reflex-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae contracts for 30 s under a descending command of constant rate, with the ankle
-              still and its calibrated parameters. <b>Look at</b> the spikes of the soleus beside those of B4: the
-              same number of motoneurons fires, more slowly.</p>
-            <p>B4 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis
-              anterior, in any task. Its command stays that of B4, 400 axons with a mean interval of 12 ms, and was
-              not found again for the profile. The Ia afferents do not fire, as in A1, so the motoneurons fire by
-              the command alone. With the profile the soleus fires 2502 spikes/s against 3457 in B4, with the same
-              392 motoneurons, and the mean torque from 1 to 30 s is -11.92 N·m against -18.48 (seed 24). <b>Not yet
-              compared with people:</b> no row of the <a href="../validity/">validity matrix</a> measures this
-              clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from B4 and the file
-              <code>scenarios/calibrated/remoto-24-isb-2013-stretch-reflex-calibrated.diff.json</code>, which gives
-              the source of each change.</p>
-          </li>
-          <li id="estiramento-tornozelo-calibrated">
-            <b>B20 &middot; Ankle stretch reflex (calibrated)</b>
-            <i>1.5 s &middot; estiramento-tornozelo-calibrated &middot; <a href="../../simulator/en/?scenario=estiramento-tornozelo-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/estiramento-tornozelo-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A quick stretch of the ankle evokes a reflex in the contracting triceps surae, with the calibrated
-              parameters of the ankle. <b>Look at</b> the spikes of the soleus during the stretch, from 700 to 800
-              ms, beside those of B5: the reflex is weaker.</p>
-            <p>B5 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis
-              anterior, in any task. Its command stays that of B5, 400 axons with a mean interval of 12 ms, and was
-              not found again for the profile: before the stretch the motoneurons fire by the command and by the Ia
-              afferents of the spindles. With the profile, whose Ia synapses have 330 nS in place of 600, the soleus
-              fires 2880 spikes/s from 350 to 700 ms against 4043 in B5, and the stretch takes it to 3910 from 700
-              to 800 ms, against 7070 (seed 1). <b>Not yet compared with people:</b> no row of the <a
-              href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
-            <p>The clone is written from B5 and the file
-              <code>scenarios/calibrated/estiramento-tornozelo-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="projectfr-reciprocal-inhibition-calibrated">
-            <b>B21 &middot; Reciprocal inhibition (calibrated)</b>
-            <i>1.1 s &middot; projectfr-reciprocal-inhibition-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-reciprocal-inhibition-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-reciprocal-inhibition-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Two equal pulses on the tibial nerve, the second preceded by one on the peroneal nerve that inhibits
-              the soleus, with the calibrated parameters of the ankle. <b>Look at</b> the EMG: the first pulse gives
-              an H reflex with no M wave, the second almost nothing.</p>
-            <p>B6 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its pulses are brought to the same response: the test pulses on the posterior tibial nerve are of 5.85 mA in place of 13, the intensity whose H reflex is the same fraction of the maximal M wave as in B6, 0.329 against 0.327, on the rising limb of the curve, and the conditioning pulse on the common peroneal nerve is of 6.65 mA in place of 19, the intensity that fires the same 277 of the 280 Ia afferents of the tibialis anterior. With the profile the H reflex comes before the M wave, as in people: the first test pulse gives an H reflex of 5.26 mV with no M wave (0.01 mV), and the conditioned one 0.15 mV, with 76 motoneurons, against 2.48 and 0.01 mV in B6 (seed 1). <b>Not yet compared with
-              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from B6 and the file
-              <code>scenarios/calibrated/projectfr-reciprocal-inhibition-calibrated.diff.json</code>, which gives
-              the source of each change.</p>
-          </li>
-          <li id="ia880-h-reflex-conditioning-calibrated">
-            <b>B22 &middot; Conditioned H reflex (reciprocal inhibition) (calibrated)</b>
-            <i>100 ms &middot; ia880-h-reflex-conditioning-calibrated &middot; <a href="../../simulator/en/?scenario=ia880-h-reflex-conditioning-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ia880-h-reflex-conditioning-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A pulse on the peroneal nerve abolishes the H reflex of the soleus, through reciprocal inhibition,
-              with the calibrated parameters of the ankle. <b>Look at</b> the H reflex in the EMG beside that of B7,
-              where most of it is left.</p>
-            <p>B7 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its pulses are brought to the same response: the test pulse on the posterior tibial nerve is of 5.8 mA in place of 13, the intensity whose H reflex alone is the same fraction of the maximal M wave as in B7, 0.320 against 0.323, on the rising limb of the curve, and the conditioning pulse on the common peroneal nerve is of 5.25 mA in place of 15, the intensity that fires the same 191 of the 280 Ia afferents of the tibialis anterior. The inhibition keeps its course about 1 ms earlier: with the two pulses together, the interval of the scenario, the H reflex is abolished, against 0.84 of the test reflex in B7, and from 4 to 20 ms it comes back from 0.41 to 0.94 of it, against 0.21 to 0.85 (protocol ct, seed 1). <b>Not yet compared with
-              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from B7 and the file
-              <code>scenarios/calibrated/ia880-h-reflex-conditioning-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="h-reflex-afferent-loss-calibrated">
-            <b>B23 &middot; H reflex with loss of Ia afferents (calibrated)</b>
-            <i>50 ms &middot; h-reflex-afferent-loss-calibrated &middot; <a href="../../simulator/en/?scenario=h-reflex-afferent-loss-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-afferent-loss-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The H reflex of the soleus after the loss of a fifth of its Ia afferents, with the calibrated
-              parameters of the ankle. <b>Look at</b> the EMG beside that of B9: here every afferent left fires, and
-              the reflex is more than three times as large.</p>
-            <p>B9 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its pulse follows the rule of B9, the intensity where the H reflex with every Ia afferent is largest, found again for the profile: 9 mA in place of 14, with 7.29 mV on a plateau from 7 to 12 mA (protocol hm, 0.5 mA steps, seed 1). There the Ia afferents left all fire: with the 80 lost, 320 fire and the H reflex is 3.59 mV with 453 motoneurons, against 1.03 mV and 144 afferents in B9. <b>Not yet compared with
-              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from B9 and the file
-              <code>scenarios/calibrated/h-reflex-afferent-loss-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="m-wave-supramaximal-calibrated">
-            <b>B24 &middot; Supramaximal M wave, healthy (calibrated)</b>
-            <i>200 ms &middot; m-wave-supramaximal-calibrated &middot; <a href="../../simulator/en/?scenario=m-wave-supramaximal-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A pulse that fires every motor axon gives the largest M wave of the soleus and its twitch, with the
-              calibrated parameters of the ankle. <b>Look at</b> the EMG and the force beside those of B15: the M
-              wave is the same, and the twitch is weaker.</p>
-            <p>B15 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its pulse stays at 25 mA: with the profile it is still above the threshold of every motor axon of the soleus. The CMAP is that of B15, 11.43 mV from the baseline to the negative peak in seed 1, because B15 already has the MUAP of the profile, and the twitch, with the tensions of the profile, peaks at 816 N 135.5 ms after the pulse, against 1027 N at 135.4 ms in B15. <b>Not yet compared with
-              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from B15 and the file
-              <code>scenarios/calibrated/m-wave-supramaximal-calibrated.diff.json</code>, which gives the source of
-              each change.</p>
-          </li>
-          <li id="m-wave-motoneuron-loss-calibrated">
-            <b>B25 &middot; Supramaximal M wave after motoneuron loss (calibrated)</b>
-            <i>200 ms &middot; m-wave-motoneuron-loss-calibrated &middot; <a href="../../simulator/en/?scenario=m-wave-motoneuron-loss-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The largest M wave of the soleus and its twitch after the loss of half of its motoneurons, with the
-              calibrated parameters of the ankle. <b>Look at</b> the EMG and the force beside those of B24: the M
-              wave is smaller, and the twitch almost the same.</p>
-            <p>B16 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its pulse stays at 25 mA, above the threshold of every motor axon left. The CMAP is that of B16, 9.86 mV in seed 1, and the twitch peaks at 776 N 160.5 ms after the pulse, against 979 N in B16: 0.95 of B24, as B16 is 0.95 of B15. <b>Not yet compared with
-              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from B16 and the file
-              <code>scenarios/calibrated/m-wave-motoneuron-loss-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="h-reflex-spasticity-calibrated">
-            <b>B26 &middot; H-reflex and M-wave curve, doubled Ia gain (spasticity model) (calibrated)</b>
-            <i>50 ms &middot; h-reflex-spasticity-calibrated &middot; <a href="../../simulator/en/?scenario=h-reflex-spasticity-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The H reflex of the soleus with Ia synapses twice as strong, a model of the hyperreflexia of
-              spasticity, with the calibrated parameters of the ankle. <b>Look at</b> the H reflex beside that of
-              B17: it is the same, because B17 already has the calibrated afferents.</p>
-            <p>B17 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its pulse stays at 12 mA, and its Ia→motoneuron conductance of the triceps surae stays doubled over the profile, 660 nS in the 27 rows. B17 is B12 with that conductance, and B12 already has the Ia afferents of the profile, so the curve of the H reflex and the M wave is that of B17, value by value, from 1 to 30 mA (protocol hm, 0.5 mA steps, seed 1). What the profile adds is outside that curve: the recurrent discharge, the twitch tensions, the slow potassium conductance and the Ia afferents of the tibialis anterior. <b>Not yet compared with
-              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from B17 and the file
-              <code>scenarios/calibrated/h-reflex-spasticity-calibrated.diff.json</code>, which gives the source of
-              each change.</p>
-          </li>
         </ol>
         <h3 id="reflexes-legacy">Legacy</h3>
         <div class="prose">
@@ -1581,63 +1264,9 @@
           <p class="lead">Motoneurons and Renshaw cells: the only loop of the model that is entirely inside the spinal
             cord.</p>
         </div>
-        <ol class="cat">
-          <li id="projectfr-mn-pool-renshaw-calibrated">
-            <b>D5 &middot; MN pool with Renshaw cells (calibrated)</b>
-            <i>5 s &middot; projectfr-mn-pool-renshaw-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-mn-pool-renshaw-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-mn-pool-renshaw-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Motoneurons excite Renshaw cells, which inhibit them back, with the calibrated parameters of the ankle. <b>Look at</b> the firing rate of the Renshaw cells against that of the motoneurons, beside D1: the force is the same, with more motoneurons firing slower.</p>
-            <p>D1 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.7): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is found again for the same force. With the profile, the tract at its interval of 12 ms gives the soleus 169 N from 1 to 5 s, against 234 N in D1. The interval is an integer number of ms in the legacy tables, so the command becomes a constant rate in the same gamma process of order 10: 89.2419 spikes/s in place of 83.33 give 235 N. For the same force, 321 motoneurons fire at 8.2 spikes/s on average, against 275 at 10.4 in D1, and the Renshaw cells fire at 91.5 spikes/s, against 92.5 (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from D1 and the file
-              <code>scenarios/calibrated/projectfr-mn-pool-renshaw-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="projectfr-antidromic-stimulation-calibrated">
-            <b>D6 &middot; Antidromic stimulation of MN and RC (calibrated)</b>
-            <i>0.6 s &middot; projectfr-antidromic-stimulation-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-antidromic-stimulation-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-antidromic-stimulation-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Pulses on the nerve send spikes backwards along the motor axons to the Renshaw cells, with the calibrated parameters of the ankle. <b>Look at</b> the spikes at the soma and at the terminal beside D2: the same collisions, with one spike fewer at the end of the train.</p>
-            <p>D2 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.7): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its train of pulses stays as in D2: 20 mA is still above the threshold by charge of the profile for the five motor axons at every pulse at 60 and at 120 Hz, and during the train the motoneurons fire as in D2, 30 and 55 spikes in the soma and 30 and 60 at the terminals, with the Renshaw cells at 31 and 15 spikes, against 32 and 14. The pulse that starts at the end of the train, cut to one step of 0.05 ms, no longer reaches the threshold by charge, so each motoneuron gets 18 antidromic spikes in place of 19. With the conduction velocities of the profile they reach the soma 0.8 to 2 ms later (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from D2 and the file
-              <code>scenarios/calibrated/projectfr-antidromic-stimulation-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="projectfr-renshaw-injected-current-calibrated">
-            <b>D7 &middot; Renshaw cells with injected current (calibrated)</b>
-            <i>0.1 s &middot; projectfr-renshaw-injected-current-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-renshaw-injected-current-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-renshaw-injected-current-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The Renshaw cells alone receive a constant current, with no motoneurons and the calibrated parameters of the ankle. <b>Look at</b> the histogram of the intervals between their spikes beside D3: it is the same, because the calibration does not change the Renshaw cells.</p>
-            <p>D3 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.7): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. It has neither motoneurons nor afferents: the Renshaw cells are on their own with their current, and no value of the profile is of them, so there is nothing to find again, and they fire as in D3, 6333 spikes with the same intervals (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from D3 and the file
-              <code>scenarios/calibrated/projectfr-renshaw-injected-current-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="remoto-44-identsolrenshaw-calibrated">
-            <b>D8 &middot; IdentSOLRenshaw (calibrated)</b>
-            <i>1.5 s &middot; remoto-44-identsolrenshaw-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-44-identsolrenshaw-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-44-identsolrenshaw-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The soleus contracts under a descending command, with the Renshaw cells that inhibit its motoneurons and the calibrated parameters of the ankle. <b>Look at</b> the spikes of the Renshaw cells and of the motoneurons, and the force, beside D4: the same force, with more motoneurons firing slower.</p>
-            <p>D4 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.7): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is found again for the same force: with the profile, the tract at its interval of 6 ms gives the soleus 1490 N from 0.5 to 1.5 s, against 1968 N in D4, and 186.9331 spikes/s in place of 166.67, in the same Poisson process, give 1971 N. For the same force, 839 motoneurons of the soleus fire at 13.1 spikes/s on average, against 737 at 19.8 in D4, and the Renshaw cells at 407 spikes/s, against 425 (seed 44). Without the Renshaw cells the force is higher, by 4.1% against 3.1% in D4, and less smooth, but by less: its ripple, the force less its mean over 50 ms, grows by 3% against 22% in D4, and with the cells it is double that of D4, 1.29 N against 0.66. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from D4 and the file
-              <code>scenarios/calibrated/remoto-44-identsolrenshaw-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-        </ol>
         <h3 id="recurrent-legacy">Legacy</h3>
         <div class="prose">
-          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. For a new study, use the calibrated scenarios above.</p>
+          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. This group has no calibrated scenario yet.</p>
         </div>
         <ol class="cat">
           <li id="projectfr-mn-pool-renshaw">
@@ -1694,110 +1323,6 @@
             the scenarios where the mechanics closes the loop.</p>
         </div>
         <ol class="cat">
-          <li id="projectfr-muscle-spindle-calibrated">
-            <b>E11 &middot; Muscle spindle (calibrated)</b>
-            <i>20 s &middot; projectfr-muscle-spindle-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-muscle-spindle-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-muscle-spindle-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The muscle spindle alone: the ankle slowly stretches the tibialis anterior, which does not contract,
-              with the calibrated parameters of the ankle. <b>Look at</b> the rate of the Ia afferents beside that
-              of E1: it is the same, because the calibration does not change the spindle.</p>
-            <p>E1 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. It has no command and no stimulus: the angle of the ankle is imposed and the spindle is its task, and no value of the profile is of the spindle, so there is nothing to find again. The Ia afferents of the tibialis anterior fire 6146 spikes against 6148 in E1, with the same 280 fibres and the same peak of the receptor, and the few spikes they bring about in the motoneurons are 408 against 414 (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from E1 and the file
-              <code>scenarios/calibrated/projectfr-muscle-spindle-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="projectfr-isometric-closed-loop-calibrated">
-            <b>E12 &middot; Closed loop with Ia feedback (calibrated)</b>
-            <i>5 s &middot; projectfr-isometric-closed-loop-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-isometric-closed-loop-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-isometric-closed-loop-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The soleus contracts while the ankle moves back and forth, with feedback from the Ia afferents and
-              the calibrated parameters of the ankle. <b>Look at</b> the force against the angle, beside E2: the
-              mean torque is the same, and the force swings less.</p>
-            <p>E2 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is found again for the same torque. With the profile, the tract at its interval of 12 ms gives a mean torque of -12.77 N·m from 1 to 5 s, against -22.90 in E2, and the soleus 351 N against 634. The interval is an integer number of ms in the legacy tables, so the command becomes a constant rate in the same gamma process of order 10: 103.8336 spikes/s in place of 83.33 give -22.76 N·m, with the soleus at 629 N, 543 of its motoneurons firing against 572, and a range of its force over the cycle of 467 N against 560 (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from E2 and the file
-              <code>scenarios/calibrated/projectfr-isometric-closed-loop-calibrated.diff.json</code>, which gives
-              the source of each change.</p>
-          </li>
-          <li id="remoto-25-position-task-calibrated">
-            <b>E13 &middot; Position Task (calibrated)</b>
-            <i>30 s &middot; remoto-25-position-task-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-25-position-task-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-25-position-task-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds the foot still against a load for 30 s, with the calibrated parameters of the
-              ankle. <b>Look at</b> the angle of the ankle beside that of E3: the mean position is the same, and it
-              fluctuates less.</p>
-            <p>E3 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is found again for the same position, the task of the scenario: with the profile the foot holds -2.30° from 2 to 30 s, against -5.07° in E3 (seed 25), because the soleus and the gastrocnemii are weaker. The interval is an integer number of ms in the legacy tables, so the command becomes a constant rate in the same Poisson process: 116.6625 spikes/s in place of 100 hold -5.05°, with a standard deviation of 0.15° against 0.20°. With the twitch tensions of the profile the force is shared otherwise: the soleus 794 N against 708, the medial gastrocnemius 99 N against 160 and the lateral 45 N against 69. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from E3 and the file
-              <code>scenarios/calibrated/remoto-25-position-task-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="remoto-26-position-task-iia-calibrated">
-            <b>E14 &middot; Position Task - IIa (calibrated)</b>
-            <i>30 s &middot; remoto-26-position-task-iia-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-26-position-task-iia-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-26-position-task-iia-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The foot held still against a load, with group II afferents that fire without reaching the
-              motoneurons, and the calibrated parameters of the ankle. <b>Look at</b> the angle beside that of E13,
-              which does not have them: they differ by only 0.1°.</p>
-            <p>E4 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is that of E13, 116.6625 spikes/s, so that E13 to E16 differ only in their afferents, as E3 to E6 do. The foot holds -5.15° against -5.09° in E4 (seed 26), and the group II afferents fire as in E4, 8446 spikes of those of the soleus against 8409 from 2 to 30 s, still without reaching the motoneurons. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from E4 and the file
-              <code>scenarios/calibrated/remoto-26-position-task-iia-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="remoto-27-position-task-iia-no-ia-calibrated">
-            <b>E15 &middot; Position Task - IIa no Ia (calibrated)</b>
-            <i>30 s &middot; remoto-27-position-task-iia-no-ia-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-27-position-task-iia-no-ia-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-27-position-task-iia-no-ia-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The foot held still against a load without the Ia afferents, with the calibrated parameters of the
-              ankle. <b>Look at</b> the angle beside that of E13, which has them: they differ by less than 0.2°.</p>
-            <p>E5 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is that of E13, 116.6625 spikes/s, so that E13 to E16 differ only in their afferents, as E3 to E6 do. Without the Ia afferents the foot holds -4.89° against -4.82° in E5 (seed 27): what the Ia afferents give as a constant excitation of the motoneurons, with the depression of their synapses in the profile, is 0.16° beside E13 (-5.05°), against 0.25° between E5 and E3. The seeds differ, and E14, which only adds group II afferents that reach no motoneuron, is 0.10° from E13. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from E5 and the file
-              <code>scenarios/calibrated/remoto-27-position-task-iia-no-ia-calibrated.diff.json</code>, which gives
-              the source of each change.</p>
-          </li>
-          <li id="remoto-28-position-task-ib-calibrated">
-            <b>E16 &middot; Position Task - Ib (calibrated)</b>
-            <i>30 s &middot; remoto-28-position-task-ib-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-28-position-task-ib-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-28-position-task-ib-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The foot held against a load while the Golgi tendon organs, which sense force, inhibit the
-              motoneurons, with the calibrated parameters of the ankle. <b>Look at</b> the angle beside that of E13:
-              the inhibition moves the foot by about 2°.</p>
-            <p>E6 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is that of E13, 116.6625 spikes/s, so that E13 to E16 differ only in their afferents, as E3 to E6 do. With the Ib afferents and their interneurons the foot holds -3.10° against -2.41° in E6 (seed 28): the inhibition takes 1.95° from E13, against 2.66° from E3, and the Ib interneurons fire 146793 spikes against 157064 from 2 to 30 s. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from E6 and the file
-              <code>scenarios/calibrated/remoto-28-position-task-ib-calibrated.diff.json</code>, which gives the
-              source of each change.</p>
-          </li>
-          <li id="spindle-passive-stretch-calibrated">
-            <b>E17 &middot; Muscle spindle on passive stretch (calibrated)</b>
-            <i>6.5 s &middot; spindle-passive-stretch-calibrated &middot; <a href="../../simulator/en/?scenario=spindle-passive-stretch-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/spindle-passive-stretch-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The muscle spindle of the soleus follows the stretches recorded in a cat, with the calibrated
-              parameters of the ankle. <b>Look at</b> the rate of the Ia afferents beside that of E7: it is almost
-              the same, because the calibration does not change the spindle.</p>
-            <p>E7 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. It has no command and no stimulus: the angle of the ankle is imposed, the loop is open and the spindle is its task, and no value of the profile is of the spindle, so there is nothing to find again. The receptor gives the same rate, and the Ia afferents of the soleus fire 6549 spikes against 6517 in E7, with the same 284 fibres and no spike of a motoneuron (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from E7 and the file
-              <code>scenarios/calibrated/spindle-passive-stretch-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
           <li id="ankle-position-perturbations-calibrated">
             <b>E18 &middot; Ankle position perturbations (calibrated)</b>
             <i>22 s &middot; ankle-position-perturbations-calibrated &middot; <a href="../../simulator/en/?scenario=ankle-position-perturbations-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-position-perturbations-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
@@ -1821,27 +1346,12 @@
               the soleus: two bursts, and the foot stops.</p>
             <p>E9 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its push stays as in E9, and its Ia→motoneuron conductance of the triceps surae stays double that of E10, now over the profile: 660 nS in the 27 rows, against 330 in E20. With the profile the clonus is gone: the push gives two volleys of the soleus, of 455 spikes at 2.04 s and 84 at 2.49 s, and the foot stops at 10.4°, held by the 2 N·m, against ten volleys every 0.41 s in E9 (seed 1). What takes it is the depression of the Ia synapses of the profile: a copy with the synapses of E9 beats ten times, and one with the slow potassium conductance or the twitch tensions of E9 does not. With the depression, a larger gain gives a clonus that does not die out only from 935 nS, where the soleus already fires at rest before the push. <b>Not yet compared with
+              tibialis anterior, in any task. Its push stays as in E9, and its Ia→motoneuron conductance of the triceps surae stays double that of E10, now over the profile: 660 nS in the 27 rows, against the 330 of the profile. With the profile the clonus is gone: the push gives two volleys of the soleus, of 455 spikes at 2.04 s and 84 at 2.49 s, and the foot stops at 10.4°, held by the 2 N·m, against ten volleys every 0.41 s in E9 (seed 1). What takes it is the depression of the Ia synapses of the profile: a copy with the synapses of E9 beats ten times, and one with the slow potassium conductance or the twitch tensions of E9 does not. With the depression, a larger gain gives a clonus that does not die out only from 935 nS, where the soleus already fires at rest before the push. <b>Not yet compared with
               people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
               so.</p>
             <p>The clone is written from E9 and the file
               <code>scenarios/calibrated/ankle-clonus-calibrated.diff.json</code>, which gives the source of each
               change.</p>
-          </li>
-          <li id="ankle-clonus-healthy-calibrated">
-            <b>E20 &middot; Ankle clonus test, healthy gain (calibrated)</b>
-            <i>6 s &middot; ankle-clonus-healthy-calibrated &middot; <a href="../../simulator/en/?scenario=ankle-clonus-healthy-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-clonus-healthy-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The clinical test of clonus, a quick push on the foot, with a healthy reflex gain and the calibrated
-              parameters of the ankle. <b>Look at</b> the angle of the ankle beside the spikes of the soleus: the
-              push evokes none, and the foot stops.</p>
-            <p>E10 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its push stays as in E10, and its Ia→motoneuron conductance of the triceps surae is that of the profile, 330 nS in place of the 300 of subject S0, the healthy gain that E19 doubles. With the profile the push gives no spike of the soleus, against 29 in E10, and the foot stops at 10.4° as in E10, held by the 2 N·m (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from E10 and the file
-              <code>scenarios/calibrated/ankle-clonus-healthy-calibrated.diff.json</code>, which gives the source of
-              each change.</p>
           </li>
         </ol>
         <h3 id="proprioception-legacy">Legacy</h3>
@@ -1985,50 +1495,9 @@
           <p class="lead">The body, the joint and the Hill muscle: the scenarios where the mechanics is the
             subject.</p>
         </div>
-        <ol class="cat">
-          <li id="projectfr-postural-control-calibrated">
-            <b>F4 &middot; Postural control (calibrated)</b>
-            <i>3 s &middot; projectfr-postural-control-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-postural-control-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-postural-control-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A standing body, modelled as an inverted pendulum over the ankle, is held by the muscles and reflexes of the leg, with the calibrated parameters of the ankle. <b>Look at</b> the angle of the ankle beside F1: the body falls backwards at the same time.</p>
-            <p>F1 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.8): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is found again for the same time to fall, the measure of the example of projectFR. With the profile, the 400 axons at their interval of 20 ms hold the ankle with -11.0 N·m from 0.5 to 1 s, against -23.5 N·m in F1, and the body passes -5° at 2066 ms, against 1730 ms (seed 1). The interval is an integer number of ms in the legacy tables, so the command becomes a constant rate in the same gamma process of order 25: 72.6705 spikes/s in place of 50 pass -5° at 1731 ms, holding the ankle with -16.3 N·m. The command found again for the same torque held, 92.0 spikes/s, makes the body fall at 1538 ms. With any command found again, once the body has fallen past -90° the fibres of the soleus shorten until their pennation reaches 90°, where the Hill model gives no number, after about 3 s; so the clone lasts 3 s, as the sweep of F1 does, in place of 12 s. In those 3 s the body reaches -56°, against -52° in F1. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from F1 and the file
-              <code>scenarios/calibrated/projectfr-postural-control-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="projectfr-ankle-impedance-calibrated">
-            <b>F5 &middot; Ankle impedance (calibrated)</b>
-            <i>2 s &middot; projectfr-ankle-impedance-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-ankle-impedance-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-ankle-impedance-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The ankle is moved at many frequencies at once, with the muscles passive, to measure the impedance of the joint with the calibrated parameters of the ankle. <b>Look at</b> the torque against the angle beside F2: it is the same, because the calibration does not change the passive muscles.</p>
-            <p>F2 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.8): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. It has no command and no stimulus: the angle of the ankle is imposed and the four muscles stay passive, as in F2, and no value of the profile acts on a passive muscle, so there is nothing to find again. No motoneuron fires, and the torque, the angle, the forces and the EMG are those of F2, sample by sample (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from F2 and the file
-              <code>scenarios/calibrated/projectfr-ankle-impedance-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-          <li id="projectfr-hill-muscle-calibrated">
-            <b>F6 &middot; Hill muscle with imposed angle (calibrated)</b>
-            <i>1 s &middot; projectfr-hill-muscle-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-hill-muscle-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-hill-muscle-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The soleus contracts while the ankle moves back and forth, with no reflexes, with the calibrated parameters of the ankle. <b>Look at</b> the force, the length and the velocity of the muscle beside F3: the same mean force, from motoneurons that fire more slowly.</p>
-            <p>F3 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.8): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is found again for the same force: with the profile, the 400 axons at their interval of 12 ms give the soleus 225.6 N on average over the second of the run, one cycle of the angle, against 246.9 N in F3. The interval is an integer number of ms in the legacy tables, so the command becomes a constant rate in the same gamma process of order 10: 84.9683 spikes/s in place of 83.33 give 246.4 N, between 209 and 440 N after the first 0.2 s, against 210 and 444 N. For the same force, 276 of the 800 motoneurons fire, at 8.4 spikes/s on average from 0.2 to 1 s, against 263 at 11.6 in F3 (seed 1). The length and the velocity of the muscle follow the imposed angle, as in F3. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
-            <p>The clone is written from F3 and the file
-              <code>scenarios/calibrated/projectfr-hill-muscle-calibrated.diff.json</code>, which gives the source
-              of each change.</p>
-          </li>
-        </ol>
         <h3 id="posture-legacy">Legacy</h3>
         <div class="prose">
-          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. For a new study, use the calibrated scenarios above.</p>
+          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. This group has no calibrated scenario yet.</p>
         </div>
         <ol class="cat">
           <li id="projectfr-postural-control">

@@ -76,6 +76,39 @@ class CliEntryTest {
         }
     }
 
+    /**
+     * A public scenario that left (issue #195): the file is not there, and every command that reads one
+     * says what to use instead, and not only that it could not read it. A copy kept from an earlier
+     * release is there, and is read.
+     */
+    @Test
+    void theFileOfAScenarioThatLeftSaysWhatToUseInstead() throws Exception {
+        String file = Path.of("..", "scenarios", "remoto-16-recruitment-calibrated.json").toString();
+        String notice = "o cenário remoto-16-recruitment-calibrated (A32) foi retirado. Use remoto-16-recruitment no"
+                + " lugar. A última versão que o tem é a 4.9.0.";
+        for (List<String> command : List.of(List.of("run", file, "-o", tmp.resolve("r").toString()),
+                List.of("sweep", file, "--param", "seed", "--values", "1,2", "-o", tmp.resolve("s").toString()),
+                List.of("converge", file), List.of("validate", file))) {
+            java.io.PrintStream out = System.out;
+            java.io.PrintStream err = System.err;
+            java.io.ByteArrayOutputStream said = new java.io.ByteArrayOutputStream();
+            int exit;
+            try (var stream = new java.io.PrintStream(said, true, StandardCharsets.UTF_8)) {
+                System.setOut(stream);
+                System.setErr(stream);
+                exit = RemotoCli.commandLine().execute(command.toArray(String[]::new));
+            } finally {
+                System.setOut(out);
+                System.setErr(err);
+            }
+            assertThat(exit).as(command.getFirst()).isEqualTo(2);
+            assertThat(said.toString(StandardCharsets.UTF_8)).as(command.getFirst()).contains(notice);
+        }
+        Path kept = Files.copy(Path.of("..", "scenarios", "remoto-16-recruitment.json"),
+                tmp.resolve("remoto-16-recruitment-calibrated.json"));
+        assertThat(RemotoCli.commandLine().execute("validate", kept.toString())).as("a copy that someone kept").isZero();
+    }
+
     @Test
     void aConsoleKeepsItsCodePageAndAnythingElseIsUtf8() {
         assertThat(RemotoCli.charset("Cp850", "Cp1252").name()).as("a Windows console").isEqualTo("IBM850");

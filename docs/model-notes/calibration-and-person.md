@@ -25,7 +25,8 @@ notes, so a section cited here and not found here is in the
 - For several trials of one person, keep `subjectSeed` and change `seed`; for several people, change
   `subjectSeed`.
 - A new study of the ankle can start from the profile (`"profile": "ankle"` in a diff of
-  `scenarios/calibrated/`) or from a public clone that has it (sections 37.4 to 37.7).
+  `scenarios/calibrated/`) or from a public clone that has it: E18, E19 (section 37.6) or A41
+  (section 23.10).
 - Section 37.1 says which values the profile leaves out, and why.
 
 ## 12. The subject and the trial: the seed of the subject
@@ -394,9 +395,13 @@ those the authors chose with the profile, which its `chosen` names (section 37.3
 names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies the profile to the
 original before the changes of the diff, so where both give a value the diff wins: the 0.3 ms of
 the roots of B14 over the 1.0 ms of the nerve. The 19 clones of issue #152 are as published; eleven
-public clones of theme A (section 37.4), nine of theme B (section 37.5), ten of theme E (section
-37.6), four of theme D (section 37.7) and three of theme F (section 37.8) use the profile, and so does A41
+clones of theme A (section 37.4), nine of theme B (section 37.5), ten of theme E (section 37.6), four
+of theme D (section 37.7) and three of theme F (section 37.8) were made with the profile, and so was A41
 (section 23.10), with forces of its own.
+
+**Of these 37 clones, E18 and E19 stay public.** None of the 37 was compared with people, and the profile
+changes before the ones that are worth it are made again (issue #194), so issue #195 withdrew the other 35
+on 2026-12-23. Release 4.9.0 is the last one that has them, and the sections below keep their measurements.
 
 ### 37.1 The inventory
 
@@ -576,7 +581,10 @@ and 0.0085 gives 0.85.
 B11 to B14 keep 0.023 in their diffs, where the diff wins over the profile, so their rows do not
 move; a new clone with the profile takes 0.009 and 0.002.
 
-### 37.4 The public clones with the profile: A30 to A40
+### 37.4 The clones of theme A with the profile: A30 to A40 (withdrawn)
+
+**Withdrawn on 2026-12-23 (issue #195).** A30 to A40 left before being compared with people; release 4.9.0 is the last
+one that has them. What follows is the record of how they were made and of what was measured.
 
 Each legacy scenario of theme A has a clone whose diff names the profile and holds only the
 protocol of its task, `<id>-calibrated`. Where the profile changes the force of the muscles, the
@@ -617,7 +625,10 @@ secant, bit for bit). A12 and A13 have no such clone: A22 and A20 are their cali
   are in `public-scenarios.properties` (40 ms) and `full-duration-scenarios.properties` (their
   whole duration).
 
-### 37.5 The public clones of theme B: B18 to B26
+### 37.5 The clones of theme B: B18 to B26 (withdrawn)
+
+**Withdrawn on 2026-12-23 (issue #195).** B18 to B26 left before being compared with people; release 4.9.0 is the last
+one that has them. What follows is the record of how they were made and of what was measured.
 
 The legacy scenarios of theme B get the same kind of clone, but for B1, whose calibrated version is
 B11, and B3, B8 and B10, which the issue leaves out (the biceps, three motoneurons with nodes of
@@ -702,7 +713,11 @@ where the curve is steep.
   are in `public-scenarios.properties` (40 ms) and `full-duration-scenarios.properties` (their
   whole duration).
 
-### 37.6 The public clones of theme E: E11 to E20
+### 37.6 The clones of theme E: E11 to E20 (E18 and E19 stay)
+
+**E11 to E17 and E20 were withdrawn on 2026-12-23 (issue #195)**, before being compared with people;
+release 4.9.0 is the last one that has them. E18 and E19 stay, because issue #188 uses them. What follows
+is the record of how the ten were made and of what was measured.
 
 Every legacy scenario of theme E gets a clone; the issue leaves none out. Each keeps the seed of its
 original (25 to 28 in the position task, 1 in the others), and what its text points at was measured
@@ -776,7 +791,10 @@ E16) it becomes a constant rate in the same process, as A30 to A33 did.
   Their references are in `public-scenarios.properties` (40 ms) and
   `full-duration-scenarios.properties` (their whole duration).
 
-### 37.7 The public clones of theme D: D5 to D8
+### 37.7 The clones of theme D: D5 to D8 (withdrawn)
+
+**Withdrawn on 2026-12-23 (issue #195).** D5 to D8 left before being compared with people; release 4.9.0 is the last
+one that has them. What follows is the record of how they were made and of what was measured.
 
 The four legacy scenarios of theme D, recurrent inhibition, get a clone each. Each keeps the seed of
 its original (44 in D4, 1 in the others), and what its text points at was measured in it, over its
@@ -827,7 +845,10 @@ in E12 and E13.
   E11 to E20. Their references are in `public-scenarios.properties` (40 ms) and
   `full-duration-scenarios.properties` (their whole duration).
 
-### 37.8 The public clones of theme F: F4 to F6
+### 37.8 The clones of theme F: F4 to F6 (withdrawn)
+
+**Withdrawn on 2026-12-23 (issue #195).** F4 to F6 left before being compared with people; release 4.9.0 is the last
+one that has them. What follows is the record of how they were made and of what was measured.
 
 The three legacy scenarios of theme F, posture and biomechanics, get a clone each, with the seed 1
 of their originals, and what their texts point at was measured in them. Where the command drives a

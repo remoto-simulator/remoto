@@ -1,7 +1,0 @@
-{
-  "from": "projectfr-renshaw-injected-current",
-  "name": "Renshaw cells with injected current (calibrated)",
-  "description": "A calibrated clone of projectfr-renshaw-injected-current (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. It has neither motoneurons nor afferents: the Renshaw cells are on their own with their current, and no value of the profile is of them, so there is nothing to find again, and they fire as in projectfr-renshaw-injected-current, 6333 spikes with the same intervals (seed 1). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is projectfr-renshaw-injected-current.",
-  "profile": "ankle",
-  "compared": false
-}

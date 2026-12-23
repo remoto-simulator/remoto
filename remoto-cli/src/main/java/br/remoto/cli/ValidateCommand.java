@@ -22,8 +22,9 @@ final class ValidateCommand implements Callable<Integer> {
         int invalid = 0;
         for (Path file : files) {
             List<String> errors;
+            String former = RemotoCli.former(file);
             try {
-                errors = ScenarioValidator.validate(json.read(file, Scenario.class));
+                errors = former != null ? List.of(former) : ScenarioValidator.validate(json.read(file, Scenario.class));
             } catch (RuntimeException e) {
                 errors = List.of("não foi possível ler: " + e.getMessage());
             }

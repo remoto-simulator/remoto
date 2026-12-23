@@ -18,6 +18,20 @@ identifiers below are those of `master`.
 To be released as 4.10.0. Software version on `master`: `4.10.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`.
 
+### Removed
+
+- **35 calibrated clones that were never compared with people** (issue #195). The original of each is what to use
+  instead: A1 to A11 for A30 to A40; B2, B4 to B7, B9 and B15 to B17 for B18 to B26; D1 to D4 for D5 to D8; E1 to E7
+  for E11 to E17, and E10 for E20; F1 to F3 for F4 to F6. The values of the ankle profile they carried change before
+  its version 2, and issue #194 makes again the ones that are worth it. E18 and E19 stay, because issue #188 uses
+  them. Release 4.9.0 is the last one that has the 35, and section 37 of `MODEL-NOTES.md` keeps their measurements.
+  90 public scenarios, 25 of them calibrated. No other scenario, reference or default changes, and the codes of the 35
+  are not given to other scenarios.
+  - Asking for one by its id says what to use instead and the last release that has it: the API answers 410, with
+    `use` and `lastRelease`; `remoto run`, `sweep`, `converge` and `validate` say it for a file that is not there; and
+    so do `Scenario.load`, `run_local`, `sweep_local` and `Client` in pyremoto, and the page, for a link to one.
+  - A clone that someone saved, copied or imported has its own configuration and keeps running.
+
 ## 4.9.0 (2026-12-23, 10:52 AM UTC-03:00)
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`.

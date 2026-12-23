@@ -3,6 +3,7 @@ package br.remoto.web.api;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.Versioned;
 import br.remoto.storage.run.RunManifest;
+import br.remoto.storage.scenario.FormerScenarios;
 import br.remoto.storage.scenario.PublicScenarioCatalog;
 import br.remoto.storage.scenario.ScenarioRepository;
 import br.remoto.web.i18n.Messages;
@@ -44,11 +45,28 @@ public class ScenarioSources {
     /**
      * As {@link #origin(Caller, String)} for the scenario of a run, with "imported" for a run
      * brought back from a .zip whose scenario is neither one's own nor public: it may be of another
-     * area, and was not necessarily deleted (issue #72, S37).
+     * area, and was not necessarily deleted (issue #72, S37). And "former" for a run of a public
+     * scenario that is not in this version any more: nobody deleted it (issue #195).
      */
     public String origin(Caller caller, RunManifest run) {
         String origin = origin(caller, run.scenarioId());
+        if (origin == null && FormerScenarios.find(run.scenarioId()).isPresent()) {
+            return "former";
+        }
         return origin == null && run.wasImported() ? "imported" : origin;
+    }
+
+    /** No public scenario has this id: what to use instead, if it is one that left (issue #195). */
+    static NoSuchElementException noPublicScenario(String id) {
+        return FormerScenarios.find(id).<NoSuchElementException>map(FormerScenarioException::new)
+                .orElseGet(() -> new NoSuchElementException(Messages.msg("scenario.public.notFound")));
+    }
+
+    /** Refuses the id of a public scenario that left, with what to use instead; any other passes. */
+    public static void refuseFormer(String id) {
+        FormerScenarios.find(id).ifPresent(former -> {
+            throw new FormerScenarioException(former);
+        });
     }
 
     public Scenario resolve(Caller caller, RunRequest request) {
@@ -61,7 +79,7 @@ public class ScenarioSources {
         }
         if (request.publicScenarioId() != null) {
             return catalog.find(request.publicScenarioId())
-                    .orElseThrow(() -> new NoSuchElementException(Messages.msg("scenario.public.notFound")));
+                    .orElseThrow(() -> noPublicScenario(request.publicScenarioId()));
         }
         throw new IllegalArgumentException("informe scenario, scenarioId ou publicScenarioId");
     }

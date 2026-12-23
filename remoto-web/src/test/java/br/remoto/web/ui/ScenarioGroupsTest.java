@@ -117,7 +117,8 @@ class ScenarioGroupsTest {
 
     /**
      * Every public scenario has a code, the codes are unique, and inside each theme they run from 1
-     * with no gap (request of 06/12/2026). A failure names the code out of place.
+     * with no gap but the codes of the scenarios that left, which nobody else takes (requests of
+     * 06/12/2026 and issue #195). A failure names the code out of place.
      */
     @Test
     void everyPublicScenarioHasAFixedCode() throws IOException {
@@ -127,10 +128,17 @@ class ScenarioGroupsTest {
         java.util.Map<String, String> codes = ScenarioGroups.codes();
         assertThat(java.util.Set.copyOf(codes.values())).as("codes are unique").hasSize(codes.size());
         java.util.Map<Character, List<Integer>> byLetter = new java.util.TreeMap<>();
-        codes.values().forEach(c -> byLetter.computeIfAbsent(c.charAt(0), k -> new java.util.ArrayList<>())
-                .add(Integer.parseInt(c.substring(1))));
-        byLetter.forEach((letter, numbers) -> assertThat(numbers).as("numbers of %s", letter)
+        Set<String> former = br.remoto.storage.scenario.FormerScenarios.codes();
+        assertThat(codes.values()).as("the code of a scenario that left is not given again").doesNotContainAnyElementsOf(former);
+        java.util.stream.Stream.concat(codes.values().stream(), former.stream())
+                .forEach(c -> byLetter.computeIfAbsent(c.charAt(0), k -> new java.util.ArrayList<>())
+                        .add(Integer.parseInt(c.substring(1))));
+        byLetter.forEach((letter, numbers) -> assertThat(numbers.stream().sorted().toList()).as("numbers of %s", letter)
                 .isEqualTo(java.util.stream.IntStream.rangeClosed(1, numbers.size()).boxed().toList()));
+        assertThat(ScenarioGroups.codeOf("recruitment-triceps-maximal-torque-calibrated"))
+                .as("A30 to A40 left, and A41 is still A41").isEqualTo("A41");
+        assertThat(ScenarioGroups.codeOf("ankle-position-perturbations-calibrated")).isEqualTo("E18");
+        assertThat(ScenarioGroups.codeOf("ankle-clonus-calibrated")).isEqualTo("E19");
         assertThat(ScenarioGroups.codeOf("remoto-17-default-soleus-contraction")).isEqualTo("A1");
         assertThat(ScenarioGroups.codeOf("projectfr-h-reflex-m-wave")).isEqualTo("B1");
         assertThat(ScenarioGroups.codeOf("remoto-42-jn-watanabe-and-kohn-2015")).isEqualTo("C1");
@@ -191,7 +199,7 @@ class ScenarioGroupsTest {
     /**
      * Inside each theme, the calibrated scenarios are in view and the others in "Legacy", each part
      * in the order of the codes (issue #169); the teaching group keeps the order of the tasks, with
-     * no subdivision. The counts are those of the issue, on 21/12/2026: a new clone changes them.
+     * no subdivision. The counts are those after issue #195, on 23/12/2026: a new clone changes them.
      */
     @Test
     void inEachThemeTheCalibratedOnesComeFirstAndTheOthersAreLegacy() throws IOException {
@@ -216,36 +224,29 @@ class ScenarioGroupsTest {
             assertThat(legados).as("the legacy ones of %s in the order of the codes", g.key()).isSorted();
         }
         assertThat(partes).as("calibrated/legacy in each group").containsExactly(
-                java.util.Map.entry("contraction", "29/13"), java.util.Map.entry("reflexes", "13/13"),
-                java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "4/4"),
-                java.util.Map.entry("proprioception", "10/10"), java.util.Map.entry("posture", "3/3"),
+                java.util.Map.entry("contraction", "18/13"), java.util.Map.entry("reflexes", "4/13"),
+                java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "0/4"),
+                java.util.Map.entry("proprioception", "2/10"), java.util.Map.entry("posture", "0/3"),
                 java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),
                 java.util.Map.entry(ScenarioGroups.TEACHING, "12/0"));
         assertThat(grupos.get(0).scenarios()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A14", "A15");
         assertThat(grupos.get(0).legacy()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A1", "A2");
     }
 
-    /** "Calibrated versions: A14, A15, A23, A36" on the card of A7, in the order of the codes. */
+    /** "Calibrated versions: A14, A15, A23" on the card of A7, in the order of the codes. */
     @Test
     void eachOriginalNamesItsCalibratedVersions() {
         java.util.Map<String, List<String>> versions = ScenarioGroups.calibratedVersions(calibratedFrom());
 
-        assertThat(versions.get(idOf("A7"))).extracting(ScenarioGroups::codeOf).containsExactly("A14", "A15", "A23", "A36");
-        assertThat(versions.get(idOf("A1"))).as("the clone with the profile of the ankle (issue #170)")
-                .extracting(ScenarioGroups::codeOf).containsExactly("A30");
+        assertThat(versions.get(idOf("A7"))).extracting(ScenarioGroups::codeOf).containsExactly("A14", "A15", "A23");
+        assertThat(versions).as("its clone left (issue #195)").doesNotContainKey(idOf("A1"));
         assertThat(versions.get(idOf("B1"))).extracting(ScenarioGroups::codeOf).containsExactly("B11", "B12", "B13", "B14");
-        assertThat(versions.get(idOf("B6"))).as("a clone of theme B with the profile of the ankle (issue #170)")
-                .extracting(ScenarioGroups::codeOf).containsExactly("B21");
-        assertThat(versions.get(idOf("E3"))).as("a clone of theme E with the profile of the ankle (issue #170)")
-                .extracting(ScenarioGroups::codeOf).containsExactly("E13");
-        assertThat(versions.get(idOf("D4"))).as("a clone of theme D with the profile of the ankle (issue #170)")
-                .extracting(ScenarioGroups::codeOf).containsExactly("D8");
-        assertThat(versions.get(idOf("F1"))).as("a clone of theme F with the profile of the ankle (issue #170)")
-                .extracting(ScenarioGroups::codeOf).containsExactly("F4");
+        assertThat(versions.get(idOf("E8"))).as("a clone with the profile of the ankle (issue #170)")
+                .extracting(ScenarioGroups::codeOf).containsExactly("E18");
         assertThat(versions.get(idOf("G4"))).extracting(ScenarioGroups::codeOf).containsExactly("G13");
         assertThat(versions).as("a scenario with no clone").doesNotContainKey(idOf("C1"));
         assertThat(PageController.legacy(idOf("A7"), calibratedFrom())).as("the results of a run of A7")
-                .isEqualTo("A14, A15, A23, A36");
+                .isEqualTo("A14, A15, A23");
         assertThat(PageController.legacy(idOf("C1"), calibratedFrom())).as("legacy, with no clone").isEmpty();
         assertThat(PageController.legacy(idOf("A14"), calibratedFrom())).as("calibrated").isNull();
     }
@@ -277,8 +278,9 @@ class ScenarioGroupsTest {
                         List<String> codigos = g.all().stream().map(s -> ScenarioGroups.codeOf(s.id())).sorted(
                                 java.util.Comparator.comparingInt(c -> Integer.parseInt(c.substring(1)))).toList();
                         String letra = ScenarioGroups.letterOf(g.key());
-                        assertThat(codigos).as("grupo %s", g.key()).isEqualTo(java.util.stream.IntStream
-                                .rangeClosed(1, codigos.size()).mapToObj(n -> letra + n).toList());
+                        Set<String> former = br.remoto.storage.scenario.FormerScenarios.codes();
+                        assertThat(codigos).as("grupo %s", g.key()).isEqualTo(java.util.stream.IntStream.iterate(1, n -> n + 1)
+                                .mapToObj(n -> letra + n).filter(c -> !former.contains(c)).limit(codigos.size()).toList());
                     });
             assertThat(grupos).extracting(ScenarioGroups.Group::key)
                     .as("the groups by scientific relevance, teaching after the themes (request of 06/12/2026)")

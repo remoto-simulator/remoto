@@ -58,10 +58,12 @@ class ScenarioController {
         return catalog.list();
     }
 
-    @Operation(summary = "One public scenario")
+    @Operation(summary = "One public scenario",
+            description = "410 when the scenario left the public ones: the answer has what to use instead, in use, "
+                    + "and the last release that has it, in lastRelease.")
     @GetMapping("/public/{id}")
     Scenario publicScenario(@PathVariable String id) {
-        return catalog.find(id).orElseThrow(() -> new NoSuchElementException(Messages.msg("scenario.public.notFound")));
+        return catalog.find(id).orElseThrow(() -> ScenarioSources.noPublicScenario(id));
     }
 
     @Operation(summary = "Download a public scenario as a .json file")

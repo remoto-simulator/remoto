@@ -1,7 +1,0 @@
-{
-  "from": "projectfr-ankle-impedance",
-  "name": "Ankle impedance (calibrated)",
-  "description": "A calibrated clone of projectfr-ankle-impedance (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. It has no command and no stimulus: the angle of the ankle is imposed and the four muscles stay passive, as in projectfr-ankle-impedance, and no value of the profile acts on a passive muscle, so there is nothing to find again. No motoneuron fires, and the torque, the angle, the forces and the EMG are those of projectfr-ankle-impedance, sample by sample (seed 1). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is projectfr-ankle-impedance.",
-  "profile": "ankle",
-  "compared": false
-}

@@ -148,9 +148,10 @@ class LanguageIntegrationTest {
         assertThat(card(contraction, "projectfr-force-variability")).contains("Versões calibradas:",
                 "data-mostrar-cenario=\"projectfr-force-variability-10-calibrated\"");
         // a clone with the calibrated profile not yet compared with people says so (issue #170)
-        assertThat(card(contraction, "remoto-17-default-soleus-contraction-calibrated"))
+        String proprioception = between(pt, "data-grupo=\"proprioception\"", "data-grupo=\"posture\"");
+        assertThat(card(proprioception, "ankle-clonus-calibrated"))
                 .contains("class=\"selo-calibrado selo-atualizado\"", "atualizado, não comparado",
-                        "data-mostrar-cenario=\"remoto-17-default-soleus-contraction\"")
+                        "data-mostrar-cenario=\"ankle-clonus\"")
                 .as("a clone is not the configuration of the old database").doesNotContain("banco-original");
         assertThat(a14).as("a compared clone keeps its mark").doesNotContain("selo-atualizado");
         String command = between(pt, "data-grupo=\"command\"", "data-grupo=\"recurrent\"");

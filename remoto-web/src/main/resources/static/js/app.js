@@ -569,6 +569,9 @@
       // a run brought back from a .zip of another area: its scenario was never in this list, so it
       // is not called deleted (issue #72, S37); the copy is made the same way
       button(T('run.edit.imported'), T('run.edit.imported.title'), (b) => editRunCopy(m.runId, b));
+    } else if (view.scenarioOrigin === 'former') {
+      // a public scenario that is not in this version any more: nobody deleted it (issue #195)
+      button(T('run.edit.former'), T('run.edit.former.title'), (b) => editRunCopy(m.runId, b));
     } else {
       // one's own scenario, deleted: its runs keep it as they ran it, and a copy of that goes to
       // "Meus cenários" and to the editor (07/12/2026)
@@ -597,7 +600,8 @@
       ? (d.tema ? T('run.context.public.theme', d.tema) : T('run.context.public'))
       : d.origem === 'mine'
         ? (d.copia ? T('run.context.copy', d.copia) : T('run.context.mine'))
-        : d.origem === 'imported' ? T('run.context.imported') : T('run.context.gone');
+        : d.origem === 'imported' ? T('run.context.imported')
+          : d.origem === 'former' ? T('run.context.former') : T('run.context.gone');
     // a run of a legacy scenario says what it is for, and which calibrated ones to use (issue #169):
     // data-legado is there only for a public scenario that is not calibrated, and data-calibradas
     // has the codes of its calibrated versions, if it has any
@@ -703,6 +707,17 @@
 
   // ?scenario=<id>: the scenario in the list, open and in view (a link to a scenario can be sent)
   let pendingScenario = new URLSearchParams(location.search).get('scenario');
+
+  // the link is of a public scenario that is not in this version any more: the page opened on the
+  // list and said nothing; the API says what to use instead (issue #195)
+  async function sayFormer(id) {
+    try {
+      const r = await send(`${window.ReMotoBase || '/'}api/scenarios/public/${encodeURIComponent(id)}`);
+      if (r.status === 410) notify((await r.json()).detail);
+    } catch (e) {
+      // no answer: the list is there all the same
+    }
+  }
 
   // Edit of a public scenario from a run: the "Edit" of its card, which makes the copy (or asks,
   // when there are copies already), with the run, so the copy is the scenario as that run ran it
@@ -862,7 +877,11 @@
   document.body.addEventListener('htmx:afterSwap', (event) => {
     if (event.detail.target.id === 'cenarios') {
       setupScenarios(event.detail.target);
-      if (pendingScenario && revealScenario(pendingScenario, false)) pendingScenario = null;
+      if (pendingScenario) {
+        // once: a scenario that is not in the first list does not come in a later one
+        if (!revealScenario(pendingScenario, false)) sayFormer(pendingScenario);
+        pendingScenario = null;
+      }
     }
     if (event.detail.target.id === 'execucoes') {
       afterRuns(event.detail.target);

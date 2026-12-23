@@ -1,7 +1,0 @@
-{
-  "from": "estiramento-tornozelo",
-  "name": "Ankle stretch reflex (calibrated)",
-  "description": "A calibrated clone of estiramento-tornozelo (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. It keeps the command of estiramento-tornozelo, 400 descending axons with a mean interval of 12 ms, which was not found again for the profile, and the stretch is its task: before the stretch its motoneurons fire by the command and by the Ia afferents of the spindles. With the profile, whose Ia synapses have 330 nS in place of 600, the soleus fires 2880 spikes/s from 350 to 700 ms against 4043 in estiramento-tornozelo, and the stretch takes it to 3910 from 700 to 800 ms, against 7070 (seed 1). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is estiramento-tornozelo.",
-  "profile": "ankle",
-  "compared": false
-}

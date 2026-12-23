@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from pyremoto import Scenario
+from pyremoto import Scenario, run_local, sweep_local
 
 
 def test_read_edit_and_save(scenario_dict, tmp_path):
@@ -192,3 +192,37 @@ def test_move_stimulus_refuses(call, error):
     with pytest.raises(error):
         call(s)
     assert _nerves(s) == {"CPN": (0.66, 0.14), "PTN": (0.6, 0.2)}
+
+
+# ---------------------------------------------------------------- public scenarios that left (issue #195)
+
+REPO = Path(__file__).resolve().parents[2]
+FORMER = REPO / "scenarios" / "remoto-16-recruitment-calibrated.json"
+
+
+def test_the_table_of_former_scenarios_is_the_one_the_server_reads():
+    ours = REPO / "python" / "src" / "pyremoto" / "former_scenarios.json"
+    theirs = REPO / "remoto-storage/src/main/resources/br/remoto/storage/scenario/former-scenarios.json"
+    assert json.loads(ours.read_text(encoding="utf-8")) == json.loads(theirs.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("ask", [
+    Scenario.load,
+    lambda path: run_local(path, jar=__file__, java=__file__),
+    lambda path: sweep_local(path, "seed", [1, 2], measures={"f": "mean(forca-SOL)"}, jar=__file__, java=__file__),
+], ids=["load", "run_local", "sweep_local"])
+def test_a_scenario_that_left_says_what_to_use_instead(ask):
+    with pytest.raises(FileNotFoundError, match=r"\(A32\) was withdrawn\. Use remoto-16-recruitment instead\. "
+                                                r"The last release that has it is 4\.9\.0\."):
+        ask(FORMER)
+
+
+def test_a_copy_kept_from_an_earlier_release_loads(tmp_path):
+    kept = Scenario.load(REPO / "scenarios" / "remoto-16-recruitment.json").save(tmp_path / FORMER.name)
+    assert Scenario.load(kept).seed == 16
+
+
+def test_a_file_never_known_is_only_missing(tmp_path):
+    with pytest.raises(FileNotFoundError) as e:
+        Scenario.load(tmp_path / "other.json")
+    assert "withdrawn" not in str(e.value)

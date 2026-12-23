@@ -56,7 +56,7 @@ class PageController {
      * @param pinned     kept: the retention does not remove it
      * @param scenarioCode the id of the scenario the run came from: the cards of the scenarios find
      *                     their runs by it (app.js)
-     * @param scenarioOrigin where that scenario is now: "mine", "public" or null (gone)
+     * @param scenarioOrigin where that scenario is now: "mine", "public", "former", "imported" or null (gone)
      * @param code         the short code of a public scenario (B1), shown before the name, or null
      * @param copyOf       the code of the public scenario that one's own was copied from, or null
      * @param theme        the group of a public scenario ("B. Reflexos..."), for the results, or null
@@ -261,8 +261,9 @@ class PageController {
     /** Copiar não pergunta nada, mas a segunda cópia leva a data e a hora, para não repetir o nome. */
     @PostMapping("/ui/scenarios/copy")
     String copy(Caller caller, @RequestParam String publicScenarioId, Model model) {
-        catalog.find(publicScenarioId).ifPresent(s -> model.addAttribute("revelar", scenarios.create(caller.id(),
-                copiesOf(caller, s).isEmpty() ? s : withName(s, newCopyName(caller, s.name()))).value().id()));
+        catalog.find(publicScenarioId).ifPresentOrElse(s -> model.addAttribute("revelar", scenarios.create(caller.id(),
+                copiesOf(caller, s).isEmpty() ? s : withName(s, newCopyName(caller, s.name()))).value().id()),
+                () -> ScenarioSources.refuseFormer(publicScenarioId)); // a list open since before the scenario left
         model.addAttribute("aba", "meus"); // mostra a cópia
         return scenarios(caller, model);
     }
@@ -288,6 +289,7 @@ class PageController {
                     HttpServletRequest request, HttpServletResponse response) {
         Optional<Scenario> original = catalog.find(publicScenarioId);
         if (original.isEmpty()) {
+            ScenarioSources.refuseFormer(publicScenarioId); // a list open since before the scenario left
             return "redirect:/";
         }
         // the scenario as the run ran it, when the Edit came from a run of this public scenario

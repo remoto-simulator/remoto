@@ -1,6 +1,7 @@
 package br.remoto.web.ui;
 
 import br.remoto.core.scenario.Scenario;
+import br.remoto.storage.scenario.FormerScenarios;
 import br.remoto.web.i18n.Messages;
 
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -42,6 +43,9 @@ import java.util.function.Function;
  * model as published, which the recalibration of issue #152 found not to reproduce people in several
  * rows of the validity matrix: they are there to validate the published work that used them, and a
  * new study starts from the calibrated ones. The codes do not change; only the order on the page.
+ *
+ * <p>The code of a scenario that left ({@link FormerScenarios}, issue #195) stays reserved: the
+ * numbering passes over it, so A41 is still A41 with A30 to A40 withdrawn.
  */
 final class ScenarioGroups {
 
@@ -93,7 +97,8 @@ final class ScenarioGroups {
      * The short code of each public scenario: the letter of its theme and its place in the theme,
      * as declared below (A1, A2...). The code is fixed: it is how a paper, a report or a class
      * refers to a scenario, so a new scenario takes the next number of its theme, and no scenario
-     * is renumbered (request of 06/12/2026).
+     * is renumbered (request of 06/12/2026). A number that a scenario left with is not given again
+     * (issue #195).
      */
     private static final Map<String, String> CODE = new LinkedHashMap<>();
 
@@ -132,18 +137,7 @@ final class ScenarioGroups {
                 // the descending command that gives the coherence of people (issue #167)
                 "recruitment-triceps-coherence-30-calibrated",
                 "recruitment-ta-coherence-20-calibrated",
-                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
-                "remoto-17-default-soleus-contraction-calibrated",
-                "remoto-14-isometric-contraction-calibrated",
-                "remoto-16-recruitment-calibrated",
-                "demo-2-ramp-mg-calibrated",
-                "projectfr-descending-command-calibrated",
-                "projectfr-motor-unit-pool-emg-calibrated",
-                "projectfr-force-variability-calibrated",
-                "remoto-32-variability-gamma-calibrated",
-                "remoto-39-isometrictaskam-calibrated",
-                "bistability-spasticity-calibrated",
-                "recruitment-ta-trapezoid-calibrated",
+                // A30 to A40 were withdrawn (issue #195)
                 // the maximal contraction of A21 at the torque of people (issue #176)
                 "recruitment-triceps-maximal-torque-calibrated",
                 // A28 with a noise of each motoneuron and a slow input three quarters common (issue #179)
@@ -168,29 +162,16 @@ final class ScenarioGroups {
                 // the healthy and the diseased scenarios of the teaching tasks of issue #113
                 "m-wave-supramaximal",
                 "m-wave-motoneuron-loss",
-                "h-reflex-spasticity",
-                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
-                "remoto-18-neuroscience-meeting-2012-calibrated",
-                "remoto-24-isb-2013-stretch-reflex-calibrated",
-                "estiramento-tornozelo-calibrated",
-                "projectfr-reciprocal-inhibition-calibrated",
-                "ia880-h-reflex-conditioning-calibrated",
-                "h-reflex-afferent-loss-calibrated",
-                "m-wave-supramaximal-calibrated",
-                "m-wave-motoneuron-loss-calibrated",
-                "h-reflex-spasticity-calibrated");
+                // B18 to B26 were withdrawn (issue #195): a new scenario takes the number after them
+                "h-reflex-spasticity");
 
         // motoneurônios e células de Renshaw
         group("recurrent",
                 "projectfr-mn-pool-renshaw",
                 "projectfr-antidromic-stimulation",
                 "projectfr-renshaw-injected-current",
-                "remoto-44-identsolrenshaw",
-                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
-                "projectfr-mn-pool-renshaw-calibrated",
-                "projectfr-antidromic-stimulation-calibrated",
-                "projectfr-renshaw-injected-current-calibrated",
-                "remoto-44-identsolrenshaw-calibrated");
+                // D5 to D8 were withdrawn (issue #195): a new scenario takes the number after them
+                "remoto-44-identsolrenshaw");
 
         // fuso, OTG e a realimentação aferente, com o pé livre para girar
         group("proprioception",
@@ -204,17 +185,10 @@ final class ScenarioGroups {
                 "ankle-position-perturbations",
                 "ankle-clonus",
                 "ankle-clonus-healthy",
-                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
-                "projectfr-muscle-spindle-calibrated",
-                "projectfr-isometric-closed-loop-calibrated",
-                "remoto-25-position-task-calibrated",
-                "remoto-26-position-task-iia-calibrated",
-                "remoto-27-position-task-iia-no-ia-calibrated",
-                "remoto-28-position-task-ib-calibrated",
-                "spindle-passive-stretch-calibrated",
+                // two clones with the calibrated profile of the ankle (issue #170), not yet compared, which issue
+                // #188 uses: E18 and E19. E11 to E17 and E20 were withdrawn (issue #195)
                 "ankle-position-perturbations-calibrated",
-                "ankle-clonus-calibrated",
-                "ankle-clonus-healthy-calibrated");
+                "ankle-clonus-calibrated");
 
         // a estatística do comando e a resposta do núcleo a ele
         group("command",
@@ -232,11 +206,8 @@ final class ScenarioGroups {
         group("posture",
                 "projectfr-postural-control",
                 "projectfr-ankle-impedance",
-                "projectfr-hill-muscle",
-                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
-                "projectfr-postural-control-calibrated",
-                "projectfr-ankle-impedance-calibrated",
-                "projectfr-hill-muscle-calibrated");
+                // F4 to F6 were withdrawn (issue #195): a new scenario takes the number after them
+                "projectfr-hill-muscle");
 
         // as tarefas do ReMoto_AIDP, com os três sujeitos
         group("demyelination",
@@ -262,9 +233,14 @@ final class ScenarioGroups {
     }
 
     private static void group(String key, String... ids) {
-        for (int i = 0; i < ids.length; i++) {
-            THEME.put(ids[i], key);
-            CODE.put(ids[i], letterOf(key) + (i + 1));
+        Set<String> reserved = FormerScenarios.codes();
+        int number = 0;
+        for (String id : ids) {
+            do {
+                number++;
+            } while (reserved.contains(letterOf(key) + number));
+            THEME.put(id, key);
+            CODE.put(id, letterOf(key) + number);
         }
     }
 
