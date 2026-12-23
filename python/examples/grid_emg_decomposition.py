@@ -70,7 +70,7 @@ def score(run: Run, level: int, seed: int, snr_db: float | None) -> tuple[dict, 
     reference = [g.discharges[i] for i in active]
     a = agreement(d.discharges, reference)
     pair = {j: (i, roa, lag) for i, j, roa, lag in a.pairs}
-    table = {int(r["unidade"]): r for r in run.table("tabela-unidades-motoras-TA")}
+    table = {int(r["unidade"]): r for r in run.table("table-motor-units-TA")}
     units, sens, prec = [], [], []
     for j, u in enumerate(active):
         true = reference[j]

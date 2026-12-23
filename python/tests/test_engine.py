@@ -90,6 +90,20 @@ def test_a_sweep_gives_the_measures_of_each_run(engine, tmp_path):
     assert rows[0]["units"] == sum(1 for t in trains if np.any((t > 100) & (t <= 400))) > 0
 
 
+def test_the_english_names_give_what_the_names_of_the_files_give(engine, soleus_run, tmp_path):
+    """Issue #199, on what the engine writes: every output of a run and a measure of each kind."""
+    for output in soleus_run.outputs():
+        assert output.english_name in soleus_run and soleus_run.catalog[output.english_name] is output
+    assert len({o.english_name for o in soleus_run.outputs()}) == len(soleus_run.outputs())
+    assert np.array_equal(soleus_run["force-SOL"].values, soleus_run.series("forca-SOL").values)
+    jar, java = engine
+    english = ["mean(force-SOL,10,60)", "count(spikes-SOL)", "p2p(emg-raw-SOL)"]
+    files = ["mean(forca-SOL,10,60)", "count(disparos-SOL)", "p2p(emg-bruto-SOL)"]
+    row = sweep_local(SOLEUS, "seed", [1], english + files, duration_ms=60, jar=jar, java=java)[0]
+    assert list(row) == ["seed", *english, *files]          # each column is named as it was asked for
+    assert [row[m] for m in english] == [row[m] for m in files] and row[english[0]] > 0
+
+
 def test_a_sweep_with_seeds_repeats_each_value_and_summarises_it(engine, tmp_path):
     """Three seeds per value: the seed of each run, and the summary is that of its rows."""
     jar, java = engine

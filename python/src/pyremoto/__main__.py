@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from .output_names import KINDS
 from .run import Run
 
 
@@ -22,8 +23,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "info":
             for key, value in run.provenance().items():
                 print(f"{key}: {value}")
-            for kind in ("disparos", "serie", "tabela"):
-                names = [o.name for o in run.outputs(kind)]
+            for kind, _ in KINDS:
+                # the English name, and that of the file when it is another
+                names = [o.english_name + (f" ({o.name})" if o.name != o.english_name else "")
+                         for o in run.outputs(kind)]
                 print(f"{kind} ({len(names)}): {', '.join(names)}")
         else:
             from .nwb_export import write_nwb

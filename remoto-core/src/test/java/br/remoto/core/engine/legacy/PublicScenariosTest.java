@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
@@ -13,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -67,6 +69,7 @@ class PublicScenariosTest {
     private static final String REFERENCIAS = "public-scenarios.properties";
     private static final String SANIDADE = "sanidade-conhecida.txt";
     private static final Path SCENARIOS = Path.of("..", "scenarios");
+    private static final Path OUTPUT_NAMES = Path.of("..", "python", "src", "pyremoto", "output_names.json");
 
     private final JsonMapper mapper = JsonMapper.builder()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -93,6 +96,7 @@ class PublicScenariosTest {
         Recorder r = roda(arquivo);
 
         assertThat(r.outputs).as("o cenário %s não produziu saída nenhuma", id).isNotEmpty();
+        everyOutputHasAnEnglishName(id, r.outputs.keySet());
 
         Set<String> tipos = new TreeSet<>();
         r.outputs.forEach((nome, csv) -> tipos.addAll(sanidade(nome, csv)));
@@ -195,6 +199,46 @@ class PublicScenariosTest {
             }
         }
         return tipos.stream().distinct().toList();
+    }
+
+    // ----------------------------------------------------------------- English names
+
+    /**
+     * The outputs have English names in the table of pyremoto (issue #199), and an output of the engine
+     * that is not there would be the only one a script has to call in Portuguese. Two outputs of a run
+     * with the same English name would be worse: one of them could not be read by it.
+     */
+    private void everyOutputHasAnEnglishName(String id, Set<String> outputs) throws IOException {
+        Map<String, String> english = new TreeMap<>();
+        for (JsonNode row : mapper.readTree(Files.readAllBytes(OUTPUT_NAMES)).get("outputs")) {
+            english.put(row.get("file").asString(), row.get("english").asString());
+        }
+        Map<String, String> outputOf = new TreeMap<>();
+        for (String output : outputs) {
+            String file = english.keySet().stream()
+                    .filter(name -> named(output, name))
+                    .max(Comparator.comparingInt(PublicScenariosTest::fixedPart))
+                    .orElse(null);
+            assertThat(file).as("%s: the output %s has no English name in %s", id, output, OUTPUT_NAMES).isNotNull();
+            String spelled = english.get(file).replaceFirst("<.*", "") + output.substring(fixedPart(file));
+            assertThat(outputOf.putIfAbsent(spelled, output))
+                    .as("%s: another output with the English name of %s, %s", id, output, spelled).isNull();
+        }
+    }
+
+    /** Whether an output has this name of the table: the fixed part, and a muscle, a pool or a tract if it asks for one. */
+    private static boolean named(String output, String name) {
+        int fixed = fixedPart(name);
+        if (fixed == name.length()) {
+            return output.equals(name);
+        }
+        return output.startsWith(name.substring(0, fixed)) && output.length() > fixed
+                && (name.startsWith("<tract>", fixed) || Character.isUpperCase(output.charAt(fixed)));
+    }
+
+    private static int fixedPart(String name) {
+        int place = name.indexOf('<');
+        return place < 0 ? name.length() : place;
     }
 
     // ----------------------------------------------------------------- apoio

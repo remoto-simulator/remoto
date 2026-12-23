@@ -402,11 +402,11 @@ cenario.seed = 3                                   # muda a semente, só nesta c
 
 run = run_local(cenario, "resultados/py-soleus", duration_ms=300)
 
-forca = run.series("forca-SOL")                    # uma série: times_ms, values, unit
+forca = run.series("force-SOL")                    # uma série: times_ms, values, unit
 fim = forca.times_ms >= 150                        # a segunda metade
 print("força média:", forca.values[fim].mean(), forca.unit)
 
-mns = run.spikes("disparos-SOL")                   # um trem de disparos (ms) por motoneurônio
+mns = run.spikes("spikes-SOL")                     # um trem de disparos (ms) por motoneurônio
 ativos = sum(1 for trem in mns.trains if len(trem) > 0)
 print(ativos, "de", len(mns.trains), "motoneurônios dispararam")
 ```
@@ -425,7 +425,7 @@ from pyremoto import Run
 
 run = Run("resultados/soleus")
 print(run.provenance())          # semente, versão do motor, hash do cenário, passo, duração
-print([o.name for o in run.outputs("serie")])
+print([o.english_name for o in run.outputs("series")])
 ```
 
 E, num terminal, sem escrever código: `python -m pyremoto info resultados/soleus` mostra a procedência e
@@ -438,7 +438,7 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 | `Scenario.load(caminho)` | lê um cenário; `.seed`, `.duration_ms`, `.step_ms` e `.name` leem e mudam; `.tables` lista as tabelas; `.table(nome)` dá uma `Table`; `.settings` é um dict; `.copy()` e `.save(caminho)` |
 | `Table` | `.rows(CHAVE=valor)` lê as linhas que casam; `.set({"COLUNA": valor}, CHAVE=valor)` muda essas linhas e diz quantas mudou |
 | `run_local(cenário, pasta, duration_ms=, seed=, threads=, jar=, java=)` | roda com a linha de comando e devolve um `Run`; sem pasta, usa uma temporária |
-| `Run(pasta ou zip)` | um resultado: `.provenance()`, `.outputs(tipo)` (com o que o catálogo diz de cada saída), `.series(nome)`, `.spikes(nome)`, `.signals(nome)`, `.table(nome)`, `.neurons` |
+| `Run(pasta ou zip)` | um resultado: `.provenance()`, `.outputs(tipo)` (com o que o catálogo diz de cada saída), `run["force-SOL"]` (qualquer saída pelo nome, em inglês ou o do arquivo), `.series(nome)`, `.spikes(nome)`, `.signals(nome)`, `.table(nome)`, `.neurons` |
 | `Series` | `times_ms`, `values` (arrays do numpy) e `unit` |
 | `SpikeOutput` | `trains` (um array de instantes, em ms, por neurônio), `neurons` (núcleo, tipo e nome de cada um) e `count`, o total de disparos |
 | `Signals` | os sinais de um neurônio guardado: `columns["Vs"]`, com as unidades em `units` |

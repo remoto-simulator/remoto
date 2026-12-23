@@ -27,25 +27,27 @@ from pyremoto import Run
 run = Run("resultados/soleus")           # a pasta do remoto run, ou o .zip do navegador
 print(run.provenance())                  # semente, versão do motor, passo, duração, hash do cenário
 
-for saida in run.outputs():              # todas as saídas; run.outputs("serie") filtra pelo tipo
-    print(saida.name, saida.kind, saida.unit, saida.label)
+for saida in run.outputs():              # todas as saídas; run.outputs("series") filtra pelo tipo
+    print(saida.english_name, saida.english_kind, saida.unit, saida.label)
 ```
 
 Há quatro leitores, um para cada tipo de arquivo:
 
 | Método | Lê | Devolve |
 |---|---|---|
-| `run.series("forca-SOL")` | uma série | `.times_ms`, `.values` (vetores do NumPy) e `.unit` |
-| `run.spikes("disparos-SOL")` | disparos | `.neurons` (quem são) e `.trains` (um vetor de instantes, em ms, por neurônio; vazio para quem não disparou); `.count`, o total de disparos |
-| `run.signals("sinais-SOL-S-1")` | os sinais de um neurônio guardado | `.times_ms`, `.columns["Vs"]`, `.units["Vs"]` |
-| `run.table("tabela-resumo")` | uma tabela | uma lista de dicionários, uma linha cada, com os valores como texto |
+| `run.series("force-SOL")` | uma série | `.times_ms`, `.values` (vetores do NumPy) e `.unit` |
+| `run.spikes("spikes-SOL")` | disparos | `.neurons` (quem são) e `.trains` (um vetor de instantes, em ms, por neurônio; vazio para quem não disparou); `.count`, o total de disparos |
+| `run.signals("signals-SOL-S-1")` | os sinais de um neurônio guardado | `.times_ms`, `.columns["Vs"]`, `.units["Vs"]` |
+| `run.table("table-summary")` | uma tabela | uma lista de dicionários, uma linha cada, com os valores como texto |
 
-Os nomes das saídas estão no capítulo *Os arquivos de resultado*.
+No Python, cada saída tem um nome em inglês, usado neste capítulo, e `run["force-SOL"]` a abre na forma do
+tipo dela. Os nomes dos arquivos, em português (`forca-SOL`), estão no capítulo *Os arquivos de resultado* e
+valem nos mesmos lugares; o `python -m pyremoto info` mostra os dois lado a lado.
 
 ## Força: média, desvio-padrão e coeficiente de variação
 
 ```python
-f = run.series("forca-SOL")
+f = run.series("force-SOL")
 t, v = f.times_ms, f.values
 
 plato = (t >= 1000) & (t <= 2000)                  # a janela, em ms
@@ -67,7 +69,7 @@ passa-baixas de 25 Hz, de 4ª ordem, com a reta de regressão subtraída):
 ```python
 from pyremoto import steady
 
-s = steady(run.series("forca-SOL"), 1000, 2000)
+s = steady(run.series("force-SOL"), 1000, 2000)
 print(f"média {s.mean:.1f}, DP {s.sd:.3f}, CV {100 * s.cv:.3f} %, inclinação {s.slope:.2f} N/s")
 ```
 
@@ -84,9 +86,9 @@ envoltória do EMG.
 import numpy as np
 import matplotlib.pyplot as plt
 
-mn = run.spikes("disparos-SOL")
+mn = run.spikes("spikes-SOL")
 emg = run.series("emg-SOL")
-f = run.series("forca-SOL")
+f = run.series("force-SOL")
 
 fig, ax = plt.subplots(3, 1, sharex=True, figsize=(7, 6))
 for n, trem in zip(mn.neurons, mn.trains):
@@ -133,12 +135,12 @@ primeiro = [(n.index, trem[0]) for n, trem in ordem if len(trem)]
 
 Num cenário com comando em rampa (A3, A4), `primeiro` contra o valor do comando naquele instante é a curva
 de recrutamento do núcleo. O limiar e a reobase de cada motoneurônio estão em
-`run.table("tabela-motoneuronios-SOL")`.
+`run.table("table-motoneurons-SOL")`.
 
 Para o trem de um neurônio pelo nome:
 
 ```python
-soma = run.spikes("disparos-soma-SOL")
+soma = run.spikes("spikes-soma-SOL")
 trens = {n.name: trem for n, trem in zip(soma.neurons, soma.trains)}
 trem = trens["MN S 1"]
 taxa = 1000 / np.diff(trem)                        # a taxa instantânea, em Hz
@@ -201,14 +203,14 @@ frequência mediana do EMG: 203 Hz
 ```
 
 `emg-SOL` é o EMG como um amplificador o daria (ruído, atenuação e filtro de 50 a 1000 Hz). Para aplicar o
-seu próprio processamento, parta de `emg-bruto-SOL`, que não tem ruído nem filtro. O EMG é amostrado a
+seu próprio processamento, parta de `emg-raw-SOL`, que não tem ruído nem filtro. O EMG é amostrado a
 cada passo da simulação (20 kHz com o passo padrão); para comparar com um registro a 2 kHz, filtre e
 reamostre.
 
 ## Espectro da força, do torque ou do ângulo
 
 ```python
-f = run.series("forca-SOL")
+f = run.series("force-SOL")
 x = f.values[janela] - f.values[janela].mean()      # sem a média
 freq, pot = welch(x, fs=1 / passo_s, nperseg=len(x))
 faixa = (freq > 0) & (freq <= 30)
@@ -235,11 +237,11 @@ from pyremoto import Run, emg_spectrum, population_synchrony
 
 tarefa = Run("resultados/tarefa-forca")
 
-esp = emg_spectrum(tarefa.series("emg-bruto-SOL"), 4000, 10000)
+esp = emg_spectrum(tarefa.series("emg-raw-SOL"), 4000, 10000)
 print(f"MNF {esp.mean_frequency():.1f} Hz, MDF {esp.median_frequency():.1f} Hz "
       f"({esp.segments} segmentos de 1 s)")
 
-sinc = population_synchrony(tarefa.spikes("disparos-SOL"), 4000, 10000)
+sinc = population_synchrony(tarefa.spikes("spikes-SOL"), 4000, 10000)
 print(f"PSI {sinc.psi:.3f}: {sinc.units} unidades ativas, {sinc.spikes} disparos em {sinc.bins} intervalos de 1 ms")
 ```
 
@@ -251,7 +253,7 @@ PSI 0.095: 830 unidades ativas, 152092 disparos em 6000 intervalos de 1 ms
 Os padrões do `emg_spectrum` são o processamento do estudo: a série inteira passa por um filtro
 passa-faixa Butterworth de 1ª ordem em fase zero, de 10 a 500 Hz, e depois pelo método de Welch, com
 janela de Hamming e segmentos de 1 s (resolução de 1 Hz) que se sobrepõem pela metade. Parta de
-`emg-bruto-SOL`, o EMG sem o ruído e o filtro do amplificador. `esp.frequency_hz` e `esp.power` são o
+`emg-raw-SOL`, o EMG sem o ruído e o filtro do amplificador. `esp.frequency_hz` e `esp.power` são o
 próprio espectro, para uma figura, e uma faixa limita as duas frequências a ela:
 `esp.median_frequency((20, 500))`.
 
@@ -263,7 +265,7 @@ de Hamming, e a MDF é tomada entre 20 e 1000 Hz. `emg_periodogram` faz esse pro
 ```python
 from pyremoto import DE_FREITAS_NOTCHES_HZ, emg_periodogram
 
-um = emg_periodogram(tarefa.series("emg-bruto-SOL"), 4000, 10000, notch_hz=DE_FREITAS_NOTCHES_HZ)
+um = emg_periodogram(tarefa.series("emg-raw-SOL"), 4000, 10000, notch_hz=DE_FREITAS_NOTCHES_HZ)
 print(f"MDF {um.median_frequency((20, 1000), centred=True):.1f} Hz "
       f"({um.segments} periodograma, resolução de {um.resolution_hz:.3f} Hz)")
 ```
@@ -280,7 +282,7 @@ definem.
 O PSI conta os disparos de todas as unidades ativas em intervalos de 1 ms e compara os pares de disparos
 que caem no mesmo intervalo com os esperados de unidades que disparam de forma independente: perto de
 zero para unidades independentes, um pouco abaixo, e maior quanto mais as unidades disparam juntas.
-`disparos-SOL` são os disparos nos terminais, onde o estudo os tomou; `disparos-soma-SOL` dá o índice no
+`spikes-SOL` são os disparos nos terminais, onde o estudo os tomou; `spikes-soma-SOL` dá o índice no
 soma, antes da dispersão da condução (0,159 nesta simulação). Os valores do estudo estão na Tabela 3 e na
 Figura 10 dele.
 
@@ -300,14 +302,14 @@ from pyremoto import Run, cumulative_coherence
 
 run = Run("resultados/variabilidade")
 
-sol = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000)
+sol = cumulative_coherence(run.spikes("spikes-SOL"), 6000, 16000)
 print(f"SOL: {sol.units} unidades por grupo, {sol.segments} janelas de 1 s, acaso {sol.confidence_level:.2f}")
 for de, ate in ((1, 5), (15, 30), (100, 250)):
     print(f"  {de} a {ate} Hz: {sol.mean(de, ate):.2f}")
-poucas = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000, units=10)
+poucas = cumulative_coherence(run.spikes("spikes-SOL"), 6000, 16000, units=10)
 print(f"SOL, 10 unidades por grupo, 1 a 5 Hz: {poucas.mean(1, 5):.2f}")
 
-entre = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000, other=run.spikes("disparos-MG"))
+entre = cumulative_coherence(run.spikes("spikes-SOL"), 6000, 16000, other=run.spikes("spikes-MG"))
 print(f"SOL-MG: {entre.units} unidades de cada, 1 a 5 Hz: {entre.mean(1, 5):.2f}")
 ```
 
@@ -342,7 +344,7 @@ pulso = 5.0                                         # o Início do PTN no cenár
 print(f"onda M: {pico_a_pico(pulso + 2, pulso + 20):.2f} {emg.unit}")
 print(f"reflexo H: {pico_a_pico(pulso + 20, pulso + 50):.2f} {emg.unit}")
 
-mn = run.spikes("disparos-SOL")
+mn = run.spikes("spikes-SOL")
 na_m = sum(1 for trem in mn.trains if np.any((trem > pulso + 2) & (trem <= pulso + 20)))
 no_h = sum(1 for trem in mn.trains if np.any((trem > pulso + 20) & (trem <= pulso + 50)))
 print(na_m, "motoneurônios na onda M;", no_h, "no reflexo H")
@@ -409,9 +411,9 @@ As colunas de `sweep-summary.csv` são o parâmetro, `measure`, `n`, `mean`, `sd
 
 ```python
 run = Run("resultados/soleus")
-print([o.name for o in run.outputs("tabela") if o.name.startswith("sinais-")])
+print([name for name in run if name.startswith("signals-")])
 
-s = run.signals("sinais-SOL-S-1")
+s = run.signals("signals-SOL-S-1")
 print(list(s.columns))
 vs = s.columns["Vs"]
 print(f"potencial do soma do MN S 1: de {vs.min():.1f} a {vs.max():.1f} {s.units['Vs']}")
@@ -425,7 +427,7 @@ plt.savefig("vs.png", dpi=150)
 ```
 
 ```
-['sinais-SOL-FF-851', 'sinais-SOL-FF-875', 'sinais-SOL-S-1', 'sinais-SOL-S-400', 'sinais-SOL-FR-801', 'sinais-SOL-FR-825']
+['signals-SOL-FF-851', 'signals-SOL-FF-875', 'signals-SOL-S-1', 'signals-SOL-S-400', 'signals-SOL-FR-801', 'signals-SOL-FR-825']
 ['Vd', 'Vs', 'gNa', 'gKf', 'gKs', 'gExc-dend', 'gInib-dend', 'gExc-soma', 'gInib-soma', 'gCa']
 potencial do soma do MN S 1: de -1.0 a 84.4 mV
 ```
@@ -446,7 +448,7 @@ cenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
 valores = []
 for semente in range(1, 6):
     run = run_local(cenario, duration_ms=2000, seed=semente)
-    f = run.series("forca-SOL")
+    f = run.series("force-SOL")
     valores.append(f.values[f.times_ms >= 1000].mean())
 
 n = len(valores)

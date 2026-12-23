@@ -617,8 +617,8 @@
 <span class="c"># or, in a script</span>
 from pyremoto import Run, to_neo
 run = Run("remoto-01M8XXXX.zip")      <span class="c"># or the output folder of remoto run</span>
-mns = run.spikes("disparos-SOL")      <span class="c"># one spike train (ms) per motoneuron</span>
-force = run.series("forca-SOL")       <span class="c"># force.times_ms, force.values, in N</span>
+mns = run.spikes("spikes-SOL")        <span class="c"># one spike train (ms) per motoneuron</span>
+force = run.series("force-SOL")       <span class="c"># force.times_ms, force.values, in N</span>
 block = to_neo(run)                   <span class="c"># a neo.Block, for Elephant or SpikeInterface</span></pre>
         <div class="prose">
           <p class="mt-11">The .zip of <b>Export (ZIP)</b> and the folder of the command line go into Python with

@@ -4,13 +4,15 @@ A run holds ``manifest.json`` (status, seed, engine version, hash of the scenari
 (the exact scenario that ran) and ``results/``, one CSV per output: compressed (``.csv.gz``) in the
 folder, plain (``.csv``) in the exported .zip. ``results/catalogo.csv`` describes every output, and
 ``results/tabela-resumo.csv`` lists every neuron with its spike count, including the ones that
-never fired. Names of files and columns are those the engine writes (in Portuguese); this module
-gives them English names and leaves the files as they are.
+never fired. The names of the files and of their columns are those the engine writes, in Portuguese.
+Each output is taken by that name or by its English one (``forca-SOL`` or ``force-SOL``, see
+:mod:`pyremoto.output_names`), and the files stay as they are.
 """
 
 from __future__ import annotations
 
 import csv
+import difflib
 import gzip
 import io
 import json
@@ -22,6 +24,8 @@ from typing import Iterator
 
 import numpy as np
 
+from .output_names import english_kind, english_name, file_kind, file_name
+
 __all__ = ["Run", "Output", "Neuron", "SpikeOutput", "Series", "Signals"]
 
 # The category of the neurons of each element of the catalog. Tracts are matched by their type
@@ -32,10 +36,14 @@ _UNIT_IN_HEADER = re.compile(r"^(?P<name>[^\[]*)\[(?P<unit>[^\]]*)\]$")
 
 @dataclass(frozen=True)
 class Output:
-    """One line of the catalog: an output of the run and what it is."""
+    """One line of the catalog: an output of the run and what it is.
 
-    name: str
-    kind: str  # "serie", "disparos" or "tabela"
+    The fields are those of the file; ``english_name`` and ``english_kind`` are what to write in a
+    script: ``run.spikes("spikes-SOL")``, ``run.outputs("spikes")``.
+    """
+
+    name: str  # that of the file: "forca-SOL"
+    kind: str  # that of the file: "serie", "disparos" or "tabela"
     group: str  # "neural", "biomecanico" or "geral"
     element: str  # "motoneuronios", "aferentes", "emg", "musculo", ...
     nucleus: str  # "SOL", "IN_ext", "DT" (tracts), or "" (joint)
@@ -45,6 +53,42 @@ class Output:
     unit: str
     label: str
     index: str  # the neuron or motor unit of a per-unit output, or ""
+
+    @property
+    def english_name(self) -> str:
+        """The name of the output in English: ``"force-SOL"``."""
+        return english_name(self.name)
+
+    @property
+    def english_kind(self) -> str:
+        """``"series"``, ``"spikes"`` or ``"table"``."""
+        return english_kind(self.kind)
+
+    def __repr__(self) -> str:
+        unit = f", unit={self.unit!r}" if self.unit else ""
+        return f"Output({self.english_name!r}, {self.english_kind}, file={self.name!r}{unit}, label={self.label!r})"
+
+
+class _Catalog(dict):
+    """The outputs of a run by the names of the files, found by the English ones too."""
+
+    def __missing__(self, name: str) -> Output:
+        file = file_name(name)
+        if file != name and dict.__contains__(self, file):
+            return dict.__getitem__(self, file)
+        raise KeyError(f"no output {name!r} in this run{self.closest(name)}")
+
+    def __contains__(self, name: object) -> bool:
+        return dict.__contains__(self, name) or isinstance(name, str) and dict.__contains__(self, file_name(name))
+
+    def get(self, name: str, default=None):
+        return self[name] if name in self else default
+
+    def closest(self, name: str) -> str:
+        """The outputs with the names closest to an unknown one, to end the message of an error."""
+        english = {spelled: o.english_name for o in self.values() for spelled in (o.name, o.english_name)}
+        found = dict.fromkeys(english[n] for n in difflib.get_close_matches(name, english, n=6, cutoff=0.5))
+        return f"; the closest are {', '.join(list(found)[:3])}" if found else ""
 
 
 @dataclass(frozen=True)
@@ -102,8 +146,11 @@ class Run:
     >>> run = Run("results/test")          # the folder of ``remoto run``
     >>> run = Run("01M8....zip")           # the .zip of "Export" on the site
     >>> run.seed, run.engine_version
-    >>> force = run.series("forca-SOL")
-    >>> mns = run.spikes("disparos-SOL")
+    >>> run.outputs("spikes")              # what the run has, of one kind
+    >>> force = run["force-SOL"]           # the same as run.series("force-SOL")
+    >>> mns = run["spikes-SOL"]            # the same as run.spikes("spikes-SOL")
+
+    Every output goes by its English name or by that of its file: ``run["forca-SOL"]`` is the same.
     """
 
     def __init__(self, path: str | Path):
@@ -116,13 +163,13 @@ class Run:
             raise FileNotFoundError(f"not a run folder or a run .zip: {self.path}")
         self.manifest: dict = json.loads(self._read_bytes("manifest.json"))
         self.scenario: dict = json.loads(self._read_bytes("config.json"))
-        self.catalog: dict[str, Output] = {
+        self.catalog: dict[str, Output] = _Catalog({
             row["nome"]: Output(
                 name=row["nome"], kind=row["tipo"], group=row["grupo"], element=row["elemento"],
                 nucleus=row["nucleo"], subtype=row["subtipo"], quantity=row["grandeza"],
                 point=row["ponto"], unit=row["unidade"], label=row["rotulo"], index=row["indice"])
             for row in self._rows("catalogo")
-        }
+        })
         params = {row["parametro"]: row["valor"] for row in self._rows("tabela-parametros")} \
             if self._has("tabela-parametros") else {}
         self.step_ms: float = float(params.get("passo", self.scenario.get("stepMs", 0.05)))
@@ -179,8 +226,28 @@ class Run:
     # ---------------------------------------------------------------- outputs
 
     def outputs(self, kind: str | None = None) -> list[Output]:
-        """The outputs of the catalog, optionally of one kind ("serie", "disparos", "tabela")."""
+        """The outputs of the catalog, optionally of one kind: "spikes", "series" or "table" (or the
+        name of the kind in the file: "disparos", "serie", "tabela")."""
+        if kind is not None:
+            kind = file_kind(kind)
         return [o for o in self.catalog.values() if kind is None or o.kind == kind]
+
+    def __getitem__(self, name: str) -> "SpikeOutput | Series | Signals | list[dict[str, str]]":
+        """An output by its name, in the form of its kind: that of :meth:`spikes`, :meth:`series`,
+        :meth:`signals` or :meth:`table`."""
+        output = self.catalog[name]
+        if output.kind == "disparos":
+            return self.spikes(name)
+        if output.kind == "serie":
+            return self.series(name)
+        return self.signals(name) if output.quantity == "signals" else self.table(name)
+
+    def __contains__(self, name: object) -> bool:
+        return name in self.catalog
+
+    def __iter__(self) -> Iterator[str]:
+        """The English names of the outputs, in the order of the catalog."""
+        return iter([o.english_name for o in self.catalog.values()])
 
     @property
     def neurons(self) -> list[Neuron]:
@@ -201,10 +268,10 @@ class Run:
         return [n for n in self.neurons if n.nucleus == output.nucleus and n.category == category]
 
     def spikes(self, name: str) -> SpikeOutput:
-        """The spike trains of a ``disparos-*`` output, one per neuron of the group."""
+        """The spike trains of a ``spikes-*`` output, one per neuron of the group."""
         output = self._output(name, "disparos")
         times: dict[int, list[float]] = {}
-        for row in self._rows(name):
+        for row in self._rows(output.name):
             times.setdefault(int(row["unidade"]), []).append(float(row["t_ms"]))
         neurons = self.neurons_of(output)
         indices = [n.index for n in neurons]
@@ -226,16 +293,16 @@ class Run:
         return SpikeOutput(output, neurons, trains)
 
     def series(self, name: str) -> Series:
-        """A ``serie`` output: times (ms) and values, with the unit of the file."""
+        """A series, such as ``force-SOL``: times (ms) and values, with the unit of the file."""
         output = self._output(name, "serie")
-        header, data = self._matrix(name)
+        header, data = self._matrix(output.name)
         unit = _unit(header[1]) or output.unit
         return Series(output, data[:, 0], data[:, 1], unit)
 
     def signals(self, name: str) -> Signals:
-        """The stored signals of one neuron (``sinais-*``): Vs, Vd and conductances over time."""
+        """The stored signals of one neuron (``signals-*``): Vs, Vd and conductances over time."""
         output = self._output(name, "tabela")
-        header, data = self._matrix(name)
+        header, data = self._matrix(output.name)
         sig = Signals(output, data[:, 0])
         for i, col in enumerate(header[1:], start=1):
             m = _UNIT_IN_HEADER.match(col)
@@ -245,17 +312,18 @@ class Run:
         return sig
 
     def table(self, name: str) -> list[dict[str, str]]:
-        """A table output (``tabela-*``) as rows of text, as the engine wrote it."""
-        return list(self._rows(name))
+        """A table output (``table-*``) as rows of text, as the engine wrote it."""
+        file = file_name(name)
+        if not self._has(file):
+            raise FileNotFoundError(f"result {name!r} not found in {self.path}{self.catalog.closest(name)}")
+        return list(self._rows(file))
 
     # ---------------------------------------------------------------- files
 
     def _output(self, name: str, kind: str) -> Output:
-        if name not in self.catalog:
-            raise KeyError(f"no output {name!r} in this run")
         output = self.catalog[name]
         if output.kind != kind:
-            raise ValueError(f"{name!r} is a {output.kind!r} output, not {kind!r}")
+            raise ValueError(f"{name!r} is of the kind {output.english_kind!r}, not {english_kind(kind)!r}")
         return output
 
     def _member(self, name: str) -> str | None:

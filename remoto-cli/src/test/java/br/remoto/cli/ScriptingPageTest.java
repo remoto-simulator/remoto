@@ -117,6 +117,25 @@ class ScriptingPageTest {
         }
     }
 
+    /** The table of the names of the outputs is that of pyremoto (issue #199), name by name and in its order. */
+    @Test
+    void theEnglishNamesOfTheOutputsAreThoseOfPyremoto() throws IOException {
+        List<String> names = rows(read(PYTHON.resolve("output_names.json")).replaceFirst("(?s).*\"outputs\"", ""),
+                "\"english\": \"([^\"]+)\", \"file\": \"([^\"]+)\"");
+        assertThat(names).as("the outputs of output_names.json").hasSizeGreaterThan(40);
+        for (Path page : PAGES) {
+            Matcher table = Pattern.compile("(?s)<table id=\"output-names\">.*?</table>").matcher(read(page));
+            assertThat(table.find()).as("%s: the table of the names of the outputs", page).isTrue();
+            assertThat(rows(table.group().replace("&lt;", "<").replace("&gt;", ">"),
+                    "<th scope=\"row\"><code>(.+?)</code></th>\\s*<td><code>(.+?)</code></td>"))
+                    .as("%s: the English name and that of the file", page).isEqualTo(names);
+        }
+    }
+
+    private static List<String> rows(String text, String pattern) {
+        return Pattern.compile(pattern).matcher(text).results().map(m -> m.group(1) + " = " + m.group(2)).toList();
+    }
+
     @Test
     void bothLanguagesHaveTheSameSections() throws IOException {
         List<List<String>> ids = new ArrayList<>();

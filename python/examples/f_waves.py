@@ -8,7 +8,7 @@ Each stimulus is a run of its own, with the seed of the run numbered by the stim
 of the subject fixed (``--subjects``, settings ``subjectSeed``): the same subject, and stimuli as
 far apart as stimuli that leave nothing of the one before.
 
-For each stimulus, on the EMG without noise (``emg-bruto-<M>``):
+For each stimulus, on the EMG without noise (``emg-raw-<M>``):
 
 - the M wave, peak to peak, from the stimulus to ``--m-window`` ms after it;
 - the F wave, the units that reach the muscle again in the window of the F wave, and its peak to
@@ -95,8 +95,8 @@ def invaded(run, muscle: str, step: float) -> int:
     with the volley, so that soma is never invaded and gives no F wave.
     """
     distance = SPINAL_M[NERVE[muscle]]
-    velocity = {int(r["unidade"]): float(r["velocidade_axonio[m/s]"]) for r in run.table(f"tabela-motoneuronios-{muscle}")}
-    soma = run.spikes(f"disparos-soma-{muscle}")
+    velocity = {int(r["unidade"]): float(r["velocidade_axonio[m/s]"]) for r in run.table(f"table-motoneurons-{muscle}")}
+    soma = run.spikes(f"spikes-soma-{muscle}")
     count = 0
     for neuron, train in zip(soma.neurons, soma.trains):
         if train.size:
@@ -117,23 +117,23 @@ def run_of(muscle: str, probability: float, subject: int, seed: int, folder: Pat
 
 def f_spike_times(run: Run, muscle: str, start: float, end: float) -> list[float]:
     """The spikes at the terminals of the pool in the window, in order."""
-    spikes = run.spikes(f"disparos-{muscle}")
+    spikes = run.spikes(f"spikes-{muscle}")
     return sorted(float(x) for train in spikes.trains for x in train if start <= x < end)
 
 
 def stimulus(muscle: str, probability: float, subject: int, seed: int, folder: Path, args) -> dict:
     run = run_of(muscle, probability, subject, seed, folder, args)
-    emg = run.series(f"emg-bruto-{muscle}")
+    emg = run.series(f"emg-raw-{muscle}")
     t, v = emg.times_ms, emg.values
     m_end = STIMULUS_MS + args.m_window
     f_start, f_end = STIMULUS_MS + args.f_window[0], STIMULUS_MS + args.f_window[1]
-    spikes = run.spikes(f"disparos-{muscle}")
+    spikes = run.spikes(f"spikes-{muscle}")
     m_units = sum(1 for train in spikes.trains if np.any((train >= STIMULUS_MS) & (train < m_end)))
     f_times = f_spike_times(run, muscle, f_start, f_end)
     if args.subtract:
         # the same stimulus without the recurrent discharge: what is left is the F wave alone
         without = args.without[(muscle, subject, seed)]
-        base = without.series(f"emg-bruto-{muscle}")
+        base = without.series(f"emg-raw-{muscle}")
         if not np.array_equal(base.times_ms, t):
             raise RuntimeError(f"{muscle}, stimulus {seed}: the run without the discharge has other instants")
         v = v - base.values

@@ -102,8 +102,8 @@ def _measures(prefix: str, output: str, end_ms: float) -> dict[str, str]:
 
 EXAMS = {
     "cmap": {"duration_ms": 70.0,
-             "measures": _measures("M_SOL", "emg-bruto-SOL", 70.0) | _measures("M_TA", "emg-bruto-TA", 70.0)},
-    "h": {"duration_ms": 200.0, "measures": _measures("H_SOL", "emg-bruto-SOL", 200.0)},
+             "measures": _measures("M_SOL", "emg-raw-SOL", 70.0) | _measures("M_TA", "emg-raw-TA", 70.0)},
+    "h": {"duration_ms": 200.0, "measures": _measures("H_SOL", "emg-raw-SOL", 200.0)},
 }
 
 

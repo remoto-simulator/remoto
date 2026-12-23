@@ -104,6 +104,7 @@ def to_nwb(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
         interval = [[0.0, run.duration_ms * 1e-3]]
         for name in spike_names:
             out = run.spikes(name)
+            name = out.output.name  # that of the file, whichever was asked for
             for neuron, times in zip(out.neurons, out.trains):
                 nwb.add_unit(spike_times=np.asarray(times, dtype=float) * 1e-3, obs_intervals=interval,
                              output=name, nucleus=neuron.nucleus, category=neuron.category,
@@ -113,6 +114,7 @@ def to_nwb(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
     series_names = list(series) if series is not None else [o.name for o in run.outputs("serie")]
     for name in series_names:
         s = run.series(name)
+        name = s.output.name
         unit, factor = _SI.get(s.unit, (s.unit or "n.a.", 1.0))
         if s.output.group == "biomecanico":
             target = module("behavior", "Biomechanical outputs of the ReMoto run: force, EMG, joint")
@@ -127,6 +129,7 @@ def to_nwb(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
         [o.name for o in run.outputs("tabela") if o.quantity == "signals"]
     for name in signal_names:
         sig = run.signals(name)
+        name = sig.output.name
         t0 = float(sig.times_ms[0]) * 1e-3 if len(sig.times_ms) else 0.0
         target = module("misc", "Other outputs of the ReMoto run")
         for column, values in sig.columns.items():

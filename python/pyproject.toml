@@ -27,7 +27,7 @@ version = { attr = "pyremoto.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-"pyremoto" = ["former_scenarios.json"]
+"pyremoto" = ["former_scenarios.json", "output_names.json"]
 "pyremoto.datasets" = ["registry.json"]
 
 [tool.pytest.ini_options]

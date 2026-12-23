@@ -84,12 +84,12 @@ def cmap_scan(scenario: Scenario, nerve: str, output: str, intensities: Sequence
     ``design`` of :func:`~pyremoto.sweep_local`, so nothing is left of the stimulus before. The runs
     have the seeds ``seed``, ``seed + 1``... (by default from the seed of the scenario on), which draw
     the fluctuation of the thresholds, and the same subject: ``settings["subjectSeed"]``, or the seed of
-    the scenario when it has none. ``output`` is the EMG to measure (``"emg-bruto-TA"``) and the
+    the scenario when it has none. ``output`` is the EMG to measure (``"emg-raw-TA"``) and the
     response its peak to peak in ``window_ms`` (by default the whole run).
 
     >>> s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
     >>> s.settings["nerveStimulus"] = {"PTN": {"thresholdFluctuation": 0.0165}}
-    >>> scan = cmap_scan(s, "PTN", "emg-bruto-SOL", np.linspace(10, 22, 500), window_ms=(5, 25))
+    >>> scan = cmap_scan(s, "PTN", "emg-raw-SOL", np.linspace(10, 22, 500), window_ms=(5, 25))
     >>> staircase_mune(scan).units
     """
     levels = [float(x) for x in intensities]

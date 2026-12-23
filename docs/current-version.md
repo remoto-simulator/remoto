@@ -361,7 +361,8 @@ A text missing from a dictionary, or a language without one, shows in English.
 
 ### What does not change with the language
 
-- The **names of the results** (`forca-SOL`, `disparos-SOL`) and the headers of the CSV files.
+- The **names of the results** (`forca-SOL`, `disparos-SOL`) and the headers of the CSV files. In Python,
+  pyremoto takes the English name of each result too (`force-SOL`, `spikes-SOL`; issue #199).
 - The **scenario files** in `scenarios/`, whose names and descriptions are the data the API and a
   copy give as they are.
 - The **bibliographic data** of the publications section of the site (titles, authors, venues).

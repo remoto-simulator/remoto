@@ -141,20 +141,20 @@ def measure(run, window, tract):
     record["torque_trace"] = {"step_ms": stride * run.step_ms,
                               "values": [round(float(v), 5) for v in smooth[inside][::stride]]}
     for muscle in MUSCLES:
-        if f"disparos-{muscle}" not in run.catalog:
+        if f"spikes-{muscle}" not in run.catalog:
             continue
-        units = discharge_statistics(run.spikes(f"disparos-{muscle}"), a, b)
+        units = discharge_statistics(run.spikes(f"spikes-{muscle}"), a, b)
         m = {"units": units.summary(),
              "spikes": [int(v) for v in units.spikes],
              "rate_hz": _list(units.rate_hz), "isi_cv": _list(units.isi_cv), "cv2": _list(units.cv2)}
-        if f"forca-{muscle}" in run.catalog:
-            m["force"] = _steady(steady(run.series(f"forca-{muscle}"), a, b))
+        if f"force-{muscle}" in run.catalog:
+            m["force"] = _steady(steady(run.series(f"force-{muscle}"), a, b))
         if f"emg-{muscle}" in run.catalog:
             m["emg_envelope"] = _steady(steady(run.series(f"emg-{muscle}"), a, b, cutoff_hz=5.0, rectify=True,
                                                remove_trend=False))
         record["muscles"][muscle] = m
-    if f"disparos-DT-{tract}" in run.catalog:
-        axons = discharge_statistics(run.spikes(f"disparos-DT-{tract}"), a, b)
+    if f"spikes-DT-{tract}" in run.catalog:
+        axons = discharge_statistics(run.spikes(f"spikes-DT-{tract}"), a, b)
         record["tract_measured"] = {"axons": len(axons.spikes),
                                     "rate_hz": float(axons.spikes.sum()) / len(axons.spikes) / ((b - a) / 1000.0),
                                     "isi_cv_mean": axons.summary()["isi_cv_mean"]}
@@ -788,7 +788,7 @@ def main(argv=None):
     parser.add_argument("--order-range", default="1,10", type=lambda t: _numbers(t, float),
                         help="calibrate: the orders searched (default: 1,10)")
     parser.add_argument("--targets", help="calibrate: a JSON file with more targets for each level, "
-                                          '{"10": {"rate_mean(disparos-SOL,2000,5000)": 8.0}, ...}')
+                                          '{"10": {"rate_mean(spikes-SOL,2000,5000)": 8.0}, ...}')
     parser.add_argument("--no-figures", action="store_true", help="report: only the table and the text")
     args = parser.parse_args(argv)
     if len(args.window) != 2 or not args.window[0] < args.window[1] <= args.duration_ms:

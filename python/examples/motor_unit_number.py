@@ -45,7 +45,7 @@ from pyremoto import (CmapScan, Scenario, cmap_scan, incremental_mune, munix, ru
 
 BASE = Path(__file__).resolve().parents[2] / "scenarios" / "legacy-trapezoid-ta.json"
 POOL, NERVE, TRACT = "TA", "CPN", "CM_flex"
-EMG = f"emg-bruto-{POOL}"
+EMG = f"emg-raw-{POOL}"
 STIMULUS_MS, SCAN_MS = 5.0, 30.0
 SUPRAMAXIMAL_MA = 60.0
 KEPT = "M wave kept"
@@ -89,7 +89,7 @@ def emg_of(s: Scenario, file: Path, from_ms: float = 0.0) -> tuple[np.ndarray, n
             run = run_local(s, Path(folder) / "run")
             emg, torque = run.series(EMG), run.series("torque")
             inside = emg.times_ms >= from_ms
-            active = sum(bool((train >= from_ms).any()) for train in run.spikes(f"disparos-{POOL}").trains)
+            active = sum(bool((train >= from_ms).any()) for train in run.spikes(f"spikes-{POOL}").trains)
             np.savez_compressed(file, t=emg.times_ms[inside], v=emg.values[inside], active=active,
                                 torque=torque.values[torque.times_ms >= from_ms].mean())
     with np.load(file) as kept:

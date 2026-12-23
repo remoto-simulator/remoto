@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from .output_names import file_measure
 from .run import Run
 from .scenario import Scenario, scenario_file
 
@@ -232,15 +233,23 @@ class Client:
     def batch_summary(self, batch_id: str, measures: Iterable[str] | None = None) -> dict:
         """The summary of a batch, computed by the server with the code of ``remoto sweep --seeds``.
 
-        ``measures`` are written as in ``remoto sweep --measure`` (``"mean(forca-SOL,1000,5000)"``);
-        without them, the server proposes the mean force of each muscle and the median discharge
-        rate of each nucleus. The answer has ``summary``, one dict per measure with ``measure``,
+        ``measures`` are written as in ``remoto sweep --measure``, with the output by its English name
+        or by that of the file (``"mean(force-SOL,1000,5000)"``), and come back as written; without
+        them, the server proposes the mean force of each muscle and the median discharge rate of each
+        nucleus, with the names of the files. The answer has ``summary``, one dict per measure with ``measure``,
         ``n``, ``mean``, ``sd``, ``se``, ``ci95Low`` and ``ci95High`` (None where the number does not
         exist, as the empty cells of ``sweep-summary.csv``), and ``runs``, the value of each measure
         in each run with its ``seed``. Only finished runs count in ``n``.
         """
-        params = [("measure", m) for m in (measures or [])]
-        return self._get(f"/api/batches/{batch_id}/summary", params=params).json()
+        measures = list(measures or [])
+        params = [("measure", file_measure(m)) for m in measures]
+        summary = self._get(f"/api/batches/{batch_id}/summary", params=params).json()
+        # the server names a measure by its text, without the spaces around it
+        written = {file_measure(m).strip(): m.strip() for m in measures}
+        summary["measures"] = [written.get(m, m) for m in summary.get("measures", [])]
+        for line in summary.get("summary", []):
+            line["measure"] = written.get(line["measure"], line["measure"])
+        return summary
 
     def run_batch(self, scenario: Scenario | None = None, *, repetitions: int,
                   measures: Iterable[str] | None = None, scenario_id: str | None = None,

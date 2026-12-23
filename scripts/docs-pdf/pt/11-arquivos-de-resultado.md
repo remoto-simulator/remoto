@@ -78,7 +78,9 @@ O arquivo `results/catalogo.csv` descreve as saídas daquela simulação:
 | `rotulo` | Uma descrição curta | `Raw EMG`, `MNs at terminal` |
 | `indice` | O neurônio ou a unidade motora, nas saídas de uma célula só | `851` |
 
-Os nomes das saídas são fixos e não mudam com o idioma do simulador. Nas listas abaixo, `<M>` é um músculo
+Os nomes das saídas são fixos e não mudam com o idioma do simulador. O pacote Python aceita também um nome
+em inglês para cada uma (`force-SOL` para `forca-SOL`); a tabela dos dois nomes está na página *Fora do
+navegador* do guia, na parte sobre o Python. Nas listas abaixo, `<M>` é um músculo
 (`SOL`, `MG`, `LG` ou `TA`) e `<n>` é o número de uma unidade.
 
 ## Todas as saídas

@@ -36,8 +36,8 @@ def to_neo(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
            signals: Iterable[str] | None = None):
     """The run as a :class:`neo.Block`.
 
-    ``spikes``, ``series`` and ``signals`` choose outputs by name (``disparos-SOL``,
-    ``forca-SOL``, ``sinais-SOL-S-1``); each one left as None takes every output of that kind.
+    ``spikes``, ``series`` and ``signals`` choose outputs by name (``spikes-SOL``,
+    ``force-SOL``, ``signals-SOL-S-1``); each one left as None takes every output of that kind.
     """
     import neo
     import numpy as np
@@ -55,6 +55,7 @@ def to_neo(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
     spike_names = list(spikes) if spikes is not None else [o.name for o in run.outputs("disparos")]
     for name in spike_names:
         out = run.spikes(name)
+        name = out.output.name  # that of the file, whichever was asked for
         group = neo.Group(name=name, description=out.output.label, allowed_types=[neo.SpikeTrain])
         group.annotate(nucleus=out.output.nucleus, element=out.output.element,
                        subtype=out.output.subtype, point=out.output.point)
@@ -72,6 +73,7 @@ def to_neo(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
     series_names = list(series) if series is not None else [o.name for o in run.outputs("serie")]
     for name in series_names:
         s = run.series(name)
+        name = s.output.name
         units, kept = _quantity(s.unit)
         signal = neo.AnalogSignal(s.values.reshape(-1, 1), units=units, sampling_period=period,
                                   t_start=(s.times_ms[0] if len(s.times_ms) else 0) * pq.ms, name=name,
@@ -85,6 +87,7 @@ def to_neo(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
         [o.name for o in run.outputs("tabela") if o.quantity == "signals"]
     for name in signal_names:
         sig = run.signals(name)
+        name = sig.output.name
         t0 = (sig.times_ms[0] if len(sig.times_ms) else 0) * pq.ms
         for column, values in sig.columns.items():
             units, kept = _quantity(sig.units[column])

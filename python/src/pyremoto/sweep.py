@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 from .execute import RunFailed, _find_jar, _find_java
+from .output_names import file_measure
 from .scenario import Scenario, scenario_file
 
 __all__ = ["sweep_local"]
@@ -52,9 +53,10 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
     (``"settings.nerveStimulus.PTN.pulseWidth"``), ``"seed"`` or ``"durationMs"``.
 
     ``measures`` maps the name of each column to the measure, as ``--measure`` takes it
-    (``{"rate": "rate_mean(disparos-SOL,300,1000)"}``); a list of measures names each column by
-    its own text. ``references`` gives the reference distribution of the ``_coverage`` measures:
-    quantity or measure name to ``FILE[:COLUMN]``.
+    (``{"rate": "rate_mean(spikes-SOL,300,1000)"}``), with the output by its English name or by that
+    of the file; a list of measures names each column by its own text. ``references`` gives the
+    reference distribution of the ``_coverage`` measures: quantity or measure name to
+    ``FILE[:COLUMN]``.
 
     ``seeds`` repeats each value with that many seeds, as ``--seeds``: repetition ``i`` (0 to
     ``seeds - 1``) runs with the seed of the scenario (or ``seed``) plus ``i``, so the first is the
@@ -80,10 +82,10 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
     ``keep_runs`` each run); without it a temporary folder is used and removed.
 
     >>> rows = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
-    ...                    {"rate": "rate_mean(disparos-SOL,300,1000)"}, duration_ms=1000)
+    ...                    {"rate": "rate_mean(spikes-SOL,300,1000)"}, duration_ms=1000)
     >>> [row["rate"] for row in rows]
     >>> rows = sweep_local("scenarios/legacy-soleus-contraction.json",
-    ...                    measures={"force": "mean(forca-SOL)"},
+    ...                    measures={"force": "mean(force-SOL)"},
     ...                    design=[{"durationMs": 60, "seed": 1}, {"durationMs": 80, "seed": 2}])
     """
     if measures is None:
@@ -262,10 +264,11 @@ def _cell(cell: str) -> float:
 
 
 def _function(measure: str) -> str:
-    """The measure without a name of its own: the column is named by the caller."""
+    """The measure as the runner takes it, with the outputs by the names of the files and without a name
+    of its own: the column is named by the caller."""
     text = measure.strip()
     head = text.split("(", 1)[0]
-    return text.split("=", 1)[1].strip() if "=" in head else text
+    return file_measure(text.split("=", 1)[1].strip() if "=" in head else text)
 
 
 def _number(value: float) -> str:

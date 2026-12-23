@@ -26,8 +26,8 @@ a stand-in module on the path that fails if anything calls it.
 **The bridge.** A run of A11 (``scenarios/legacy-trapezoid-ta.json``, the tibialis anterior in a
 trapezoid of 30% MVC) gives:
 
-- the discharges of each motoneuron at its terminal (``disparos-TA``), the spike trains of the Block;
-- the peak of the twitch of each unit (``pico_abalo`` of ``tabela-unidades-motoras-TA``), its threshold
+- the discharges of each motoneuron at its terminal (``spikes-TA``), the spike trains of the Block;
+- the peak of the twitch of each unit (``pico_abalo`` of ``table-motor-units-TA``), its threshold
   in MyoGen over the largest: so the territory of a unit, and the number of its fibres, grow with its
   force (the largest unit takes ``--max-territory`` of the area of the muscle, MyoGen's default).
 
@@ -133,7 +133,7 @@ def import_myogen():
 def plateau_window(run: Run, muscle: str, rate_hz: float, share: float = 0.8) -> tuple[int, int]:
     """The samples ``[start, stop)`` at ``rate_hz`` where the force of ``muscle``, averaged over
     100 ms, is at least ``share`` of its largest value."""
-    s = run.series(f"forca-{muscle}")
+    s = run.series(f"force-{muscle}")
     step = float(np.median(np.diff(s.times_ms)))
     n = max(1, int(round(100.0 / step)))
     smooth = np.convolve(s.values, np.ones(n) / n, mode="same")
@@ -151,7 +151,7 @@ def thresholds_over_level(run: Run, muscle: str, trains_ms) -> np.ndarray:
     from pyremoto import recruitment, trapezoid_phases
     from pyremoto.analysis import lowpass
 
-    s = run.series(f"forca-{muscle}")
+    s = run.series(f"force-{muscle}")
     force = lowpass(s.values, 10.0, step_ms=float(np.median(np.diff(s.times_ms))))
     phases = trapezoid_phases((s.times_ms, force))
     r = recruitment(list(trains_ms), (s.times_ms, force), phases, max_isi_ms=250.0)
@@ -161,7 +161,7 @@ def thresholds_over_level(run: Run, muscle: str, trains_ms) -> np.ndarray:
 
 def units_of(run: Run, muscle: str) -> list[dict]:
     """The motor units of ``muscle`` in the order of the spike file: number, type and twitch (N)."""
-    rows = run.table(f"tabela-unidades-motoras-{muscle}")
+    rows = run.table(f"table-motor-units-{muscle}")
     out = [{"unit": int(r["unidade"]), "type": r["tipo"], "twitch_n": float(r["pico_abalo[N]"])} for r in rows]
     return sorted(out, key=lambda u: u["unit"])
 
@@ -195,7 +195,7 @@ def simulate(run: Run, *, muscle: str = "TA", rate_hz: float = 2048.0, fibre_den
     myogen, simulator, signal_to_grid = import_myogen()
     myogen.set_random_seed(seed)
     units = units_of(run, muscle)
-    spikes = run.spikes(f"disparos-{muscle}")
+    spikes = run.spikes(f"spikes-{muscle}")
     by_unit = {n.index: t for n, t in zip(spikes.neurons, spikes.trains)}
     trains_ms = [np.asarray(by_unit.get(u["unit"], []), dtype=float) for u in units]
     twitch = np.array([u["twitch_n"] for u in units])

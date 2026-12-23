@@ -92,7 +92,7 @@ class ExamProtocol:
     own, a pulse at ``stimulus_ms`` on the nerve of the muscle (the posterior tibial nerve for ``SOL``,
     ``MG`` and ``LG``, the common peroneal for ``TA``), so the stimuli are as far apart as stimuli that
     leave nothing of the one before. The windows are in ms after the stimulus, and the measures are
-    taken on ``emg-bruto-<muscle>``, the EMG without noise.
+    taken on ``emg-raw-<muscle>``, the EMG without noise.
 
     The default windows are those of the nerves and the velocities of the public scenarios. An axon
     that conducts more slowly, or a taller subject, brings the responses later: a visit with such a

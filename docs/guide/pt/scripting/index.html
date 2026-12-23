@@ -145,7 +145,8 @@
             tela de resultados tem a <b>Configuração (JSON)</b> exata de uma simulação) ou da pasta
             <code>scenarios/</code> do repositório, que tem os cenários públicos. A ajuda e as mensagens dos
             comandos são em inglês; os nomes das saídas, em português (<code>forca</code>, <code>disparos</code>), e um
-            catálogo em cada resultado os descreve em inglês. Num
+            catálogo em cada resultado os descreve em inglês. No Python, cada saída tem também
+            <a href="#output-names">um nome em inglês</a>. Num
             pipe ou num arquivo (Git Bash, pyremoto, <code>&gt; log.txt</code>) os comandos escrevem em UTF-8; um
             console do Windows mantém a página de código dele, que é a que ele mostra.</p>
         </div>
@@ -958,9 +959,9 @@ for seed in (1, 2, 3):
     s = base.copy()
     s.seed = seed
     run = run_local(s, f"resultados/s17-semente-{seed}", duration_ms=500)
-    force = run.series("forca-SOL")                    <span class="c"># times_ms, values, unit</span>
+    force = run.series("force-SOL")                    <span class="c"># times_ms, values, unit</span>
     late = force.times_ms &gt;= 250
-    mns = run.spikes("disparos-SOL")                   <span class="c"># um trem (ms) por motoneurônio</span>
+    mns = run.spikes("spikes-SOL")                     <span class="c"># um trem (ms) por motoneurônio</span>
     active = sum(1 for t in mns.trains if len(t) &gt; 0)
     print(seed, f"{force.values[late].mean():.2f} {force.unit}", f"{active} de {len(mns.trains)} MNs")
 
@@ -970,9 +971,10 @@ for seed in (1, 2, 3):
         <div class="prose">
           <p class="mt-11"><code>Run</code> abre um resultado já feito: a pasta do <code>remoto run</code> ou o .zip do
             <b>Exportar (ZIP)</b> do site. <code>run.provenance()</code> dá a semente, a versão do motor, o hash do
-            cenário, o passo e a duração; <code>run.outputs("disparos")</code> lista as saídas de um tipo
-            (<code>"serie"</code>, <code>"disparos"</code>, <code>"tabela"</code>), e <code>run.catalog</code> as
-            descreve. <code>run.spikes(nome)</code> dá os trens de disparo, com <code>neurons</code> dizendo o núcleo,
+            cenário, o passo e a duração; <code>run.outputs("spikes")</code> lista as saídas de um tipo
+            (<code>"series"</code>, <code>"spikes"</code>, <code>"table"</code>), e <code>run.catalog</code> as
+            descreve. <code>run[nome]</code> dá uma saída na forma do tipo dela:
+            <code>run.spikes(nome)</code> dá os trens de disparo, com <code>neurons</code> dizendo o núcleo,
             o tipo e o nome de cada neurônio, inclusive os que não dispararam; <code>run.series(nome)</code> uma série;
             <code>run.signals(nome)</code> os sinais de um neurônio guardado (<code>columns["Vs"]</code>, com as
             unidades em <code>units</code>); <code>run.table(nome)</code> uma tabela como linhas de texto. Num
@@ -984,9 +986,285 @@ scenario_name: Soleus contraction
 seed: 1
 engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1
 ...
-disparos (5): disparos-SOL, disparos-soma-SOL, disparos-SOL-Ia, disparos-estimulo-SOL-Ia, disparos-DT-CM_ext
-serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
+spikes (5): spikes-SOL (disparos-SOL), spikes-soma-SOL (disparos-soma-SOL), spikes-SOL-Ia (disparos-SOL-Ia), ...
+series (31): force-SOL (forca-SOL), emg-SOL, emg-raw-SOL (emg-bruto-SOL), ...
+table (11): table-motor-units-SOL (tabela-unidades-motoras-SOL), ...
 <span class="p">$</span> python -m pyremoto nwb resultados/s17-semente-1 soleus.nwb</pre>
+        <h3 class="mt-14">Os nomes das saídas</h3>
+        <div class="prose">
+          <p>No Python, toda saída tem um nome em inglês, que é o usado nos scripts desta página:
+            <code>run["force-SOL"]</code>, <code>run["spikes-SOL"]</code>, <code>"mean(force-SOL,1000,5000)"</code>. Os
+            arquivos, o site e a linha de comando têm os nomes que o motor escreve, em português, e o pyremoto também
+            os aceita: <code>run["forca-SOL"]</code> é a mesma saída, e um script antigo roda como está. Um nome
+            desconhecido é um erro que diz os mais parecidos. <code>run.outputs()</code> e
+            <code>python -m pyremoto info</code> mostram os dois. O que vem depois do músculo é igual nos dois, e os
+            nomes das colunas não mudam.</p>
+        </div>
+        <div class="tbl-wrap mw-58 mt-16">
+          <table id="output-names">
+            <caption><b>Tabela 5</b>Os nomes das saídas. <code>&lt;M&gt;</code> é um músculo, <code>&lt;pool&gt;</code> um músculo, um
+              lado dos interneurônios (<code>IN_ext</code>, <code>IN_flex</code>) ou <code>DT</code>, e <code>&lt;n&gt;</code> o número do neurônio.</caption>
+            <thead>
+              <tr>
+                <th scope="col">No Python</th>
+                <th scope="col">Nos arquivos</th>
+                <th scope="col">O que é</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>force-&lt;M&gt;</code></th>
+                <td><code>forca-&lt;M&gt;</code></td>
+                <td>A força do músculo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>force-mu-&lt;M&gt;-&lt;n&gt;</code></th>
+                <td><code>forca-um-&lt;M&gt;-&lt;n&gt;</code></td>
+                <td>A força de uma unidade motora guardada</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg-&lt;M&gt;</code></th>
+                <td><code>emg-&lt;M&gt;</code></td>
+                <td>O EMG de superfície, com o ruído e o filtro do amplificador</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg-raw-&lt;M&gt;</code></th>
+                <td><code>emg-bruto-&lt;M&gt;</code></td>
+                <td>O EMG sem ruído e sem filtro</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg-raw-unattenuated-&lt;M&gt;</code></th>
+                <td><code>emg-bruto-sem-atenuacao-&lt;M&gt;</code></td>
+                <td>O mesmo, sem a atenuação pela profundidade das unidades</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg-raw-mu-&lt;M&gt;-&lt;n&gt;</code></th>
+                <td><code>emg-bruto-um-&lt;M&gt;-&lt;n&gt;</code></td>
+                <td>O potencial de uma unidade motora guardada no EMG</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg-raw-mu-unattenuated-&lt;M&gt;-&lt;n&gt;</code></th>
+                <td><code>emg-bruto-um-sem-atenuacao-&lt;M&gt;-&lt;n&gt;</code></td>
+                <td>O mesmo, sem a atenuação</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg-electrode-&lt;M&gt;</code></th>
+                <td><code>emg-eletrodo-&lt;M&gt;</code></td>
+                <td>O que o eletrodo sobre o músculo capta, com os músculos vizinhos, com ruído e filtro</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg-electrode-raw-&lt;M&gt;</code></th>
+                <td><code>emg-eletrodo-bruto-&lt;M&gt;</code></td>
+                <td>O mesmo, sem ruído e sem filtro</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-length-&lt;M&gt;</code></th>
+                <td><code>musculo-comprimento-&lt;M&gt;</code></td>
+                <td>O comprimento do fascículo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-length-normalized-&lt;M&gt;</code></th>
+                <td><code>musculo-comprimento-normalizado-&lt;M&gt;</code></td>
+                <td>O comprimento dividido pelo comprimento ótimo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-velocity-&lt;M&gt;</code></th>
+                <td><code>musculo-velocidade-&lt;M&gt;</code></td>
+                <td>A velocidade do fascículo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-acceleration-&lt;M&gt;</code></th>
+                <td><code>musculo-aceleracao-&lt;M&gt;</code></td>
+                <td>A aceleração do fascículo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-activation-&lt;M&gt;</code></th>
+                <td><code>musculo-ativacao-&lt;M&gt;</code></td>
+                <td>A ativação do músculo (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-activation-s-&lt;M&gt;</code></th>
+                <td><code>musculo-ativacao-s-&lt;M&gt;</code></td>
+                <td>A ativação das unidades lentas (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-activation-f-&lt;M&gt;</code></th>
+                <td><code>musculo-ativacao-f-&lt;M&gt;</code></td>
+                <td>A ativação das unidades rápidas (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-force-active-s-&lt;M&gt;</code></th>
+                <td><code>musculo-forca-ativa-s-&lt;M&gt;</code></td>
+                <td>A força ativa das unidades lentas (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-force-active-f-&lt;M&gt;</code></th>
+                <td><code>musculo-forca-ativa-f-&lt;M&gt;</code></td>
+                <td>A força ativa das unidades rápidas (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-force-parallel-&lt;M&gt;</code></th>
+                <td><code>musculo-forca-paralela-&lt;M&gt;</code></td>
+                <td>A força do elemento paralelo (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-force-viscous-&lt;M&gt;</code></th>
+                <td><code>musculo-forca-viscosa-&lt;M&gt;</code></td>
+                <td>A força viscosa (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-force-normalized-&lt;M&gt;</code></th>
+                <td><code>musculo-forca-normalizada-&lt;M&gt;</code></td>
+                <td>A força em % da contração voluntária máxima</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>muscle-pennation-angle-&lt;M&gt;</code></th>
+                <td><code>musculo-angulo-penacao-&lt;M&gt;</code></td>
+                <td>O ângulo de penação</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>tendon-length-&lt;M&gt;</code></th>
+                <td><code>tendao-comprimento-&lt;M&gt;</code></td>
+                <td>O comprimento do tendão (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>tendon-force-&lt;M&gt;</code></th>
+                <td><code>tendao-forca-&lt;M&gt;</code></td>
+                <td>A força do tendão (Hill)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>mt-length-&lt;M&gt;</code></th>
+                <td><code>mt-comprimento-&lt;M&gt;</code></td>
+                <td>O comprimento do conjunto músculo e tendão</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>mt-moment-arm-&lt;M&gt;</code></th>
+                <td><code>mt-braco-momento-&lt;M&gt;</code></td>
+                <td>O braço de momento no tornozelo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>spindle-ia-&lt;M&gt;</code></th>
+                <td><code>fuso-ia-&lt;M&gt;</code></td>
+                <td>A taxa que o fuso comanda para as fibras Ia</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>spindle-ii-&lt;M&gt;</code></th>
+                <td><code>fuso-ii-&lt;M&gt;</code></td>
+                <td>A taxa que o fuso comanda para as fibras II</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>gto-ib-&lt;M&gt;</code></th>
+                <td><code>otg-ib-&lt;M&gt;</code></td>
+                <td>A taxa que o órgão tendinoso comanda para as fibras Ib</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>torque</code></th>
+                <td><code>torque</code></td>
+                <td>O torque no tornozelo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>joint-angle</code></th>
+                <td><code>articulacao-angulo</code></td>
+                <td>O ângulo do tornozelo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>joint-velocity</code></th>
+                <td><code>articulacao-velocidade</code></td>
+                <td>A velocidade angular</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>joint-muscle-torque</code></th>
+                <td><code>articulacao-torque-muscular</code></td>
+                <td>O torque dos músculos</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>joint-gravity-torque</code></th>
+                <td><code>articulacao-torque-gravitacional</code></td>
+                <td>O torque da gravidade</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>joint-passive-torque</code></th>
+                <td><code>articulacao-torque-passivo</code></td>
+                <td>O torque passivo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>joint-disturbance</code></th>
+                <td><code>articulacao-disturbio</code></td>
+                <td>O torque da perturbação</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>joint-center-of-mass</code></th>
+                <td><code>articulacao-centro-massa</code></td>
+                <td>O centro de massa do pêndulo invertido</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>joint-center-of-pressure</code></th>
+                <td><code>articulacao-centro-pressao</code></td>
+                <td>O centro de pressão do pêndulo invertido</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>spikes-&lt;pool&gt;</code></th>
+                <td><code>disparos-&lt;pool&gt;</code></td>
+                <td>Os disparos dos motoneurônios de um músculo no terminal (<code>spikes-SOL</code>), dos aferentes dele (<code>spikes-SOL-Ia</code>), dos interneurônios (<code>spikes-IN_ext-RC</code>) ou de um trato (<code>spikes-DT-CM_ext</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>spikes-soma-&lt;M&gt;</code></th>
+                <td><code>disparos-soma-&lt;M&gt;</code></td>
+                <td>Os disparos dos motoneurônios no soma</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>spikes-stimulus-&lt;M&gt;-&lt;type&gt;</code></th>
+                <td><code>disparos-estimulo-&lt;M&gt;-&lt;type&gt;</code></td>
+                <td>Os disparos dos aferentes no ponto do estímulo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>tract-mean-isi-&lt;tract&gt;</code></th>
+                <td><code>trato-isi-medio-&lt;tract&gt;</code></td>
+                <td>O intervalo médio entre disparos que o cenário comanda para um trato</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>signals-&lt;pool&gt;-&lt;type&gt;-&lt;n&gt;</code></th>
+                <td><code>sinais-&lt;pool&gt;-&lt;type&gt;-&lt;n&gt;</code></td>
+                <td>Os potenciais e as condutâncias de um neurônio guardado</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>table-motor-units-&lt;M&gt;</code></th>
+                <td><code>tabela-unidades-motoras-&lt;M&gt;</code></td>
+                <td>As propriedades de cada unidade motora</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>table-motoneurons-&lt;M&gt;</code></th>
+                <td><code>tabela-motoneuronios-&lt;M&gt;</code></td>
+                <td>As propriedades de cada motoneurônio</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>table-afferents-&lt;M&gt;</code></th>
+                <td><code>tabela-aferentes-&lt;M&gt;</code></td>
+                <td>As propriedades de cada fibra aferente</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>table-interneurons-&lt;pool&gt;</code></th>
+                <td><code>tabela-interneuronios-&lt;pool&gt;</code></td>
+                <td>As propriedades de cada interneurônio</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>table-summary</code></th>
+                <td><code>tabela-resumo</code></td>
+                <td>Uma linha por neurônio do cenário, com as taxas dele</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>table-parameters</code></th>
+                <td><code>tabela-parametros</code></td>
+                <td>O passo, a duração e o ruído do EMG</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>catalog</code></th>
+                <td><code>catalogo</code></td>
+                <td>O que é cada saída da simulação</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <h3 class="mt-14">O tamanho da pessoa e a temperatura do membro</h3>
         <div class="prose">
           <p>As latências do modelo vêm de duas distâncias de cada nervo na tabela <code>NERVE</code>, do ponto do
@@ -1050,7 +1328,7 @@ for site, end_plate in (("distal", 0.08), ("proximal", 0.2)):
     point = s.copy()
     point.move_stimulus("PTN", end_plate=end_plate)             <span class="c"># o nervo mantém os 0,8 m</span>
     run = run_local(point, f"results/{site}")
-    responses.append(evoked_response(run.series("emg-bruto-SOL"), 5, 25, stimulus_ms=5))
+    responses.append(evoked_response(run.series("emg-raw-SOL"), 5, 25, stimulus_ms=5))
 c = two_point_conduction(*responses, distance_m=0.12)
 c.amplitude_drop, c.area_drop, c.duration_increase, c.velocity_m_s</pre>
         <div class="prose">
@@ -1121,20 +1399,20 @@ Subject.load("S01")                              <span class="c"># o mesmo sujei
         <pre class="term">from pyremoto import sweep_local
 
 linhas = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
-                     {"unidades": "units(disparos-SOL,300,1000)", "taxa": "rate(disparos-SOL,300,1000)"},
+                     {"unidades": "units(spikes-SOL,300,1000)", "taxa": "rate(spikes-SOL,300,1000)"},
                      duration_ms=1000)
 linhas[0]                                  <span class="c"># {'seed': 1.0, 'unidades': 331.0, 'taxa': 12.9565}</span>
 
 linhas = sweep_local("scenarios/legacy-soleus-contraction.json",
                      "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN", [3, 4],
-                     {"forca": "mean(forca-SOL,500,1000)"}, duration_ms=1000, seeds=5)
+                     {"forca": "mean(force-SOL,500,1000)"}, duration_ms=1000, seeds=5)
 linhas[0]["seed"], linhas[0]["forca"]      <span class="c"># (17, 338.344): dez linhas, cinco sementes de cada valor</span>
 linhas.summary[0]["forca"]                 <span class="c"># {'n': 5, 'mean': 340.098, 'sd': 9.9044, 'se': 4.42938,</span>
                                            <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span>
 
 trato = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
 linhas = sweep_local("scenarios/legacy-soleus-contraction.json",
-                     measures={"forca": "mean(forca-SOL)", "disparos": "count(disparos-SOL)"},
+                     measures={"forca": "mean(force-SOL)", "disparos": "count(spikes-SOL)"},
                      design=[{trato: 4, "durationMs": 60, "seed": 17}, {trato: 5, "durationMs": 80, "seed": 5}])
 linhas[1]                                  <span class="c"># {trato: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
                                            <span class="c">#  'engineVersion': 'remoto-legacy-2b5-...-rate1',</span>
@@ -1158,7 +1436,7 @@ from pyremoto.sensitivity import sobol_design, sobol
 bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
 design = sobol_design(bounds, 256, seed=1)       <span class="c"># 256 × (2 parâmetros + semente + 2) corridas</span>
 linhas = sweep_local("scenarios/legacy-h-reflex-m-wave.json", design=design.rows,
-                     measures={"M": "p2p(emg-bruto-SOL,5,28)"})
+                     measures={"M": "p2p(emg-raw-SOL,5,28)"})
 indices = sobol(design, [row["M"] for row in linhas])
 indices["settings.motoneuronLoss.SOL"].total     <span class="c"># e .first, .total_ci, .first_ci</span>
 indices["seed"].total                            <span class="c"># a parte dos sorteios da corrida</span></pre>
@@ -1186,7 +1464,7 @@ bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL
 ruido = {"amp": 0.236, "lat": 0.095}            <span class="c"># coeficientes de variação do exame</span>
 design = prior_design(bounds, 1000, seed=1)
 linhas = sweep_local("exame.json", design=design.rows,
-                     measures={"amp": "amp(emg-bruto-SOL,5,70,5)", "lat": "latency(emg-bruto-SOL,5,70,5)"})
+                     measures={"amp": "amp(emg-raw-SOL,5,70,5)", "lat": "latency(emg-raw-SOL,5,70,5)"})
 substituto = fit_surrogate(design.rows, linhas, bounds, list(ruido), seed=1)
 posterior = Bank(substituto, seed=1).posterior({"amp": 3.1, "lat": 6.2}, ruido)
 posterior.interval(0.9)                         <span class="c"># {parâmetro: (mínimo, máximo)}</span>
@@ -1203,8 +1481,8 @@ posterior.draw(10, seed=1)                      <span class="c"># linhas para ro
           <p class="mt-11">Os alvos são medidas do <code>remoto sweep</code> com o valor que cada uma deve ter.
             <code>rate_targets</code> escreve as duas de costume, a média e o desvio-padrão entre as unidades da taxa
             de disparo (<code>rate_mean</code> e <code>rate_sd</code>); com uma força é igual,
-            <code>{"mean(forca-SOL,500,1500)": 150}</code>, e com a entrada comum também,
-            <code>{"coherence(disparos-SOL,1000,11000,1,5,12)": 0.3}</code>. O custo de um candidato é
+            <code>{"mean(force-SOL,500,1500)": 150}</code>, e com a entrada comum também,
+            <code>{"coherence(spikes-SOL,1000,11000,1,5,12)": 0.3}</code>. O custo de um candidato é
             <code>relative_error</code>, a soma de <code>|alvo − simulado| / |alvo|</code> sobre os alvos, cada um vezes o
             seu peso quando <code>weights=</code> dá um; um candidato cuja medida não existe custa 1000, muito acima de
             qualquer erro.</p>
@@ -1212,7 +1490,7 @@ posterior.draw(10, seed=1)                      <span class="c"># linhas para ro
         <pre class="term">from pyremoto import Scenario, calibrate, rate_targets
 
 cenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
-alvos = rate_targets("disparos-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
+alvos = rate_targets("spikes-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
 achado = calibrate(cenario, alvos, duration_ms=1500, n_trials=25,
                    space={"axons": (100, 1000), "connectivity": (0, 1),
                           "rate_hz": (10, 250), "order": (1, 10)})
@@ -1264,7 +1542,7 @@ torque = steady(run.series("torque"), 2000, 5000)   <span class="c"># 25 Hz, fas
 torque.mean, torque.sd, torque.cv                   <span class="c"># um Steady</span>
 emg = steady(run.series("emg-SOL"), 2000, 5000, cutoff_hz=5, rectify=True, remove_trend=False)
 
-units = discharge_statistics(run.spikes("disparos-SOL"), 2000, 5000)
+units = discharge_statistics(run.spikes("spikes-SOL"), 2000, 5000)
 units.rate_hz, units.isi_cv, units.cv2              <span class="c"># um UnitStatistics: um valor por motoneurônio</span>
 
 torques = []                                        <span class="c"># uma execução por nível do comando descendente</span>
@@ -1295,7 +1573,7 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             média de uma faixa, <code>.mean(1, 5)</code> para o drive comum. O <code>evoked_response</code> é a latência, a duração, a amplitude e a área do lote, um
             <code>EvokedResponse</code> com a linha de base, o limiar, os dois instantes, <code>amplitude</code> e
             <code>area</code>, e o <code>fraction</code> dele muda os 5&nbsp;%:
-            <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5).latency_ms</code>. O
+            <code>evoked_response(run.series("emg-raw-SOL"), 28, 50, stimulus_ms=5).latency_ms</code>. O
             <code>parallel_cascade</code> é a rigidez, o amortecimento e a inércia intrínsecos de uma articulação e o
             ganho do reflexo dela sob uma perturbação da posição, a cascata paralela de Ludvig e Kearney (2007) como
             van 't Veld et al. (2021) a rodam no aparelho deles, na forma em lote: um <code>JointImpedance</code> com
@@ -1322,7 +1600,7 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             unidade em que se querem os limiares, normalizada antes para uma porcentagem da máxima, e os trens de
             uma decomposição publicada entram como uma lista de vetores em ms, de modo que as pessoas e o modelo
             sejam a mesma medida:
-            <code>recruitment(run.spikes("disparos-TA"), (t, 100 * torque / mvc), trapezoid_phases((t, alvo)))</code>.</p>
+            <code>recruitment(run.spikes("spikes-TA"), (t, 100 * torque / mvc), trapezoid_phases((t, alvo)))</code>.</p>
           <p class="mt-11">O <code>delta_f</code> estima as correntes persistentes de entrada de cada unidade numa
             contração triangular pelo método das unidades pareadas (Gorassini et al., 2002): o ΔF é a taxa de uma
             unidade de controle, recrutada antes, no recrutamento de uma unidade de teste menos a taxa dela no
@@ -1332,7 +1610,7 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             unidade de controle que ainda acelera mais de 0,5 disparo/s depois que a de teste entra. Um
             <code>DeltaF</code> traz o ΔF de cada par, a média de cada unidade de teste e as taxas no recrutamento,
             no desrecrutamento e no pico, e o <code>summary()</code> dele, a distribuição:
-            <code>delta_f(run.spikes("disparos-soma-TA")).summary()["delta_f_median"]</code>. Com
+            <code>delta_f(run.spikes("spikes-soma-TA")).summary()["delta_f_median"]</code>. Com
             <code>smoothing="hanning"</code>, a suavização é uma janela de Hanning de 2&nbsp;s; todo critério é um
             argumento. Numa unidade de controle cuja taxa segue exatamente um triângulo, o polinômio superestima o
             ΔF em cerca de 0,35 disparo/s.</p>
@@ -1480,7 +1758,7 @@ run = client.run(s)                                    <span class="c"># um cen�
             <code>scenarios()</code> listam os cenários do servidor e os da área. Com <code>curl</code>, o mesmo
             caminho: abrir a área (que devolve o cookie e o token contra CSRF), enviar, acompanhar e baixar.</p>
           <p>Um lote de repetições, o <code>--seeds</code> do servidor: <code>client.run_batch(public_scenario_id=...,
-            repetitions=10, measures=["mean(forca-SOL,1000,5000)"])</code> roda o cenário com a semente dele mais 0 a
+            repetitions=10, measures=["mean(force-SOL,1000,5000)"])</code> roda o cenário com a semente dele mais 0 a
             9, espera e devolve o resumo, com <code>n</code>, <code>mean</code>, <code>sd</code>, <code>se</code>,
             <code>ci95Low</code> e <code>ci95High</code> por medida, as mesmas contas de <code>sweep_local</code> com
             <code>seeds</code>. Pela API, <code>POST /api/batches</code> com <code>repetitions</code> e o cenário como
@@ -1529,7 +1807,7 @@ run = Run("resultados/s17-semente-1")       <span class="c"># ou o .zip do site<
 block = to_neo(run)                         <span class="c"># um neo.Block</span>
 nwb = to_nwb(run)                           <span class="c"># um pynwb.NWBFile, na memória</span>
 write_nwb(run, "soleus.nwb")
-write_nwb(run, "so-o-soleo.nwb", spikes=["disparos-SOL"], series=["forca-SOL", "emg-SOL"], signals=[])</pre>
+write_nwb(run, "so-o-soleo.nwb", spikes=["spikes-SOL"], series=["force-SOL", "emg-SOL"], signals=[])</pre>
         <div class="prose">
           <p class="mt-11"><code>spikes</code>, <code>series</code> e <code>signals</code> escolhem as saídas pelo
             nome; sem eles, entra tudo de cada tipo. No bloco <b>Neo</b>, há um <code>SpikeTrain</code> por neurônio e

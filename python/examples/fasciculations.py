@@ -6,7 +6,7 @@ fire without the option, with the fasciculations of its pool (settings ``fascicu
 ``--seconds`` s, with the seed of the run numbered and the seed of the subject fixed
 (``--subject``, settings ``subjectSeed``).
 
-At rest the EMG without noise (``emg-bruto-SOL``) is 0 but for the fasciculations. A potential starts
+At rest the EMG without noise (``emg-raw-SOL``) is 0 but for the fasciculations. A potential starts
 where the EMG leaves ``--threshold-uv`` after ``--quiet-ms`` or more within it. For each case:
 
 - the discharges that reach the terminals, and the rate the scenario programs: the motoneurons that
@@ -94,9 +94,9 @@ def potentials(times: np.ndarray, values: np.ndarray, threshold: float, quiet_ms
 
 def measure(case: dict, seed: int, folder: Path, args) -> dict:
     run = run_of(case, seed, folder, args)
-    emg = run.series(f"emg-bruto-{POOL}")
+    emg = run.series(f"emg-raw-{POOL}")
     t, v = emg.times_ms, emg.values
-    spikes = run.spikes(f"disparos-{POOL}")
+    spikes = run.spikes(f"spikes-{POOL}")
     discharges = np.sort(np.concatenate([train for train in spikes.trains if train.size] or [np.empty(0)]))
     found = potentials(t, v, args.threshold_uv / 1000, args.quiet_ms)
     # the potentials of one discharge alone, no other within --alone-ms either side

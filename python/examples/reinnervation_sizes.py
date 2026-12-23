@@ -16,7 +16,7 @@ healthy pool and every combination of the loss (``--losses``, from the largest m
 the reinnervated fraction (``--fractions``) and the rule. 0.65 is the middle of the efficacy of
 60 to 70% that Sleutjes et al. found plausible.
 
-**The measures**, over the units that stay, from ``tabela-unidades-motoras-SOL``:
+**The measures**, over the units that stay, from ``table-motor-units-SOL``:
 
 - the factor of each unit, its twitch over that of the same unit in the healthy pool: the share of
   the units that adopted nothing (factor 1), the smallest, the median and the largest;
@@ -53,7 +53,7 @@ from pyremoto import Scenario, run_local  # noqa: E402
 
 BASE = Path(__file__).resolve().parents[2] / "scenarios" / "legacy-h-reflex-m-wave.json"
 POOL = "SOL"
-TABLE = f"tabela-unidades-motoras-{POOL}"
+TABLE = f"table-motor-units-{POOL}"
 RULES = ("uniform", "neighbors")
 
 

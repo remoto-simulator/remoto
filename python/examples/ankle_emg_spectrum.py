@@ -54,13 +54,13 @@ it, is in section 21.1.
 
 **The measures**, with the processing of the study (``emg_periodogram``):
 
-- the EMG: ``emg-bruto-<muscle>`` (without the noise and the filter of the amplifier) from 2 to 12
+- the EMG: ``emg-raw-<muscle>`` (without the noise and the filter of the amplifier) from 2 to 12
   s, through a zero-phase band-pass of 20 to 1000 Hz of order 4 and zero-phase notches of quality
   30 at ``DE_FREITAS_NOTCHES_HZ`` (the study gives neither the order nor the quality), one
   periodogram with a Hamming window, and the median frequency between 20 and 1000 Hz by the rule of
   ``medfreq`` of MATLAB (``centred=True``), with the mean frequency in the same band;
 - the MUAPs, at the highest level: the two units that the scenario stores per type of motor unit
-  (``emg-bruto-um-<muscle>-<unit>``; at these levels only the S units fire). The first MUAP of each
+  (``emg-raw-mu-<muscle>-<unit>``; at these levels only the S units fire). The first MUAP of each
   that overlaps no other is cut from 30 ms before to 45 ms after the discharge, the window of the
   spike-triggered average of the study; its median frequency is taken after the band-pass and the
   notches, its duration without them: from the first to the last sample whose distance to the
@@ -170,7 +170,7 @@ def aidp_keys(s: Scenario, muscles: tuple[str, ...], ta_factor: float) -> None:
 
 
 def emg_measures(run: Run, muscle: str) -> dict:
-    sp = emg_periodogram(run.series(f"emg-bruto-{muscle}"), *WINDOW_MS, notch_hz=DE_FREITAS_NOTCHES_HZ)
+    sp = emg_periodogram(run.series(f"emg-raw-{muscle}"), *WINDOW_MS, notch_hz=DE_FREITAS_NOTCHES_HZ)
     return {"mdf_hz": sp.median_frequency(BAND_HZ, centred=True), "mnf_hz": sp.mean_frequency(BAND_HZ)}
 
 
@@ -207,7 +207,7 @@ def duration_ms(x: np.ndarray, fraction: float = 0.05) -> float:
 def muap_measures(run: Run, muscle: str) -> list[dict]:
     band = signal.butter(4, BAND_HZ, btype="band", fs=FS_HZ, output="sos")
     out = []
-    for name in sorted(n for n in run.catalog if n.startswith(f"emg-bruto-um-{muscle}-")):
+    for name in sorted(n for n in run if n.startswith(f"emg-raw-mu-{muscle}-")):
         z = isolated_muap(np.asarray(run.series(name).values, float))
         if z is None:
             continue  # the unit did not fire

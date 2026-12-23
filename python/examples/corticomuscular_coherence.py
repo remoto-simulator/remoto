@@ -103,6 +103,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pyremoto import (Run, Scenario, calibrate, common_modulation, cumulative_coherence, relative_error,  # noqa: E402
                       run_local, set_descending_command, steady, sweep_local)
+from pyremoto.output_names import file_name  # noqa: E402
 
 SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 
@@ -537,7 +538,7 @@ def torque_of(result, a: float, b: float):
 def units_of(result, a: float, b: float) -> list[np.ndarray]:
     """The units that a decomposition would keep: 4 to 35 spikes/s and a CoV below 0.4 in the window."""
     out = []
-    for t in result.spikes("disparos-TA").trains:
+    for t in result.spikes("spikes-TA").trains:
         t = t[(t >= a) & (t < b)]
         isi = np.diff(t)
         isi = isi[isi < 250.0]
@@ -578,6 +579,7 @@ def measure_run(result, seed: int) -> dict:
 def keep_only(run_dir: Path, keep: list[str]) -> None:
     """Write ``outputs.sha256`` (the SHA-256 of every output, decompressed, and its name) and delete
     the outputs not named in ``keep``; ``config.json`` and ``manifest.json`` stay."""
+    keep = [file_name(name) for name in keep]
     lines = []
     for f in sorted(p for p in (run_dir / "results").iterdir() if p.name.endswith(".csv.gz")):
         h = hashlib.sha256()
@@ -645,6 +647,7 @@ def search(args) -> None:
     a, b = (int(v) for v in RUN_WINDOW)
     group = PEOPLE_20_PER_GROUP
     level, cv = f"mean(torque,{a},{b})", f"cv(torque,{a},{b})"
+    # the records of a search that already ran have these names, so they stay as they were
     low = f"coherence(disparos-TA,{a},{b},{LOW_HZ[0]:g},{LOW_HZ[1]:g},{group})"
     beta = f"coherence(disparos-TA,{a},{b},{BETA_HZ[0]:g},{BETA_HZ[1]:g},{group})"
     targets = {level: GRID_LEVEL / 100.0 * TA_MVC_NM, cv: PEOPLE_20["force_cv"][2] / 100.0,
@@ -880,7 +883,7 @@ def main() -> None:
             p.add_argument("--trials", type=int, default=SEARCH_TRIALS, help="how many commands to try (%(default)s)")
         if name == "run":
             p.add_argument("--keep-runs", action="store_true")
-            p.add_argument("--keep", help="outputs to keep in each run, separated by commas (catalogo,disparos-TA,"
+            p.add_argument("--keep", help="outputs to keep in each run, separated by commas (catalog,spikes-TA,"
                                           "torque), with outputs.sha256 of all of them; the rest is deleted")
             p.add_argument("--command", action="append",
                            help="d,b,order: a command to run at the four levels with three seeds (repeatable)")

@@ -18,7 +18,7 @@ the amplitude and the area of the first phase, as the CMAP is measured.
   stimulus at 0.
 - **ReMoto**: ``h-reflex-m-wave-published-ia``, one pulse of 1 ms on the posterior tibial
   nerve at 5 ms and 40 mA, supramaximal there (its description: 20 to 40 mA give the same CMAP),
-  seeds 1 to 3, the EMG without noise of the soleus (``emg-bruto-SOL``).
+  seeds 1 to 3, the EMG without noise of the soleus (``emg-raw-SOL``).
 - **An exam**, with ``--exam``: read by :func:`pyremoto.read_exam`, the channel ``--channel``,
   and each stimulus of it: the annotations whose text contains ``--annotation`` (EDF+, BDF+), or
   where the channel ``--trigger`` rises past ``--threshold`` (an OTB+ with its trigger on an
@@ -87,7 +87,7 @@ def remoto(out: Path, jar: str | None, java: str | None) -> list[dict]:
         s.table("NERVE").set({"PEAK": AMPLITUDE_MA, "START": STIMULUS_MS}, CD_NERVE="PTN")
         s.settings.setdefault("nerveStimulus", {}).setdefault("PTN", {})["pulseWidth"] = WIDTH_US / 1000
         run = run_local(s, out / "runs" / f"seed-{seed}", seed=seed, jar=jar, java=java)
-        emg = run.series("emg-bruto-SOL")
+        emg = run.series("emg-raw-SOL")
         inside = (emg.times_ms >= STIMULUS_MS + LARGEST_MS[0]) & (emg.times_ms <= STIMULUS_MS + LARGEST_MS[1])
         rows.append({"who": f"seed {seed}", "intensity_ma": AMPLITUDE_MA,
                      "peak_to_peak": float(np.ptp(emg.values[inside])), **measured(emg, STIMULUS_MS)})

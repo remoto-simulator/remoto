@@ -267,7 +267,7 @@ def emg_spectrum(series: Any, from_ms: float, to_ms: float, *, resolution_hz: fl
                  overlap: float = 0.5) -> Spectrum:
     """The power spectrum of an EMG in a window, as Cardoso de Oliveira et al. (2022) estimate it.
 
-    ``series`` is a :class:`~pyremoto.Series` (``run.series("emg-bruto-SOL")``) or a pair
+    ``series`` is a :class:`~pyremoto.Series` (``run.series("emg-raw-SOL")``) or a pair
     ``(times_ms, values)``. The defaults are the processing of that study (J Neural Eng
     19:056022), which measured the mean and the median frequencies of the soleus EMG from 4 to 10 s
     of the force task:
@@ -282,7 +282,7 @@ def emg_spectrum(series: Any, from_ms: float, to_ms: float, *, resolution_hz: fl
     ``overlap`` is the fraction of a segment shared with the next. The study gives it as one half
     for the torque and does not give it for the EMG; one half is also the default of SciPy.
 
-    ``emg-bruto-<M>`` is the EMG without noise or filter, the one to process like this; ``emg-<M>``
+    ``emg-raw-<M>`` is the EMG without noise or filter, the one to process like this; ``emg-<M>``
     has been through the 50 to 1000 Hz filter of the amplifier already. The MNF and the MDF are
     :meth:`Spectrum.mean_frequency` and :meth:`Spectrum.median_frequency`.
     """
@@ -342,7 +342,7 @@ def emg_periodogram(series: Any, from_ms: float, to_ms: float, *,
     of MATLAB. On the EMG and the MUAPs it published, already through those filters, this gives its
     means for each muscle and level to within 0.004 Hz, and the standard deviations of the EMG to
     within 0.002 Hz apart from one it misprints (section 21 of ``MODEL-NOTES.md``).
-    ``emg-bruto-<M>`` is the EMG of a run to process like this (see :func:`emg_spectrum`).
+    ``emg-raw-<M>`` is the EMG of a run to process like this (see :func:`emg_spectrum`).
     """
     signal = _scipy_signal()
     times, values = _series(series)
@@ -426,7 +426,7 @@ def evoked_response(series: Any, from_ms: float, to_ms: float, *, stimulus_ms: f
                     fraction: float = ONSET_FRACTION) -> EvokedResponse:
     """The latency, the duration, the amplitude and the area of an evoked response, as the CMAP is measured.
 
-    ``series`` is a :class:`~pyremoto.Series` (``run.series("emg-bruto-SOL")``) or a pair
+    ``series`` is a :class:`~pyremoto.Series` (``run.series("emg-raw-SOL")``) or a pair
     ``(times_ms, values)``, and the window ``from_ms <= t <= to_ms`` holds the response and nothing
     of another one before it. ``stimulus_ms`` is the instant of the stimulus; without it, the start
     of the window.
@@ -445,7 +445,7 @@ def evoked_response(series: Any, from_ms: float, to_ms: float, *, stimulus_ms: f
     The start is ``nan`` when the series does not leave the baseline in the window, or is already
     away from it at the first point of the window (the response began before it); the end is
     ``nan`` when the first phase does not come back to the baseline in the window. Measure
-    ``emg-bruto-<M>``, the EMG without noise: on ``emg-<M>`` the noise and the filter move the
+    ``emg-raw-<M>``, the EMG without noise: on ``emg-<M>`` the noise and the filter move the
     baseline, and a noise above ``fraction`` of the response starts it early.
     """
     times, values = _series(series)
@@ -533,8 +533,8 @@ def two_point_conduction(distal: EvokedResponse, proximal: EvokedResponse, dista
     the velocity between the points. They are measures, not a diagnosis: the guide gives the
     published criteria and where each holds.
 
-    >>> d = evoked_response(distal_run.series("emg-bruto-SOL"), 5, 25, stimulus_ms=5)
-    >>> p = evoked_response(proximal_run.series("emg-bruto-SOL"), 5, 25, stimulus_ms=5)
+    >>> d = evoked_response(distal_run.series("emg-raw-SOL"), 5, 25, stimulus_ms=5)
+    >>> p = evoked_response(proximal_run.series("emg-raw-SOL"), 5, 25, stimulus_ms=5)
     >>> two_point_conduction(d, p, distance_m=0.12).amplitude_drop
     """
     if isinstance(distance_m, bool) or not isinstance(distance_m, (int, float)) or not distance_m > 0:
@@ -596,7 +596,7 @@ def discharge_statistics(trains: Any, from_ms: float = -math.inf, to_ms: float =
                          max_isi_ms: float = math.inf) -> UnitStatistics:
     """The discharge statistics of each unit, as ``remoto sweep`` measures them.
 
-    ``trains`` is a :class:`~pyremoto.SpikeOutput` (``run.spikes("disparos-SOL")``) or a sequence
+    ``trains`` is a :class:`~pyremoto.SpikeOutput` (``run.spikes("spikes-SOL")``) or a sequence
     of arrays of spike times (ms), one per unit; a unit that did not fire is an empty array. The
     spikes of the window are those in ``(from_ms, to_ms]``. An interval longer than ``max_isi_ms``
     is a pause: it is left out, and so is the pair of intervals it would make with a neighbour.
@@ -1003,7 +1003,7 @@ class Synchrony:
 def population_synchrony(trains: Any, from_ms: float, to_ms: float, *, bin_ms: float = 1.0) -> Synchrony:
     """The population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000).
 
-    ``trains`` is a :class:`~pyremoto.SpikeOutput` (``run.spikes("disparos-SOL")``) or a sequence
+    ``trains`` is a :class:`~pyremoto.SpikeOutput` (``run.spikes("spikes-SOL")``) or a sequence
     of arrays of spike times (ms), one per unit. The definition is that of J Neurophysiol 83:441-452:
 
     - the window is divided into bins of ``bin_ms`` (1 ms in the study), and the spikes of all the
@@ -1019,7 +1019,7 @@ def population_synchrony(trains: Any, from_ms: float, to_ms: float, *, bin_ms: f
     counts when ``from_ms <= t < from_ms + NB·bin_ms``. Cardoso de Oliveira et al. (2022) measured
     it on all the units of the soleus that fired from 4 to 10 s of the force task, and read its
     changes as changes in the timing at the neuromuscular junctions, which in ReMoto are the spikes
-    at the terminal (``disparos-<M>``); ``disparos-soma-<M>`` gives the index at the soma.
+    at the terminal (``spikes-<M>``); ``spikes-soma-<M>`` gives the index at the soma.
 
     For units that fire independently the PSI is close to zero, and slightly below it: a unit does
     not fire twice in one bin, which the Poisson distribution allows, and for ``Nu`` units at the same
@@ -1110,7 +1110,7 @@ def cumulative_coherence(trains: Any, from_ms: float, to_ms: float, *, other: An
                          bias_hz: tuple[float, float] | None = None) -> Coherence:
     """The coherence between the cumulative spike trains (CSTs) of two groups of motor units.
 
-    ``trains`` is a :class:`~pyremoto.SpikeOutput` (``run.spikes("disparos-SOL")``) or a sequence of
+    ``trains`` is a :class:`~pyremoto.SpikeOutput` (``run.spikes("spikes-SOL")``) or a sequence of
     arrays of spike times (ms), one per unit. Within one set, each draw splits the active units at
     random into two groups of ``units`` each, with no unit in both (by default, half of the active
     units). With ``other``, a second set (another muscle), each draw takes ``units`` from each set

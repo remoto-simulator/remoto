@@ -19,13 +19,13 @@ the runner.
 
 >>> from pyremoto import Scenario, calibrate, rate_targets
 >>> scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
->>> targets = rate_targets("disparos-SOL", mean_hz=12.0, sd_hz=3.0, from_ms=1000, to_ms=3000)
+>>> targets = rate_targets("spikes-SOL", mean_hz=12.0, sd_hz=3.0, from_ms=1000, to_ms=3000)
 >>> found = calibrate(scenario, targets, duration_ms=3000, n_trials=40)
 >>> found.params, found.cost
 >>> found.scenario.save("calibrated.json")
 
 The common input of the motoneurons is a target like any other, the coherence between the spike
-trains of two groups of units: ``"coherence(disparos-TA,2000,32000,1,5,12)"``.
+trains of two groups of units: ``"coherence(spikes-TA,2000,32000,1,5,12)"``.
 
 Optuna is an extra of the package, with the SciPy of the modulation:
 ``pip install "./python[calibrate]"``.
@@ -195,7 +195,7 @@ def rate_targets(output: str, mean_hz: float, sd_hz: float | None = None, *, fro
                  to_ms: float | None = None, max_isi_ms: float | None = None) -> dict[str, float]:
     """The targets of a calibration by discharge rate: mean and standard deviation across units.
 
-    ``output`` is a spike output (``"disparos-SOL"``). The rate of a unit is 1000 over its mean
+    ``output`` is a spike output (``"spikes-SOL"``). The rate of a unit is 1000 over its mean
     interspike interval in the window, for the units with three intervals or more; ``mean_hz`` is
     the target of their mean (``rate_mean``) and ``sd_hz`` of their standard deviation
     (``rate_sd``). ``max_isi_ms`` leaves out the intervals above it, as pauses.
@@ -419,9 +419,9 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *,
     """Searches the descending command that brings the measures of the scenario to their targets.
 
     ``targets`` maps each measure, written as ``remoto sweep --measure`` takes it, to the value it
-    should have: ``{"rate_mean(disparos-SOL,1000,3000)": 12.0, "rate_sd(disparos-SOL,1000,3000)":
-    3.0}`` (:func:`rate_targets` writes these two), a force, ``{"mean(forca-SOL,1000,3000)": 150.0}``,
-    or a common input, ``{"coherence(disparos-SOL,1000,11000,1,5,12)": 0.3}``. The cost of a candidate
+    should have: ``{"rate_mean(spikes-SOL,1000,3000)": 12.0, "rate_sd(spikes-SOL,1000,3000)":
+    3.0}`` (:func:`rate_targets` writes these two), a force, ``{"mean(force-SOL,1000,3000)": 150.0}``,
+    or a common input, ``{"coherence(spikes-SOL,1000,11000,1,5,12)": 0.3}``. The cost of a candidate
     is :func:`relative_error`, with the ``weights`` of the targets: 1 for each target without one.
 
     ``space`` gives the range searched for each property of the tract, ``(lowest, highest)``:

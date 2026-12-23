@@ -40,6 +40,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   list of the simulator and in the guide. A test fails if a value of the model changes and the version does not. No
   parameter or result changes.
 
+- **The outputs of a run have English names in pyremoto** (issue #199). `run["force-SOL"]` is `run["forca-SOL"]`,
+  `run["spikes-SOL"]` is `run["disparos-SOL"]`, and so on for every output the engine writes; the table is in the
+  guide, in both languages, and in `output_names.json`. pyremoto 0.14.0 takes either name in `run[...]` (new, it
+  opens an output of any kind), in the readers, in the exports to Neo and NWB and in the measures of `sweep_local`,
+  `calibrate`, `cmap_scan` and the batches of a server; the kinds are `series`, `spikes` and `table`. The lists show
+  the English name with that of the file beside it, and an unknown name is an error that says the closest ones. The
+  examples, the README, the guide and the manual use the English names in Python. The names of the files, of their
+  columns, of the site and of the command line do not change, and a script written with them runs as it is. Two
+  decisions are provisional: the names themselves, and that those of the files work through version 4 with no warning.
+
 ### Changed
 
 - **87 of the 90 public scenarios have a new name, which says what they do** (issue #193). The name says the task,

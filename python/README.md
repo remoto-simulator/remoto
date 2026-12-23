@@ -66,7 +66,7 @@ time.
 
 ```python
 summary = client.run_batch(public_scenario_id="legacy-soleus-contraction",
-                           repetitions=10, measures=["mean(forca-SOL,1000,5000)"])
+                           repetitions=10, measures=["mean(force-SOL,1000,5000)"])
 ```
 
 `submit_batch`, `wait_batch` and `batch_summary` do its steps one at a time.
@@ -81,7 +81,7 @@ measures are written as on the command line (`remoto sweep --help`).
 from pyremoto import sweep_local
 
 rows = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
-                   {"units": "units(disparos-SOL,300,1000)", "rate": "rate(disparos-SOL,300,1000)"},
+                   {"units": "units(spikes-SOL,300,1000)", "rate": "rate(spikes-SOL,300,1000)"},
                    duration_ms=1000)
 rows[0]                                    # {'seed': 1.0, 'units': 331.0, 'rate': 12.9565}
 ```
@@ -99,7 +99,7 @@ design, with its seed and the engine that ran it (`"engineVersion"`).
 ```python
 tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
 rows = sweep_local("scenarios/legacy-soleus-contraction.json",
-                   measures={"force": "mean(forca-SOL)", "spikes": "count(disparos-SOL)"},
+                   measures={"force": "mean(force-SOL)", "spikes": "count(spikes-SOL)"},
                    design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
 rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersion': 'remoto-legacy-2b5-...-rate1',
                       #  'force': 0.0583793, 'spikes': 10.0}
@@ -127,7 +127,7 @@ from pyremoto.sensitivity import sobol_design, sobol
 bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
 design = sobol_design(bounds, 256, seed=1)          # 256 × (2 parameters + seed + 2) runs
 rows = sweep_local("scenarios/legacy-h-reflex-m-wave.json", design=design.rows,
-                   measures={"M": "p2p(emg-bruto-SOL,5,28)"})
+                   measures={"M": "p2p(emg-raw-SOL,5,28)"})
 indices = sobol(design, [row["M"] for row in rows])
 indices["settings.motoneuronLoss.SOL"].total        # and .first, .total_ci, .first_ci
 indices["seed"].total                               # the share of the draws of the run
@@ -165,7 +165,7 @@ from pyremoto.inference import Bank, add_noise, fit_surrogate, prior_design, rec
 import numpy as np
 
 bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
-measures = {"amp": "amp(emg-bruto-SOL,5,70,5)", "lat": "latency(emg-bruto-SOL,5,70,5)"}
+measures = {"amp": "amp(emg-raw-SOL,5,70,5)", "lat": "latency(emg-raw-SOL,5,70,5)"}
 noise = {"amp": 0.236, "lat": 0.095}                   # coefficients of variation of the exam
 design = prior_design(bounds, 1200, seed=1)
 rows = sweep_local("exam.json", measures=measures, design=design.rows)
@@ -195,7 +195,7 @@ It returns a `Calibration`, and each candidate it tried is a `Trial`.
 from pyremoto import Scenario, calibrate, rate_targets
 
 scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
-targets = rate_targets("disparos-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
+targets = rate_targets("spikes-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
 found = calibrate(scenario, targets, duration_ms=1500, n_trials=25,
                   space={"axons": (100, 1000), "connectivity": (0, 1),
                          "rate_hz": (10, 250), "order": (1, 10)})
@@ -211,10 +211,10 @@ found.last_drop, found.near(0.1)           # when the cost stopped falling, and 
 writes the mean and the standard deviation across units of the discharge rate (`rate_mean` and
 `rate_sd`: the rate of a unit is 1000 over its mean interspike interval in the window, for the
 units with three intervals or more). Any other measure works the same way, a force for example:
-`{"mean(forca-SOL,500,1500)": 150}`. So does the common input of the motoneurons,
-`{"coherence(disparos-SOL,1000,11000,1,5,12)": 0.3}`: the mean coherence from 1 to 5 Hz between the
+`{"mean(force-SOL,500,1500)": 150}`. So does the common input of the motoneurons,
+`{"coherence(spikes-SOL,1000,11000,1,5,12)": 0.3}`: the mean coherence from 1 to 5 Hz between the
 spike trains of two groups of 12 units, the definition of `cumulative_coherence` (below), and between
-two nuclei with `disparos-SOL+disparos-MG`.
+two nuclei with `spikes-SOL+spikes-MG`.
 
 **The cost** of a candidate is `relative_error`: the sum over the targets of
 `|target − simulated| / |target|`. With the two targets of `rate_targets` it is the cost of the
@@ -245,8 +245,8 @@ each of `seeds=` runs with a realization of its own:
 
 ```python
 found = calibrate("contraction.json", {"mean(torque,2000,32000)": 3.8, "cv(torque,2000,32000)": 0.0136,
-                                       "coherence(disparos-TA,2000,32000,1,5,12)": 0.62,
-                                       "coherence(disparos-TA,2000,32000,15,30,12)": 0.32},
+                                       "coherence(spikes-TA,2000,32000,1,5,12)": 0.62,
+                                       "coherence(spikes-TA,2000,32000,15,30,12)": 0.32},
                   tract="CM_flex", weights={"mean(torque,2000,32000)": 5}, duration_ms=32000, seeds=[1, 2],
                   space={"rate_hz": (130, 150), "order": (1, 10), "slow_depth": (0, 0.05), "beta_depth": (0, 0.1)})
 ```
@@ -283,21 +283,33 @@ from pyremoto import Run
 
 run = Run("results/soleus-400")            # or Run("01M8....zip"), the export of the site
 run.provenance()                           # seed, engine version, scenario hash, step, duration
-run.outputs("disparos")                    # the spike outputs; "serie" and "tabela" for the others
+run.outputs("spikes")                      # the spike outputs; "series" and "table" for the others
 
-mns = run.spikes("disparos-SOL")           # one train (ms) per motoneuron, silent ones included
+mns = run.spikes("spikes-SOL")             # one train (ms) per motoneuron, silent ones included
 mns.neurons[0]                             # Neuron(nucleus='SOL', category='MN', type='FF', name='MN FF 1', index=451, ...)
-force = run.series("forca-SOL")            # force.times_ms, force.values, force.unit == "N"
-vs = run.signals("sinais-SOL-S-1")         # vs.columns["Vs"], vs.units["Vs"] == "mV"
-run.table("tabela-resumo")                 # a table as rows of text
+force = run.series("force-SOL")            # force.times_ms, force.values, force.unit == "N"
+vs = run.signals("signals-SOL-S-1")        # vs.columns["Vs"], vs.units["Vs"] == "mV"
+run.table("table-summary")                 # a table as rows of text
+run["force-SOL"]                           # any output by its name, in the form of its kind
 ```
 
-The names of outputs and columns are those the engine writes (in Portuguese: `disparos` are
-spikes, `forca` force, `sinais` the stored signals of a neuron); `results/catalogo.csv.gz` in every
-run (`catalogo.csv` in the `.zip` of the site) describes each one in English, and `Run.catalog`
-reads it. The neurons of a spike output come in the order of the summary table (`tabela-resumo`),
-not of size: in the run above, the 50 FF units first, then the 400 S and the 50 FR. `index` is the
-number of the neuron in the spike file.
+**The names of the outputs.** The files of a run have the names the engine writes, in Portuguese
+(`forca-SOL`, `disparos-soma-SOL`), and they do not change. pyremoto takes each output by an English
+name too (`force-SOL`, `spikes-soma-SOL`), in `run[...]`, in every reader, in the exports and in the
+measures of a sweep, a calibration or a batch: `"mean(force-SOL,1000,5000)"`. Both give the same
+data, so a script written with the names of the files runs as it is (before pyremoto 0.14.0 they
+were the only ones), and an unknown name is an error that says the closest ones. The kinds are
+`"series"`, `"spikes"` and `"table"` (`serie`, `disparos` and `tabela` in the files).
+`run.outputs()` and `python -m pyremoto info` show the two names; the whole table is in [the
+guide](https://remoto-simulator.github.io/remoto/guide/scripting/#output-names) and, as data, in
+`src/pyremoto/output_names.json`. The names of the columns stay in Portuguese, and the site and the
+command line take only the names of the files.
+
+`results/catalogo.csv.gz` in every run (`catalogo.csv` in the `.zip` of the site) describes each
+output in English, and `Run.catalog` reads it, with the names of the files as its keys. The neurons
+of a spike output come in the order of the summary table (`table-summary`), not of size: in the run
+above, the 50 FF units first, then the 400 S and the 50 FR. `index` is the number of the neuron in
+the spike file.
 
 ## Read a public dataset
 
@@ -447,18 +459,18 @@ torque = steady(run.series("torque"), 2000, 5000)        # 25 Hz, zero phase, de
 torque.mean, torque.sd, torque.cv                        # in the unit of the series; cv = sd / |mean|
 emg = steady(run.series("emg-SOL"), 2000, 5000, cutoff_hz=5, rectify=True, remove_trend=False)
 
-units = discharge_statistics(run.spikes("disparos-SOL"), 2000, 5000)
+units = discharge_statistics(run.spikes("spikes-SOL"), 2000, 5000)
 units.rate_hz, units.isi_cv, units.cv2                   # one value per motoneuron, nan when not measured
 units.summary()                                          # active and measured units, median, mean and SD
 
-spectrum = emg_spectrum(run.series("emg-bruto-SOL"), 2000, 5000)   # Welch, 1 Hz, band-pass of 10 to 500 Hz
+spectrum = emg_spectrum(run.series("emg-raw-SOL"), 2000, 5000)     # Welch, 1 Hz, band-pass of 10 to 500 Hz
 spectrum.mean_frequency(), spectrum.median_frequency()  # the MNF and the MDF, in Hz
-one = emg_periodogram(run.series("emg-bruto-SOL"), 2000, 5000, notch_hz=DE_FREITAS_NOTCHES_HZ)
+one = emg_periodogram(run.series("emg-raw-SOL"), 2000, 5000, notch_hz=DE_FREITAS_NOTCHES_HZ)
 one.median_frequency((20, 1000), centred=True)           # one periodogram, the MDF of de Freitas and Kohn
-population_synchrony(run.spikes("disparos-SOL"), 2000, 5000).psi  # about 0 for independent units
-coherence = cumulative_coherence(run.spikes("disparos-SOL"), 0, 5000)  # two halves, 100 draws, 5 windows of 1 s
+population_synchrony(run.spikes("spikes-SOL"), 2000, 5000).psi    # about 0 for independent units
+coherence = cumulative_coherence(run.spikes("spikes-SOL"), 0, 5000)    # two halves, 100 draws, 5 windows of 1 s
 coherence.mean(1, 5), coherence.confidence_level         # the common drive, and the level of chance
-cumulative_coherence(run.spikes("disparos-SOL"), 0, 5000, other=run.spikes("disparos-MG")).mean(1, 5)
+cumulative_coherence(run.spikes("spikes-SOL"), 0, 5000, other=run.spikes("spikes-MG")).mean(1, 5)
 
 torques = []                                             # one run per level of the descending command
 for rate in (50, 100, 150):
@@ -487,7 +499,7 @@ law.slope, law.low, law.high                             # the slope in log-log,
   the processing of Cardoso de Oliveira et al. (2022), the study of the ReMoto_AIDP scenarios: the whole
   series through a zero-phase 1st-order Butterworth band-pass of 10 to 500 Hz, a Hamming window and
   segments of 1 s (1 Hz of resolution) shared by half. The series to process like this is
-  `emg-bruto-<M>`, the EMG without the noise and the filter of the amplifier.
+  `emg-raw-<M>`, the EMG without the noise and the filter of the amplifier.
 - **`emg_periodogram`** estimates the same spectrum by one periodogram of the whole window, the
   processing of de Freitas and Kohn (2024), who measured the four muscles of the ankle at 5, 10 and
   20% of the maximal force: a zero-phase Butterworth band-pass of 20 to 1000 Hz (`order=4` by
@@ -607,7 +619,7 @@ python python/examples/corticomuscular_coherence.py report --out results/cmc
 ```
 
 Both keep one record per file or run and can be stopped and started again; `run --keep
-catalogo,disparos-TA,torque` keeps those outputs of each run, with the SHA-256 of all of them in
+catalog,spikes-TA,torque` keeps those outputs of each run, with the SHA-256 of all of them in
 `outputs.sha256`. None of the files of the two datasets is in the repository: they are downloaded
 as the two records say. What they do not do: the EEG of ReMoto is the oscillation itself, with no
 noise of measurement, so its coherence with the units is an upper bound of what an EEG would give;
@@ -641,9 +653,9 @@ takes minutes: `--help` has the options to run less.
 from pyremoto import Scenario, evoked_response, run_local
 
 run = run_local(Scenario.load("scenarios/legacy-h-reflex-m-wave.json"), "results/h-reflex")
-m = evoked_response(run.series("emg-bruto-SOL"), 5, 28, stimulus_ms=5)    # the M wave of a pulse at 5 ms
+m = evoked_response(run.series("emg-raw-SOL"), 5, 28, stimulus_ms=5)      # the M wave of a pulse at 5 ms
 m.latency_ms, m.duration_ms, m.amplitude, m.area                         # ms, ms, mV and mV·ms
-h = evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5)   # the H reflex
+h = evoked_response(run.series("emg-raw-SOL"), 28, 50, stimulus_ms=5)     # the H reflex
 ```
 
 `evoked_response` measures the first phase of a response in a window that holds it and nothing of
@@ -655,7 +667,7 @@ from the start to the end of the first phase (Cardoso de Oliveira et al., 2022);
 from the baseline to the peak of that phase and the area is that of the phase, both sizes whatever
 the sign the montage gives it. They are `latency`, `duration`, `amp` and `area` of `remoto sweep`,
 and the two agree. An instant not found in the window is `nan`, and so is what depends on it.
-Measure `emg-bruto-<M>`, the EMG without noise: on `emg-<M>` the noise and the filter move the
+Measure `emg-raw-<M>`, the EMG without noise: on `emg-<M>` the noise and the filter move the
 baseline.
 
 Two responses of the same muscle, to a distal and to a proximal stimulus, give the conduction
@@ -670,7 +682,7 @@ from pyremoto import two_point_conduction
 s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
 distal = s.copy()
 distal.move_stimulus("PTN", end_plate=0.08)                          # 0.12 m below the popliteal fossa
-d, p = (evoked_response(run_local(x, f"results/{n}").series("emg-bruto-SOL"), 5, 25, stimulus_ms=5)
+d, p = (evoked_response(run_local(x, f"results/{n}").series("emg-raw-SOL"), 5, 25, stimulus_ms=5)
         for x, n in ((distal, "distal"), (s, "proximal")))
 c = two_point_conduction(d, p, distance_m=0.12)
 c.amplitude_drop, c.duration_increase, c.velocity_m_s
@@ -713,7 +725,7 @@ and a `visit.json`: the subject, the disease, the exams with their measures and,
 seed, the engine version and the SHA-256 of its scenario. A finished run with the same scenario and
 the same seed is read and not run again. `runner=` takes the place of `run_local`.
 
-The measures are taken on `emg-bruto-<M>`, the EMG without noise, in windows after the stimulus. The
+The measures are taken on `emg-raw-<M>`, the EMG without noise, in windows after the stimulus. The
 default windows are for the nerves and the velocities of the public scenarios: a disease that slows
 the axons, or a taller subject, brings the responses later, and its exams need their own
 (`window_ms=`, `m_window_ms=`, `h_window_ms=`, `f_window_ms=`). `python/examples/subject_visits.py` is
@@ -740,7 +752,7 @@ from pyremoto import Scenario, cmap_scan, incremental_mune, munix, staircase_mun
 s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")          # one pulse at 5 ms
 s.settings["subjectSeed"] = 1                                          # one person in every run
 s.settings["nerveStimulus"] = {"PTN": {"thresholdFluctuation": 0.0165}}
-scan = cmap_scan(s, "PTN", "emg-bruto-SOL", np.linspace(10, 22, 500), window_ms=(5, 25))
+scan = cmap_scan(s, "PTN", "emg-raw-SOL", np.linspace(10, 22, 500), window_ms=(5, 25))
 scan = scan.with_noise(0.005, np.random.default_rng(1))                # 5 µV, the noise of a recording
 
 incremental_mune(scan).units         # the largest M wave over the mean of the first 10 steps
@@ -769,7 +781,7 @@ import numpy as np
 from pyremoto import Scenario, parallel_cascade, run_local
 
 run = run_local(Scenario.load("scenarios/legacy-ankle-perturbations.json"), "results/e8")
-angle, torque = run.series("articulacao-angulo"), run.series("torque")
+angle, torque = run.series("joint-angle"), run.series("torque")
 t_ms = np.arange(2000.0, 22000.0, 1000 / 2048)                 # 2048 Hz, after the 2 s at rest
 pos = np.radians(np.interp(t_ms, angle.times_ms, angle.values))
 r = parallel_cascade(pos, np.gradient(pos, 1 / 2048), np.interp(t_ms, torque.times_ms, torque.values),
@@ -856,13 +868,13 @@ run = run_local(Scenario.load("scenarios/legacy-trapezoid-ta.json"), "results/tr
 torque = run.series("torque")
 percent = (torque.times_ms, 100 * torque.values / 18.97)     # in % of the maximal torque of the model
 phases = trapezoid_phases(percent)                           # a Trapezoid: rise, plateau, fall, level
-units = recruitment(run.spikes("disparos-TA"), percent, phases)
+units = recruitment(run.spikes("spikes-TA"), percent, phases)
 units.recruitment, units.derecruitment                       # one threshold per unit, nan when not measured
 units.recruitment_rate_hz, units.plateau_rate_hz, units.rate_slope
 units.summary()                                              # quartiles of the thresholds, rate against threshold
 
 run = run_local(Scenario.load("scenarios/legacy-delta-f-ta.json"), "results/triangle")
-found = delta_f(run.spikes("disparos-TA"))                   # a DeltaF
+found = delta_f(run.spikes("spikes-TA"))                     # a DeltaF
 found.delta_f, found.pairs                                   # per test unit: the mean over its pairs, how many
 found.summary()["delta_f_median"]
 ```
@@ -986,7 +998,7 @@ from pyremoto import to_neo, to_nwb, write_nwb
 block = to_neo(run)                        # a neo.Block, for Elephant, SpikeInterface, ...
 nwb = to_nwb(run)                          # a pynwb.NWBFile, in memory
 write_nwb(run, "soleus.nwb")               # an NWB file
-write_nwb(run, "soleus-only.nwb", spikes=["disparos-SOL"], series=["forca-SOL", "emg-SOL"], signals=[])
+write_nwb(run, "soleus-only.nwb", spikes=["spikes-SOL"], series=["force-SOL", "emg-SOL"], signals=[])
 ```
 
 `spikes`, `series` and `signals` pick outputs by name, in `to_neo`, `to_nwb` and `write_nwb`;

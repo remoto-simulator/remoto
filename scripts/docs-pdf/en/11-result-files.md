@@ -80,7 +80,9 @@ The file `results/catalogo.csv` describes the outputs of that simulation:
 | `rotulo` | A short description | `Raw EMG`, `MNs at terminal` |
 | `indice` | The neuron or the motor unit, in the outputs of a single cell | `851` |
 
-The names of the outputs are fixed and do not change with the language of the simulator. The units in the
+The names of the outputs are fixed and do not change with the language of the simulator. The Python package
+takes each one by an English name too (`force-SOL` for `forca-SOL`); the table of the two names is on the page
+*Outside the browser* of the guide, in the part on Python. The units in the
 files are fixed too, and a few are written in Portuguese: `graus` (degrees), `normalizado` (normalized) and
 `% CVM` (% MVC). In the lists below, `<M>` is a muscle (`SOL`, `MG`, `LG` or `TA`) and `<n>` is the number
 of a unit.

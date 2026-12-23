@@ -40,7 +40,7 @@ and writes ``report.md``.
 - ``levels``: the public scenario A11 (``legacy-trapezoid-ta``) as published, with the rate of
   its tract held constant for 12 s at the value that gives 10, 25 and 50% of the maximal torque of
   the model (18.97 N·m; the calibration of section 15, linear between its points); the torque and
-  ``emg-bruto-TA`` from 2 to 12 s.
+  ``emg-raw-TA`` from 2 to 12 s.
 - ``sine``: A11 with the rate of the tract following, point by point through the same calibration,
   a target that goes from 0 to 10, 25 and 50% and back as a sinusoid of 0.2 Hz, after 2 s at the
   base; 22 s, the last 15 s (three periods) measured; seeds 1 to 3.
@@ -268,7 +268,7 @@ def peak_lag(t: np.ndarray, x: np.ndarray, y: np.ndarray, w: tuple[float, float]
 def measure_level(run, level: int) -> dict:
     t, tq = series(run, "torque")
     pct = 100.0 * np.abs(tq) / TA_MVC_NM
-    te, emg = series(run, "emg-bruto-TA")
+    te, emg = series(run, "emg-raw-TA")
     fs = 1000.0 / float(np.median(np.diff(te)))
     return {"torque": torque_measures(t, pct, LEVEL_WINDOW, TA_MVC_NM),
             "emg_rms": rms(window(te, bandpass(emg, fs, EMG_BAND_HZ), LEVEL_WINDOW))}
@@ -276,7 +276,7 @@ def measure_level(run, level: int) -> dict:
 
 def measure_sine(run) -> dict:
     t, tq = series(run, "torque")
-    te, emg = series(run, "emg-bruto-TA")
+    te, emg = series(run, "emg-raw-TA")
     pct = 100.0 * np.abs(tq) / TA_MVC_NM
     lag = envelope_lag(te, emg, np.interp(te, t, pct), SINE_WINDOW)
     w = window(t, lowpass(pct, 1000.0 / float(np.median(np.diff(t))), 5.0), SINE_WINDOW)
@@ -285,9 +285,9 @@ def measure_sine(run) -> dict:
 
 def measure_isokinetic(run, speed: float) -> dict:
     t, tq = series(run, "torque")
-    _, ang = series(run, "articulacao-angulo")
-    _, vel = series(run, "musculo-velocidade-TA")
-    _, length = series(run, "musculo-comprimento-normalizado-TA")
+    _, ang = series(run, "joint-angle")
+    _, vel = series(run, "muscle-velocity-TA")
+    _, length = series(run, "muscle-length-normalized-TA")
     fs = 1000.0 / float(np.median(np.diff(t)))
     tq = lowpass(np.abs(tq), fs, 25.0)
     moving = (t > ISO_HOLD_MS) & (t < ISO_HOLD_MS + (ISO_END - ISO_START) / speed * 1000.0)
@@ -305,9 +305,9 @@ def measure_angle(run, muscles: tuple[str, ...]) -> dict:
     t, tq = series(run, "torque")
     out = {"torque_nm": float(np.mean(window(t, tq, ANGLE_WINDOW)))}
     for m in muscles:
-        tf, f = series(run, f"forca-{m}")
+        tf, f = series(run, f"force-{m}")
         out[f"force_{m}"] = float(np.mean(window(tf, f, ANGLE_WINDOW)))
-        name = f"musculo-comprimento-normalizado-{m}"
+        name = f"muscle-length-normalized-{m}"
         if name in run.catalog:
             tl, ln = series(run, name)
             out[f"length_{m}"] = float(np.mean(window(tl, ln, ANGLE_WINDOW)))
@@ -318,7 +318,7 @@ def measure_triceps(run) -> dict:
     t, tq = series(run, "torque")
     out = {"torque_pct": 100.0 * abs(float(np.mean(window(t, tq, TRICEPS_WINDOW)))) / TRICEPS_MVC_NM}
     for m in TRICEPS[2]:
-        te, emg = series(run, f"emg-bruto-{m}")
+        te, emg = series(run, f"emg-raw-{m}")
         fs = 1000.0 / float(np.median(np.diff(te)))
         out[f"rms_{m}"] = rms(window(te, bandpass(emg, fs, TRICEPS_BAND_HZ), TRICEPS_WINDOW))
     return out

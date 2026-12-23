@@ -7,7 +7,7 @@ grid of electrodes over the muscle of a run, made from those discharges, against
 decomposition can be scored unit by unit ("The EMG of a grid of electrodes" in MODEL-NOTES.md).
 
 It is a tool of pyremoto, not of the engine: it reads the discharges at the end plate of each unit
-(``disparos-<muscle>``) and its place in the section of the muscle (``tabela-unidades-motoras-<muscle>``)
+(``spikes-<muscle>``) and its place in the section of the muscle (``table-motor-units-<muscle>``)
 from a finished run, and no scenario or output of the engine changes. The surface EMG of the engine,
 one electrode per muscle with a curve of Hermite-Rodriguez per unit (section 21), is not used.
 

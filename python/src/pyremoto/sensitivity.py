@@ -9,7 +9,7 @@ design, give the indices::
     >>> from pyremoto.sensitivity import morris_design, morris
     >>> bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
     >>> design = morris_design(bounds, trajectories=10, seed=1)
-    >>> rows = sweep_local("scenario.json", measures={"amp": "amp(emg-bruto-SOL,5,75,5)"},
+    >>> rows = sweep_local("scenario.json", measures={"amp": "amp(emg-raw-SOL,5,75,5)"},
     ...                    design=design.rows)
     >>> effects = morris(design, [row["amp"] for row in rows])
 

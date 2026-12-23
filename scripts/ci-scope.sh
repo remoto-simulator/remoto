@@ -39,6 +39,7 @@ elif git merge-base --is-ancestor "$1" "${2:-HEAD}" 2>/dev/null; then
     python=true
     case "$file" in
       python/tests/data/*) core=true ;; # TractTrainsCsvTest reads them
+      python/src/pyremoto/output_names.json) core=true ;; # and PublicScenariosTest this one
       python/*|datasets/*|remoto-cli/*) ;;
       remoto-web/*|remoto-storage/*) editor=true ;;
       *) core=true; editor=true ;;

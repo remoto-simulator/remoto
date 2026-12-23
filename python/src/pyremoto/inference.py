@@ -7,7 +7,7 @@ A study has four steps::
     >>> from pyremoto.inference import prior_design, fit_surrogate, Bank
     >>> bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
     >>> design = prior_design(bounds, 2000, seed=1)                  # 1. runs drawn from the prior
-    >>> rows = sweep_local("exam.json", measures={"amp": "amp(emg-bruto-SOL,5,70,5)"},
+    >>> rows = sweep_local("exam.json", measures={"amp": "amp(emg-raw-SOL,5,70,5)"},
     ...                    design=design.rows)                       # 2. ReMoto runs them
     >>> surrogate = fit_surrogate(design.rows, rows, bounds, ["amp"], seed=1)   # 3. the surrogate
     >>> posterior = Bank(surrogate, seed=1).posterior({"amp": 3.1}, noise={"amp": 0.236})  # 4.

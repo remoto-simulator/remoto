@@ -52,7 +52,7 @@ CC BY 4.0; ``datasets/vantveld2021b.md``): ten adults hold −3 N·m under ramp-
   alone, the people are also measured with their position replaced by the line through its values
   every 0.5, 1, 2 and 4 ms, and the velocity its derivative, as in ReMoto.
 - The EMG, in the people and in ReMoto: with no trend, through a causal Butterworth high-pass of
-  order 2 at 5 Hz, rectified; in ReMoto ``emg-bruto-*`` processed at the step of the run and
+  order 2 at 5 Hz, rectified; in ReMoto ``emg-raw-*`` processed at the step of the run and
   averaged over bins of 1/2048 s. Each segment is divided by the background of its subject (or
   run), the mean over all its segments of the 40 ms before the start. On the ramps the onset of M1
   is the first instant after 30 ms at which the mean of the soleus stays above twice the background
@@ -210,7 +210,7 @@ def emg_grid(result, muscle: str, start_s: float, n: int) -> np.ndarray:
     """The EMG of a muscle processed as in the people, on the grid of 1/2048 s from ``start_s``."""
     from scipy import signal
 
-    e = result.series(f"emg-bruto-{muscle}")
+    e = result.series(f"emg-raw-{muscle}")
     t = np.asarray(e.times_ms) / 1000.0
     x = np.asarray(e.values, dtype=float)
     fs = 1.0 / float(np.median(np.diff(t)))
@@ -225,7 +225,7 @@ def emg_grid(result, muscle: str, start_s: float, n: int) -> np.ndarray:
 
 
 def spacing_signals(result) -> dict:
-    a, q = result.series("articulacao-angulo"), result.series("torque")
+    a, q = result.series("joint-angle"), result.series("torque")
     t = np.asarray(q.times_ms) / 1000.0
     tt = np.arange(REST_MS / 1000.0, t[-1], 1.0 / FS)
     out = {"angle": np.radians(np.interp(tt, np.asarray(a.times_ms) / 1000.0, a.values)),
@@ -236,7 +236,7 @@ def spacing_signals(result) -> dict:
     for m in MUSCLES:
         for group in (m, f"{m}-Ia"):
             try:
-                trains = result.spikes(f"disparos-{group}").trains
+                trains = result.spikes(f"spikes-{group}").trains
             except KeyError:
                 continue
             rates[group] = sum(int((np.asarray(x) > REST_MS + 2000.0).sum()) for x in trains) / (E8_SECONDS - 2.0)
@@ -270,7 +270,7 @@ def ramp_rates(result, duration_ms: float) -> dict:
     groups = [g for m in MUSCLES for g in (m, f"{m}-Ia", f"{m}-II")] + ["IN_ext-gII", "IN_flex-gII"]
     for group in groups:
         try:
-            trains = result.spikes(f"disparos-{group}").trains
+            trains = result.spikes(f"spikes-{group}").trains
         except KeyError:
             continue
         for key, (a, b) in {"rest": (RATES_FROM_MS, REST_MS), "ramps": (REST_MS, duration_ms)}.items():
