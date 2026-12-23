@@ -117,8 +117,11 @@ public class JointFactory
 			else if(muscle_model.equals(ReMoto.DistributionMoments)){
 				muscle = new DistributionMoments(conf, cdNucleus, motorunits, muscle_model);
 			}
-			else{
+			else if(muscle_model.equals(ReMoto.SOCDS)){
 				muscle = new SecondOrderCriticallyDampedSystem(conf, cdNucleus, motorunits, muscle_model);
+			}
+			else{
+				throw ReMoto.unknownModel("cdMuscleModel", muscle_model, ReMoto.MUSCLE_MODELS);
 			}
 
 				double gammaDynamic = conf.getGammaDynamic();
@@ -575,6 +578,9 @@ public class JointFactory
 			for(int i = 0; i < numActiveMuscles; i++){
 				musculotendons[i].setAssociatedJoint3(joint.getAnkleModel3());
 			}
+		}
+		else{
+			throw ReMoto.unknownModel("cdJointModel", JointModel, ReMoto.JOINT_MODELS);
 		}
 	}
 }

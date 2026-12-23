@@ -771,6 +771,9 @@ SENSÍVEL AO PASSO:
             <p>Lê um ou mais arquivos e diz, de cada um, <code>ok</code> ou <code>inválido</code> com os erros. Sai
               com 0 quando todos são válidos e 2 quando algum não é; num script ou numa integração contínua, é o
               teste antes de gastar horas de máquina.</p>
+            <p>Um nome que o ReMoto não conhece também é erro: uma tabela, uma coluna, um ajuste ou, desde o ReMoto 4.9, o
+              nome de um modelo ou da forma de um sinal. A mensagem lista os nomes aceitos. Antes, <code>"Hill"</code> no
+              lugar de <code>"hill"</code> passava e rodava outro modelo de músculo.</p>
           </li>
           <li id="emg-noise">
             <b><code>remoto emg-noise</code>: o ruído de um registro real</b>

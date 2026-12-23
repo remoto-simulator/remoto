@@ -39,7 +39,8 @@ class SpindleMassOptionTest {
     void anUnknownChoiceIsRefused() throws Exception {
         LegacyConfig base = base();
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, "zero")))
-                .hasStackTraceContaining("massa das fibras intrafusais desconhecida: zero");
+                .hasStackTraceContaining("legacy.settings.spindleMass")
+                .hasStackTraceContaining("\"zero\"").hasStackTraceContaining("original, none");
         assertThat(LegacySettings.KEYS).contains("spindleMass");
     }
 

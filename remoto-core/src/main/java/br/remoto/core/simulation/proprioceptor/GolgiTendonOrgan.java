@@ -61,6 +61,8 @@ public class GolgiTendonOrgan {
 		// The rate of the tendon organ is shared by the Ib fibers counted above
 		if(gto_model.equals(ReMoto.lumpedGtoModelCrago))
 			this.lumpedGTO = new CragoTendonOrgan(conf.getStep(), afferentNumber);
+		else
+			throw ReMoto.unknownModel("cdGtoModel", gto_model, ReMoto.GTO_MODELS);
 	}
 
 	public void atualize(double t, double force){

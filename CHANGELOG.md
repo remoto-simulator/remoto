@@ -187,6 +187,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **A wrong name of a model is refused, instead of running another model.** `cdMuscleModel` `"Hill"`,
+  for `"hill"`, passed the validation and ran the second-order twitch; an unknown membrane of the
+  motoneuron ran the pulse model, and an unknown shape of a signal left the signal out. The
+  validation now checks the name in every setting that takes one (the models of the joint, muscle,
+  spindle, tendon organ, motoneuron and EMG, the shapes of the signals, and the rules set by nerve,
+  muscle or pool) and in six columns of the tables (`CD_SIGNAL`, `MOD_TYPE`, `DISTRIBUTION` and
+  `DYNAMIC_TYPE`), and answers with the accepted names. It holds in the site, the API, the import,
+  `remoto run`, `sweep` and `validate`, and the engine refuses the settings too. No public scenario
+  had a wrong name, and no result changes (issue #183).
 - **B19 and B20 have a descending command.** The guide, the list of the simulator and section 37.5 of
   `MODEL-NOTES.md` said that these two calibrated clones have none and that their motoneurons fire by
   the spindles alone. They keep the command of B4 and B5, 400 axons with a mean interval of 12 ms:

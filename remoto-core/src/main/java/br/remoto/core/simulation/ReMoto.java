@@ -1,6 +1,9 @@
 package br.remoto.core.simulation;
 
+import br.remoto.core.text.Texts;
+
 import java.util.HashMap;
+import java.util.List;
 
 public class ReMoto
 {
@@ -38,12 +41,14 @@ public class ReMoto
 	public static final String Raikova = "raikova";
 	public static final String Hill = "hill";
 	public static final String DistributionMoments = "distributionMoments";
+	public static final List<String> MUSCLE_MODELS = List.of(SOCDS, Raikova, Hill, DistributionMoments);
 
 	// ------
 	// Muscle spindle models
 
 	public static final String spindleModelMileusnic = "spindleModelMileusnic";
 	public static final String spindleModelProchazka = "spindleModelProchazka";
+	public static final List<String> SPINDLE_MODELS = List.of(spindleModelMileusnic, spindleModelProchazka);
 
 	// ------
 	// Motoneuron membrane models. The pulse one is the original and stays the default, so that
@@ -51,16 +56,19 @@ public class ReMoto
 
 	public static final String mnModelPulse = "mnModelPulse";
 	public static final String mnModelContinuous = "mnModelContinuous";
+	public static final List<String> MOTONEURON_MODELS = List.of(mnModelPulse, mnModelContinuous);
 
 	// ------
 	// Golgi Tendon Organ models
 
 	public static final String lumpedGtoModelCrago = "lumpedGtoModelCrago";
+	public static final List<String> GTO_MODELS = List.of(lumpedGtoModelCrago);
 
 	// ------
 	// EMG models
 
 	public static final String emgModelHermiteRodriguez = "emgModelHermiteRodriguez";
+	public static final List<String> EMG_MODELS = List.of(emgModelHermiteRodriguez);
 
 	// -----
 	// Layer
@@ -293,6 +301,17 @@ public class ReMoto
 
 	/** Joint model: the isometric ankle following an imposed angle (the initial angle plus a signal). */
 	public static final String imposedAngle = "imposed";
+
+	public static final List<String> JOINT_MODELS = List.of("isometric", imposedAngle, "position", "pendulum");
+
+	/**
+	 * The refusal of a model the engine does not have, where the model is built. An unknown name
+	 * used to fall into the last branch and run another model without a word (issue #183).
+	 */
+	public static IllegalArgumentException unknownModel(String setting, String value, List<String> accepted) {
+		return new IllegalArgumentException(Texts.text("legacy.value.unknown",
+				"{0}: valor desconhecido \"{1}\" (aceitos: {2})", setting, String.valueOf(value), String.join(", ", accepted)));
+	}
 
 	/** The isometric ankle and its variant with an imposed angle share the same objects. */
 	public static boolean isometricAnkle(String jointModel) {

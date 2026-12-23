@@ -579,6 +579,10 @@ public final class LegacySettings {
         if (settings == null || settings.isEmpty()) {
             return;
         }
+        List<String> unknown = LegacyChoices.problems(settings);
+        if (!unknown.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", unknown));
+        }
         for (String property : PROPERTIES) {
             if (!settings.containsKey(property) || settings.get(property) == null) {
                 continue;

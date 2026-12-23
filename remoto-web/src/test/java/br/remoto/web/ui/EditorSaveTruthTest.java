@@ -221,6 +221,50 @@ class EditorSaveTruthTest {
         return LegacyEditor.open(LegacyJson.toConfig(s.legacy()), s.durationMs(), s.stepMs());
     }
 
+    /**
+     * The validation refuses a name it does not know (issue #183). A failure means a screen offers a
+     * name that the list of accepted ones lacks: the scenario would be saved and then refused by the
+     * run. Each option of each choice is chosen once per screen, on the first item that has it.
+     */
+    @Test
+    void everyOptionTheScreensOfferIsAcceptedByTheValidation() {
+        Scenario scenario = new JsonCodec().read(SOLEUS, Scenario.class);
+        List<String> problems = new ArrayList<>();
+        TreeSet<String> chosen = new TreeSet<>();
+        TreeSet<String> seen = new TreeSet<>();
+        for (LegacyScreens.MenuGroup group : LegacyScreens.menu()) {
+            for (LegacyScreens.MenuItem item : group.items()) {
+                if (!item.available()) {
+                    continue;
+                }
+                for (Map<String, String> selection : selections(scenario, item.id())) {
+                    ScreenView view = open(scenario).view(item.id(), selection);
+                    for (ScreenView.Cell c : view.sections().stream().flatMap(x -> x.rows().stream())
+                            .flatMap(r -> r.cells().stream()).filter(c -> c.kind() == Field.Kind.CHOICE).toList()) {
+                        String field = c.label().substring(c.label().lastIndexOf(" — ") + 1);
+                        for (Field.Option option : c.options()) {
+                            if (!seen.add(item.id() + field + "=" + option.value())) {
+                                continue;
+                            }
+                            LegacyEditor editor = open(scenario);
+                            Map<String, String> form = asPosted(view);
+                            form.put(c.name(), option.value());
+                            if (!editor.apply(item.id(), selection, form).isEmpty()) {
+                                continue; // the screen itself asks for something else, such as the width of a pulse
+                            }
+                            chosen.add(option.value());
+                            LegacyJson.problems(LegacyJson.toMap(editor.save().config()))
+                                    .forEach(e -> problems.add(item.id() + " " + c.label() + ": " + e));
+                        }
+                    }
+                }
+            }
+        }
+        assertThat(problems).isEmpty();
+        assertThat(chosen).as("the options were in fact chosen").contains("hill", "raikova", "distributionMoments",
+                "mnModelContinuous", "spindleModelProchazka", "pendulum", "rate", "P", "F", "charge", "neighbors");
+    }
+
     /** Posts a screen as the browser would, with some values changed (by cell label), and saves. */
     private static Scenario post(Scenario s, String screen, Map<String, String> selection,
                                  Map<String, String> changes) {

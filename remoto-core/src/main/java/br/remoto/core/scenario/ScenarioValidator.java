@@ -43,7 +43,8 @@ public final class ScenarioValidator {
         if (Scenario.ENGINE_LEGACY.equals(engine) && (s.legacy() == null || s.legacy().isEmpty())) {
             errors.add(Texts.text("scenario.legacy.required", "legacy: obrigatório (a configuração do modelo)"));
         } else if (Scenario.ENGINE_LEGACY.equals(engine)) {
-            // names the engine would ignore without a word: tables, columns, keys of the settings
+            // names the engine would ignore without a word: tables, columns, keys of the settings, and the
+            // values that are one of a few names, such as the model of the muscle
             errors.addAll(LegacyJson.problems(s.legacy()));
             // a triangle or trapezoid longer than its shape keeps falling below zero (LegacySignalShapes)
             try {

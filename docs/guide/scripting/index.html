@@ -778,6 +778,9 @@ SENSÍVEL AO PASSO:
             <p>Reads one or more files and says, for each, <code>ok</code> or <code>inválido</code> with the errors.
               It exits with 0 when all are valid and 2 when one is not; in a script or a continuous integration, it is
               the check before spending hours of machine time.</p>
+            <p>A name that ReMoto does not know is an error too: a table, a column, a setting or, since ReMoto 4.9, the
+              name of a model or of the shape of a signal. The message lists the accepted names. Before, <code>"Hill"</code>
+              for <code>"hill"</code> passed and ran another muscle model.</p>
           </li>
           <li id="emg-noise">
             <b><code>remoto emg-noise</code>: the noise of a real recording</b>

@@ -89,6 +89,7 @@ public final class LegacyJson {
         }
         if (object(legacy.get("settings"), "legacy.settings", problems) instanceof Map<?, ?> settings) {
             settingsProblems(settings, new ArrayList<>(), "legacy.settings", problems);
+            problems.addAll(LegacyChoices.problems(settings));
             if (problems.isEmpty()) {
                 entryProblems(legacy, settings, problems);
             }
@@ -140,7 +141,7 @@ public final class LegacyJson {
                 continue;
             }
             unknownNames(table.keySet(), TABLE_KEYS, path, problems);
-            list(table.get("rows"), path + ".rows", problems);
+            Object rows = list(table.get("rows"), path + ".rows", problems);
             if (list(table.get("columns"), path + ".columns", problems) instanceof List<?> columns) {
                 List<String> knownColumns = known.get(name);
                 for (int i = 0; i < columns.size(); i++) {
@@ -148,6 +149,8 @@ public final class LegacyJson {
                     if (!knownColumns.contains(column)) {
                         problems.add(Texts.text("legacy.column.unknown", "{0}: coluna desconhecida \"{1}\"",
                                 path + ".columns[" + i + "]", column) + suggestion(column, knownColumns));
+                    } else if (rows instanceof List<?> r) {
+                        LegacyChoices.columnProblems(name, column, i, r, problems);
                     }
                 }
             }

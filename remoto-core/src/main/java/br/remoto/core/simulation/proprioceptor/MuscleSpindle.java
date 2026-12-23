@@ -60,6 +60,9 @@ public class MuscleSpindle {
 					conf.getPrimaryBag1Gain(), conf.getPrimaryBag2AndChainGain(), conf.getSecondaryBag2AndChainGain());
 			this.mileusnic.setMass(MileusnicSpindle.Mass.of(conf.getSpindleMass()));
 		}
+		else{
+			throw ReMoto.unknownModel("cdSpindleModel", spindle_model, ReMoto.SPINDLE_MODELS);
+		}
 
 		for(int x = ReMoto.indDT + 1; x < neurons.length; x++)
 		{

@@ -118,6 +118,8 @@ public class Motoneuron extends SpinalNeuron
 
 		this.index = indexCategory;
 		this.misc = misc;
+		if( !ReMoto.MOTONEURON_MODELS.contains(misc.getMotoneuronModel()) )
+			throw ReMoto.unknownModel("cdMotoneuronModel", misc.getMotoneuronModel(), ReMoto.MOTONEURON_MODELS);
 		this.membrane = ReMoto.mnModelContinuous.equals(misc.getMotoneuronModel())
 				? new ContinuousMotoneuronMembrane(misc)
 				: new MotoneuronMembrane(misc);

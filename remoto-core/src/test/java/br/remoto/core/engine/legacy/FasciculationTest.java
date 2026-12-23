@@ -315,7 +315,7 @@ class FasciculationTest {
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("fasciculationRate", Map.of("SOL", 101)))))
                 .hasMessageContaining("fasciculações");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("fasciculationOrigin", Map.of("SOL", "soma")))))
-                .hasMessageContaining("fasciculações");
+                .hasMessageContaining("fasciculationOrigin.SOL").hasMessageContaining("distal, proximal");
     }
 
     // ------------------------------------------------------------------ support
