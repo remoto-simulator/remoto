@@ -194,6 +194,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   (scenario setting "persistentCalcium", issue #186). In the original it starts at the thresholds
      *   of the tables, and above them the channel is inverted at every step or two. Without the setting
      *   no reference changed.</li>
+     *   <li>{@code gto1}: the filter of the Golgi tendon organ takes the time in seconds, as in its
+     *   source (issue #196). The original gave it the step in ms, so the rate of the Ib fibers came
+     *   down after a rise of the force in 0.5 and 5 ms, in place of 0.5 and 5 s; the steady rate is the
+     *   same. It changes the runs with Ib fibers that reach a synapse, and the output of the tendon
+     *   organ in the others with Ib fibers.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -202,7 +207,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

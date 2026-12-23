@@ -16,7 +16,23 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.11.0. Software version on `master`: `4.11.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1`.
+
+### Results changed
+
+- **The Golgi tendon organ adapts in seconds, as in its source** (issue #196; `MODEL-NOTES.md`, section 44; engine
+  suffix `gto1`). The filter of the tendon organ took the step in ms, as in the original program, and its equation
+  is in seconds. After a step of force the Ib rate starts at 1.7 times the steady one; it now comes down with time
+  constants of 0.5 and 5 s, and before it did so in 0.5 and 5 ms. The steady rate is the same. There is no option.
+  - Only the scenarios with Ib fibers change: `legacy-full-model`, `legacy-postural-control` and
+    `legacy-position-task-ia-ib`, whose references were made again. The other 87 are the same, bit for bit.
+  - The Ib inhibition is stronger in the first seconds of a contraction and fades after them. In
+    `legacy-position-task-ia-ib` the soleus gives 14 to 18% less force from 0 to 2 s and 3 to 4% less from 2 to 10 s
+    (three seeds); over 2 to 30 s the mean angle and the mean force stay within 1% (one seed).
+  - In `legacy-postural-control` the Ib interneurons fire 80% more in the first 3 s, the motoneurons of the soleus 3
+    to 10% less, and the body falls 14 to 17 ms later (three seeds). In `legacy-full-model` those of the MG
+    fire less in every seed, and the others change in both directions.
+  - A measure of the steady Ib rate should leave out the first 5 to 10 s: a run starts with the organ at rest.
 
 ### Changed
 

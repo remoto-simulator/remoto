@@ -877,7 +877,11 @@
           <p>The <b>Golgi tendon organ</b> is lumped in both senses: a single model by <b>Lin and Crago</b> (labeled
             <i>Crago</i> in the editor), turning tendon force into the Ib afferent rate. It is a tension sensor, so what
             it reports is what the muscle is actually pulling with &mdash; which is not the same as how hard the pool is
-            being driven, and the difference is most of what makes Ib feedback interesting.</p>
+            being driven, and the difference is most of what makes Ib feedback interesting. The rate also adapts: after a
+            step of force it starts at 1.7 times the steady rate and comes down over seconds, with time constants of 0.5
+            and 5 s. Up to release 4.10.0 this took milliseconds, by an error of units of the original program
+            (<a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/afferents-and-reflexes.md#44-the-golgi-tendon-organ-a-filter-in-seconds" target="_blank" rel="noopener">model
+            notes, section 44</a>).</p>
           <p>Both receptors reach the circuit the same way: the afferent fiber fires as a gamma process whose rate
             follows the receptor, conducts with its own velocity, and lands on synapses of motoneurons and
             interneurons. The order of that gamma process was fixed in the original code and is editable here.</p>

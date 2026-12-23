@@ -876,7 +876,11 @@
             (exibido como <i>Crago</i> no editor), que transforma a força no tendão na taxa da aferente Ib. É um sensor
             de tensão, então o que ele relata é com o que o músculo está de fato puxando &mdash; que não é o mesmo que
             o quanto o núcleo está sendo acionado, e essa diferença é quase tudo o que torna a realimentação Ib
-            interessante.</p>
+            interessante. A taxa também se adapta: depois de um degrau de força, começa em 1,7 vez a taxa de regime e
+            desce ao longo de segundos, com constantes de tempo de 0,5 e 5 s. Até a versão 4.10.0 isso levava
+            milissegundos, por um erro de unidade do programa original
+            (<a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/afferents-and-reflexes.md#44-the-golgi-tendon-organ-a-filter-in-seconds" target="_blank" rel="noopener">notas
+            do modelo, seção 44</a>, em inglês).</p>
           <p>Os dois receptores chegam ao circuito do mesmo jeito: a fibra aferente dispara como um processo gama
             cuja taxa segue o receptor, conduz com sua própria velocidade e cai em sinapses de motoneurônios e
             interneurônios. A ordem desse processo gama era fixa no código original e aqui é editável.</p>

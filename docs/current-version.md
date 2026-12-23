@@ -564,6 +564,13 @@ corrections made since, each with a suffix of its own in the engine version:
   reaches the neuron of its own nucleus with its index, as in the Fortran of the model. With one
   nucleus and one noise nothing changes; the references of `legacy-full-model`, C4, C5
   and A9 were regenerated. `NoiseWiringTest` pins it.
+- **The Golgi tendon organ in seconds (suffix `gto1`, issue #196):** the source writes the filter of
+  the tendon organ with the time in seconds, and the original gave it the step in ms, so after a
+  rise of the force the Ib rate came down in 0.5 and 5 ms, in place of 0.5 and 5 s. The steady rate
+  is the same. Only the scenarios with Ib fibers change, `legacy-full-model`,
+  `legacy-postural-control` and `legacy-position-task-ia-ib`, and their references were regenerated.
+  `CragoTendonOrganTest` pins it against the solution of the equation; measures in
+  `MODEL-NOTES.md`, section 44.
 - **A queue per delay in the groups of synapses (suffix `sqo2`, issue #172):** the synapses of one
   compartment of a neuron share one queue of the spikes received, which the original takes out in
   the order they were fired, so where their delays differ a spike through the short delay waited for

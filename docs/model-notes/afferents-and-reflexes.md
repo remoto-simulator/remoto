@@ -32,6 +32,8 @@ notes, so a section cited here and not found here is in the
 - The group II fibres are as irregular as the Ia ones, whatever their declared order says (section 5).
 - An Ia rate of hundreds of spikes/s in results of engines before `hill1` came from the muscle, and not
   from the spindle (sections 6 and 7).
+- Do not compare the Ib rate, or the effect of the Ib synapses, across engines before and after `gto1`:
+  before it the tendon organ adapted in milliseconds, and not in seconds (section 44).
 
 ## 5. The afferents
 
@@ -1700,3 +1702,90 @@ change of their types; the stiffness of the joint is linear, where that of peopl
 
 No default of the model and no public scenario changed: every run here is a variation of E9 in its
 settings.
+
+## 44. The Golgi tendon organ: a filter in seconds
+
+**The model.** The tendon organs of a muscle are one organ, by Lin and Crago (2002, Ann Biomed Eng
+30:54), with the constants that Elias, Watanabe and Kohn (2014, PLoS Comput Biol 10:e1003944) print in
+their equations 10 and 11. The force F of the tendon, in N, goes through `R = 60·ln(F/4 + 1)`, in Hz, and
+through the linear filter
+
+    40 · (1.7 s² + 2.58 s + 0.4) / (s² + 2.2 s + 0.4)
+
+and the active Ib fibres of the muscle share the rate equally. The filter is 40 times
+`1 + (17/30)·s/(s + 2) + (2/15)·s/(s + 0.2)`: after a step of force the rate starts at 1.7 times the
+steady one, and loses the excess in two parts, with the poles at 2 and at 0.2.
+
+**The defect (issue #196).** The original program made the filter with the step in ms, so its poles were
+2 and 0.2 per millisecond, and so did ReMoto up to release 4.10.0. The steady rate was right, but the rate
+got there about 20 ms after a step of force: in practice it was the static curve.
+
+**The unit in the sources.** The equation comes with no unit of time in Elias et al. (2014). Two others give
+it:
+- Williams and Constandinou (2014, Front Neurosci, PMC4069835) print the coefficients of the same filter
+  for a step of 1 ms. They come out of the equation with the time in seconds
+  (`CragoTendonOrganTest`): with the step in ms the first would be 1.40, and they print 1.70.
+- Houk and Simon (1967, J Neurophysiol 30:1466) measured the response of tendon organs of the soleus of the
+  cat to a step of force. The two slow terms of their mean response decay at 2.17 and 0.22 1/s, next to the
+  2 and 0.2 of the filter. These numbers were read in a secondary source, the page "Proprioception" of
+  Wikipedia: neither that article nor the one of Lin and Crago could be opened.
+
+**The fix (engine suffix `gto1`).** The filter takes the step in seconds. There is no option: it is an error
+of units, and the equation is the same.
+- *The form.* Each of the two parts is a filter of first order, by Tustin. It is the same as Tustin on the
+  filter of second order, whose coefficients at a step of 0.05 ms add up to about 10⁻⁹ and would leave the
+  steady rate to their last digits.
+- *The rate is never negative.* When the force falls, the filter goes below zero for seconds; the fibres
+  get zero. They did not fire below zero before either.
+- *The start.* The organ starts at rest, with no force. A run that starts with tension in the tendon gives it
+  a step, and the rate is above the steady one for the first seconds: by 33% at 0.5 s, 19% at 1 s, 5% at 5 s
+  and 2% at 10 s. A measure of the steady Ib rate, or of what the Ib synapses do in a contraction held,
+  should leave out the first 5 to 10 s.
+
+**The filter alone.** For a step from 0 to 100 N, in `CragoTendonOrganTest`, the rate follows the solution
+of the equation over 20 s, with an error of less than 0.005% of the steady rate at a step of 0.05 ms, and of
+half that at 0.025 ms: it is the half step in which the force rises.
+
+| after the step of force | 0 | 20 ms | 0.1 s | 0.5 s | 1 s | 5 s | 10 s |
+|---|---|---|---|---|---|---|---|
+| rate over the steady one, `gto1` | 1.70 | 1.68 | 1.60 | 1.33 | 1.19 | 1.05 | 1.02 |
+| before | 1.70 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+**What it changes in the scenarios.** Three of the 90 public scenarios have Ib fibres,
+`legacy-full-model`, `legacy-postural-control` and `legacy-position-task-ia-ib`, and the three have the
+synapses of these fibres on interneurons that inhibit the motoneurons. The other 87 give the same outputs,
+bit for bit (`PublicScenariosTest`, at 40 ms).
+
+*The conditions.* Engine `…-pca1`, of release 4.10.0, against `…-pca1-gto1`, the same seeds in both, step
+0.05 ms. `legacy-postural-control` at 3 of its 12 s and `legacy-full-model` at its 2 s, seeds 1 to 3;
+`legacy-position-task-ia-ib` at 10 of its 30 s, seeds 28 (its own), 1 and 2. The changes are run by run. Java
+25.0.5, AMD Ryzen 5 7500X3D; the whole durations on the Linux machine of the CI.
+
+| from the rate in milliseconds to seconds | `legacy-postural-control` | `legacy-full-model` | `legacy-position-task-ia-ib` |
+|---|---|---|---|
+| rate of each Ib fibre of the SOL at the start | 20 to 200 ms: 37 → 59 spikes/s | 20 to 200 ms: 35 → 56–57 spikes/s | 0 to 2 s: 36–37 → 44–45 spikes/s |
+| the same, after it | from 200 ms: 23 → 25 spikes/s | from 200 ms: 29–30 → 33–35 spikes/s | 2 to 10 s: 38 → 39–40 spikes/s |
+| spikes of the Ib interneurons | +79 to +81% | extensors +127 to +148%, flexors +34 to +76% | 0 to 2 s: +35 to +40%; 2 to 10 s: +7 to +9% |
+| spikes of the motoneurons, SOL | −3 to −10% (5816–5847 → 5255–5656) | −9 to +5% (2169–2554 → 2082–2495) | 0 to 2 s: −11 to −12%; 2 to 10 s: −3 to −4% |
+| MG | −14 to −17% (704–768 → 597–650) | −12 to −36% (130–209 → 115–148) | 0 to 2 s: −10 to −12%; 2 to 10 s: −3 to −4% |
+| LG | −18 to −26% (193–223 → 152–178) | −18 to +9% (80–102 → 73–111) | 0 to 2 s: −13%; 2 to 10 s: −3 to −5% |
+| TA | −3 to −7% (1094–1177 → 1062–1093) | −30 to +41% (166–298 → 210–234) | (does not fire) |
+| mean force, SOL | −2 to −8% (362–368 → 337–360 N) | −10 to +1% (365–401 → 330–379 N) | 0 to 2 s: −14 to −18%; 2 to 10 s: −3 to −4% |
+| angle of the ankle | passes −5° 14 to 17 ms later (1718–1730 → 1735–1744 ms) | passes −5° 133 ms earlier to 40 ms later (1725–1805 → 1624–1765 ms) | 0 to 2 s: 0.2 to 0.3° less plantar flexion; 2 to 10 s: 0.2° less |
+
+- **The Ib inhibition is stronger while the force is new.** In the three scenarios the contraction starts
+  with the run, so the Ib rate stays above the steady one for the first seconds, the interneurons fire more
+  and the motoneurons of the triceps surae fire less.
+- **In a contraction held it fades.** `legacy-position-task-ia-ib` over its 30 s (seed 28): the mean angle from
+  2 to 30 s is −2.41° before and −2.42° after, the force of the soleus 455 and 456 N, and from 10 to 30 s the
+  Ib interneurons fire 2% more. What the text of the scenario says of the Ib inhibition holds.
+- **In `legacy-postural-control` every seed goes the same way**: the triceps surae fires less and the body falls
+  about 15 ms later. It still stands for about a second and falls backwards. From 3 s on, with the body
+  down, the forces change by about 1% or less.
+- **In `legacy-full-model`** the Ib interneurons fire more and the motoneurons of the MG less in every seed. The
+  other motoneurons change in both directions, inside or near the spread of the seeds.
+- **No row of the validity matrix uses these scenarios**, and no measure of people was compared here: neither the
+  strength of the Ib synapses nor the time course of the Ib inhibition.
+
+The references of the three scenarios, at 40 ms and at full duration, were made again. The full ones are of a
+Linux run, and Windows gave the same.

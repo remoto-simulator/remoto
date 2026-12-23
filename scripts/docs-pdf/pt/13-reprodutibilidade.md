@@ -18,7 +18,7 @@ Linux ou macOS; em processadores x86-64 ou arm64.
 
 ## A versão do motor
 
-A versão do motor é um nome como `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1`. Cada
+A versão do motor é um nome como `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1`. Cada
 sufixo marca uma mudança no que o motor calcula (uma correção, um modelo novo). Ela não é a versão do
 programa (4.3.1, por exemplo): várias versões do programa podem ter o mesmo motor, e é o motor que decide
 os números.

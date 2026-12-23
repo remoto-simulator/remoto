@@ -1,76 +1,100 @@
 package br.remoto.core.model.receptor;
 
 /**
- * Órgão tendinoso de Golgi agrupado (Crago et al., 1982): a força do tendão passa por uma
- * não linearidade estática {@code 60·ln(F/4 + 1)} Hz e por um filtro linear de 2ª ordem
- * (discretizado por Tustin no passo da simulação); a taxa resultante é dividida entre as fibras Ib
- * do núcleo.
+ * The Golgi tendon organs of a muscle as one, by Lin and Crago (2002), with the constants of Elias,
+ * Watanabe and Kohn (2014, equations 10 and 11): the force of the tendon goes through
+ * {@code R = 60·ln(F/4 + 1)}, in Hz with F in N, and through the linear filter
  *
- * <p>Como no original, a primeira chamada (iteração 0) devolve 0 sem levar a força em conta, e,
- * sem fibras Ib, a divisão dá NaN e depois infinito; nenhuma fibra lê esse valor, e os resultados
- * não o mostram.
+ * <pre>40·(1.7 s² + 2.58 s + 0.4) / (s² + 2.2 s + 0.4)</pre>
+ *
+ * and the Ib fibers of the muscle share the rate equally.
+ *
+ * <p><b>The time is in seconds.</b> The filter is the gain of 40 times
+ * {@code 1 + (17/30)·s/(s + 2) + (2/15)·s/(s + 0.2)}: after a step of force the rate starts at 1.7
+ * times the steady one and comes down with time constants of 0.5 and 5 s, as in the tendon organs of
+ * the cat (Houk and Simon, 1967: 1/2.17 and 1/0.22 s). The original program gave the filter the step
+ * in ms, and the rate came down in 0.5 and 5 ms (issue #196; {@code gto1} in the version of the
+ * engine). {@code docs/model-notes/afferents-and-reflexes.md} has the sources and what changed.
+ *
+ * <p>Each of the two terms is its own first-order filter, by Tustin at the step of the simulation.
+ * It is the same as Tustin on the filter of second order, whose coefficients, at a step of 0.05 ms,
+ * add up to about 10⁻⁹ and would leave the steady rate to their last digits.
+ *
+ * <p>The organ starts at rest, with no force: tension that is there from the start is a step to it.
+ * The rate that the fibers get is never negative, although the filter goes below zero for seconds
+ * after a large fall of the force. As in the original, the first call gives 0 and does not read the
+ * force, and with no Ib fiber the division gives NaN or infinity, which no fiber reads and the
+ * results do not show.
  */
 public final class CragoTendonOrgan {
 
-    private static final int N = 2;
-
-    /** Ganho da não linearidade (Hz). */
+    /** Gain of the static curve (Hz). */
     private static final double GR = 60;
 
-    /** Força de referência da não linearidade (N). */
+    /** Force of the static curve (N). */
     private static final double FN = 4;
 
-    private final int[] it = new int[N + 1];
-    private final double[] x = new double[N + 1];
-    private final double[] y = new double[N + 1];
+    /** Gain of the filter at rest: from the rate of one organ to that of all of them. */
+    private static final double ORGANS = 40;
 
-    private final double a1;
-    private final double a2;
-    private final double b0;
-    private final double b1;
-    private final double b2;
+    private final Adaptation fast;
+    private final Adaptation slow;
 
     private final double afferentNumber;
 
-    private int iteration;
+    private boolean started;
     private double ibFiringRate;
 
     /**
-     * @param step passo da simulação (ms)
-     * @param afferentNumber fibras Ib ativas do núcleo, entre as quais a taxa se divide
+     * @param step step of the simulation (ms)
+     * @param afferentNumber active Ib fibers of the muscle, which share the rate
      */
     public CragoTendonOrgan(double step, double afferentNumber) {
-        double den = 0.4 * StrictMath.pow(step, 2) + 4.4 * step + 4;
-        a1 = (0.8 * StrictMath.pow(step, 2) - 8) / den;
-        a2 = (0.4 * StrictMath.pow(step, 2) - 4.4 * step + 4) / den;
-        b0 = (0.4 * StrictMath.pow(step, 2) + 5.16 * step + 6.8) / den;
-        b1 = (0.8 * StrictMath.pow(step, 2) - 13.6) / den;
-        b2 = (0.4 * StrictMath.pow(step, 2) - 5.16 * step + 6.8) / den;
+        double seconds = step / 1000;
+        fast = new Adaptation(17.0 / 30, 2, seconds);
+        slow = new Adaptation(2.0 / 15, 0.2, seconds);
         this.afferentNumber = afferentNumber;
     }
 
-    /** Calcula a taxa de cada fibra Ib a partir da força do tendão (N) neste passo. */
+    /** The rate of each Ib fiber from the force of the tendon (N) at this step. */
     public void step(double force) {
-        ibFiringRate = value(iteration++, force) / afferentNumber;
-    }
-
-    private double value(int iteration, double force) {
-        if (it[N] != iteration) {
-            for (int i = 0; i < N; i++) {
-                it[i] = it[i + 1];
-                x[i] = x[i + 1];
-                y[i] = y[i + 1];
-            }
-            it[N] = iteration;
-            x[N] = 40 * (GR * StrictMath.log(force / FN + 1));
-
-            y[N] = -a1 * y[N - 1] - a2 * y[N - 2] + b0 * x[N] + b1 * x[N - 1] + b2 * x[N - 2];
+        double rate = 0;
+        if (started) {
+            double steady = ORGANS * (GR * StrictMath.log(force / FN + 1));
+            rate = steady + fast.next(steady) + slow.next(steady);
         }
-        return y[N];
+        started = true;
+        ibFiringRate = Math.max(0, rate) / afferentNumber;
     }
 
-    /** Taxa de disparo (Hz) de cada fibra Ib no último passo. */
+    /** Firing rate (Hz) of each Ib fiber at the last step. */
     public double ibFiringRate() {
         return ibFiringRate;
+    }
+
+    /** {@code gain·s/(s + pole)} by Tustin: what the rate has above the steady one, and loses with time. */
+    private static final class Adaptation {
+
+        private final double rise;
+        private final double decay;
+
+        private double input;
+        private double output;
+
+        /**
+         * @param pole 1/s
+         * @param step s
+         */
+        Adaptation(double gain, double pole, double step) {
+            double half = pole * step / 2;
+            rise = gain / (1 + half);
+            decay = (1 - half) / (1 + half);
+        }
+
+        double next(double value) {
+            output = rise * (value - input) + decay * output;
+            input = value;
+            return output;
+        }
     }
 }

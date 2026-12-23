@@ -1,21 +1,20 @@
 package br.remoto.core.model.joint;
 
 import br.remoto.core.model.random.Rng;
-import br.remoto.core.model.receptor.CragoTendonOrgan;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Tornozelo isométrico, geometria dos musculotendões e o OTG de Crago. */
-class AnkleAndTendonOrganTest {
+/** The isometric ankle and the geometry of the musculotendons. */
+class AnkleGeometryTest {
 
     @Test
-    void tornozeloIsometricoSomaForcaVezesBraco() {
+    void isometricAnkleAddsForceTimesMomentArm() {
         Rng.seed(1);
         try {
             IsometricAnkle ankle = new IsometricAnkle(10, 0);
-            assertThat(ankle.angle()).isZero(); // antes do primeiro passo
+            assertThat(ankle.angle()).isZero(); // before the first step
             IsometricAnkle.Actuator sol = actuator(100, -0.05);
             IsometricAnkle.Actuator ta = actuator(20, 0.04);
             ankle.step(new IsometricAnkle.Actuator[] {sol, null, ta});
@@ -39,7 +38,7 @@ class AnkleAndTendonOrganTest {
     }
 
     @Test
-    void geometriaDoSoleoEmZeroGrau() {
+    void geometryOfTheSoleusAtZeroDegrees() {
         MusculotendonGeometry sol = new MusculotendonGeometry("SOL");
         sol.updateLength(0, 0);
         sol.updateMomentArm(0, 0);
@@ -48,7 +47,7 @@ class AnkleAndTendonOrganTest {
     }
 
     @Test
-    void gastrocnemioSoTemCoeficientesComJoelhoEmZero() {
+    void gastrocnemiusHasCoefficientsOnlyWithTheKneeAtZero() {
         MusculotendonGeometry mg = new MusculotendonGeometry("MG");
         mg.updateLength(0, 0);
         assertThat(mg.length()).isEqualTo(0.46349);
@@ -57,18 +56,5 @@ class AnkleAndTendonOrganTest {
         MusculotendonGeometry other = new MusculotendonGeometry("XX");
         other.updateLength(10, 0);
         assertThat(other.length()).isZero();
-    }
-
-    @Test
-    void otgDeCragoComecaEmZeroETemGanhoUnitario() {
-        double step = 0.05;
-        CragoTendonOrgan gto = new CragoTendonOrgan(step, 2);
-        gto.step(12);
-        assertThat(gto.ibFiringRate()).isZero(); // a primeira chamada não usa a força
-        for (int i = 0; i < 200_000; i++) {
-            gto.step(12);
-        }
-        double expected = 40 * 60 * Math.log(12 / 4.0 + 1) / 2;
-        assertThat(gto.ibFiringRate()).isCloseTo(expected, within(expected * 1e-6));
     }
 }
