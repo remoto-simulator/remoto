@@ -26,6 +26,8 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$2"
 # the one of a Windows without Python is a stub that opens the store, so it has to run
 for PYTHON in python3 python; do "$PYTHON" -c "" 2>/dev/null && break; done
+"$PYTHON" -c "" 2>/dev/null || die "Python 3 is not on the PATH"
+for tool in gh curl unzip sha256sum; do command -v "$tool" >/dev/null || die "$tool is not on the PATH"; done
 
 # fetch <workflow> <artifact> <folder>: the artifact of the run that the push of the tag started, once it ends
 fetch() {
