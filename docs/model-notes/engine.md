@@ -11,8 +11,8 @@ notes, so a section cited here and not found here is in the
 - The same scenario, with the same seed and the same engine version, gives the same bytes on any
   architecture (section 1).
 - At the default step of 0.05 ms the error of discretization of the mean force of the soleus is around
-  0.15%. The seed moves it far more: in the stretch-reflex scenario its standard deviation between
-  seeds is 4.8% (sections 2 and 2.2).
+  0.15% with the input fixed. In the stretch-reflex scenario, with the input redrawn, half the step
+  lowers that force by 1.3%, and its standard deviation between seeds is 3.5% (sections 2 and 2.2).
 - The continuous membrane of the motoneuron needs a lower command than the pulse one in the same
   ankle task, and gives the same torque with higher rates (section 2.1).
 - The configurations of the old database are not the public scenarios: some of them do not fire at
@@ -814,6 +814,45 @@ this scenario with a fixed realisation, which was not run. With the engine that 
 correction of coincident synaptic events (section 8), four seeds had given −1.71 ± 1.20% for the
 same halving, which is inside that interval.
 
+**Twenty more seeds, and the fall is real.** To settle it, seeds 34 to 53 were run at both steps,
+with release 4.8.0 and the same 5 s and measure:
+
+| seed | 0.05 ms | 0.025 ms | change |
+|---|---|---|---|
+| 34 | 305.551 N | 314.960 N | +3.08% |
+| 35 | 320.800 N | 319.809 N | −0.31% |
+| 36 | 318.550 N | 314.910 N | −1.14% |
+| 37 | 309.608 N | 305.060 N | −1.47% |
+| 38 | 304.564 N | 293.925 N | −3.49% |
+| 39 | 325.398 N | 314.151 N | −3.46% |
+| 40 | 295.259 N | 291.593 N | −1.24% |
+| 41 | 309.724 N | 305.254 N | −1.44% |
+| 42 | 310.925 N | 303.546 N | −2.37% |
+| 43 | 311.707 N | 306.300 N | −1.73% |
+| 44 | 300.000 N | 300.421 N | +0.14% |
+| 45 | 312.380 N | 305.813 N | −2.10% |
+| 46 | 318.610 N | 310.890 N | −2.42% |
+| 47 | 306.497 N | 305.992 N | −0.16% |
+| 48 | 325.877 N | 321.883 N | −1.23% |
+| 49 | 301.315 N | 294.437 N | −2.28% |
+| 50 | 323.469 N | 320.352 N | −0.96% |
+| 51 | 314.154 N | 307.867 N | −2.00% |
+| 52 | 317.687 N | 306.759 N | −3.44% |
+| 53 | 317.201 N | 306.292 N | −3.44% |
+
+Over the thirty seeds, 24 to 53, the paired change is −1.34% on average, with a standard deviation
+of 1.49%. The 95% confidence interval of the mean change goes from −1.90 to −0.78% (Student's t,
+29 degrees of freedom, p = 3 × 10⁻⁵), and 26 of the 30 changes are downward. The three blocks of
+ten gave −0.87, −1.36 and −1.79%. In this scenario half the step therefore lowers the mean force
+of the soleus by about 1.3%, eighteen times the −0.075% of the fixed realisation. At the default
+step the thirty seeds give 313.0 N with a standard deviation of 11.0 N (**3.5%**; its own 95%
+interval goes from 2.8 to 4.7%), and at 0.025 ms 308.8 N with 10.5 N (3.4%); the two steps
+correlate at 0.91. The 3.5% of thirty seeds replaces the 4.8% of the first ten as the current
+number. **What is still not known** is the route, the integration or the draws made once per step,
+and whether further halvings continue the fall: were it of first order, the error at the default
+step would be about twice the change, which was not measured. Unlike the spread between seeds, a
+shift of this kind is not removed by averaging over seeds.
+
 **The earlier numbers, kept as history.** With the engine of release 4.0.0 and four seeds (24, 11,
 22 and 33), in the same 5 s, step and measure: mean 271.6 N, standard deviation 11.6 N (**4.25%**),
 from 256.8 to 285.1 N (10.4% of the mean). After the correction of coincident synaptic events
@@ -825,25 +864,26 @@ ten-seed number replaces them as the current one.
 **For comparison**, the error of discretization of the mean force of the soleus at the default
 step is around 0.15%, measured on a variant of the default scenario with the random input fixed
 (section 2 above). The scenarios differ, and the comparison is one of order of magnitude: in the
-stretch-reflex scenario the seed of one run moves its mean force about thirty times as much as the
-step does. Measured in this scenario itself, with the input redrawn, the 95% interval of the mean
-change at the first halving of the step ends at 1.8% (above), less than half the spread between
-seeds.
+stretch-reflex scenario the seed of one run moves its mean force over twenty times as much as that
+error. Measured in this scenario itself, with the input redrawn, the first halving of the step
+lowers the force by 1.3% (0.8 to 1.9%, above): less than half the spread between seeds, but a shift
+that more seeds do not average out.
 
 **How many seeds.** The standard error of the mean of *n* seeds is the standard deviation over
-√*n*. With the 4.8% above:
+√*n*. With the 3.5% of the thirty seeds:
 
 | seeds | standard error of the mean |
 |---|---|
-| 1 | 4.8% |
-| 5 | 2.2% |
-| 10 | 1.5% |
-| 20 | 1.1% |
-| 30 | 0.9% |
+| 1 | 3.5% |
+| 5 | 1.6% |
+| 10 | 1.1% |
+| 20 | 0.8% |
+| 30 | 0.6% |
 
 To tell two conditions apart as independent samples, with a two-sided t test at 5% and a power of
-80%, a difference of 5% of the mean needs 16 seeds per condition, and one of 2% needs 92 (computed
-with the noncentral t distribution from the same 4.8%; the normal approximation gives one fewer).
+80%, a difference of 5% of the mean needs 9 seeds per condition, and one of 2% needs 50 (computed
+with the noncentral t distribution from the same 3.5%; the normal approximation gives one fewer).
+With the 4.8% of the first ten seeds these were 16 and 92.
 These hold for this measure in this scenario; another measure or scenario has its own spread, and
 `remoto sweep --seeds N` measures it: `sweep-summary.csv` has, for each value of the parameter and
 each measure, *n*, the mean, the standard deviation, the standard error and the 95% interval of the
