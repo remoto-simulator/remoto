@@ -43,6 +43,12 @@ def _inventory() -> list[list[str]]:
     return _rows(_section("42.1"))[1:]
 
 
+def _classes(name: str, year: str) -> set[str]:
+    """The classes of the rows whose first column names the source; two sources can have one name and year."""
+    named = re.compile(rf"{re.escape(name)}\b[^;]*{year}")
+    return {row[-1] for row in _inventory() if named.search(row[0])}
+
+
 def _cited(text: str) -> set[tuple[str, str]]:
     return {(m[1], m[2]) for m in CITATION.finditer(re.sub(r"\s+", " ", text))}
 
@@ -78,10 +84,9 @@ def test_every_source_that_was_used_is_in_the_inventory(where):
         text = "\n".join(json.dumps(json.loads(f.read_text(encoding="utf-8")), ensure_ascii=False) for f in files)
     cited = _cited(text)
     assert cited, f"no source was read in the {where}"
-    inventory = _section("42.1")
-    missing = [(name, year) for name, year in sorted(cited)
-               if not re.search(rf"{re.escape(name)}\b[^|;]*{year}", inventory)]
-    assert missing == [], f"sources of the {where} with no row in section 42.1 of {NOTES.name}"
+    classes = {key: _classes(*key) for key in sorted(cited)}
+    assert [k for k, c in classes.items() if not c] == [], f"sources of the {where} with no row in section 42.1"
+    assert [k for k, c in classes.items() if c == {"never used"}] == [], f"used in the {where}, but classed never used"
 
 
 def test_the_measures_of_the_gate_are_of_sources_never_used():
@@ -89,11 +94,10 @@ def test_the_measures_of_the_gate_are_of_sources_never_used():
     header, measures = measures[0], [r for r in measures[1:] if r[0].isdigit()]
     group, source = header.index("Group"), header.index("Source")
     assert {m[group] for m in measures} <= GROUPS
-    used = {(name, year): row[-1] for row in _inventory() for name, year in _cited(row[0])}
     for m in measures:
         cited = _cited(m[source])
         assert cited, f"measure {m[0]} names no source"
         for key in cited:
-            assert used.get(key) == "never used", f"measure {m[0]}: {key} is not in the inventory as never used"
+            assert _classes(*key) == {"never used"}, f"measure {m[0]}: {key} is not in the inventory as never used"
     studies = [m[source] for m in measures]
     assert max(studies.count(s) for s in studies) <= 2, "at most two measures per study"
