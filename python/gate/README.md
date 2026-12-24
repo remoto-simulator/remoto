@@ -51,10 +51,10 @@ the search of the command needs the five seeds, so a run of it that the model st
 calculation that fails does not hold the file: its value is missing with the reason "defect of the analysis", and `write`
 says it.
 
-## What the protocol leaves open, and what this code does
+## What the protocol left open, and what this code does
 
-These are readings of the code, to be confirmed by a dated note of section 42.5 before the tag. None of them comes from
-a result of the model.
+These readings are in the last dated note of section 42.5 (2026-12-24), as provisional: the authors can change them, there
+and here, until the tag. None of them comes from a result of the model.
 
 | Measure | What is open | What the code does |
 |---|---|---|

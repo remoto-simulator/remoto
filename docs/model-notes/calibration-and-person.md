@@ -1460,3 +1460,65 @@ list was run. The twelve measures, the rule of the hit and the verdict of each g
     If none is found, that is what is published.
   - *Provisional:* the search closes on 2027-05-31.
   - Section 42.3 says that nothing changes after the tag. This group is the only thing that is added after it.
+
+**2026-12-24, the points that the code of the analysis had to settle.** The code of the twelve measures is in
+`python/gate`. To write it, points that sections 42.2 to 42.4 leave open had to be read in one way, and they are written
+here because, after the tag, a choice could be taken for a fit to the result. The code was tested with invented
+data only, no measure of the list was run, and no reading comes from a result of the model. They are the same
+for the two models, and all of them are *provisional*. Where they differ from sections 42.2 and 42.3, they take their place.
+
+*All the measures.*
+
+- **One version of the profile.** The calibrated scenarios of the list have to be built with the version of the
+  profile that is tested, before the tag. On this day only the one of measure 12 names a profile, and the code
+  refuses to run until all of them name the same version.
+- **Seeds with no value.** The median over the seeds needs a value in at least 3 of the 5. With fewer, the model gives
+  no value, which section 42.3 counts as a miss.
+- **Half the step.** The maximal torque and the command of each level are found at the step of the scenario and
+  used at both steps. The current of a nerve is a multiple of a threshold or a size of a reflex, so it is found again
+  at each step by the same rule.
+- **The level of force** is brought to within 1% of the maximal torque in seed 1 first, and then in the mean of the
+  five seeds. The level of a triangle is its largest mean torque over 500 ms.
+
+*The contractions (1 to 6).*
+
+- **Measure 1, which units count.** They are the 12 largest units that have a ΔF, and the controls of each one are
+  looked for among all the units that fire. By the letter of section 42.3, the units would be the 12 largest that fire. In
+  a whole pool that recruits by size these come in last and almost together, and a control has to start 1 s before the
+  test unit. In invented pools of 100 and 200 units recruited in this way, none of the 12 had a control among the
+  other 11, in any of three draws. Such a rule would give a miss to any model that recruits by size.
+- **Measures 2 to 5, which units count.** The K largest units that fire, as section 42.3 says. In a whole pool they are
+  those recruited close to the level of the contraction, while a recording has units from the whole range below it. The
+  result with all the units is published too, and does not count.
+- **When a unit fires.** It has 10 spikes or more in a triangle (1 to 3), the least that the regression takes here, or 3
+  intervals or more in the 6 s of the hold (4 and 5).
+- **Measures 1 and 2, the regression** has the numbers of Beauchamp et al. (2022,
+  [doi:10.1088/1741-2552/ac4594](https://doi.org/10.1088/1741-2552/ac4594)): a kernel of 1.6 s, a regularization of 370, a
+  margin of 1/11 of the interquartile range of the rates, and the five rates at each end with five times the weight.
+- **Measure 1, the command of the triangle** is made as that of `delta-f-ta` (section 17), from the torque of constant
+  commands every 20 spikes/s, so that the torque, and not the command, is a triangle. Its base is the 40 spikes/s of
+  the scenario.
+- **Measure 3, the torque at the first spike** is taken with no filter. A unit that starts after the peak of the torque
+  keeps its place among the 18, with no value.
+- **Measures 4 and 5, the maximal torque.** These scenarios have a tract for each muscle. In the maximal contraction the
+  three tracts have the same rate, and the noise of the scenario is on.
+- **Measures 4 to 6, the slow input** multiplies the command from the start of the ramp.
+- **Measure 6, the time** of the three windows, the first from 11 to 14 s, is counted from the start of the ramp.
+
+*The nerve and the reflexes (7 to 12).*
+
+- **The EMG** of 7 and 9 to 12 is the one without the noise of the recording. In 7, 9 and 10 the M wave is taken from 2
+  to 20 ms and the H reflex from 20 to 50 ms after the start of the pulse, as in `remoto sweep --protocol hm` (section 14).
+- **Measure 8, the gastrocnemii.** They are off in `legacy-h-reflex-m-wave`, and here they are on in both models, because
+  the twitch in people is that of the three muscles.
+- **Measure 10, the pairs.** 4 pairs, 15 s apart, and not 10. A run has at most 2 million steps, which are 50 s at half
+  the step, and 10 pairs take 135 s. The two pulses of a pair last the same number of steps, also in the curve that
+  gives the current.
+- **Measure 11, the start of the reflex** is that of `evoked_response` in pyremoto: the EMG goes beyond 5% of its
+  largest distance from the baseline between 20 and 50 ms. If the end of the M wave is still beyond it at 20 ms, there is
+  no value.
+- **Measure 12, the turns.** 20 turns in one run, 2.3 s apart and not 10 to 20 s, by the same limit of steps. The first
+  is at 4 s; the plate is held until 500 ms after the start of the turn and comes back in 700 ms.
+- **Measure 12, the posture and the torque.** The 79° are 11° of dorsiflexion from the 90° between the leg and the foot.
+  The 10% is of the torque of the ankle, with the passive one, from 4 to 6 s of a run with no turn. The EMG is read every
+  0.5 ms with no filter, as in the recordings of the source.

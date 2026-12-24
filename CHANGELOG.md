@@ -95,8 +95,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The code of the analysis of the gate** (`MODEL-NOTES.md`, section 42; `python/gate`): the conditions and the
   calculations of the twelve measures, the program that writes the predictions of the calibrated model and of the one
   before the calibration, and the one that compares them with people. The protocol asks for it in the tag that the
-  gate runs. It was tested on made-up data only, and no measure was run on ReMoto. Its `README.md` lists what the
-  protocol leaves open and how the code reads it.
+  gate runs. It was tested on made-up data only, and no measure was run on ReMoto. How it reads
+  what the protocol left open is in a dated note of section 42.5, as provisional.
 - **In `pyremoto`, for the same analysis:** `delta_f` smooths the rates by support vector regression too
   (`smoothing="svr"`, Beauchamp et al., 2022) and takes how long the test unit fires (`min_duration_ms`) and how long
   before the control it stops (`min_end_lag_ms`); `maximal_contraction` and `set_constant_command` take several tracts,
@@ -245,6 +245,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - Three additions to the protocol, in a dated note of section 42.5: the model before the calibration is measured by the
     same code, as a comparator; the predictions go to a repository of a third party before they are compared with
     people; and sources published after the tag make a group apart. The measures and the verdict do not change.
+  - How the code of the analysis reads what the protocol left open, in another dated note: the units of the ΔF and their
+    controls, seeds with no value, 4 pairs of pulses and 20 turns in one run, and others. All of it is provisional.
 
 - **The model of the ankle has a name, a version and a page: "ReMoto ankle model, version 1, under test"** (issue
   #189, first stage). The page (`/guide/ankle-model/`, in English and Portuguese) has every value of the profile of
