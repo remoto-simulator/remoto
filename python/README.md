@@ -606,7 +606,7 @@ angle and not the maximal contractions; the torque against the angle of ReMoto i
 `python/examples/spinal_inhibition.py` measures the reciprocal, the recurrent and the Ib inhibition of the soleus,
 each with one protocol of people at rest (issue #201), on `legacy-h-reflex-conditioned` with the profile of the
 ankle and the interneurons of the circuit on. Each seed has its own motor threshold and its own test current, as a
-person. The values of the people are published ones, so there is nothing to download, and section 46 of
+person. The values of the people are published ones, so there is nothing to download, and section 45 of
 `MODEL-NOTES.md` has the tables and the conclusions.
 
 ```bash

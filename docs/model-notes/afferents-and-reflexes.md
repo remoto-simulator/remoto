@@ -10,37 +10,34 @@ notes, so a section cited here and not found here is in the
 
 - In open loop the spindle pauses and keeps firing as its source says (section 6), but half of the response
   to the static drive is missing unless the chain fibre, an option, is on (section 6.1). Against Ia afferents
-  of the cat and the rat, the shape of the ramp, the plateau and the release reproduces; the effect of
+  of cats and rats, the shape of the ramp, the plateau and the release reproduces; the effect of
   the history of the stretch is absent (section 22).
 - Under perturbations of the position of the ankle, the intrinsic stiffness is less than half that of
-  people and the reflex gain 2.7 times theirs (sections 25 and 25.6). With the short-range stiffness of
-  the cross-bridges, an option, the stiffness reaches that of people and the gain falls below it (section
-  25.1).
+  people and the reflex gain 2.7 times theirs (sections 25 and 25.6). With the short-range stiffness,
+  an option, the stiffness reaches that of people and the gain falls below it (section 25.1).
 - The M1 is later, larger and more dependent on the velocity than in people. Without the mass of the
-  intrafusal fibres, an option, its size in the soleus is inside their range; its latency is not
-  (section 25.5).
+  intrafusal fibres, an option, its size in the soleus is inside their range, but not its latency (section
+  25.5).
 - The group II afferents give the M2 its latency, but not its size (section 25.4).
 - The loop of the stretch reflex alone sustains a clonus of the ankle, at less than half the frequency
   of people (section 28).
-- At rest the reciprocal inhibition of the soleus is all or none and several times that of people, a pulse at the
-  motor threshold evokes no Ib inhibition, and the motoneurons do not fire twice in 10 ms, so the protocol of
-  the recurrent inhibition measures nothing (section 46).
+- At rest the reciprocal inhibition is far stronger than in people, and the protocols of the recurrent and
+  the Ib inhibition give none (section 45).
 
 **What it changes for who uses the model**
 
-- `hillShortRangeStiffness`, `spindleMass` and `spindleChain` are off by default. A study of perturbations
-  has to say which it used, since each one moves the reflex.
+- `hillShortRangeStiffness`, `spindleMass` and `spindleChain` are off by default. Each one moves the
+  reflex: say which you used.
 - The gains "of bag 2 and chain" reach bag2 only, unless `spindleChain` is `"source"` (section 6.1).
-- To identify the stiffness and the reflex gain in a window cut out of a contraction, use
-  `parallel_cascade` with `center=True`: without it the mean of the torque adds to both (section 25.6).
+- In a window cut out of a contraction, use `parallel_cascade` with `center=True`: without it the mean of
+  the torque adds to the stiffness and the gain (section 25.6).
 - Do not use the spindle for an effect of the previous stretch: the model has none.
 - The group II fibres are as irregular as the Ia ones, whatever their declared order says (section 5).
-- An Ia rate of hundreds of spikes/s in results of engines before `hill1` came from the muscle, and not
-  from the spindle (sections 6 and 7).
-- Do not compare the Ib rate, or the effect of the Ib synapses, across engines before and after `gto1`:
-  before it the tendon organ adapted in milliseconds, and not in seconds (section 44).
-- Do not read the size of the reciprocal, recurrent or Ib inhibition of a scenario as that of a person
-  (section 46).
+- Before `hill1`, an Ia rate of hundreds of spikes/s came from the muscle, not the spindle (sections 6
+  and 7).
+- Do not compare the Ib rate, or the effect of its synapses, before and after `gto1`: the tendon organ
+  adapted in milliseconds, not seconds (section 44).
+- Do not take the size of these inhibitions from a scenario (section 45).
 
 ## 5. The afferents
 
@@ -1884,7 +1881,7 @@ bit for bit (`PublicScenariosTest`, at 40 ms).
 The references of the three scenarios, at 40 ms and at full duration, were made again. The full ones are of a
 Linux run, and Windows gave the same.
 
-## 46. Reciprocal, recurrent and Ib inhibition of the soleus at rest (issue #201)
+## 45. Reciprocal, recurrent and Ib inhibition of the soleus at rest (issue #201)
 
 The legacy scenarios have the interneurons of three inhibitions of the soleus, with the strengths of the
 original program, and none had been compared with people. This section measures each with one protocol of
@@ -1937,7 +1934,7 @@ reflex 17 to 22% of the maximal M wave (12.3 to 16.1 mV). With half the step, se
 ratios change by up to 0.08 in one seed and 0.04 in the mean, and the other two results do not change. One
 seed of each protocol run again with `…-chn1-scp1` gave the same numbers.
 
-### 46.1 The reciprocal inhibition: all or none, and too strong
+### 45.1 The reciprocal inhibition: all or none, and too strong
 
 | conditioned reflex over the test | 0 ms | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1956,7 +1953,7 @@ seed of each protocol run again with `…-chn1-scp1` gave the same numbers.
   little sooner than theirs. It is a candidate for version 2 of the profile, not a value of it: a pathway
   that is still all or none has one size, and not the growth with the pulse.
 
-### 46.2 The recurrent inhibition: the second reflex does not come back, with or without the Renshaw cells
+### 45.2 The recurrent inhibition: the second reflex does not come back, with or without the Renshaw cells
 
 | H1 over the maximal M wave | 0.07 | 0.14 | 0.24 | 0.39 | 0.48 |
 |---|---|---|---|---|---|
@@ -2010,7 +2007,7 @@ the highest seed. H1 is that of 5.1, 5.3, 5.6, 6 and 10 mA.
   the motoneurons of a small H1 fire again 10 ms later. The model needs that before it can be compared by
   this protocol.
 
-### 46.3 The Ib inhibition: the pulse does not reach the interneurons
+### 45.3 The Ib inhibition: the pulse does not reach the interneurons
 
 - **At the motor threshold 10 to 37 of the 120 Ib fibres fire, and none of the 350 interneurons.** The
   reflex is that of the test, in every seed and at every interval. The thresholds of the Ib axons in the

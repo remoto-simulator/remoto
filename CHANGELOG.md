@@ -51,7 +51,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - Section 6 of the notes no longer says that the peak of the spindle, about 100 pps, is that of the article for the
     same stretch: the article gives 125 to 290 pps there, with gains about 2.6 times those of ReMoto.
 - **Three inhibitions of the soleus against people at rest: the reciprocal, the recurrent and the Ib** (issue #201;
-  `MODEL-NOTES.md`, section 46). `python/examples/spinal_inhibition.py` runs one protocol of people for each, and the
+  `MODEL-NOTES.md`, section 45). `python/examples/spinal_inhibition.py` runs one protocol of people for each, and the
   validity matrix has a row for each. Nothing was fit, and none of the three has the size it has in people:
   - Reciprocal: 2 to 5 ms after a pulse at the motor threshold the reflex is at 0.00, 0.07, 0.27 and 0.43 of the test, against
     0.85 to 0.89 in people. All the interneurons fire, and their synapse on the motoneurons is too strong.
