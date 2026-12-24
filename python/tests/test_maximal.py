@@ -137,6 +137,19 @@ def test_a_unit_is_active_with_two_spikes_in_the_window():
     assert not found.whole
 
 
+def test_a_muscle_with_no_spike_at_all():
+    # the engine writes no output of spikes then, and the neurons are in the table of the run
+    def spikes(name):
+        raise KeyError(name)
+
+    neurons = [Neuron("TA", "MN", "S", f"MN S {i}", i, 0) for i in range(3)] + [Neuron("TA", "IN", "RC", "RC 1", 0, 0)]
+    run = SimpleNamespace(seed=1, scenario={}, spikes=spikes, neurons=neurons,
+                          series=lambda name: SimpleNamespace(times_ms=np.array([2000.0]), values=np.array([0.0])))
+    assert measure_contraction(run, ["TA"]).active == {"TA": {"S": (0, 3)}}
+    with pytest.raises(KeyError):
+        measure_contraction(run, ["SOL"])
+
+
 def test_a_scenario_with_a_tract_for_each_muscle():
     scenario = Scenario.load(REPO / "scenarios" / "coherence-triceps-30-mvc-noise.json")
     tracts = ["CM_ext", "RBE_ext", "RBI_ext"]

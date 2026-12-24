@@ -85,6 +85,15 @@ def one_model() -> dict[str, Any]:
     return next(iter(said.values()))
 
 
+def engine_of(jar: Path, java: str) -> str:
+    """The version of the engine in the jar, as the runner says it."""
+    done = subprocess.run([java, "-jar", str(jar), "--version"], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace")
+    if done.returncode != 0:
+        raise NotReady(f"{jar} does not run: {(done.stderr or done.stdout).strip()}")
+    return " ".join(done.stdout.split())
+
+
 def _same_folder(out: Path, now: dict[str, Any]) -> None:
     """The runs of a folder come from one version of everything."""
     path = out / "version.json"
@@ -195,13 +204,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1 if check(jar, args.java) else 0
         if args.out is None:
             parser.error("--out is the folder of the runs")
-        version = {**frozen(), "model": one_model(), "jar_sha256": hashlib.sha256(jar.read_bytes()).hexdigest()}
+        version = {**frozen(), "model": one_model(), "engine": engine_of(jar, args.java),
+                   "jar_sha256": hashlib.sha256(jar.read_bytes()).hexdigest()}
         out = args.out.resolve()
         if out.is_relative_to(c.REPO):
             raise NotReady("the folder of the runs must be outside the checkout, which has to stay as the tag has it")
         _same_folder(out, version)
         if args.what == "write":
             path = write(Lab(out, offline=True), version)
+            failed = [v for v in json.loads(path.read_text(encoding="utf-8"))["values"]
+                      if (v["why"] or "").startswith(experiment.DEFECT)]
+            for v in failed:
+                print(f"measure {v['measure']}, {v['model']}, seed {v['seed']}, step x{v['step_factor']:g}: {v['why']}",
+                      file=sys.stderr)
             print(f"{path}\nSHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}\n\nDeposit this file before running compare.py.")
             return 0
         start, lock = time.monotonic(), threading.Lock()

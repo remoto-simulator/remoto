@@ -23,13 +23,12 @@ MIN_INTERVALS = 3
 Trains = Sequence[np.ndarray]
 
 
-def largest(trains: Trains, twitch: np.ndarray, count: int | None, spikes: int, from_ms: float = -math.inf,
-            to_ms: float = math.inf) -> list[np.ndarray]:
-    """The trains of the ``count`` units with the strongest twitch among those that fire: ``spikes`` spikes or more
-    in the window. With ``count`` None, every unit that fires."""
+def that_fire(trains: Trains, twitch: np.ndarray, spikes: int, from_ms: float = -math.inf,
+              to_ms: float = math.inf) -> list[np.ndarray]:
+    """The trains of the units with ``spikes`` spikes or more in the window, the strongest twitch first."""
     fires = [i for i, t in enumerate(trains) if np.count_nonzero((t >= from_ms) & (t < to_ms)) >= spikes]
     fires.sort(key=lambda i: (-float(twitch[i]), i))
-    return [trains[i] for i in (fires if count is None else fires[:count])]
+    return [trains[i] for i in fires]
 
 
 def median(values: Sequence[float]) -> tuple[float, int]:
@@ -42,21 +41,22 @@ def median(values: Sequence[float]) -> tuple[float, int]:
 # ---------------------------------------------------------------------------- the motor pool
 
 
-def paired_units(trains: Trains):
+def paired_units(trains: Trains, *, min_lag_ms: float = 1000.0):
     """The paired-unit method with the smoothing and the limits of Goreau et al. (2024): a test unit fires for 2 s
     or more, starts 1 s or more after its control and stops 1.5 s or more before it, with an r² of 0.7 or more."""
-    return delta_f(trains, smoothing="svr", min_spikes=MIN_SPIKES, min_lag_ms=1000.0, min_end_lag_ms=1500.0,
+    return delta_f(trains, smoothing="svr", min_spikes=MIN_SPIKES, min_lag_ms=min_lag_ms, min_end_lag_ms=1500.0,
                    min_duration_ms=2000.0, min_r=math.sqrt(0.7), min_modulation_hz=-math.inf)
 
 
 def delta_f_of_units(trains: Trains) -> np.ndarray:
-    """1: the ΔF of each unit, the mean over its controls (pps)."""
+    """1: the ΔF of each unit, the mean over its controls among all these units (pps)."""
     return paired_units(trains).delta_f if len(trains) else np.empty(0)
 
 
 def peak_rate_of_units(trains: Trains) -> np.ndarray:
     """2: the largest smoothed rate of each unit (pps)."""
-    return paired_units(trains).peak_rate_hz if len(trains) else np.empty(0)
+    # it needs no pair, and with this lag none is tried
+    return paired_units(trains, min_lag_ms=math.inf).peak_rate_hz if len(trains) else np.empty(0)
 
 
 def threshold_of_units(trains: Trains, times_ms: np.ndarray, percent: np.ndarray, peak_ms: float) -> np.ndarray:
@@ -84,11 +84,11 @@ def mean_rate_of_units(trains: Trains, from_ms: float, to_ms: float) -> np.ndarr
     return np.array([r.mean() if r.size >= MIN_INTERVALS else math.nan for r in rates])
 
 
-def torque_variation(torque: np.ndarray, step_ms: float, windows: Sequence[tuple[float, float]]) -> float:
+def torque_variation(series: tuple[np.ndarray, np.ndarray], windows: Sequence[tuple[float, float]]) -> float:
     """6: the SD over the mean of the torque (%) in each window, low-pass at 20 Hz (Butterworth of the second order,
     forwards and backwards), and the mean of the windows."""
-    smooth = lowpass(torque, 20.0, step_ms=step_ms, order=2)
-    times = np.arange(torque.size) * step_ms
+    times, torque = series
+    smooth = lowpass(torque, 20.0, step_ms=float(times[1] - times[0]), order=2)
     found = []
     for a, b in windows:
         inside = smooth[(times >= a) & (times < b)]
@@ -133,20 +133,25 @@ def current_of_reflex(currents: Sequence[float], h_reflexes: Sequence[float], si
     return float(currents[k - 1] + (size - low) / (high - low) * (currents[k] - currents[k - 1]))
 
 
-def time_to_peak(torque: np.ndarray, step_ms: float, pulse_ms: float) -> float:
+def time_to_peak(series: tuple[np.ndarray, np.ndarray], pulse_ms: float) -> float:
     """8: from the start of the pulse to the peak of the twitch (ms), low-pass at 25 Hz (Butterworth of the fourth
     order, forwards and backwards)."""
-    smooth = lowpass(torque, 25.0, step_ms=step_ms, order=4)
-    times = np.arange(torque.size) * step_ms
+    times, torque = series
+    smooth = lowpass(torque, 25.0, step_ms=float(times[1] - times[0]), order=4)
     after = times >= pulse_ms
     size = np.abs(smooth[after] - torque[0])
     return float(times[after][int(np.argmax(size))] - pulse_ms) if size.max() > 0 else math.nan
 
 
-def ratio_of_pairs(series: tuple[np.ndarray, np.ndarray], starts: Sequence[tuple[float, float]],
-                   window: tuple[float, float]) -> float:
-    """10: the mean size of the second reflex over that of the first."""
-    sizes = np.array([[peak_to_peak(series, t + window[0], t + window[1]) for t in pair] for pair in starts])
+def ratio_of_pairs(series: tuple[np.ndarray, np.ndarray], spikes: np.ndarray, starts: Sequence[tuple[float, float]],
+                   window: tuple[float, float], direct_ms: float) -> float:
+    """10: the mean size of the second reflex over that of the first. A pulse after which no motoneuron fires but by its
+    axon, in the first ``direct_ms``, has a reflex of zero: its window has only the end of the M wave."""
+    def size(pulse: float) -> float:
+        fires = np.any((spikes > pulse + direct_ms) & (spikes <= pulse + window[1]))
+        return peak_to_peak(series, pulse + window[0], pulse + window[1]) if fires else 0.0
+
+    sizes = np.array([[size(t) for t in pair] for pair in starts])
     first, second = sizes.mean(axis=0)
     return float(second / first) if first > 0 else math.nan
 

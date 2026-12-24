@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import tempfile
 import threading
@@ -44,7 +45,7 @@ class Record:
     def series(self, name: str) -> tuple[np.ndarray, np.ndarray]:
         """The times (ms) and the values of an output."""
         values = self.arrays[f"series:{name}"]
-        return np.arange(values.size) * self.meta["step_ms"], values
+        return np.arange(values.size) * self.meta["sample_ms"][name], values
 
     def units(self, muscle: str) -> tuple[list[np.ndarray], np.ndarray]:
         """The spike train (ms) of each motor unit of a muscle, silent ones included, and the force of its twitch (N)."""
@@ -55,21 +56,28 @@ class Record:
 
 def record_of(run: Run, series: Iterable[str], muscles: Iterable[str]) -> Record:
     """What a :class:`Record` keeps of a finished run."""
-    step = float(run.scenario["stepMs"])
     arrays: dict[str, np.ndarray] = {}
+    sample: dict[str, float] = {}
     for name in series:
         found = run.series(name)
-        if not np.allclose(found.times_ms[:2], [0.0, step]):
-            raise ValueError(f"{name}: the samples are not one step apart from 0")
+        # the engine keeps the torque at 20 kHz at most, every other step of 0.025 ms, and the EMG at every step
+        sample[name] = float(found.times_ms[1])
+        if not np.allclose(found.times_ms, np.arange(found.times_ms.size) * sample[name], atol=1e-3):
+            raise ValueError(f"{name}: the samples are not evenly spaced from 0")
         arrays[f"series:{name}"] = found.values
     for muscle in muscles:
-        output = run.spikes(f"spikes-{muscle}")
         twitch = {int(r["unidade"]): float(r["pico_abalo[N]"]) for r in run.table(f"table-motor-units-{muscle}")}
-        arrays[f"twitch:{muscle}"] = np.array([twitch[n.index] for n in output.neurons])
-        arrays[f"counts:{muscle}"] = np.array([len(t) for t in output.trains], dtype=int)
-        arrays[f"spikes:{muscle}"] = np.concatenate([*output.trains, np.empty(0)])
-    return Record({"seed": run.seed, "step_ms": step, "engine": run.engine_version,
-                   "scenario_sha256": run.scenario_sha256}, arrays)
+        try:
+            output = run.spikes(f"spikes-{muscle}")
+            index, trains = [n.index for n in output.neurons], output.trains
+        except KeyError:
+            # a muscle in which no motoneuron fires has no output of spikes
+            index, trains = list(twitch), [np.empty(0)] * len(twitch)
+        arrays[f"twitch:{muscle}"] = np.array([twitch[i] for i in index])
+        arrays[f"counts:{muscle}"] = np.array([len(t) for t in trains], dtype=int)
+        arrays[f"spikes:{muscle}"] = np.concatenate([*trains, np.empty(0)])
+    return Record({"seed": run.seed, "step_ms": float(run.scenario["stepMs"]), "sample_ms": sample,
+                   "engine": run.engine_version, "scenario_sha256": run.scenario_sha256}, arrays)
 
 
 class Lab:
@@ -159,6 +167,9 @@ class Lab:
                measures: dict[str, str]) -> list[dict[str, float]]:
         rows = sweep_local(scenario, design=[{"seed": scenario.seed, column: v} for v in values], measures=measures,
                            threads=1, jar=self.jar, java=self.java)
+        for v, row in zip(values, rows):
+            if any(math.isnan(row[name]) for name in measures):
+                raise NoValue(f"the model stopped the run at {v:g} of {column}")
         return [{"value": float(v), **{name: float(row[name]) for name in measures}} for v, row in zip(values, rows)]
 
     def _maximal(self, scenario: Scenario, muscles: list[str], tracts: list[str], seeds: list[int]) -> dict[str, Any]:

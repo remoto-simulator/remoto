@@ -99,8 +99,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   protocol leaves open and how the code reads it.
 - **In `pyremoto`, for the same analysis:** `delta_f` smooths the rates by support vector regression too
   (`smoothing="svr"`, Beauchamp et al., 2022) and takes how long the test unit fires (`min_duration_ms`) and how long
-  before the control it stops (`min_end_lag_ms`); `maximal_contraction` and `set_constant_command` take several tracts.
-  What they gave before is the same.
+  before the control it stops (`min_end_lag_ms`); `maximal_contraction` and `set_constant_command` take several tracts,
+  and a muscle in which no motoneuron fires counts as silent, where it stopped with an error. The numbers given before
+  are the same.
 
 ### Fixed
 

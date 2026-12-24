@@ -472,6 +472,30 @@ def test_the_support_vector_regression_is_the_optimum(count, spread):
     assert np.array_equal(np.sign(distance[~inside]), np.sign(weight[~inside]))
 
 
+def test_the_support_vector_regression_near_a_singular_system(monkeypatch):
+    # close to the solution the system can be singular to the rounding of the numbers: what was reached is kept
+    when, rate = 0.1 * np.arange(1, 41), 10 + np.sin(np.arange(40))
+    whole = analysis._svr_rate(when, rate)(np.array([2000.0]))
+    solve, calls = np.linalg.solve, []
+
+    def until(last):
+        def limited(*args):
+            calls.append(1)
+            if len(calls) > last:
+                raise np.linalg.LinAlgError("Singular matrix")
+            return solve(*args)
+        calls.clear()
+        monkeypatch.setattr(np.linalg, "solve", limited)
+
+    until(1000)
+    analysis._svr_rate(when, rate)
+    until(len(calls) - 2)
+    assert analysis._svr_rate(when, rate)(np.array([2000.0])) == pytest.approx(whole, abs=5e-3)
+    until(4)
+    with pytest.raises(RuntimeError, match="did not converge"):
+        analysis._svr_rate(when, rate)
+
+
 @pytest.mark.parametrize("rate", [np.full(200, 4.0), np.where(np.arange(200) % 7 == 0, 5.0, 4.0),
                                   4 + 1e-6 * np.arange(200)])
 def test_the_support_vector_regression_of_a_steady_unit(rate):

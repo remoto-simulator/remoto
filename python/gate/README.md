@@ -24,7 +24,7 @@ the tag with no change in it. The folder of the runs stays outside the clone.
 
 ```sh
 git switch --detach v4.12.0
-./mvnw -pl remoto-cli -am package -DskipTests
+./mvnw -pl remoto-cli -am clean package -DskipTests
 export JAVA_TOOL_OPTIONS=-Xmx2g
 
 python python/gate/predict.py plan                               # what runs, the time, and whether the model is one
@@ -46,7 +46,10 @@ group, the distances in interquartile ranges, and in how many measures the calib
 desktop computer of 2024. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
 changes or without a tag, a folder with the runs of another version, and calibrated scenarios that were not all built with
 the same version of the profile. The runs that the model itself stops, and the levels that it does not reach, are kept with the
-reason, as values that the model does not give; any other failure is an error, to be mended before going on.
+reason, as values that the model does not give; any other failure is an error, to be mended before going on. In measure 12
+the search of the command needs the five seeds, so a run of it that the model stops takes the value from all of them. A
+calculation that fails does not hold the file: its value is missing with the reason "defect of the analysis", and `write`
+says it.
 
 ## What the protocol leaves open, and what this code does
 
@@ -60,10 +63,12 @@ a result of the model.
 | 1 to 6, 12 | the level "to within 1% of the maximal torque" | in seed 1 first, and then in the mean of the five seeds |
 | 1 to 6, 12 | "the same command" at half the step | the maximal torque and the command are found at the step of the scenario, and used at both |
 | 7 to 11 | the current at half the step | a multiple of a threshold, or a size of the reflex: it is found again at each step by the same rule |
+| 1 | which units count, and where their controls come from. The K largest units that fire of a whole pool come in last and almost together, so none of them has a control that starts 1 s before: there would be no value in any model that recruits by size | the 12 largest units that have a ΔF, each with its controls among all the units that fire |
 | 1 | the numbers of the support vector regression | those of Beauchamp et al. (2022, [doi:10.1088/1741-2552/ac4594](https://doi.org/10.1088/1741-2552/ac4594)): kernel of 1.6 s, regularization 370, margin of 1/11 of the interquartile range, the five rates at each end with five times the weight |
 | 1 | the command of the triangle | made as that of `delta-f-ta` (section 17): the torque of constant commands every 20 spikes/s, so that the torque and not the command is a triangle, from the 40 spikes/s of the scenario |
 | 1 to 3 | the level of a triangle | the largest mean torque over 500 ms |
 | 1 to 5 | when a unit fires | 10 spikes in the triangle, the least that the regression takes; 3 intervals in the 6 s of the hold |
+| 3 | the torque at the first spike | with no filter. A unit that starts after the peak of the torque keeps its place among the 18 and has no value |
 | 4 and 5 | the maximal torque of a scenario with a tract for each muscle | the three tracts at the same rate, and the noise of the scenario |
 | 4 to 6 | the slow input in the ramp | it multiplies the command from the start of the ramp |
 | 6 | the 11 to 14 s of the source | counted from the start of the ramp |
@@ -72,5 +77,7 @@ a result of the model.
 | 10 | 10 pairs every 15 s are 135 s, and a run has at most 2 million steps: 50 s at half the step | 4 pairs, 15 s apart |
 | 10 | the two equal pulses | the same number of steps in both (`pulseSteps` `width`), also in the curve that gives the current |
 | 12 | 20 turns 10 to 20 s apart, by the same limit | 20 turns in one run, 2.3 s apart, the first at 4 s; the plate is held until 500 ms after the start of the turn and comes back in 700 ms |
+| 11 | the start of the reflex | that of `evoked_response`: 5% of the largest distance from the baseline between 20 and 50 ms. If the end of the M wave is still above that at 20 ms, there is no value |
+| 12 | the EMG | without the noise of the recording and with no filter, every 0.5 ms, as the recordings of the source |
 | 12 | the ankle at 79° | 11° of dorsiflexion from the 90° between leg and foot |
 | 12 | the torque of 10% | that of the ankle, with the passive one, from 4 to 6 s of a run with no turn |

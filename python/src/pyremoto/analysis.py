@@ -1071,7 +1071,10 @@ def _svr_fit(kernel: np.ndarray, y: np.ndarray, limit: np.ndarray, margin: float
             return min(ratios)
 
         zero = np.zeros(2 * n)
-        dx, _ = step(zero, zero)
+        try:
+            dx, _ = step(zero, zero)
+        except np.linalg.LinAlgError:
+            break       # singular to the rounding of the numbers, which happens at the end of the way
         dlow, dhigh = -low - low / x * dx, -high + high / slack * dx
         reach = min(1.0, longest(dx, dlow, dhigh))
         after = float((x + reach * dx) @ (low + reach * dlow) + (slack - reach * dx) @ (high + reach * dhigh))

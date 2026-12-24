@@ -151,7 +151,7 @@ def text(found: dict[str, Any], head: dict[str, Any]) -> str:
     whys = [(r["measure"], model, why) for r in found["measures"] for model in c.MODELS for why in r[model]["why"]]
     if whys:
         lines += ["", "Values that a model does not give:", ""]
-        lines += [f"- measure {k}, {model}: {why.splitlines()[0]}" for k, model, why in whys]
+        lines += [f"- measure {k}, {model}: {' '.join(why.split())[:400]}" for k, model, why in whys]
     return "\n".join(lines) + "\n"
 
 

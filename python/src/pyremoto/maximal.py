@@ -40,7 +40,7 @@ from typing import Callable, Iterable, Sequence
 import numpy as np
 
 from .execute import run_local
-from .run import Run
+from .run import Neuron, Run
 from .scenario import Scenario, scenario_file
 
 FROM_MS = 1500.0
@@ -173,10 +173,10 @@ def measure_contraction(run: Run, muscles: Sequence[str], rate_hz: float = math.
     active: dict[str, dict[str, tuple[int, int]]] = {}
     rates: dict[str, dict[str, float]] = {}
     for muscle in muscles:
-        output = run.spikes(f"spikes-{muscle}")
+        neurons, trains = _trains(run, muscle)
         by_type: dict[str, list[int]] = {}
         # in the order of size, which is that of the types and, in each, that of the table
-        units = sorted(zip(output.neurons, output.trains), key=lambda unit: _TYPES.get(unit[0].type, len(_TYPES)))
+        units = sorted(zip(neurons, trains), key=lambda unit: _TYPES.get(unit[0].type, len(_TYPES)))
         for neuron, train in units[:len(units) - _lost(run, muscle, len(units))]:
             count = int(np.count_nonzero((train >= from_ms) & (train < to_ms)))
             by_type.setdefault(neuron.type, []).append(count)
@@ -261,6 +261,18 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
                       stacklevel=2)
     named = tract if isinstance(tract, str) else list(tract)
     return MaximalContraction(muscles, named, command, [done[k] for k in sorted(done)], version)
+
+
+def _trains(run: Run, muscle: str) -> tuple[list[Neuron], list[np.ndarray]]:
+    """The motoneurons of a muscle and their trains. A run in which none of them fires has no such output."""
+    try:
+        output = run.spikes(f"spikes-{muscle}")
+    except KeyError:
+        neurons = [n for n in run.neurons if n.nucleus == muscle and n.category == "MN"]
+        if not neurons:
+            raise
+        return neurons, [np.empty(0)] * len(neurons)
+    return output.neurons, output.trains
 
 
 def _lost(run: Run, muscle: str, pool: int) -> int:

@@ -106,12 +106,50 @@ def test_every_condition_fits_in_a_run(ready):
         assert "subjectSeed" not in data["legacy"]["settings"]
 
 
-def test_the_real_runner_takes_every_condition():
+@pytest.fixture
+def engine():
     try:
-        jar, java = _find_jar(REPO / "remoto-cli" / "target" / "remoto-cli.jar"), _find_java(None)
+        return _find_jar(None), _find_java(None)
     except FileNotFoundError as e:
         pytest.skip(str(e))
+
+
+def test_the_real_runner_takes_every_condition(engine):
+    jar, java = engine
     assert predict.check(jar, str(java)) == 0
+
+
+def test_the_lab_on_the_real_engine(engine, tmp_path):
+    """The outputs, the tables and the columns that the lab asks the engine for, in a scenario that is not of the list."""
+    jar, java = engine
+    scenario = Scenario.load(REPO / "scenarios" / "legacy-h-reflex.json")
+    assert "legacy-h-reflex" not in {name for pair in c.SCENARIOS.values() for name in pair}
+    # half the step, at which the engine keeps every other sample of the torque
+    scenario.step_ms = 0.025
+    c.pulse(scenario, 30.0, end_ms=30.0)
+    lab = Lab(tmp_path, jar=jar, java=java)
+    record = lab.run(scenario, "one", series=["torque", "emg-raw-SOL"], muscles=["SOL"])
+    times, emg = record.series("emg-raw-SOL")
+    trains, twitch = record.units("SOL")
+    assert times[-1] == pytest.approx(30, abs=0.1) and times[1] == pytest.approx(0.025)
+    assert record.series("torque")[0][-1] == pytest.approx(30, abs=0.1) and record.series("torque")[0][1] == pytest.approx(0.05)
+    assert len(trains) == twitch.size == c.motor_axons(scenario, "SOL") and twitch.min() > 0
+    assert all(c.PULSE_START < t[0] < c.PULSE_START + experiment.DIRECT_MS for t in trains if t.size)
+    rows = lab.sweep(scenario, "two", experiment.CURRENT, [0.0, 30.0],
+                     {"M": "p2p(emg-raw-SOL,7,25)", "direct": "units(spikes-SOL,5,20)"})
+    assert [r["value"] for r in rows] == [0, 30] and rows[0]["M"] == rows[0]["direct"] == 0
+    # the runner writes six digits, and the calculation of the gate gives the same size
+    assert rows[1]["M"] == pytest.approx(m.peak_to_peak((times, emg), 7, 25), rel=1e-5) and rows[1]["M"] > 0
+    assert rows[1]["direct"] == sum(t.size > 0 for t in trains)
+    # a muscle in which nothing fires has units, and no spike
+    scenario.table("NERVE").set({"PEAK": 0.0}, CD_NERVE="PTN")
+    silent, _ = lab.run(scenario, "silent", muscles=["SOL"]).units("SOL")
+    assert len(silent) == len(trains) and sum(t.size for t in silent) == 0
+    scenario.table("NERVE").set({"PEAK": 30.0}, CD_NERVE="PTN")
+    # all of it comes from the folder the second time
+    kept = Lab(tmp_path, offline=True)
+    assert np.array_equal(kept.run(scenario, "one", series=["torque", "emg-raw-SOL"], muscles=["SOL"]).series("torque")[1],
+                          record.series("torque")[1])
 
 
 def test_the_posture():
@@ -197,9 +235,8 @@ def test_the_stimuli_of_the_nerve():
 def test_the_units_that_count():
     trains = [np.arange(n, dtype=float) for n in (12, 3, 20, 15, 11)]
     twitch = np.array([1.0, 9.0, 2.0, 5.0, 3.0])
-    assert [t.size for t in m.largest(trains, twitch, 2, 10)] == [15, 11]
-    assert [t.size for t in m.largest(trains, twitch, None, 10)] == [15, 11, 20, 12]
-    assert [t.size for t in m.largest(trains, twitch, 9, 4, 10, 100)] == [15, 20]
+    assert [t.size for t in m.that_fire(trains, twitch, 10)] == [15, 11, 20, 12]
+    assert [t.size for t in m.that_fire(trains, twitch, 4, 10, 100)] == [15, 20]
     assert m.median([1.0, math.nan, 4.0, 2.0]) == (2.0, 3)
     assert math.isnan(m.median([math.nan])[0]) and m.median([])[1] == 0
 
@@ -255,7 +292,7 @@ def test_the_variation_of_the_torque():
     times = np.arange(0, 21500, 0.5)
     slow, fast = np.sin(2 * np.pi * times / 1000), np.sin(2 * np.pi * times / 5)
     torque = -20 * (1 + 0.03 * slow + 0.5 * fast)                # 1 Hz stays, 200 Hz goes
-    assert m.torque_variation(torque, 0.5, c.TORQUE_WINDOWS) == pytest.approx(3 / math.sqrt(2), rel=1e-3)
+    assert m.torque_variation((times, torque), c.TORQUE_WINDOWS) == pytest.approx(3 / math.sqrt(2), rel=1e-3)
 
 
 def test_the_currents_of_the_curve():
@@ -273,8 +310,8 @@ def test_the_time_to_the_peak_of_a_twitch():
     times = np.arange(0, 500, 0.05)
     after = np.clip(times - 5, 0, None)
     twitch = -12 * after / 110 * np.exp(1 - after / 110)          # it peaks 110 ms after the pulse
-    assert m.time_to_peak(twitch, 0.05, 5.0) == pytest.approx(110, abs=0.6)
-    assert math.isnan(m.time_to_peak(np.zeros(times.size), 0.05, 5.0))
+    assert m.time_to_peak((times, twitch), 5.0) == pytest.approx(110, abs=0.6)
+    assert math.isnan(m.time_to_peak((times, np.zeros(times.size)), 5.0))
 
 
 def _wave(times, start, size):
@@ -285,7 +322,11 @@ def test_the_two_reflexes_of_a_pair_and_the_latency():
     times = np.arange(0, 400, 0.05)
     emg = sum(_wave(times, t, size) for t, size in ((35, 4), (135, 1), (235, 6), (335, 2)))
     # the mean of the sizes and not the mean of the ratios: 3 / 10
-    assert m.ratio_of_pairs((times, emg), [(5, 105), (205, 305)], c.H_WINDOW) == pytest.approx(0.3, abs=1e-6)
+    starts, spikes = [(5, 105), (205, 305)], np.array([9.0, 32.0, 109.0, 132.0, 209.0, 232.0, 309.0, 332.0])
+    assert m.ratio_of_pairs((times, emg), spikes, starts, c.H_WINDOW, 15.0) == pytest.approx(0.3, abs=1e-6)
+    # with the direct spike alone there is no second reflex, whatever the EMG has: 1 / 10 is left of the ratio
+    assert m.ratio_of_pairs((times, emg), spikes[:-1], starts, c.H_WINDOW, 15.0) == pytest.approx(0.1, abs=1e-6)
+    assert math.isnan(m.ratio_of_pairs((times, emg), spikes[[0, 2, 4, 6]], starts, c.H_WINDOW, 15.0))
     late = math.asin(0.05) * 10 / (2 * math.pi)                   # a sine reaches 5% of its peak a little later
     assert m.reflex_latency((times[times < 60], emg[times < 60]), 5.0, c.H_WINDOW) == pytest.approx(30 + late, abs=0.01)
     assert math.isnan(m.reflex_latency((times[times < 60], 0 * times[times < 60]), 5.0, c.H_WINDOW))
@@ -334,7 +375,9 @@ class MadeUp(Lab):
     def _simulate(self, scenario, series, muscles):
         MadeUp.calls += 1
         step = scenario.step_ms
-        times = np.arange(round(scenario.duration_ms / step) + 1) * step
+        # like the engine, it keeps the torque every 1 ms at either step, and the EMG at every step
+        sample = {name: 1.0 if name == "torque" else step for name in series}
+        times = np.arange(round(scenario.duration_ms / sample[series[0]]) + 1) * sample[series[0]]
         arrays = {}
         stimulus = scenario.table("NERVE").rows(CD_NERVE="PTN")
         rates = [np.array(p) for t, p in scenario.settings.get("tractSeries", {}).items()]
@@ -357,6 +400,10 @@ class MadeUp(Lab):
                 starts = [(5 + 30, 2.0)]
                 assert stimulus[0]["PEAK"] == 5.0
             arrays["series:emg-raw-SOL"] = sum(_wave(times, t, size) for t, size in starts)
+            for muscle in muscles:
+                arrays |= {f"twitch:{muscle}": np.ones(1), f"counts:{muscle}": np.array([len(starts)]),
+                           f"spikes:{muscle}": np.array([t for t, _ in starts])}
+            muscles = []
         for muscle in muscles:
             percent = np.abs(torque)
             trains = []
@@ -367,7 +414,7 @@ class MadeUp(Lab):
             arrays[f"twitch:{muscle}"] = np.arange(20.0)
             arrays[f"counts:{muscle}"] = np.array([t.size for t in trains])
             arrays[f"spikes:{muscle}"] = np.concatenate(trains)
-        return Record({"seed": scenario.seed, "step_ms": step, "engine": "made up", "scenario_sha256": ""}, arrays)
+        return Record({"seed": scenario.seed, "step_ms": step, "sample_ms": sample}, arrays)
 
 
 def _coarse(patch):
@@ -471,6 +518,41 @@ def test_what_the_model_does_not_give_and_what_failed(coarse, tmp_path):
         experiment.Experiment(MadeUp(tmp_path / "b", offline=True), c.CALIBRATED).value(6, 1.0, 1)
 
 
+def test_a_calculation_that_fails_does_not_hold_the_others(coarse, filled, monkeypatch):
+    def fails(*_):
+        raise RuntimeError("did not converge")
+
+    monkeypatch.setattr(m, "time_to_peak", fails)
+    found = {v.measure: v for v in experiment.predictions(MadeUp(filled[0], offline=True), [7, 8], [c.CALIBRATED])}
+    assert found[7].value is not None and found[8].value is None
+    assert found[8].why == "defect of the analysis: RuntimeError: did not converge"
+
+
+def test_the_units_of_the_paired_method_in_a_whole_pool():
+    """50 units that come in one after the other: the 12 largest are the last ones, with no control among themselves."""
+    def rate(k):
+        return lambda t: 6 + 10 * np.maximum(_triangle(t) - 0.018 * k + 0.15, 0)
+
+    # each stops when the triangle is 0.12 below its threshold
+    trains = [_spikes(rate(k), 1000 + 180 * k, min(21000 - 180 * k + 1200, 21900)) for k in range(50)]
+    twitch = 1.0 + np.arange(50)
+
+    class Pool(Lab):
+        def __init__(self):
+            pass
+
+    one = experiment.Experiment(Pool(), c.CALIBRATED)
+    record = Record({}, {"twitch:SOL": twitch, "counts:SOL": np.array([t.size for t in trains]),
+                         "spikes:SOL": np.concatenate(trains)})
+    one._measured = lambda *_: (record, {})
+    value, everyone, detail = one.ready(1, 1.0, 1)()
+    assert detail["units"] == detail["units_with_value"] == 12 and detail["all_units"] == 50
+    of_each = m.delta_f_of_units(m.that_fire(*record.units("SOL"), m.MIN_SPIKES))
+    assert value == np.median(of_each[np.isfinite(of_each)][:12]) and 0.3 < value < 2.5
+    # the 12 largest by themselves
+    assert np.isfinite(m.delta_f_of_units(trains[-12:])).sum() < 6
+
+
 def test_the_search_of_a_command():
     asked = []
 
@@ -549,6 +631,10 @@ def test_the_rules_of_the_hits():
     page = compare.text(found, {"tag": "v0", "deposited": "", "predictions_sha256": "", "code_sha256": ""})
     assert "closer to the people in 10 of 12 measures; in 11 one of the models gives no value" in page
     assert "- measure 11, calibrated: no reflex" in page
+    # a reason of several lines stays whole
+    found["measures"][0][c.COMPARATOR]["why"] = ["remoto run exited with 4:\nthe fiber is too short"]
+    page = compare.text(found, {"tag": "v0", "deposited": "", "predictions_sha256": "", "code_sha256": ""})
+    assert "- measure 1, comparator: remoto run exited with 4: the fiber is too short" in page
 
 
 def test_predictions_that_are_not_those_of_the_protocol():

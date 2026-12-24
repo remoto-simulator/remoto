@@ -50,6 +50,14 @@ class Value:
     detail: dict[str, Any] | None = None
 
 
+#: The start of the reason of a value that is missing because its calculation failed, and not because of the model.
+DEFECT = "defect of the analysis"
+#: Why a calculation ends with no number, in the measures that can.
+NO_NUMBER = {1: "no unit has a pair that meets the limits, so there is no ΔF",
+             3: "none of the units starts to fire before the peak of the torque",
+             11: "the EMG does not leave its baseline between 20 and 50 ms after the pulse, or is away from it at 20 ms",
+             12: "the mean trace does not pass its limit from 40 to 60 ms after the start of the turn"}
+
 #: What is left when the runs of a measure are there: it gives the value, that of every unit, and how it was reached.
 Calculation = Callable[[], tuple[float, float, dict[str, Any]]]
 
@@ -70,14 +78,21 @@ class Experiment:
         return self._of[measure](step_factor, seed)
 
     def value(self, measure: int, step_factor: float, seed: int) -> Value:
-        """The value of a measure: its runs, and then its calculation."""
+        """The value of a measure: its runs, and then its calculation. A calculation that fails gives no value too, with
+        a reason that says so: the other values do not wait for it (section 42.3, on a defect of the analysis)."""
         try:
-            value, everyone, detail = self.ready(measure, step_factor, seed)()
+            calculate = self.ready(measure, step_factor, seed)
+            try:
+                value, everyone, detail = calculate()
+            except NoValue:
+                raise
+            except Exception as error:
+                return Value(self.model, measure, step_factor, seed, None, why=f"{DEFECT}: {type(error).__name__}: {error}")
         except NoValue as why:
             return Value(self.model, measure, step_factor, seed, None, why=str(why))
         if not math.isfinite(value):
             return Value(self.model, measure, step_factor, seed, None, _finite(everyone),
-                         "the calculation gives no number", detail)
+                         NO_NUMBER.get(measure, "the calculation gives no number"), detail)
         return Value(self.model, measure, step_factor, seed, value, _finite(everyone), None, detail)
 
     # ------------------------------------------------------------------------ a contraction: maximum and command
@@ -186,18 +201,23 @@ class Experiment:
 
     def _over_units(self, measure: int, step_factor: float, seed: int, of: Callable[..., np.ndarray], spikes: int,
                     *window: float) -> Calculation:
-        """The median over the K largest units of what ``of(trains, record, detail)`` gives for each."""
+        """The median over the K largest units of what ``of(trains, record, detail)`` gives for each unit that fires.
+
+        In measure 1 they are the K largest that have a ΔF, and the controls come from every unit that fires: the K
+        largest of a whole pool come in last and almost together, with no control among them that starts 1 s before."""
         record, detail = self._measured(measure, step_factor, seed)
 
         def calculate() -> tuple[float, float, dict[str, Any]]:
             muscle, count = UNITS[measure]
-            trains, twitch = record.units(muscle)
-            chosen = m.largest(trains, twitch, count, spikes, *window)
-            if not chosen:
+            trains = m.that_fire(*record.units(muscle), spikes, *window)
+            if not trains:
                 raise NoValue(f"no unit of {muscle} fires")
-            value, n = m.median(of(chosen, record, detail))
-            everyone, n_all = m.median(of(m.largest(trains, twitch, None, spikes, *window), record, detail))
-            return value, everyone, {**detail, "units": len(chosen), "units_with_value": n, "all_units_with_value": n_all}
+            of_each = of(trains, record, detail)
+            chosen = (of_each[np.isfinite(of_each)] if measure == 1 else of_each)[:count]
+            value, n = m.median(chosen)
+            everyone, n_all = m.median(of_each)
+            return value, everyone, {**detail, "units": len(chosen), "units_with_value": n,
+                                     "all_units": len(trains), "all_units_with_value": n_all}
 
         return calculate
 
@@ -224,8 +244,7 @@ class Experiment:
 
     def _torque_variation(self, step_factor: float, seed: int) -> Calculation:
         record, detail = self._measured(6, step_factor, seed)
-        _, torque = record.series("torque")
-        return lambda: (m.torque_variation(torque, record.meta["step_ms"], c.TORQUE_WINDOWS), math.nan, detail)
+        return lambda: (m.torque_variation(record.series("torque"), c.TORQUE_WINDOWS), math.nan, detail)
 
     # ------------------------------------------------------------------------ the nerve and the H reflex
 
@@ -294,8 +313,7 @@ class Experiment:
         current = 1.1 * rows[-1]["value"]
         record = self.lab.run(ready(current, c.TWITCH_END), self._name(8, f"twitch-s{seed}-x{step_factor:g}"),
                               series=["torque"])
-        _, torque = record.series("torque")
-        return lambda: (m.time_to_peak(torque, record.meta["step_ms"], c.PULSE_START), math.nan,
+        return lambda: (m.time_to_peak(record.series("torque"), c.PULSE_START), math.nan,
                         {"plateau_ma": rows[-1]["value"], "current_ma": current})
 
     def _pairs(self, step_factor: float, seed: int) -> Calculation:
@@ -305,8 +323,9 @@ class Experiment:
         if not math.isfinite(current):
             raise NoValue("no current gives an H reflex")
         record = self.lab.run(c.pairs(c.base(self.model, 10, step_factor, seed), current),
-                              self._name(10, f"pairs-s{seed}-x{step_factor:g}"), series=["emg-raw-SOL"])
-        return lambda: (m.ratio_of_pairs(record.series("emg-raw-SOL"), c.pair_starts(), c.H_WINDOW), math.nan,
+                              self._name(10, f"pairs-s{seed}-x{step_factor:g}"), series=["emg-raw-SOL"], muscles=["SOL"])
+        spikes = np.concatenate(record.units("SOL")[0])
+        return lambda: (m.ratio_of_pairs(record.series("emg-raw-SOL"), spikes, c.pair_starts(), c.H_WINDOW, DIRECT_MS), math.nan,
                         {"current_ma": current, "m_max_mv": largest, "largest_h_percent": 100.0 * max(curve["H"]) / largest})
 
     def _latency(self, step_factor: float, seed: int) -> Calculation:
@@ -426,7 +445,7 @@ def _reached(record: Record, contraction: c.Contraction) -> tuple[float, float]:
     if contraction.kind != "triangle":
         return _mean(record, *contraction.window), float(np.mean(contraction.window))
     times, torque = record.series("torque")
-    width = round(c.PEAK_WINDOW_MS / record.meta["step_ms"])
+    width = round(c.PEAK_WINDOW_MS / float(times[1] - times[0]))
     total = np.concatenate([[0.0], np.cumsum(torque)])
     means = (total[width:] - total[:-width]) / width
     k = int(np.argmax(np.abs(means)))
