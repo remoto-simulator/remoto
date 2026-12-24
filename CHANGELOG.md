@@ -120,6 +120,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   reference. The list is in `MODEL-NOTES.md`, after the table, and a row that cites a work without its reference does
   not pass the tests. No value, comparison or status of the matrix changes. The paired-unit criteria in section 17 of
   the model notes had the wrong DOI for Orssatto et al. (2021), which is corrected.
+  The row of the force of the muscle while it lengthens now names its source, Thelen (2003); no value
+  or status changes.
 
 - **For teachers: how to run the tasks with a class** (issue #204). The teaching guide, in both languages, gives the time
   of one run of each task and of one run for each of 30 students, on 2 processors of a notebook, and says what fits in

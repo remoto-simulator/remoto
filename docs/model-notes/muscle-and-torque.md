@@ -42,8 +42,9 @@ fast fibres is wider than that of the slow ones.
 
 **Force-velocity** is exactly 1.0 under isometric conditions, falls monotonically during shortening,
 and **goes above 1** during lengthening, reaching about 1.58 for the slow fibres and 1.45 for the
-fast ones — the eccentric potentiation, which the literature puts between 1.4 and 1.8 times the
-isometric value.
+fast ones — the eccentric potentiation. Thelen (2003, Table 1; doi:10.1115/1.1531112) takes 1.4 times
+the isometric value for young adults and 1.8 for older ones: they are parameters of a model of the
+muscles of the ankle, not a measured range.
 
 **The provenance of the constants is verified by execution.** Nineteen of the twenty force-velocity
 and force-length constants are those of the published human parameter table, and the nineteen match
