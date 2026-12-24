@@ -963,15 +963,22 @@
               rigidez do tornozelo está nas notas do modelo (seção 25.1).</p>
             <p id="fiber-length-range"><b>Até que comprimento ele vale.</b> A relação força-comprimento foi medida de
               0,68 a 1,32 do comprimento ótimo, num músculo do gato sem penação (<a
-                href="#ref-brown-1999">Brown, Cheng e Loeb, 1999</a>); fora dessa faixa a curva é extrapolada. A fonte
-              tem também uma força que resiste à compressão das fibras abaixo de cerca de 0,70 (<a
-                href="#ref-cheng-2000">Cheng, Brown e Loeb, 2000</a>), e o ReMoto não tem: use com cuidado uma força
-              abaixo desse comprimento. O comprimento normalizado das fibras está entre os resultados da simulação.
+                href="#ref-brown-1999">Brown, Cheng e Loeb, 1999</a>); fora dessa faixa a curva é extrapolada:
+              use com cuidado uma força abaixo de 0,68. O comprimento normalizado das fibras está entre os
+              resultados da simulação.
               Quando as fibras encurtam a penação cresce, e em 0,47 do comprimento ótimo no sóleo, 0,21 no LG e 0,17 no
               MG e no TA ela chega a 90&deg;, onde o modelo não tem valor. A simulação então para com um erro que diz o
               músculo, o instante e o comprimento, e não dá resultados. Isso acontece, por exemplo, quando o corpo cai
-              no controle postural com um comando forte: use uma duração menor ou um comando mais fraco. Até a versão
-              4.10.0 a simulação seguia sem valor finito até o fim (notas do modelo, seção 7).</p>
+              no controle postural com um comando forte: use uma duração menor, um comando mais fraco ou a força
+              abaixo. Até a versão 4.10.0 a simulação seguia sem valor finito até o fim (notas do modelo, seção
+              7).</p>
+            <p id="fiber-compression">A fonte tem também uma força que resiste à <b>compressão das fibras</b> abaixo de
+              0,70 do comprimento ótimo (<a href="#ref-cheng-2000">Cheng, Brown e Loeb, 2000</a>). O programa original
+              a deixou de fora, e o ReMoto só a tem se o cenário pedir (a chave <code>hillCompression</code>, nova no
+              ReMoto 4.11). Ela cresce com a ativação e com o encurtamento, e em cerca de 0,54 do comprimento ótimo
+              cancela a força ativa: um sóleo ativo para ali e não chega ao 0,47 em que a simulação para. Use-a
+              quando o tornozelo vai muito para a flexão plantar, como na queda do controle postural. Num músculo
+              cujas fibras ficam acima de 0,70 ela não muda nada.</p>
             <p id="moment-arm-scale">O torque de um músculo, em qualquer modelo de músculo, é a força dele vezes o seu
               <b>braço de momento</b>, que depende do ângulo do tornozelo como no modelo de perna de Arnold et al.
               (2010). A chave <code>momentArmScale</code> (nova no ReMoto 4.9) multiplica o braço de um músculo por um

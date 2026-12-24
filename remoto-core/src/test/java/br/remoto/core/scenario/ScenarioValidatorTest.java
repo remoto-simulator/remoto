@@ -209,6 +209,7 @@ class ScenarioValidatorTest {
         settings.put("hillAcceleration", Map.of("SOLL", "fortran"));
         settings.put("momentArmScale", Map.of("SOLL", 1.25));
         settings.put("hillShortRangeStiffness", Map.of("SOLL", List.of(280, 0.0057, 100)));
+        settings.put("hillCompression", Map.of("SOLL", List.of(0.020, 21, 0.70)));
         settings.put("emgCrosstalk", Map.of("MG>SOL", 0.1, "SOL>SOL", 0.1));
         legacy.put("settings", settings);
 
@@ -233,6 +234,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.hillAcceleration.SOLL: not in this scenario (did you mean SOL?)",
                 "legacy.settings.momentArmScale.SOLL: not in this scenario (did you mean SOL?)",
                 "legacy.settings.hillShortRangeStiffness.SOLL: not in this scenario (did you mean SOL?)",
+                "legacy.settings.hillCompression.SOLL: not in this scenario (did you mean SOL?)",
                 "legacy.settings.emgCrosstalk.SOL>SOL: not in this scenario",
                 "legacy.settings.tractStd.DT:CM_ex: not in this scenario (did you mean DT:CM_ext?)",
                 "legacy.settings.tractSeries.MG:S: not in this scenario",

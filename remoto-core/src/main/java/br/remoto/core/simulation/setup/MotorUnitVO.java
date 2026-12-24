@@ -80,6 +80,24 @@ public class MotorUnitVO implements Serializable
 		this.hillShortRangeStiffness = values == null || values[0] == 0 ? null : values.clone();
 	}
 
+	// The force that resists the compression of the thick filaments of the Hill muscle at short lengths
+	// (in the scenario settings, "hillCompression", issue #209): the strength over the maximal force,
+	// the rate per optimal length and the length under which it acts; null = none, as in the original
+	protected double[] hillCompression;
+
+	public double[] getHillCompression() {
+		return hillCompression == null ? null : hillCompression.clone();
+	}
+	public void setHillCompression(double[] values) {
+		if( values != null && (values.length != 3 || !(values[0] >= 0) || Double.isInfinite(values[0])
+				|| !(values[1] > 0) || Double.isInfinite(values[1]) || !(values[2] > 0) || Double.isInfinite(values[2])) )
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillCompression", "the "
+           + "compression of the fibers of the Hill muscle is three numbers: the strength over the maximal force "
+           + "(0 or more), the rate per optimal length (more than 0) and the length, over the optimal one, under "
+           + "which it acts (more than 0)"));
+		this.hillCompression = values == null || values[0] == 0 ? null : values.clone();
+	}
+
 	public double getFatigability() {
 		return fatigability;
 	}

@@ -125,6 +125,7 @@ class SettingsKeysTest {
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setFatigability(0.0186);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setMomentArmScale(1.25);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillShortRangeStiffness(new double[] {280, 0.0057, 100});
+        ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillCompression(new double[] {0.020, 21, 0.70});
 
         LegacyConfig stored = LegacyConfigurations.store(conf, original);
         Map<String, Object> legacy = LegacyJson.toMap(stored);

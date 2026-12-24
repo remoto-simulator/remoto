@@ -191,6 +191,18 @@ public final class LegacySettings {
     public static final String HILL_SHORT_RANGE_STIFFNESS = "hillShortRangeStiffness";
 
     /**
+     * The force that resists the compression of the thick filaments of a Hill muscle at short lengths:
+     * "nucleus" → {@code [strength, rate, length]} (issue #209). It is the FPE2 of the source of the
+     * active force (Cheng, Brown and Loeb, 2000, Table 1), which the original left out: under
+     * {@code length}, over the optimal one, the activation times
+     * {@code −strength·(e^(rate·(length − l)) − 1)} of the maximal force, against the active force; the
+     * source has 0.020, 21 and 0.70 for the slow and the fast fibers of people
+     * ({@link br.remoto.core.model.muscle.HillMuscle#setCompression}). Outside the Hill muscle it has no
+     * effect. Without a value, or with strength 0, none, as in the original.
+     */
+    public static final String HILL_COMPRESSION = "hillCompression";
+
+    /**
      * The scale of the moment arm of a muscle at the ankle, which the original did not have:
      * "nucleus" → a factor more than 0 and up to 3 (issue #176). The arm is the derivative of the
      * musculotendon length by the angle, so the change of length from the neutral ankle (0°) takes the
@@ -521,7 +533,7 @@ public final class LegacySettings {
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, AXON_SEGMENT, MOTONEURON_LOSS, REINNERVATION,
             REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, TRACT_SIZE_WEIGHT, TRACT_SYNAPTIC_DELAY, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, MUAP_FIRST_ORDER_FRACTION, HILL_ACTIVATION,
-            HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOMENT_ARM_SCALE, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION,
+            HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, HILL_COMPRESSION, MOMENT_ARM_SCALE, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION,
             EMG_CROSSTALK);
 
     /**
@@ -962,6 +974,18 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(HILL_COMPRESSION) instanceof Map<?, ?> compressions && conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && compressions.get(mu.getCdNucleus()) != null) {
+                    if (!(compressions.get(mu.getCdNucleus()) instanceof List<?> v) || v.size() != 3) {
+                        mu.setHillCompression(new double[0]);
+                        continue;
+                    }
+                    mu.setHillCompression(new double[] {((Number) number(v.get(0))).doubleValue(),
+                            ((Number) number(v.get(1))).doubleValue(), ((Number) number(v.get(2))).doubleValue()});
+                }
+            }
+        }
         if (settings.get(SYNAPSE_DISTANCE_DECAY) instanceof Map<?, ?> decays && conf.getSynapseTypes() != null) {
             for (Object o : conf.getSynapseTypes().values()) {
                 if (o instanceof ConductanceVO g && decays.get(g.settingsKey()) != null) {
@@ -1033,7 +1057,7 @@ public final class LegacySettings {
      * {@link #TRACT_SPIKE_TRAINS} and {@link #TRACT_SYNAPTIC_DELAY}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #MUAP_FIRST_ORDER_FRACTION}, {@link #HILL_ACTIVATION},
-     * {@link #HILL_ACCELERATION}, {@link #HILL_SHORT_RANGE_STIFFNESS} and {@link #MOMENT_ARM_SCALE}; the
+     * {@link #HILL_ACCELERATION}, {@link #HILL_SHORT_RANGE_STIFFNESS}, {@link #HILL_COMPRESSION} and {@link #MOMENT_ARM_SCALE}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #AXON_SEGMENT}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
      * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE}, {@link #FASCICULATION_RATE}, {@link #FASCICULATION_ORIGIN},
      * {@link #TRACT_SIZE_WEIGHT} and {@link #PERSISTENT_MODULATION}; the nucleus
@@ -1094,6 +1118,7 @@ public final class LegacySettings {
                     entries.get(HILL_ACTIVATION).add(mu.getCdNucleus());
                     entries.get(HILL_ACCELERATION).add(mu.getCdNucleus());
                     entries.get(HILL_SHORT_RANGE_STIFFNESS).add(mu.getCdNucleus());
+                    entries.get(HILL_COMPRESSION).add(mu.getCdNucleus());
                     entries.get(MOMENT_ARM_SCALE).add(mu.getCdNucleus());
                 }
             }
@@ -1460,6 +1485,18 @@ public final class LegacySettings {
         }
         if (!stiffnesses.isEmpty()) {
             settings.put(HILL_SHORT_RANGE_STIFFNESS, stiffnesses);
+        }
+        Map<String, Object> compressions = new LinkedHashMap<>();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && mu.getHillCompression() != null) {
+                    double[] v = mu.getHillCompression();
+                    compressions.put(mu.getCdNucleus(), List.of(v[0], v[1], v[2]));
+                }
+            }
+        }
+        if (!compressions.isEmpty()) {
+            settings.put(HILL_COMPRESSION, compressions);
         }
         Map<String, Object> blocks = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

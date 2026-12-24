@@ -965,15 +965,22 @@
             <p id="fiber-length-range"><b>Up to which length it holds.</b> The force-length relation was measured from
               0.68 to 1.32 of the optimal length, in a muscle of the cat with no pennation (<a
                 href="#ref-brown-1999">Brown, Cheng and Loeb, 1999</a>); outside that range the curve is
-              extrapolated. The source also has a force that resists the compression of the fibers under about 0.70
-              (<a href="#ref-cheng-2000">Cheng, Brown and Loeb, 2000</a>), and ReMoto does not: take a force at less
-              than that with care. The normalized length of the fibers is among the results of the simulation. As
+              extrapolated, so take a force under 0.68 with care. The normalized length of the fibers is among the
+              results of the simulation. As
               the fibers shorten the pennation grows, and at 0.47 of the optimal length in the soleus, 0.21 in the
               LG and 0.17 in the MG and the TA it reaches 90&deg;, where the model has no value. The simulation
               then stops with an error that says the muscle, the instant and the length, and gives no results. It
               happens, for example, when the body falls in the postural control with a strong command: use a shorter
-              duration or a weaker command. Up to version 4.10.0 the simulation went on with no finite value to the
-              end (model notes, section 7).</p>
+              duration, a weaker command, or the force below. Up to version 4.10.0 the simulation went on with no
+              finite value to the end (model notes, section 7).</p>
+            <p id="fiber-compression">The source also has a force that resists the <b>compression of the fibers</b>
+              under 0.70 of the optimal length (<a href="#ref-cheng-2000">Cheng, Brown and Loeb, 2000</a>), which the
+              original program left out and ReMoto has only if the scenario asks (the key
+              <code>hillCompression</code>, new in ReMoto 4.11). It grows with the activation and with the
+              shortening, and at about 0.54 of the optimal length it cancels the active force, so an active soleus
+              stops there and does not reach the 0.47 where the simulation stops. Use it when the ankle goes far
+              into plantar flexion, as in the fall of the postural control. In a muscle whose fibers stay above 0.70
+              it changes nothing.</p>
             <p id="moment-arm-scale">The torque of a muscle, in every muscle model, is its force times its
               <b>moment arm</b>, which depends on the angle of the ankle as in the leg model of Arnold et al. (2010).
               The key <code>momentArmScale</code> (new in ReMoto 4.9) multiplies the arm of a muscle by a factor and,

@@ -21,7 +21,7 @@ notes, so a section cited here and not found here is in the
 - Nineteen of the twenty constants of the force–length and force–velocity relations are those of the
   published human table; the twentieth is not in it (section 7).
 - The force–length relation was measured from 0.68 to 1.32 of the optimal length, and the source has a
-  force that resists the compression of the fibers under 0.70, which ReMoto does not have. The Hill
+  force that resists the compression of the fibers under 0.70, which ReMoto has as an option. The Hill
   muscle stops the run where its pennation reaches 90 degrees, 0.47 in the soleus (section 7).
 - The fatigue is an option. Each type of unit stays in the class of the units of the cat, but the fast
   ones decline too steadily, and none recovers (section 24).
@@ -104,15 +104,68 @@ run that ended with numbers changes, and the engine version is the same.
   1999), a muscle with no pennation, and *Virtual Muscle* ignores the pennation (Cheng, Brown and
   Loeb, 2000, section 4.1). Outside that range the curve is extrapolated. The curve in people is that of
   the cat scaled by the optimal length of the sarcomere, 2.7 against 2.4 µm (Appendix B of 2000).
-- **What the source has and ReMoto does not** is a force that resists the compression of the thick
+- **What the source has and the original left out** is a force that resists the compression of the thick
   filaments at short lengths, `FPE2 = −0.020·(e^(−21·(l − 0.70)) − 1)` of the maximal force under 0.70 in
   the human table of 2000. The paper of 1999 needed it under 0.75, and multiplies it by the activation,
   as the active force. With it, the two cancel at 0.54 of the optimal length, in the slow and in the
   fast fibers, so the fibers of the soleus would not reach 0.474. Without it nothing holds them: when
   the body falls in `legacy-postural-control` they shorten to 0.56 or 0.57, and to the limit with a
   stronger command (section 37.8): with twice its rate, in 12 s and with seed 1, the run stops at
-  2658 ms. Adding that force would change the results of the Hill muscle, and it is not part of issue
-  #198.
+  2658 ms.
+- **That force is an option since engine `cmp1` (issue #209):** `hillCompression`, by muscle, with the
+  strength, the rate and the length, `[0.020, 21, 0.70]` for the values of the human table, the same for
+  the slow and the fast fibers. It is off in every public scenario, and without it no result changes, bit
+  for bit. `HillCompressionTest` holds it to the formula of the source at five lengths.
+- **Only the fall goes under 0.70.** The shortest length of the fibers in each of the 26 public scenarios with the
+  Hill muscle, over the optimal length, without the force (whole duration, step 0.05 ms, seed 1 alone):
+
+  | scenario | s | SOL | MG | LG | TA |
+  |---|---|---|---|---|---|
+  | `legacy-postural-control` | 12 | 0.564 | 0.606 | 0.583 | 0.968 |
+  | `legacy-force-task-demyelinated` | 12 | 0.793 | 0.782 | 0.724 | — |
+  | `legacy-force-task-continuous` | 12 | 0.792 | 0.780 | 0.724 | — |
+  | `legacy-force-task-demyelinated-continuous` | 12 | 0.793 | 0.781 | 0.724 | — |
+  | `legacy-force-task` | 12 | 0.793 | 0.782 | 0.725 | — |
+  | `legacy-clonus` | 6 | 0.799 | 0.881 | 0.846 | 1.239 |
+  | `legacy-force-task-conduction-block-continuous` | 12 | 0.833 | 0.943 | 0.867 | — |
+  | `legacy-force-task-conduction-block` | 12 | 0.833 | 0.935 | 0.864 | — |
+  | `legacy-position-task-demyelinated` | 12 | 0.899 | 0.904 | 0.836 | 1.239 |
+  | `legacy-position-task` | 12 | 0.903 | 0.908 | 0.839 | 1.239 |
+  | `legacy-position-task-demyelinated-continuous` | 12 | 0.891 | 0.903 | 0.839 | 1.239 |
+  | `legacy-position-task-continuous` | 12 | 0.894 | 0.910 | 0.843 | 1.239 |
+  | `position-task-ageing` | 10.5 | 0.901 | 0.910 | 0.844 | 1.239 |
+  | `clonus` | 6 | 0.870 | 0.922 | 0.871 | 1.239 |
+  | `legacy-position-task-conduction-block-continuous` | 12 | 0.889 | 0.938 | 0.875 | 1.239 |
+  | `legacy-position-task-conduction-block` | 12 | 0.897 | 0.940 | 0.876 | 1.239 |
+  | `legacy-full-model` | 2 | 0.940 | 0.952 | 0.900 | 0.979 |
+  | `legacy-spindle-sinusoidal-stretch` | 20 | — | — | — | 0.919 |
+  | `legacy-stretch-reflex` | 1.5 | 0.924 | 0.977 | 0.925 | 0.982 |
+  | `legacy-ia-feedback` | 5 | 0.926 | — | — | — |
+  | `legacy-ankle-perturbations` | 22 | 0.935 | 1.002 | 0.965 | 0.953 |
+  | `legacy-clonus-healthy-gain` | 6 | 0.964 | 1.010 | 0.942 | 1.239 |
+  | `legacy-hill-muscle` | 1 | 0.948 | — | — | — |
+  | `ankle-perturbations` | 22 | 0.970 | 1.010 | 0.965 | 0.954 |
+  | `legacy-ankle-impedance` | 2 | 0.970 | 1.010 | 0.976 | 1.002 |
+  | `legacy-spindle-ramp-stretch` | 6.5 | 0.970 | — | — | — |
+
+  In the others the force would be zero in the whole run. The closest are the force tasks, with the LG at 0.724;
+  another seed was not run.
+- **In the fall as published, the force changes almost nothing** (`legacy-postural-control`, seed 1, 12 s). The body
+  passes −5° at 1744 ms and −90° at 3454 ms with it and without it. The fibers go under 0.70 only after that, from
+  3524 ms in the soleus, with the body at −96°, and there the shortest length of the soleus is 0.564 without the
+  force and 0.567 with it. In 3 s, with seeds 1 to 3, no fiber goes under 0.75, and the lengths, the angle and the
+  torque are the same. The model has no floor, so what comes after −90° is not a fall of a person.
+- **With twice the rate of the command, the force keeps the run going:**
+
+  | seed | without the force | with it | shortest fibers with it |
+  |---|---|---|---|
+  | 1 | stops at 2658 ms | ends its 12 s | 0.537 in the SOL, MG and LG |
+  | 2 | stops at 4296 ms | ends its 5 s | 0.537 in the three |
+  | 3 | stops at 2728 ms | ends its 5 s | 0.537 in the three |
+
+  The fibers stop where the force cancels the active one, and with half the step (seed 1, 3.5 s) at the same 0.537.
+  They go under 0.70 with the body at −24 to −28° (seeds 2 and 3), long before −90°, so here the option matters
+  from there on. No measure of people was compared with these lengths.
 - **OpenSim holds the fiber instead of stopping.** In its Millard and Thelen muscles the pennation
   goes up to arccos(0.1), 84.3°, and the fiber is held at the length of that angle, or, in the Millard
   muscle, at 0.444 of the optimal length if that is longer (sources of `opensim-core`, December 2026).

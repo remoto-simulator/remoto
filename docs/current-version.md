@@ -1165,6 +1165,12 @@ original:
   reflex of a first pulse can then be followed by a supramaximal one, as in the paired pulses that measure
   the recurrent inhibition in people. Without the interval there is one pulse, as in the original. Measures in
   `MODEL-NOTES.md`, section 45.
+- **The force that resists the compression of the fibers of the Hill muscle** (`hillCompression`, issue #209,
+  engine `cmp1`; in the scenario only, with no field on the screens). By muscle, `[strength, rate, length]`:
+  under `length`, over the optimal one, the force of the muscle loses the activation times
+  strength·(e^(rate·(length − l)) − 1) of the maximal force. With `[0.020, 21, 0.70]`, the values of Cheng, Brown
+  and Loeb (2000) for people, it cancels the active force at 0.54 of the optimal length. Without the key, or with
+  strength 0, there is none, as in the original. Measures in `MODEL-NOTES.md`, section 7.
 - **A fast component of the depression of the synapses** (`fastDepressionTau` and
   `fastDepressionVariation`, issue #163; no field in the editor). A synapse with `"D"` in
   `SYNAPTIC_DYNAMICS` loses a share of its conductance at each spike and gets it back with one time

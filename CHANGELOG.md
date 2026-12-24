@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.11.0. Software version on `master`: `4.11.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1`.
 
 ### Results changed
 
@@ -85,6 +85,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **Two simulations on the same axes, and the results on paper.** In the *Results* tab, *Compare with* draws another
   simulation of the same duration with the same options, and the statistics have a column for each. *Print* shows the
   sheet before printing it: the charts, the options they were drawn with and where the result came from.
+- **The force that resists the compression of the fibers in the Hill muscle, as an option of the scenario** (issue
+  #209; `MODEL-NOTES.md`, section 7): `hillCompression`, by muscle, with a strength, a rate and a length. It is in
+  the source of the active force (Cheng, Brown and Loeb, 2000), under 0.70 of the optimal length, and the original
+  left it out. The engine version gains `cmp1`; without the setting no result changes, bit for bit. Of the 26
+  public scenarios with this muscle, only `legacy-postural-control` goes under 0.70. With twice the rate of its
+  command the run stops at 2.7 to 4.3 s, and with the force it goes to the end, with the fibers held at 0.537 (three
+  seeds).
 
 ### Fixed
 

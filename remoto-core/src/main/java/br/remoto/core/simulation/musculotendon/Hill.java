@@ -54,6 +54,10 @@ public class Hill extends ExtrafusalMuscleSuperClass
 		double[] srs = typeS == null ? null : typeS.getHillShortRangeStiffness();
 		if( srs != null )
 			muscle.setShortRangeStiffness(srs[0], srs[1], srs[2]);
+		// The compression of the thick filaments (scenario settings "hillCompression", issue #209)
+		double[] compression = typeS == null ? null : typeS.getHillCompression();
+		if( compression != null )
+			muscle.setCompression(compression[0], compression[1], compression[2]);
 		optimalLength = vo.getOptimalLength();
 		slackTendonLength = vo.getSlackTendonLength();
 		viscosityCoeficient = vo.getViscosityCoeficient();

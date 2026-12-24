@@ -87,6 +87,13 @@ public final class HillMuscle {
     private double srsReferenceLength = Double.NaN;
     private double forceShortRange;
 
+    // The compression of the thick filaments (scenario settings "hillCompression", issue #209): a
+    // strength of 0 means none, as in the original
+    private double compressionStrength;
+    private double compressionRate;
+    private double compressionLength;
+    private double forceCompression;
+
     private double activationNormSType;
     private double activationNormFType;
     private double activationNorm;
@@ -219,6 +226,33 @@ public final class HillMuscle {
     /** The gamma of the short-range stiffness; 0 when there is none, as in the original. */
     public double shortRangeGamma() {
         return srsGamma;
+    }
+
+    /**
+     * Takes the force that resists the compression of the thick filaments at short lengths, which is in
+     * the source of the active force and the original left out (scenario settings "hillCompression",
+     * issue #209): the FPE2 of <i>Virtual Muscle</i>,
+     * {@code a·c·(e^(k·(l − l₀)) − 1)} over the maximal force, with {@code l} the length over the optimal
+     * one and {@code a} the activation, for {@code l < l₀} and never above 0. It pushes against the
+     * active force. Cheng, Brown and Loeb (2000, J Neurosci Methods 101:117, Table 1) give, for the slow
+     * and the fast fibers of people, c = −0.020, k = −21 and l₀ = 0.70; here the strength and the rate
+     * are those numbers without the sign. The factor of activation is that of Brown, Cheng and Loeb
+     * (1999, J Muscle Res Cell Motil 20:627), where FPE2 is a part of the contractile element. To be
+     * called before the first step; strength 0 takes it off.
+     *
+     * @param strength over the maximal force (dimensionless)
+     * @param rate     per optimal length
+     * @param length   the length, over the optimal one, under which the force acts
+     */
+    public void setCompression(double strength, double rate, double length) {
+        this.compressionStrength = strength;
+        this.compressionRate = rate;
+        this.compressionLength = length;
+    }
+
+    /** The strength, the rate and the length of the compression; the strength is 0 when there is none. */
+    public double[] compression() {
+        return new double[] {compressionStrength, compressionRate, compressionLength};
     }
 
     /** O comprimento no instante inicial, fixo por músculo. */
@@ -481,8 +515,20 @@ public final class HillMuscle {
         if (srsGamma > 0) {
             forceNorm += calculateForceShortRange(lengthNorm);
         }
+        if (compressionStrength > 0) {
+            forceNorm += calculateForceCompression(lengthNorm);
+        }
 
         return forceNorm * maximumMuscleForce;
+    }
+
+    /** The compression of the thick filaments over the maximal force (issue #209): 0 or negative. */
+    private double calculateForceCompression(double lengthNorm) {
+        forceCompression = lengthNorm < compressionLength
+                ? -activationNorm * compressionStrength
+                        * (StrictMath.exp(compressionRate * (compressionLength - lengthNorm)) - 1)
+                : 0;
+        return forceCompression;
     }
 
     /**
@@ -663,6 +709,11 @@ public final class HillMuscle {
     /** The force of the short-range stiffness over the maximal force; 0 without it (issue #144). */
     public double forceShortRange() {
         return forceShortRange;
+    }
+
+    /** The compression of the thick filaments over the maximal force, 0 or negative (issue #209). */
+    public double forceCompression() {
+        return forceCompression;
     }
 
     /**
