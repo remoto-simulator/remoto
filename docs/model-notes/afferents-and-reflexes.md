@@ -12,9 +12,9 @@ notes, so a section cited here and not found here is in the
   to the static drive is missing unless the chain fibre, an option, is on (section 6.1). Against Ia afferents
   of cats and rats, the shape of the ramp, the plateau and the release reproduces; the effect of
   the history of the stretch is absent (section 22).
-- Under perturbations of the ankle, the intrinsic stiffness is less than half that of people and the
+- In perturbations of the ankle the stiffness is less than half that of people and the
   reflex gain 2.7 times theirs (sections 25 and 25.6). No combination of the options gives both: the loop is
-  outside the validity (section 25.7).
+  outside the validity (sections 25.7 and 25.8).
 - The M1 is later, larger and more dependent on the velocity than in people. Without the mass of the
   intrafusal fibres, an option, its size in the soleus is inside their range, but not its latency (section
   25.5).
@@ -1655,8 +1655,8 @@ the fusimotor drive, which left the most G, and τ = 40 ms, the end of the inter
   brings the stiffness of the ankle.
 - **Without its mass the spindle gives less G here,** and not a G inside the range as in E8 (section 25.6). E8 has
   neither the profile nor the depression of the synapses.
-- **Why G falls with the short-range stiffness is a hypothesis, not tested:** with a stiffer fibre the tendon takes more of
-  the stretch, and the spindle, in parallel with the fibre, reads less.
+- **Why G falls with the short-range stiffness:** with a stiffer fibre the tendon takes more of the stretch, and the spindle, in
+  parallel with the fibre, reads less. It was a hypothesis here, and section 25.8 tests it.
 
 #### The M1 and the clonus of the base
 
@@ -1692,12 +1692,99 @@ the public scenarios do not change.
 - **The stiffness at rest, where part of what is missing is.** With no active force the option gives none. ReMoto has 15.6 N·m/rad
   (section 25.6), against 51.6 (32.0–80.1) in these people at 0 N·m, who were not fully at rest, and about 30 and 41 in
   the relaxed ankle of two other samples (Zhang et al., 2013; Mirbagheri et al., 2008; read off their figures). The model has four muscles, and with the
-  angle imposed no other tissue of the joint. A passive stiffness of the joint was not among the options of this section.
+  angle imposed no other tissue of the joint. A passive stiffness of the joint was not among the options of this section; section
+  25.8 looks at it.
 - **The range is that of one sample,** 10 subjects at one torque. Two others give less near it: about 56 N·m/rad at 4 N·m (Zhang et al.,
   2013) and 61 ± 8 at 5, the reflex included (Jakubowski et al., 2024). Every variant with a γ below 80 is below these too.
 - One seed for each variant. Over five seeds K moves by 9 and G by 1.2 in E18 (stage A), less than what the two are short of here.
 
 No default of the model was changed.
+
+### 25.8 A passive stiffness of the joint, and where the reflex goes with a stiff fibre
+
+**What is asked (issue #214).** Section 25.7 left two things open. At rest ReMoto has a third to a half of the stiffness of people,
+and with the angle imposed it has no tissue of the joint besides the four muscles: should it have a passive spring there? And why does the
+reflex gain go away when the short-range stiffness brings K to the people? The rules of the two tests were written on 2026-12-24, before their runs.
+
+**In short.** No spring is added. In a slow movement the relaxed ankle of ReMoto is already as stiff at 0° as that of people, 16.5 against 23.6 ± 7.3 in men
+and 18.1 ± 4.6 N·m/rad in women, and no source was found that separates the joint from the muscles. What is missing at rest belongs to small movements. The
+reflex goes because the spindle is stretched less: with the γ of a fibre the muscle fibre takes 0.30 of the velocity it took, and the Ia rate rises 0.45 as much.
+
+#### The passive stiffness
+
+**What the sources say.** All of them are of relaxed people.
+
+| source | people and position | movement | stiffness, N·m/rad, mean ± SD |
+|---|---|---|---|
+| Riemann et al. (2001), [PMC155431](https://pmc.ncbi.nlm.nih.gov/articles/PMC155431/), table 3 | 12 women and 12 men of 18 to 30 years, 23 analysed; prone, knee straight; silent EMG | 5°/s, from −23 to 13° | at −10°, 0.2 ± 3.3 in men and −0.2 ± 1.9 in women; at 0°, 23.6 ± 7.3 and 18.1 ± 4.6; at +10°, 75.4 ± 17.5 and 55.7 ± 12.4 |
+| Loram, Maganaris and Lakie (2007), [PMC2277155](https://pmc.ncbi.nlm.nih.gov/articles/PMC2277155/) | 10 people strapped upright; one leg | slow ramps of 0.03 to 7° | from 321 ± 80 at 0.03° to 57 ± 23 at 7° |
+| Zhang et al. (2013); Mirbagheri et al. (2008) | 36 and 11 people, seated | small and fast, about 1.5° | about 30 and 41 at 0°, read off the figures |
+
+- **No source was found that measures, in people, the part of the joint apart from the muscles.** Riemann et al. looked for one and say they
+  found none. The difference between a total and the muscles of the model is not a measure of it.
+- **The stiffness of a relaxed ankle depends on the size of the movement.** In Loram et al. it falls more than five times from 0.03 to 7°. They
+  place the short-range part in the muscle itself, not in the joint ([PMC2277144](https://pmc.ncbi.nlm.nih.gov/articles/PMC2277144/)).
+
+**ReMoto in the protocol of Riemann et al.** `legacy-ankle-impedance` (the Hill muscles, no command, the Ia afferents off) with the
+angle held at −23° for 2 s and then taken to 13° at 5°/s, the knee at 0°. The stiffness is the slope of a polynomial of the fourth degree
+fitted from −20 to 10°, as in the source. By the rule, a point reproduces if it lies between the mean of the women less one SD and the
+mean of the men plus one SD. No motoneuron fires. Seed 1; steps of 0.05 and 0.025 ms give the same values.
+
+| angle | ReMoto | range of the rule |
+|---|---|---|
+| −10° | 8.7 | −2.1 to 3.5 |
+| 0° | 16.5 | 13.5 to 30.9 |
+| +10° | 34.8 | 43.3 to 92.9 |
+
+- **At 0° it reproduces; the curve is too flat.** The model is too stiff in plantar flexion and too soft in dorsiflexion. A spring of one stiffness would not
+  bend the curve, and makes −10° worse. The 15 to 36 N·m/rad missing under small and fast perturbations (30 to 52 in people, against 15.6) would
+  take the slow stiffness at 0° to 32 to 53, above the range.
+- **The two slow sources differ.** From −1.5 to 5.5° ReMoto has about 20 N·m/rad on average, below the 46 ± 17 of the long range in Loram et al.
+- **The knee at 90° could not be compared.** Riemann et al. have it too, but with the angle imposed the gastrocnemii of the model have a geometry only at 0°.
+- **The fibre takes too much of a slow stretch.** From −20 to 10° it takes 73% of the lengthening of the medial gastrocnemius and 76% of that of the lateral. In the relaxed
+  gastrocnemius of 9 people it took 36 ± 4% (SEM), over their whole range of motion ([Hoang et al., 2005](https://media.isbweb.org/images/conf/2005/abstracts/0218.pdf), an abstract).
+
+**Would a spring bring K and G together?** No, by arithmetic, with no run. With the angle imposed, a linear spring of the joint adds its stiffness to K and
+nothing to the reflex. Of the 18 variants of section 25.7 only one has G in the range, with K at 24.1. Even with the 36 N·m/rad K is 60, below the 66.2 of the
+least stiff subject. So the option was not put in the engine.
+
+#### What the spindle reads
+
+**The runs.** `ankle-perturbations` with the chain fibre on and the depression of 2500 ms and 7.5%, no fusimotor drive and the
+original mass, for 10 s; three levels of short-range stiffness (section 25.7), each in two ways. In closed loop, with the command of section 25.7. In open
+loop, with the Ia synapses on the motoneurons of the triceps surae at zero and the command at 72 spikes/s in all. The steps
+are the 15 dorsiflexions of the perturbation whose peak velocity is above half of the largest. Soleus, mean of the 15; seed 1, step 0.05 ms.
+
+**The rule.** The hypothesis is that the stiff fibre leaves the stretch to the tendon and the spindle reads less. It holds if, with the γ of a fibre, the peak velocity
+of the fibre and the rise of the Ia rate fall to 0.7 or less of those without the option, in both loops. It fails if the Ia rate stays above 0.9.
+
+| short-range stiffness | loop | torque from rest, N·m | peak velocity of the muscle–tendon, mm/s | of the fibre, mm/s | rise of the Ia rate, spikes/s | extra spikes of the motoneurons, 30 to 110 ms |
+|---|---|---|---|---|---|---|
+| none | open | −4.15 | 88.2 | 47.7 | 55.8 | 2 ± 6 |
+| whole muscle | open | −4.19 | 88.2 | 39.5 (0.83) | 49.3 (0.88) | −1 ± 7 |
+| fibre | open | −4.79 | 88.2 | 14.2 (0.30) | 23.8 (0.43) | −14 ± 4 |
+| none | closed | −4.72 | 88.2 | 48.6 | 51.6 | 86 ± 6 |
+| whole muscle | closed | −4.96 | 88.2 | 40.0 (0.82) | 44.7 (0.87) | 71 ± 9 (0.83) |
+| fibre | closed | −4.54 | 88.2 | 14.8 (0.30) | 23.1 (0.45) | 28 ± 8 (0.33) |
+
+In brackets, the ratio to the row with no short-range stiffness in the same loop; ± is the standard error of the 15 steps.
+
+- **The hypothesis holds,** in both loops and also in the gastrocnemii, where the fibre falls to 0.38 to 0.41 and the Ia rate to 0.48 to 0.55. The muscle–tendon is stretched the
+  same; the loss is before the spindle, and is not in the synapse or in the motoneuron.
+- **It is there with the reflex cut,** so it is mechanical and not a product of the loop.
+- **The γ of whole muscle takes little,** as it gives little stiffness.
+- **It does not explain all of G.** G goes from 4.3 to −2.6, and the reflex spikes to a third. What takes the identified G below zero was not looked for.
+
+**What it means.** In this model one fibre carries the stiffness and stretches the spindle, so the option trades one for the other. People have both: something here
+is missing between the fibre and the spindle, or in the gain of the spindle, and these runs do not say which.
+
+#### What version 2 of the profile takes from here
+
+Nothing new. The table of section 25.7 stands: no short-range stiffness and no spring, and **the stiffness, the reflex gain and the clonus of the ankle stay outside the
+validity.** The engine, the profile of today and the results of the public scenarios do not change.
+
+**What this does not show.** One seed in the test of the spindle. A short-range stiffness of the relaxed muscle, which is what Loram et al. describe, is not in the model:
+`hillShortRangeStiffness` follows the active force and gives nothing at rest. By the test above it would also take stretch from the spindle.
 
 ## 28. Ankle clonus: the oscillation of the stretch reflex
 

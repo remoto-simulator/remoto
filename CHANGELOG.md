@@ -18,6 +18,16 @@ identifiers below are those of `master`.
 To be released as 4.12.0. Software version on `master`: `4.12.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1`.
 
+### Changed
+
+- **No passive spring of the joint is added to the ankle, and the notes say why the reflex goes with a stiff fibre** (issue #214;
+  `MODEL-NOTES.md`, section 25.8). In a slow movement at rest ReMoto has 16.5 N·m/rad at 0°, inside the spread of 23 people
+  (Riemann et al., 2001), and no source was found that separates the joint from the muscles. The curve is too flat: too stiff at −10° and
+  too soft at +10°. With the short-range stiffness of a fibre the spindle reads less of the stretch, and the Ia rate rises 0.45 as
+  much. The validity matrix has two new rows.
+  - The stiffness, the reflex gain and the clonus of the ankle stay outside the validity of the model.
+  - No result changes.
+
 ## 4.11.0 (2026-12-24, 5:29 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25613984](https://doi.org/10.5281/zenodo.25613984).
