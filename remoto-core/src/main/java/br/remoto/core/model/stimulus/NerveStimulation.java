@@ -261,7 +261,8 @@ public final class NerveStimulation {
 
         double periodPaired = 1000.0 / freqPaired;
         int cycle = (int) ((t - tIniPaired) / periodPaired);
-        double startPaired = tIniPaired + cycle * periodPaired;
+        // with a single pulse the period is infinite, and 0 · ∞ is not a number (issue #201)
+        double startPaired = cycle == 0 ? tIniPaired : tIniPaired + cycle * periodPaired;
         double finish = startPaired + pulseWidth;
 
         if (t > startPaired && t < finish + Modulation.T_TOLERANCE) {

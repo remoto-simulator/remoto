@@ -22,6 +22,9 @@ notes, so a section cited here and not found here is in the
 - The group II afferents give the M2 its latency, but not its size (section 25.4).
 - The loop of the stretch reflex alone sustains a clonus of the ankle, at less than half the frequency
   of people (section 28).
+- At rest the reciprocal inhibition of the soleus is all or none and several times that of people, a pulse at the
+  motor threshold evokes no Ib inhibition, and the motoneurons do not fire twice in 10 ms, so the protocol of
+  the recurrent inhibition measures nothing (section 46).
 
 **What it changes for who uses the model**
 
@@ -36,6 +39,8 @@ notes, so a section cited here and not found here is in the
   from the spindle (sections 6 and 7).
 - Do not compare the Ib rate, or the effect of the Ib synapses, across engines before and after `gto1`:
   before it the tendon organ adapted in milliseconds, and not in seconds (section 44).
+- Do not read the size of the reciprocal, recurrent or Ib inhibition of a scenario as that of a person
+  (section 46).
 
 ## 5. The afferents
 
@@ -1878,3 +1883,155 @@ bit for bit (`PublicScenariosTest`, at 40 ms).
 
 The references of the three scenarios, at 40 ms and at full duration, were made again. The full ones are of a
 Linux run, and Windows gave the same.
+
+## 46. Reciprocal, recurrent and Ib inhibition of the soleus at rest (issue #201)
+
+The legacy scenarios have the interneurons of three inhibitions of the soleus, with the strengths of the
+original program, and none had been compared with people. This section measures each with one protocol of
+people at rest and the profile of the ankle (section 37). **Nothing was fit:** no strength, threshold or
+number of cells changed, here or in the profile. None of the three has the size it has in people.
+
+| Inhibition | People, at rest | ReMoto, five seeds |
+|---|---|---|
+| reciprocal | the reflex at 85 to 89% of the test from 2 to 5 ms | 0% at 2 ms, 7% at 3, 27% at 4 and 43% at 5 |
+| recurrent | after a small H1 the second reflex, H′, is 80 to 87% of it, and it falls as H1 grows | no H′ at any H1: 0 to 4 motoneurons fire again |
+| Ib | 85 to 89% at the best interval | 100% at every interval |
+
+**The people.** All lying or sitting at rest, the reflex of the soleus from the tibial nerve.
+
+- *Reciprocal.* Crone et al. (1987): 60 people, a pulse of 1 ms on the common peroneal nerve at the motor
+  threshold of the tibialis anterior, a test reflex of 15 to 25% of the maximal M wave (an area). At the
+  best interval of each person, 1.5 to 3 ms, the reflex falls by 14.9%, from 0 to 40%. Hirabayashi et al.
+  (2018): 20 men, the deep peroneal nerve at the motor threshold, a test of 16.6%. The reflex is at 84.9,
+  84.7, 88.0 and 89.1% at 2, 3, 4 and 5 ms, with standard errors of 1.7 to 2.3.
+- *Recurrent.* Bussel and Pierrot-Deseilligny (1977), Fig. 6: a pulse on the tibial nerve gives a reflex H1
+  with no M wave, and a supramaximal one follows it by 10 ms. The antidromic volley of the second pulse
+  meets the reflex volley of H1 in the axons that carried it, so its reflex, H′, comes only from the
+  motoneurons of H1. In four people H′ over H1 is 80 to 87% with H1 at 8 to 12% of the maximal M wave, 33 to
+  88% at 25 to 30%, 18 to 87% at 35 to 40% and 6 to 52% at 50 to 56%. The article reads the fall as the
+  inhibition of the Renshaw cells.
+- *Ib.* Yanagawa et al. (1991): a pulse on the nerve of the medial gastrocnemius at 0.95 to 1.00 of the
+  motor threshold, a test of 20 to 50%; the reflex falls by 11.5% at the best interval, 2.9 to 18.4%, in 8
+  of 11 people. Delwaide and Oliver (1988), Fig. 3: 6 people after a stroke, the side called normal, 0.95 of
+  the threshold, a test of 15%; 107, 97, 94, 87, 85, 92 and 102% at 2, 3, 4, 5, 6, 8 and 10 ms. The two do
+  not agree on the time.
+
+**The protocol in the model.** `python/examples/spinal_inhibition.py`, one command for each circuit, on
+`legacy-h-reflex-conditioned` with the profile and the interneurons of the circuit on. Each seed is taken as
+a person, with its own motor threshold (an M wave of 0.1 mV) and its own test current (a reflex nearest to
+20% of the maximal M wave). Two things the model did not have:
+
+- **Two pulses of different size on one nerve.** The code of the original had a train of second pulses and
+  no way to ask for it. `nerveStimulus.PTN.secondPulseInterval` (ms) and `secondPulsePeak` (mA) now ask for
+  it, with the engine suffix `scp1`. After a single pulse (0 Hz) the start of the second was 0 × ∞, not a
+  number, and it never came; corrected. No scenario had a second pulse, and none changes.
+- **A nerve of the medial gastrocnemius alone.** It runs in the tibial nerve with the others. The common
+  peroneal nerve stands for it: its Ib axons take the number, the velocities, the thresholds and the
+  synapses of those of the medial gastrocnemius, its Ia axons are off, and it is as long as the tibial
+  nerve. The Ia axons of the medial gastrocnemius have no synapse on the soleus in ReMoto, so in the model
+  this pulse is the Ib pathway alone, and in people it is not.
+
+*The conditions.* Engine `…-chn1`, the one before the suffix; seeds 1 to 5, step 0.05 ms, the EMG peak to
+peak and without noise. The motor threshold is 10.4 to 11.3 mA, the test current 5.3 to 5.5 mA, the test
+reflex 17 to 22% of the maximal M wave (12.3 to 16.1 mV). With half the step, seeds 1 to 3, the reciprocal
+ratios change by up to 0.08 in one seed and 0.04 in the mean, and the other two results do not change. One
+seed of each protocol run again with `…-chn1-scp1` gave the same numbers.
+
+### 46.1 The reciprocal inhibition: all or none, and too strong
+
+| conditioned reflex over the test | 0 ms | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| people, Hirabayashi et al. (2018) | | | 0.85 | 0.85 | 0.88 | 0.89 | | | |
+| ReMoto, mean of five seeds | 0.00 | 0.00 | 0.00 | 0.07 | 0.27 | 0.43 | 0.54 | 0.64 | 0.71 |
+| the lowest and the highest seed | 0–0 | 0–0 | 0–0 | 0.01–0.10 | 0.22–0.33 | 0.37–0.49 | 0.51–0.57 | 0.62–0.66 | 0.68–0.75 |
+| with 10 nS in `IN IaIn-MN`, in place of 500 | 0.33 | 0.62 | 0.82 | 0.88 | 0.92 | 0.94 | 0.95 | 0.95 | 0.95 |
+
+- **The pathway is all or none.** The pulse at the motor threshold fires all the 280 Ia fibres of the
+  tibialis anterior and all the 350 interneurons. In seed 1 a pulse of 4.5 mA, with 125 fibres, fires the
+  350 too, and the reflex is the same, so the size of the inhibition does not follow the pulse. The synapses
+  of the fibres on the interneurons are of 600 nS with 80% of connection.
+- **The strength of the interneurons is what makes it too large.** At 2 ms, seed 1, `IN IaIn-MN` on the
+  soleus with 500, 200, 100, 50, 20 and 10 nS gives 0.00, 0.08, 0.21, 0.38, 0.63 and 0.83 of the test. With
+  10 nS and five seeds the reflex is at 0.82 at 2 ms and 0.88 at 3, near the people, and it comes back a
+  little sooner than theirs. It is a candidate for version 2 of the profile, not a value of it: a pathway
+  that is still all or none has one size, and not the growth with the pulse.
+
+### 46.2 The recurrent inhibition: the second reflex does not come back, with or without the Renshaw cells
+
+| H1 over the maximal M wave | 0.07 | 0.14 | 0.24 | 0.39 | 0.48 |
+|---|---|---|---|---|---|
+| motoneurons that give H1 | 238 | 345 | 458 | 565 | 634 |
+| of them, that fire again: dense connections (100%, `legacy-full-model`) | 0–4 | 0–4 | 1–2 | 0–3 | 1–3 |
+| sparse (4% to and 6% from the motoneurons, `legacy-recurrent-inhibition`) | 0–1 | 0–1 | 0–1 | 0–1 | 0–1 |
+| without Renshaw cells | 0–1 | 0–1 | 0–1 | 0–1 | 0–1 |
+
+The first two rows are the means of the five seeds with the dense connections; the others are the lowest and
+the highest seed. H1 is that of 5.1, 5.3, 5.6, 6 and 10 mA.
+
+- **No motoneuron of H1 gives a second reflex.** The 0 to 4 that fire again are as many as the supramaximal
+  pulse makes fire alone, 1 to 4.
+- **It is not the inhibition of the Renshaw cells, since without them H′ is absent too.** What stops the
+  second discharge 10 ms after the first is the slow potassium current of the motoneuron, the
+  afterhyperpolarisation. The profile has it six times stronger than the database (`gKQ`, sections 15.3 and
+  37), but that factor is not the cause: with the conductances of the database, 17, 37.5 and 8 nS, H′ is
+  absent in the five seeds as well, and every measure is that of the profile.
+- **The second discharge needs a slow potassium current about half that of the database.** Without Renshaw
+  cells, seed 1:
+
+| `GMAX` of `gKQ`, S / FR / FF (nS) | H′ over H1, with H1 at 0.07 of Mmax | at 0.41 | at 0.47 | motoneurons that fire with the supramaximal pulse alone |
+|---|---|---|---|---|
+| 102 / 225 / 48, the profile | absent | absent | absent | 2 |
+| 17 / 37.5 / 8, the database | absent | absent | absent | 2 |
+| 8.5 / 18.75 / 4 | 0.78 | 0.19 | 0.17 | 2 |
+| 4.25 / 9.4 / 2 | 1.03 | 0.89 | 0.82 | 2 |
+| 1.7 / 3.75 / 0.8 | 0.95 | 0.96 | 0.94 | 163 |
+| people, H1 at 8 to 12, 35 to 40 and 50 to 56% | 0.80 to 0.87 | 0.18 to 0.87 | 0.06 to 0.52 | |
+
+- **With that half, H′ falls as H1 grows without any Renshaw cell.** Five seeds, `gKQ` at 8.5, 18.75 and 4
+  nS, H′ over H1:
+
+| H1 over the maximal M wave | 0.09 | 0.15 | 0.27 | 0.41 | 0.50 |
+|---|---|---|---|---|---|
+| without Renshaw cells | 0.69 (0.61–0.79) | 0.43 (0.39–0.46) | 0.28 (0.24–0.29) | 0.22 (0.19–0.26) | 0.19 (0.16–0.26) |
+| sparse connections | 0.61 (0.50–0.78) | 0.39 (0.34–0.46) | 0.26 (0.21–0.29) | 0.19 (0.15–0.21) | 0.16 (0.14–0.20) |
+| dense connections | absent | absent | absent | absent | absent |
+
+- **In the model, then, the fall alone does not show the Renshaw cells.** The fall without them has the
+  shape of that of the people: from the smallest H1 to the largest its motoneurons go from 266 to 645, and
+  those that fire again only from 193 to 266. To read the strength of the cells, the runs with and without
+  them have to be compared at the same H1. The sparse connections take 0.02 to 0.08 off the ratio, and the
+  dense ones leave no H′ at any size.
+- **That half goes against the rate of the same motoneurons.** The rate of the triceps surae in a
+  contraction asked for six times the conductance of the database (section 15.3), and a second discharge at
+  10 ms asks for half of it. One conductance does not give both, so the recovery after a single spike and
+  the rate in a steady firing probably need separate parts in the model. That is a change of the motoneuron,
+  and not of this issue.
+- **So this measure says nothing of the strength of the Renshaw cells of the profile.** In people most of
+  the motoneurons of a small H1 fire again 10 ms later. The model needs that before it can be compared by
+  this protocol.
+
+### 46.3 The Ib inhibition: the pulse does not reach the interneurons
+
+- **At the motor threshold 10 to 37 of the 120 Ib fibres fire, and none of the 350 interneurons.** The
+  reflex is that of the test, in every seed and at every interval. The thresholds of the Ib axons in the
+  database go from 16 to 10 mA, around that of the motor axons, 12 mA; in people a pulse just below the
+  motor threshold already inhibits, so there some of these fibres answer before the motor axons.
+- **With the thresholds of the Ia axons, the pathway is all or none too.** All the 120 fibres fire, and 341
+  to 348 of the 350 interneurons:
+
+| reflex over the test, mean of five seeds | 2 ms | 3 | 4 | 5 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|---|
+| people, Delwaide and Oliver (1988) | 1.07 | 0.97 | 0.94 | 0.87 | 0.85 | 0.92 | 1.02 |
+| ReMoto, the thresholds of the Ia axons | 0.01 | 0.17 | 0.38 | 0.57 | 0.65 | 0.73 | 0.77 |
+| the same, with 30 nS in `IN IbIn-MN`, in place of 500 | 0.72 | 0.88 | 0.92 | 0.94 | 0.95 | 0.96 | 0.95 |
+
+- **A strength near that of people leaves the time wrong.** With 30 nS the inhibition is of 12% at 3 ms, the
+  size of that of Yanagawa et al. (1991) at their best interval, but it is largest at 2 ms or before and
+  only falls. That of Delwaide and Oliver (1988) starts at 3 ms and is largest at 6. The two values are a
+  diagnosis, not a proposal for the profile.
+- **The Ib pathway in a contraction was not compared**, nor was the rate of the tendon organ (section 44).
+  The strengths are those of version 1 of the profile, which are those of the original.
+
+**What it changes for who uses the model.** Do not read the size of the reciprocal, recurrent or Ib
+inhibition of a scenario as that of a person. A comparison between runs with and without a circuit still
+says what the circuit does in the model.

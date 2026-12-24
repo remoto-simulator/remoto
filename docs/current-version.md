@@ -1159,6 +1159,12 @@ original:
   the Ia responds more to the length and to the static fusimotor drive. With the gains of the article
   the spindle then gives the curves of its figures, and with the chain silent the response to the static
   drive is about half of theirs. Measures in `MODEL-NOTES.md`, section 6.1.
+- **A second pulse on the nerve** (`nerveStimulus.<nerve>.secondPulseInterval` and `secondPulsePeak`, issue #201,
+  engine `scp1`; in the scenario only, with no field on the screens). Each pulse of the train is followed by another
+  on the same nerve, after the interval in ms from start to start, with an intensity of its own in mA, or that of the first. The
+  reflex of a first pulse can then be followed by a supramaximal one, as in the paired pulses that measure
+  the recurrent inhibition in people. Without the interval there is one pulse, as in the original. Measures in
+  `MODEL-NOTES.md`, section 46.
 - **A fast component of the depression of the synapses** (`fastDepressionTau` and
   `fastDepressionVariation`, issue #163; no field in the editor). A synapse with `"D"` in
   `SYNAPTIC_DYNAMICS` loses a share of its conductance at each spike and gets it back with one time

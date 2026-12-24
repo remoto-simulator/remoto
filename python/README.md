@@ -601,6 +601,23 @@ about 1 h 10 min one at a time on a desktop of 12 threads, and `people` about 1.
 compare the force–length relation, since the open files of AnkleImage hold the guided ramps at each
 angle and not the maximal contractions; the torque against the angle of ReMoto is reported alone.
 
+### Three inhibitions of the soleus against people at rest
+
+`python/examples/spinal_inhibition.py` measures the reciprocal, the recurrent and the Ib inhibition of the soleus,
+each with one protocol of people at rest (issue #201), on `legacy-h-reflex-conditioned` with the profile of the
+ankle and the interneurons of the circuit on. Each seed has its own motor threshold and its own test current, as a
+person. The values of the people are published ones, so there is nothing to download, and section 46 of
+`MODEL-NOTES.md` has the tables and the conclusions.
+
+```bash
+python python/examples/spinal_inhibition.py reciprocal --out results/inhibition
+python python/examples/spinal_inhibition.py recurrent  --out results/inhibition --renshaw dense
+python python/examples/spinal_inhibition.py ib         --out results/inhibition
+```
+
+Each writes a CSV with one line per run and a table of the means. With `--set` any number of the scenario changes, to find
+what a result depends on. Five seeds take 3 to 9 minutes on a notebook of 4 cores.
+
 ### The descending command against EEG and pyramidal tract neurons
 
 Two examples judge the descending command by open recordings (issue #101), since no descending

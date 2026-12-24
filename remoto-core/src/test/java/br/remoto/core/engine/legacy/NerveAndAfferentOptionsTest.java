@@ -1,6 +1,9 @@
 package br.remoto.core.engine.legacy;
 
 import br.remoto.core.scenario.Scenario;
+import br.remoto.core.simulation.setup.Configuration;
+import br.remoto.core.simulation.Nerve;
+import br.remoto.core.simulation.setup.NerveVO;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -157,6 +160,51 @@ class NerveAndAfferentOptionsTest {
                 .doesNotContainKey("nerveStimulus");
     }
 
+    /**
+     * A second pulse after the first (issue #201): kept in the settings, with the intensity of the
+     * first when it has none of its own, and given at its interval; without it, a single pulse.
+     */
+    @Test
+    void theSecondPulseIsKeptAndGiven() {
+        LegacyConfig original = db.export(17);
+        for (Map<String, Object> second : List.<Map<String, Object>>of(Map.of(),
+                Map.of("secondPulseInterval", 10.0), Map.of("secondPulseInterval", 10.0, "secondPulsePeak", 30.0))) {
+            LegacyConfig with = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(),
+                    Map.of("nerveStimulus", Map.of("PTN", second)));
+            Configuration conf = LegacyConfigurations.load(with);
+            Map<String, Object> stored = LegacyConfigurations.store(conf, with).settings();
+            if (second.isEmpty()) {
+                assertThat(stored).doesNotContainKey("nerveStimulus");
+            } else {
+                assertThat(((Map<?, ?>) ((Map<?, ?>) stored.get("nerveStimulus")).get("PTN")).entrySet().stream()
+                        .filter(e -> e.getKey().toString().startsWith("secondPulse"))
+                        .collect(java.util.stream.Collectors.toMap(e -> e.getKey(), e -> e.getValue()))).isEqualTo(second);
+            }
+            NerveVO vo = ((List<?>) conf.getNerves()).stream()
+                    .map(NerveVO.class::cast)
+                    .filter(n -> "PTN".equals(n.getCdNerve())).findFirst().orElseThrow();
+            vo.setTini(5);
+            vo.setTfin(20);
+            vo.setAmp(8);
+            vo.setFreq(0);
+            Nerve nerve = new Nerve(vo, 0.05);
+            Map<Long, Double> starts = new LinkedHashMap<>();
+            double before = 0;
+            for (int i = 0; i * 0.05 < 40; i++) {
+                nerve.atualize(i * 0.05);
+                if (nerve.getIntensity() > before) {
+                    starts.put(Math.round(i * 0.05), nerve.getIntensity());
+                }
+                before = nerve.getIntensity();
+            }
+            Map<Long, Double> expected = new LinkedHashMap<>(Map.of(5L, 8.0));
+            if (!second.isEmpty()) {
+                expected.put(15L, second.containsKey("secondPulsePeak") ? 30.0 : 8.0);
+            }
+            assertThat(starts).as("%s", second).isEqualTo(expected);
+        }
+    }
+
     @Test
     void valoresInvalidosSaoRecusados() {
         LegacyConfig original = db.export(17);
@@ -165,6 +213,9 @@ class NerveAndAfferentOptionsTest {
                 Map.of("nerveStimulus", Map.of("PTN", Map.of("pulseWidth", 0))),
                 Map.of("nerveStimulus", Map.of("PTN", Map.of("thresholdModel", "voltage"))),
                 Map.of("nerveStimulus", Map.of("PTN", Map.of("pulseSteps", "equal"))),
+                Map.of("nerveStimulus", Map.of("PTN", Map.of("secondPulseInterval", 0))),
+                Map.of("nerveStimulus", Map.of("PTN", Map.of("secondPulseInterval", 10, "secondPulsePeak", -1))),
+                Map.of("nerveStimulus", Map.of("PTN", Map.of("secondPulsePeak", 30))),
                 Map.of("nerveStimulus", Map.of("PTN", Map.of("tauSensory", -1))))) {
             LegacyConfig with = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(), settings);
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> LegacyConfigurations.load(with))

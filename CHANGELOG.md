@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.11.0. Software version on `master`: `4.11.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1`.
 
 ### Results changed
 
@@ -50,6 +50,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     with it.
   - Section 6 of the notes no longer says that the peak of the spindle, about 100 pps, is that of the article for the
     same stretch: the article gives 125 to 290 pps there, with gains about 2.6 times those of ReMoto.
+- **Three inhibitions of the soleus against people at rest: the reciprocal, the recurrent and the Ib** (issue #201;
+  `MODEL-NOTES.md`, section 46). `python/examples/spinal_inhibition.py` runs one protocol of people for each, and the
+  validity matrix has a row for each. Nothing was fit, and none of the three has the size it has in people:
+  - Reciprocal: 2 to 5 ms after a pulse at the motor threshold the reflex is at 0.00, 0.07, 0.27 and 0.43 of the test, against
+    0.85 to 0.89 in people. All the interneurons fire, and their synapse on the motoneurons is too strong.
+  - Recurrent: the second reflex, 10 ms after the first, does not come back, with or without the Renshaw cells, since the slow
+    potassium current of the motoneurons stops it. In people it is 80 to 87% of a small first reflex. The rates of the same
+    motoneurons in a contraction ask for a stronger current, and this reflex for a weaker one.
+  - Ib: a pulse at the motor threshold fires few of the Ib fibers and no interneuron, so the reflex does not change. In people it
+    falls by about 11%.
+- **A second pulse on the same nerve, as an option of the scenario** (issue #201): `nerveStimulus`, with
+  `secondPulseInterval` (ms) and `secondPulsePeak` (mA). The engine version gains `scp1`; without the setting no
+  result changes, bit for bit. The original had this train in its code, and no way to ask for it.
 - **Two simulations on the same axes, and the results on paper.** In the *Results* tab, *Compare with* draws another
   simulation of the same duration with the same options, and the statistics have a column for each. *Print* shows the
   sheet before printing it: the charts, the options they were drawn with and where the result came from.
@@ -62,6 +75,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of a table is now refused, as the original database did, and so is an integer with more than 32 bits. The validation
   says it before the run, with the table and the column, and also any other table that cannot be read. An empty cell
   anywhere else is still read as 0 or as no name. No public scenario changes, bit for bit.
+- **The second pulse of a nerve is given after a single pulse too** (issue #201). At 0 Hz its start was zero times
+  infinity, not a number, and it never came. No scenario could ask for it before, so no result changes.
 - **A simulation that leaves the range of the Hill muscle stops and says why** (issue #198; `MODEL-NOTES.md`, section
   7). As the fibers shorten their pennation grows, and at 0.47 of the optimal length in the soleus it reaches 90
   degrees, where the model has no value. The simulation went on to the end and gave NaN as if it were a result, for

@@ -40,7 +40,8 @@ public class Nerve extends NerveVO
 		this.stimulusEndPlate = vo.getStimulusEndPlate();
 		this.setPaired( vo.isPaired() );
 		this.setDelayPaired( vo.getDelayPaired() );
-		this.setAmpPaired( vo.getAmpPaired() );
+		this.secondPulsePeak = vo.getSecondPulsePeak();
+		this.setAmpPaired( secondPulsePeak == null ? vo.getAmp() : secondPulsePeak );
 
 		this.signal = vo.getSignal();
 		this.cdSignal = vo.getCdSignal();

@@ -26,6 +26,8 @@ public class NerveVO implements Serializable
 	protected double ampPaired;
 	protected double delayPaired;
     protected double freqPaired;
+	// the intensity of the second pulse of the settings (issue #201); null = that of the first
+	protected Double secondPulsePeak;
 
 	protected int index;
 
@@ -307,6 +309,34 @@ public class NerveVO implements Serializable
 		this.tauSensory = tauSensory;
 	}
 
+	/**
+	 * The interval from each pulse of the train to its second pulse (ms, issue #201), from start to
+	 * start; null without a second pulse, as in every scenario of the original.
+	 */
+	public Double getSecondPulseInterval() {
+		return paired ? delayPaired : null;
+	}
+
+	public void setSecondPulseInterval(Double interval) {
+		if( interval != null && !(interval > 0) )
+			throw new IllegalArgumentException(Texts.text("nerve.secondPulse.interval", "the interval to the second pulse "
+           + "must be greater than zero: {0}", interval));
+		this.paired = interval != null;
+		this.delayPaired = interval == null ? 0 : interval;
+	}
+
+	/** The intensity of the second pulse (mA); null for that of the first. */
+	public Double getSecondPulsePeak() {
+		return secondPulsePeak;
+	}
+
+	public void setSecondPulsePeak(Double peak) {
+		if( peak != null && !(peak >= 0) )
+			throw new IllegalArgumentException(Texts.text("nerve.secondPulse.peak", "the intensity of the second pulse "
+           + "cannot be negative: {0}", peak));
+		this.secondPulsePeak = peak;
+	}
+
 	public double getThresholdFluctuation() {
 		return thresholdFluctuation;
 	}
@@ -352,6 +382,6 @@ public class NerveVO implements Serializable
 		return pulseWidth == br.remoto.core.model.stimulus.NerveStimulation.PULSE_WIDTH
 				&& CURRENT_THRESHOLD.equals(thresholdModel)
 				&& tauMotor == DEFAULT_TAU_MOTOR && tauSensory == DEFAULT_TAU_SENSORY
-				&& nodeTemperature == null && thresholdFluctuation == 0 && pulseSteps == NerveStimulation.PulseSteps.ORIGINAL;
+				&& nodeTemperature == null && thresholdFluctuation == 0 && !paired && pulseSteps == NerveStimulation.PulseSteps.ORIGINAL;
 	}
 }
