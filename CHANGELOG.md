@@ -209,6 +209,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     ankle. The datasets are `luu2021`, `mesquita2022`, `lacourpaille2017`, `jakubowski2024`, `kishimoto2021`,
     `hussain2016` and `pascualvaldunciel2025` in `datasets/`. The article of `kishimoto2021` could be read only in
     its abstract. No value of them is used yet.
+  - Three additions to the protocol, in a dated note of section 42.5: the model before the calibration is measured by the
+    same code, as a comparator; the predictions go to a repository of a third party before they are compared with
+    people; and sources published after the tag make a group apart. The measures and the verdict do not change.
 
 - **The model of the ankle has a name, a version and a page: "ReMoto ankle model, version 1, under test"** (issue
   #189, first stage). The page (`/guide/ankle-model/`, in English and Portuguese) has every value of the profile of

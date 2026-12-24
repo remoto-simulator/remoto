@@ -1424,3 +1424,33 @@ list was run.
   the angle changes it, and before the command of any level is found (section 42.4).
 - **The torque of the triceps surae becomes *tuned*** with the forces of version 2 of the profile (section 46.5). No
   measure of the list is a torque in N·m, so none loses its place.
+
+**2026-12-24, three additions** (announced in issue #190). They answer three limits of the protocol: a count of
+hits does not say whether the calibration brought the model closer to people, nobody outside the project holds
+the outputs, and the values of people were in print here while the model was still being tuned. No measure of the
+list was run. The twelve measures, the rule of the hit and the verdict of each group stay as they are.
+
+- **The model before the calibration, as a comparator.** The twelve measures are also run, after the same tag and
+  by the same code, on the scenario that each calibrated one was written from, the `from` of its file:
+  `legacy-trapezoid-triceps` (1, 4 and 5), `legacy-delta-f-ta` (2 and 3), `legacy-trapezoid-ta` (6) and
+  `legacy-h-reflex-m-wave` (7 to 11). For 12 it is `legacy-stretch-reflex` without the profile.
+  - The changes that set the condition of the experiment are the same. The maximal torque, the command of each
+    level, the motor threshold and Mmax are measured again in this model, by the same definitions.
+  - The engine is the frozen one. What is compared is the values of the scenarios, not the program of 2008.
+  - Published side by side: the distance of each model from the median of the people, in interquartile ranges, and
+    in how many of the twelve measures the calibrated one is closer. Where one of them gives no value, the other is the
+    closer one, and the measure is named. It has no part in the hits.
+- **The predictions are deposited before they are compared.** The runs of the two models go to one file: the value
+  of each measure, for each seed and each step, with the tag and the SHA-256 of the code of the analysis. The file
+  goes to a public repository kept by a third party, which sets the date, before the program that compares it with
+  the quartiles is run. This does not make the test blind: whoever tuned the model could read the values of people
+  in section 42.2. It shows that the outputs came before the comparison. *Provisional:* the repository is Zenodo.
+- **Sources published after the tag.** They are the only ones that nobody who tuned the model could have read.
+  - They enter by the criteria of section 42.2, follow the rules of section 42.3 and use the frozen version.
+  - The words, the bases and the dates of the search, the measures chosen, their quartiles and the way ReMoto
+    measures each one go into a dated note before any of them is run.
+  - A source has the date of its first public version, a preprint included.
+  - They are a group apart, with no part in the verdict of the four groups, and all of them are published, hit or miss.
+    If none is found, that is what is published.
+  - *Provisional:* the search closes on 2027-05-31.
+  - Section 42.3 says that nothing changes after the tag. This group is the only thing that is added after it.
