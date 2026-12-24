@@ -217,7 +217,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             for v in failed:
                 print(f"measure {v['measure']}, {v['model']}, seed {v['seed']}, step x{v['step_factor']:g}: {v['why']}",
                       file=sys.stderr)
-            print(f"{path}\nSHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}\n\nDeposit this file before running compare.py.")
+            print(f"{path}\nSHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}\n")
+            if failed:
+                print(f"{len(failed)} values are missing by a defect of the analysis: read them before depositing the file.")
+                return 3
+            print("Deposit this file before running compare.py.")
             return 0
         start, lock = time.monotonic(), threading.Lock()
 

@@ -527,6 +527,13 @@ def test_a_calculation_that_fails_does_not_hold_the_others(coarse, filled, monke
     assert found[7].value is not None and found[8].value is None
     assert found[8].why == "defect of the analysis: RuntimeError: did not converge"
 
+    def no_memory(*_):
+        raise MemoryError
+
+    monkeypatch.setattr(m, "time_to_peak", no_memory)
+    with pytest.raises(MemoryError):
+        experiment.predictions(MadeUp(filled[0], offline=True), [8], [c.CALIBRATED])
+
 
 def test_the_units_of_the_paired_method_in_a_whole_pool():
     """50 units that come in one after the other: the 12 largest are the last ones, with no control among themselves."""

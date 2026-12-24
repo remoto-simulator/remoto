@@ -68,6 +68,7 @@ a result of the model.
 | 1 | the command of the triangle | made as that of `delta-f-ta` (section 17): the torque of constant commands every 20 spikes/s, so that the torque and not the command is a triangle, from the 40 spikes/s of the scenario |
 | 1 to 3 | the level of a triangle | the largest mean torque over 500 ms |
 | 1 to 5 | when a unit fires | 10 spikes in the triangle, the least that the regression takes; 3 intervals in the 6 s of the hold |
+| 1 to 5 | whom the K largest units stand for. In a whole pool that recruits by size they are the last to come in, near the level of the contraction, and a recording has units from all of the range below it | what the rule says, except in 1. The result with every unit that fires is beside it, and does not count |
 | 3 | the torque at the first spike | with no filter. A unit that starts after the peak of the torque keeps its place among the 18 and has no value |
 | 4 and 5 | the maximal torque of a scenario with a tract for each muscle | the three tracts at the same rate, and the noise of the scenario |
 | 4 to 6 | the slow input in the ramp | it multiplies the command from the start of the ramp |

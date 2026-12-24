@@ -84,8 +84,8 @@ class Experiment:
             calculate = self.ready(measure, step_factor, seed)
             try:
                 value, everyone, detail = calculate()
-            except NoValue:
-                raise
+            except (NoValue, MemoryError):
+                raise       # the second is of the machine: nothing is written, and it can be run again
             except Exception as error:
                 return Value(self.model, measure, step_factor, seed, None, why=f"{DEFECT}: {type(error).__name__}: {error}")
         except NoValue as why:
