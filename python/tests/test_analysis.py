@@ -10,6 +10,7 @@ import pytest
 from pyremoto import (DE_FREITAS_NOTCHES_HZ, Spectrum, Trapezoid, cumulative_coherence, delta_f, discharge_statistics,
                       emg_periodogram, emg_spectrum, evoked_response, population_synchrony, power_law, recruitment,
                       steady, trapezoid_phases, two_point_conduction)
+from pyremoto import analysis
 from pyremoto.analysis import detrend, envelope, lowpass
 
 STEP_MS = 0.05  # the step of the engine: 20 kHz
@@ -439,6 +440,59 @@ def test_delta_f_of_a_pair_of_known_hysteresis(smoothing, hysteresis, none, init
     assert abs(flat.delta_f[1]) < 0.4
 
 
+def test_delta_f_with_the_support_vector_regression():
+    found = delta_f([_CONTROL, _HYSTERESIS], smoothing="svr")
+    # the triangle goes from 8 to 20 spikes/s. The regression leaves alone the distances below its margin, 1/11 of the
+    # interquartile range of the rates (about 0.5 spikes/s here), and its kernel rounds the ends and the peak
+    assert found.delta_f[1] == pytest.approx(2.4, abs=0.4)
+    assert found.recruitment_rate_hz[0] == pytest.approx(8, abs=1.0)
+    assert found.peak_rate_hz[0] == pytest.approx(20, abs=1.1)
+    assert abs(delta_f([_CONTROL, _NONE], smoothing="svr").delta_f[1]) < 0.4
+
+
+@pytest.mark.parametrize("count, spread", [(9, 0.1), (60, 0.02), (60, 0.2), (250, 0.1)])
+def test_the_support_vector_regression_is_the_optimum(count, spread):
+    """The conditions that only the solution meets: the points inside the margin have no weight, those on it have a weight
+    below the limit, those outside it have the limit, each with the sign of its side, and the weights add up to zero."""
+    noise = np.random.default_rng(count)
+    when = np.cumsum(noise.uniform(0.05, 0.12, count))
+    rate = 10 + 5 * np.sin(when / 3) + spread * 10 * noise.standard_normal(count)
+    limit = np.linspace(100, 900, count)
+    margin = 0.25
+    kernel = analysis._gaussian(when, when)
+    weight, bias = analysis._svr_fit(kernel, rate, limit, margin)
+    distance = rate - (kernel @ weight + bias)
+    assert abs(weight.sum()) < 1e-5
+    assert np.all(np.abs(weight) <= limit * (1 + 1e-9))
+    inside, full = weight == 0, np.abs(weight) > limit * (1 - 1e-6)
+    on_it = ~inside & ~full
+    assert np.all(np.abs(distance[inside]) <= margin + 1e-5)
+    assert np.allclose(np.abs(distance[on_it]), margin, atol=1e-5)
+    assert np.all(np.abs(distance[full]) >= margin - 1e-5)
+    assert np.array_equal(np.sign(distance[~inside]), np.sign(weight[~inside]))
+
+
+@pytest.mark.parametrize("rate", [np.full(200, 4.0), np.where(np.arange(200) % 7 == 0, 5.0, 4.0),
+                                  4 + 1e-6 * np.arange(200)])
+def test_the_support_vector_regression_of_a_steady_unit(rate):
+    # no spread between the quartiles leaves a margin of zero
+    curve = analysis._svr_rate(0.25 * np.arange(1, 201), rate)
+    assert curve(np.array([10e3, 25e3, 40e3])) == pytest.approx([4, 4, 4], abs=0.02)
+
+
+def test_the_limits_of_the_time_that_a_unit_fires():
+    # the test unit fires from 4 to 18 s, and the control until 19.9 s
+    def pairs(**limits):
+        return delta_f([_CONTROL, _HYSTERESIS], **limits).pairs.tolist()
+
+    assert pairs(min_end_lag_ms=1500) == [0, 1]
+    assert pairs(min_end_lag_ms=2500) == [0, 0]
+    assert pairs(min_duration_ms=13000) == [0, 1]
+    assert pairs(min_duration_ms=14500) == [0, 0]
+    with pytest.raises(ValueError, match="not negative"):
+        pairs(min_end_lag_ms=-1)
+
+
 def test_the_pairs_that_delta_f_does_not_take():
     early = _oscillator(_test_rate, 500, 18000)        # recruited 0.5 s after the control
     assert delta_f([_CONTROL, early]).pairs.tolist() == [0, 0]
@@ -472,7 +526,7 @@ def test_the_summary_of_delta_f():
 
 def test_what_delta_f_cannot_measure_is_refused():
     with pytest.raises(ValueError, match="smoothing"):
-        delta_f([_CONTROL], smoothing="svr")
+        delta_f([_CONTROL], smoothing="spline")
     with pytest.raises(ValueError, match="needs 7 spikes"):
         delta_f([_CONTROL], min_spikes=6)
     with pytest.raises(ValueError, match="positive"):

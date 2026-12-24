@@ -1569,7 +1569,8 @@ for t in found.trials:                     <span class="c"># every candidate: a 
           <p>People are studied at a percentage of their maximal voluntary contraction. To compare the model at the same
             level, take its maximum from the <b>whole pool</b>, and not from a command chosen beforehand: in the scenarios
             without calibration, a tract at 250 spikes/s leaves most of the fast units silent.
-            <code>maximal_contraction</code> finds it, for the muscles of a contraction and the tract that drives them:</p>
+            <code>maximal_contraction</code> finds it, for the muscles of a contraction and the tract that drives them, or the
+            list of the tracts when each muscle has its own:</p>
         </div>
         <pre class="term"><span class="p">$</span> python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex --torque 5.3
 
@@ -1679,8 +1680,10 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             speeds up by more than 0.5 spikes/s after the test unit comes in. A <code>DeltaF</code> has the ΔF of
             every pair, the mean of each test unit, the rates at recruitment, at derecruitment and at the peak,
             and its <code>summary()</code> the distribution: <code>delta_f(run.spikes("spikes-soma-TA")).summary()["delta_f_median"]</code>.
-            <code>smoothing="hanning"</code> uses a Hanning window of 2&nbsp;s instead; every criterion is an
-            argument. On a control unit whose rate follows a triangle exactly, the polynomial overestimates ΔF by
+            <code>smoothing="hanning"</code> uses a Hanning window of 2&nbsp;s instead, and <code>smoothing="svr"</code>
+            the support vector regression of Beauchamp et al. (2022); every criterion is an argument, also how long the
+            test unit fires (<code>min_duration_ms</code>) and how long before the control unit it stops
+            (<code>min_end_lag_ms</code>). On a control unit whose rate follows a triangle exactly, the polynomial overestimates ΔF by
             about 0.35 spikes/s.</p>
           <p class="mt-11"><code>cmap_scan</code>, <code>incremental_mune</code>, <code>staircase_mune</code> and
             <code>munix</code> estimate the number of motor units as the clinic does, against the number the scenario

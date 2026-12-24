@@ -3,6 +3,7 @@
 import math
 import warnings
 from contextlib import nullcontext
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -10,6 +11,8 @@ import pytest
 
 from pyremoto import Scenario, maximal, maximal_contraction, measure_contraction, set_constant_command
 from pyremoto.run import Neuron
+
+REPO = Path(__file__).resolve().parents[2]
 
 
 def contraction(rate, seed, active, total=350, torque=None):
@@ -132,6 +135,21 @@ def test_a_unit_is_active_with_two_spikes_in_the_window():
     assert found.rates["TA"]["S"] == 15 and math.isnan(found.rates["TA"]["FF"])
     assert found.torque == 3 and found.forces == {"TA": 3}
     assert not found.whole
+
+
+def test_a_scenario_with_a_tract_for_each_muscle():
+    scenario = Scenario.load(REPO / "scenarios" / "coherence-triceps-30-mvc-noise.json")
+    tracts = ["CM_ext", "RBE_ext", "RBI_ext"]
+    before = scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE="excitatory_MN")
+    set_constant_command(scenario, tracts, 300.0, 2500.0)
+    for tract in tracts:
+        row = scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)[0]
+        command = scenario.table("DESCENDING_COMMANDS").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)[0]
+        assert (row["DISTRIBUTION"], row["MEAN"], command["CD_SIGNAL"], command["AMP"]) == ("P", 0, "constant", 300.0)
+    # the noise of each motoneuron is not a command, and stays
+    assert scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE="excitatory_MN") == before
+    with pytest.raises(ValueError, match="at least one tract"):
+        set_constant_command(scenario, [], 300.0, 2500.0)
 
 
 def test_the_types_come_in_the_order_of_recruitment():

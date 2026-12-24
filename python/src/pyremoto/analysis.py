@@ -867,7 +867,8 @@ class DeltaF:
 
 def delta_f(trains: Any, from_ms: float = -math.inf, to_ms: float = math.inf, *, smoothing: str = "polynomial",
             order: int = 5, window_ms: float = 2000.0, step_ms: float = 10.0, min_spikes: int = 10,
-            min_lag_ms: float = 1000.0, min_r: float = 0.7, min_modulation_hz: float = 0.5) -> DeltaF:
+            min_lag_ms: float = 1000.0, min_r: float = 0.7, min_modulation_hz: float = 0.5,
+            min_end_lag_ms: float = 0.0, min_duration_ms: float = 0.0) -> DeltaF:
     """ΔF of each unit in one triangular contraction, by the paired-unit method: see :class:`DeltaF`.
 
     ``trains`` is a :class:`~pyremoto.SpikeOutput` or a sequence of arrays of spike times (ms), one
@@ -876,11 +877,16 @@ def delta_f(trains: Any, from_ms: float = -math.inf, to_ms: float = math.inf, *,
     smoothed rate from the instantaneous rate (1000 over each interval, at the second spike of the
     interval): with ``smoothing="polynomial"`` a least-squares polynomial of degree ``order`` in
     time, from the first spike to the last (Orssatto et al., 2021); with ``"hanning"`` the mean of
-    the instantaneous rates weighted by a Hanning window of ``window_ms`` centred on each instant.
+    the instantaneous rates weighted by a Hanning window of ``window_ms`` centred on each instant; with
+    ``"svr"`` a support vector regression with the values of Beauchamp et al. (2022,
+    doi:10.1088/1741-2552/ac4594): a Gaussian kernel of scale 1.6 s, ``exp(-(d / 1.6)^2)``, a
+    regularization of 370, a margin of 1/11 of the interquartile range of the rates of the unit, and the
+    first five and the last five rates with five times the weight of the others.
 
     The points of a test unit are its first spike, the multiples of ``step_ms`` between its first
     and last spikes, and its last spike. A pair is valid when the test unit is recruited at least
-    ``min_lag_ms`` after the control unit and derecruited no later than it; when the correlation of
+    ``min_lag_ms`` after the control unit and derecruited at least ``min_end_lag_ms`` before it (0: no
+    later than it), and fires for ``min_duration_ms`` or more; when the correlation of
     the two smoothed rates over the points of the test unit is at least ``min_r``; and when the
     control unit does not saturate, its largest rate there exceeding its rate at the recruitment of
     the test unit by more than ``min_modulation_hz``. The ΔF of the pair is the smoothed rate of the
@@ -891,12 +897,12 @@ def delta_f(trains: Any, from_ms: float = -math.inf, to_ms: float = math.inf, *,
     The polynomial rounds a sharp peak: on a control unit whose rate follows a triangle exactly, it
     overestimates ΔF by about 0.35 spikes/s (the tests); the Hanning window, by less.
     """
-    if smoothing not in ("polynomial", "hanning"):
-        raise ValueError(f"the smoothing is 'polynomial' or 'hanning': {smoothing!r}")
+    if smoothing not in ("polynomial", "hanning", "svr"):
+        raise ValueError(f"the smoothing is 'polynomial', 'hanning' or 'svr': {smoothing!r}")
     if order < 1 or min_spikes < order + 2:
         raise ValueError(f"a polynomial of degree {order} needs {order + 2} spikes or more: min_spikes is {min_spikes}")
-    if not (window_ms > 0 and step_ms > 0 and min_lag_ms >= 0):
-        raise ValueError("the window and the step must be positive, and the lag not negative")
+    if not (window_ms > 0 and step_ms > 0 and min_lag_ms >= 0 and min_end_lag_ms >= 0 and min_duration_ms >= 0):
+        raise ValueError("the window and the step must be positive, and the lags and the duration not negative")
     trains = getattr(trains, "trains", trains)
     n = len(trains)
     first, last, at_first, at_last, peak = (np.full(n, math.nan) for _ in range(5))
@@ -931,9 +937,11 @@ def delta_f(trains: Any, from_ms: float = -math.inf, to_ms: float = math.inf, *,
         return np.concatenate([[at_ends[j][first[i]]], values[ki0 - k0:ki1 - k0 + 1], [at_ends[j][last[i]]]])
 
     for i in smoothed:
+        if last[i] - first[i] < min_duration_ms:
+            continue
         test = points(i, i)
         for j in smoothed:
-            if j == i or first[i] - first[j] < min_lag_ms or last[j] < last[i]:
+            if j == i or first[i] - first[j] < min_lag_ms or last[j] - last[i] < min_end_lag_ms:
                 continue
             control = points(i, j)
             r = _pearson(control, test)
@@ -955,6 +963,8 @@ def _smoothed_rate(t: np.ndarray, smoothing: str, order: int, window_ms: float) 
         centre, half = (t[0] + t[-1]) / 2, (t[-1] - t[0]) / 2
         coef = np.polynomial.polynomial.polyfit((when - centre) / half, rate, order)
         return lambda x: np.polynomial.polynomial.polyval((np.asarray(x, dtype=float) - centre) / half, coef)
+    if smoothing == "svr":
+        return _svr_rate(when / 1000.0, rate)
     half_window = window_ms / 2
 
     def hanning(x: Any) -> np.ndarray:
@@ -969,6 +979,114 @@ def _smoothed_rate(t: np.ndarray, smoothing: str, order: int, window_ms: float) 
         return out
 
     return hanning
+
+
+#: The support vector regression of the rate of a unit: Beauchamp et al. (2022), section 2.2.3.
+_SVR_SCALE_S = 1.6
+_SVR_REGULARIZATION = 370.0
+_SVR_MARGIN = 1.0 / 11.0        # of the interquartile range of the rates
+_SVR_ENDS, _SVR_END_WEIGHT = 5, 5.0
+
+
+def _svr_rate(when_s: np.ndarray, rate: np.ndarray) -> Any:
+    """The rate of a unit by support vector regression, as a function of the time in ms.
+
+    ``when_s`` are the times of the rates, in s. The weights multiply the regularization of each
+    point, with the mean weight at 1, as the function of MATLAB that the source names does."""
+    weight = np.ones(when_s.size)
+    weight[:_SVR_ENDS] = weight[-_SVR_ENDS:] = _SVR_END_WEIGHT
+    q1, q3 = np.percentile(rate, [25, 75])
+    # the regression runs on times from the middle of the train: only their differences count
+    beta, bias = _svr_fit(_gaussian(when_s, when_s), rate, _SVR_REGULARIZATION * weight / weight.mean(),
+                          _SVR_MARGIN * float(q3 - q1))
+    used = np.abs(beta) > 0
+
+    def curve(x: Any) -> np.ndarray:
+        x = np.asarray(x, dtype=float) / 1000.0
+        return _gaussian(x, when_s[used]) @ beta[used] + bias
+
+    return curve
+
+
+def _gaussian(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    return np.exp(-(((a[:, None] - b[None, :]) / _SVR_SCALE_S) ** 2))
+
+
+def _svr_fit(kernel: np.ndarray, y: np.ndarray, limit: np.ndarray, margin: float,
+             tolerance: float = 1e-7, iterations: int = 100) -> tuple[np.ndarray, float]:
+    """The coefficients and the bias of a support vector regression, by an interior-point method.
+
+    Minimizes ``b'Kb/2 - y'b + margin * sum|b|`` with ``sum(b) = 0`` and ``|b_i| <= limit_i``, the dual
+    problem of the regression whose points outside the margin cost ``limit_i`` each per unit of
+    distance; the fitted curve is ``K b + bias``. ``b`` is split in its positive and its negative
+    parts, which leaves bounds alone and one equality (Mehrotra's predictor and corrector).
+    ``tolerance`` is that of the objective, which bounds half the square of the largest distance
+    between the curve and that of the solution: 1e-7 is less than 0.0005 spikes/s."""
+    n = y.size
+    # the kernel is smooth, so a few of its directions hold it: each step solves a system of their
+    # number, and the identity in it keeps it far from singular
+    values, vectors = np.linalg.eigh(kernel)
+    kept = values > 1e-13 * values[-1]
+    basis = np.column_stack([vectors[:, kept] * np.sqrt(values[kept]), np.ones(n)])
+    ridge = np.diag(np.append(np.ones(int(kept.sum())), 0.0))
+    sign = np.concatenate([np.ones(n), -np.ones(n)])
+    upper = np.concatenate([limit, limit])
+    cost = np.concatenate([margin - y, margin + y])
+    size = max(1.0, float(np.abs(y).max()))
+    x = 0.5 * upper
+    slack = upper - x
+    bias = float(np.median(y))
+    low, high = np.full(2 * n, size), np.full(2 * n, size)     # the multipliers of the two bounds
+    best, found = np.inf, (np.zeros(n), bias)
+    for _ in range(iterations):
+        beta = x[:n] - x[n:]
+        weights = basis[:, :-1].T @ beta
+        dual = sign * np.tile(basis[:, :-1] @ weights + bias, 2) + cost - low + high
+        balance = float(beta.sum())
+        gap = float(x @ low + slack @ high)
+        # the distance to the solution, in tolerances
+        away = max(gap / tolerance, float(np.abs(dual).max()) / (1e-7 * size), abs(balance) / (1e-7 * float(limit.max())))
+        if away < best:
+            best, found = away, (beta, bias)
+        if best < 1 or away > 1e3 * max(best, 1.0) and best < 100:
+            break       # it is there, or the rounding of the numbers takes it away again
+        inverse = 1.0 / (low / x + high / slack)
+        stiff = inverse[:n] + inverse[n:]
+        system = ridge + (basis.T * stiff) @ basis
+
+        def step(to_low: np.ndarray, to_high: np.ndarray) -> tuple[np.ndarray, float]:
+            # to_low and to_high are the targets of x * low and slack * high
+            right = -dual + (to_low / x - low) - (to_high / slack - high)
+            asked = basis.T @ (right[:n] * inverse[:n] - right[n:] * inverse[n:])
+            asked[-1] += balance
+            move = np.linalg.solve(system, asked)
+            return (right - sign * np.tile(basis @ move, 2)) * inverse, float(move[-1])
+
+        def longest(dx: np.ndarray, dlow: np.ndarray, dhigh: np.ndarray) -> float:
+            ratios = [np.inf]
+            for value, change in ((x, dx), (slack, -dx), (low, dlow), (high, dhigh)):
+                shrinks = change < 0
+                if shrinks.any():
+                    ratios.append(float(np.min(-value[shrinks] / change[shrinks])))
+            return min(ratios)
+
+        zero = np.zeros(2 * n)
+        dx, _ = step(zero, zero)
+        dlow, dhigh = -low - low / x * dx, -high + high / slack * dx
+        reach = min(1.0, longest(dx, dlow, dhigh))
+        after = float((x + reach * dx) @ (low + reach * dlow) + (slack - reach * dx) @ (high + reach * dhigh))
+        target = (after / gap) ** 3 * gap / (4 * n)
+        to_low, to_high = target - dx * dlow, target + dx * dhigh
+        dx, dbias = step(to_low, to_high)
+        dlow, dhigh = (to_low - low * dx) / x - low, (to_high + high * dx) / slack - high
+        reach = min(1.0, 0.99 * longest(dx, dlow, dhigh))
+        x, slack = x + reach * dx, slack - reach * dx
+        low, high, bias = low + reach * dlow, high + reach * dhigh, bias + reach * dbias
+    if not best < 100:
+        raise RuntimeError(f"the support vector regression did not converge in {iterations} iterations")
+    beta, bias = found
+    # a point inside the margin has both parts at zero but for the tolerance of the method
+    return np.where(np.abs(beta) < 1e-7 * limit, 0.0, beta), bias
 
 
 def _pearson(a: np.ndarray, b: np.ndarray) -> float:

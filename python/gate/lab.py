@@ -1,0 +1,222 @@
+"""Runs of the engine kept on disk, so that a run is never made twice and the measures are calculated apart.
+
+A :class:`Lab` is a folder. Each run leaves in it one small file with the outputs that the measures read (the
+spikes, the torque, the EMG) and what identifies it: the hash of its scenario, with its seed and its step, and the
+version of the engine. The key of a file is that hash, so a run is found again only for exactly the same scenario.
+Another jar or another version of this code needs another folder.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import tempfile
+import threading
+import warnings
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Iterable, Sequence
+
+import numpy as np
+
+from pyremoto import Run, RunFailed, Scenario, maximal_contraction, run_local, sweep_local
+from pyremoto.maximal import STEP_HZ
+from pyremoto.sweep import MODEL_STOPPED
+
+
+class Pending(RuntimeError):
+    """A run that is not in the folder yet."""
+
+
+class NoValue(RuntimeError):
+    """The model gives no value for a measure, and why: a miss by section 42.3."""
+
+
+@dataclass
+class Record:
+    """What is kept of a run."""
+
+    meta: dict[str, Any]
+    arrays: dict[str, np.ndarray]
+
+    def series(self, name: str) -> tuple[np.ndarray, np.ndarray]:
+        """The times (ms) and the values of an output."""
+        values = self.arrays[f"series:{name}"]
+        return np.arange(values.size) * self.meta["step_ms"], values
+
+    def units(self, muscle: str) -> tuple[list[np.ndarray], np.ndarray]:
+        """The spike train (ms) of each motor unit of a muscle, silent ones included, and the force of its twitch (N)."""
+        twitch = self.arrays[f"twitch:{muscle}"]
+        ends = np.cumsum(self.arrays[f"counts:{muscle}"])
+        return np.split(self.arrays[f"spikes:{muscle}"], ends[:-1]), twitch
+
+
+def record_of(run: Run, series: Iterable[str], muscles: Iterable[str]) -> Record:
+    """What a :class:`Record` keeps of a finished run."""
+    step = float(run.scenario["stepMs"])
+    arrays: dict[str, np.ndarray] = {}
+    for name in series:
+        found = run.series(name)
+        if not np.allclose(found.times_ms[:2], [0.0, step]):
+            raise ValueError(f"{name}: the samples are not one step apart from 0")
+        arrays[f"series:{name}"] = found.values
+    for muscle in muscles:
+        output = run.spikes(f"spikes-{muscle}")
+        twitch = {int(r["unidade"]): float(r["pico_abalo[N]"]) for r in run.table(f"table-motor-units-{muscle}")}
+        arrays[f"twitch:{muscle}"] = np.array([twitch[n.index] for n in output.neurons])
+        arrays[f"counts:{muscle}"] = np.array([len(t) for t in output.trains], dtype=int)
+        arrays[f"spikes:{muscle}"] = np.concatenate([*output.trains, np.empty(0)])
+    return Record({"seed": run.seed, "step_ms": step, "engine": run.engine_version,
+                   "scenario_sha256": run.scenario_sha256}, arrays)
+
+
+class Lab:
+    """The folder of the runs. ``jobs`` is how many simulations run at the same time, one thread each; ``offline``
+    reads what is there and raises :class:`Pending` for the rest."""
+
+    def __init__(self, out: str | Path, *, jobs: int = 1, jar: str | Path | None = None,
+                 java: str | Path | None = None, offline: bool = False, say: Callable[[str], None] | None = None):
+        self.out = Path(out)
+        self.offline = offline
+        self.jobs, self.jar, self.java = jobs, jar, java
+        self._say = say or (lambda text: None)
+        self._slots = threading.Semaphore(jobs)
+        self._locks: dict[str, threading.Lock] = {}
+        self._guard = threading.Lock()
+
+    # ------------------------------------------------------------------------ what a measure asks for
+
+    def run(self, scenario: Scenario, label: str, *, series: Sequence[str] = (), muscles: Sequence[str] = ()) -> Record:
+        """One run, from the folder or from the engine."""
+        key = _key(scenario.data, "run", sorted(series), sorted(muscles))
+        path = self.out / "runs" / f"{label}-{key}.npz"
+        with self._lock(path):
+            if not path.exists():
+                self._miss(label)
+                with self._slots:
+                    self._say(f"{label}: {scenario.duration_ms / 1000:g} s, seed {scenario.seed}, step {scenario.step_ms:g} ms")
+                    try:
+                        record = self._simulate(scenario, series, muscles)
+                    except NoValue as why:
+                        record = Record({"no value": str(why)}, {})
+                _write(path, lambda file: np.savez_compressed(file, meta=json.dumps(record.meta), **record.arrays))
+            with np.load(path) as kept:
+                record = Record(json.loads(str(kept["meta"])), {k: kept[k] for k in kept.files if k != "meta"})
+        if "no value" in record.meta:
+            raise NoValue(record.meta["no value"])
+        return record
+
+    def sweep(self, scenario: Scenario, label: str, column: str, values: Sequence[float],
+              measures: dict[str, str]) -> list[dict[str, float]]:
+        """Short runs of one scenario that differ in one value, with the measures of the runner."""
+        def make() -> list[dict[str, float]]:
+            self._say(f"{label}: {len(values)} runs of {scenario.duration_ms:g} ms, seed {scenario.seed}, "
+                      f"step {scenario.step_ms:g} ms")
+            return self._sweep(scenario, column, values, measures)
+
+        return self.kept("curves", label, [scenario.data, column, list(values), measures], make)
+
+    def maximal(self, scenario: Scenario, label: str, muscles: Sequence[str], tracts: Sequence[str],
+                seeds: Sequence[int]) -> dict[str, Any]:
+        """The maximal contraction of section 46.1: the command, and the torque of each seed."""
+        def make() -> dict[str, Any]:
+            self._say(f"{label}: the maximal contraction of {', '.join(muscles)}")
+            return self._maximal(scenario, list(muscles), list(tracts), list(seeds))
+
+        return self.kept("maximal", label, [scenario.data, list(muscles), list(tracts), list(seeds)], make)
+
+    def kept(self, kind: str, label: str, key: list[Any], make: Callable[[], Any], *, slot: bool = True) -> Any:
+        """A result in JSON, from the folder or from ``make``, found by all that decides it (``key``). That the model
+        gives none is kept too. ``slot`` is False when ``make`` asks this lab for its runs."""
+        path = self.out / kind / f"{label}-{_key(*key)}.json"
+        with self._lock(path):
+            if not path.exists():
+                self._miss(label)
+                try:
+                    if slot:
+                        with self._slots:
+                            found = {"value": make()}
+                    else:
+                        found = {"value": make()}
+                except NoValue as why:
+                    found = {"no value": str(why)}
+                _write(path, lambda file: file.write(json.dumps(found, indent=1).encode("utf-8")))
+            found = json.loads(path.read_text(encoding="utf-8"))
+        if "no value" in found:
+            raise NoValue(found["no value"])
+        return found["value"]
+
+    # ------------------------------------------------------------------------ the engine
+
+    def _simulate(self, scenario: Scenario, series: Sequence[str], muscles: Sequence[str]) -> Record:
+        with self._folder() as folder, _stopped_by_the_model():
+            with run_local(scenario, folder / "run", threads=1, jar=self.jar, java=self.java) as run:
+                return record_of(run, series, muscles)
+
+    def _sweep(self, scenario: Scenario, column: str, values: Sequence[float],
+               measures: dict[str, str]) -> list[dict[str, float]]:
+        rows = sweep_local(scenario, design=[{"seed": scenario.seed, column: v} for v in values], measures=measures,
+                           threads=1, jar=self.jar, java=self.java)
+        return [{"value": float(v), **{name: float(row[name]) for name in measures}} for v, row in zip(values, rows)]
+
+    def _maximal(self, scenario: Scenario, muscles: list[str], tracts: list[str], seeds: list[int]) -> dict[str, Any]:
+        def search(from_hz: float, to_hz: float):
+            with warnings.catch_warnings():
+                # the warning of a pool already whole at the first rate, which the second search answers
+                warnings.simplefilter("ignore")
+                return maximal_contraction(scenario, muscles, tract=tracts[0] if len(tracts) == 1 else tracts,
+                                           seeds=seeds, from_hz=from_hz, to_hz=to_hz, jar=self.jar, java=self.java)
+
+        with _stopped_by_the_model():
+            found = search(100.0, 1000.0)
+            if found.command_hz == 100.0:
+                found = search(STEP_HZ, 100.0)
+        if found.command_hz is None:
+            raise NoValue("no command of the grid fires the whole pool: this configuration has no maximal contraction")
+        return {"command_hz": found.command_hz, "torque": found.torque, "torque_of_each_seed": [r.torque for r in found.at_command],
+                "rates_hz": found.rates, "engine": found.engine_version}
+
+    # ------------------------------------------------------------------------ the folder
+
+    def _miss(self, label: str) -> None:
+        if self.offline:
+            raise Pending(label)
+
+    def _lock(self, path: Path) -> threading.Lock:
+        with self._guard:
+            return self._locks.setdefault(str(path), threading.Lock())
+
+    @contextmanager
+    def _folder(self):
+        parent = self.out / "tmp"
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as folder:
+            yield Path(folder)
+
+
+@contextmanager
+def _stopped_by_the_model():
+    """A run that the model itself stops, as a fiber of the Hill muscle that is too short, gives no value. Any other
+    failure (no disk, no memory) is an error, to be mended and run again."""
+    try:
+        yield
+    except RunFailed as failed:
+        if str(failed).startswith(f"remoto run exited with {MODEL_STOPPED}:"):
+            raise NoValue(str(failed)) from failed
+        raise
+
+
+def _key(*parts: Any) -> str:
+    text = json.dumps(parts, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _write(path: Path, write: Callable[[Any], Any]) -> None:
+    """Writes a file whole or not at all."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.part")
+    with open(part, "wb") as file:
+        write(file)
+    os.replace(part, path)

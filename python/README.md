@@ -295,7 +295,8 @@ ran at another rate. A tract whose rate follows a ramp or a series of points has
 ## Measure the maximal contraction
 
 People are studied at a percentage of their maximal contraction. `maximal_contraction` gives that of the
-model from the whole pool, for the muscles of a contraction and the tract that drives them:
+model from the whole pool, for the muscles of a contraction and the tract that drives them, or the list of
+the tracts when each muscle has its own:
 
 ```python
 from pyremoto import maximal_contraction
@@ -962,7 +963,10 @@ anterior, which their descriptions give.
   or more between the two rates, and a control that still speeds up by more than 0.5 spikes/s after
   the test unit comes in. A `DeltaF` keeps the ΔF of every pair, the mean of each test unit and the
   rates at recruitment, at derecruitment and at the peak. `smoothing="hanning"` smooths by a Hanning
-  window of 2 s instead, and every criterion is an argument. On a control whose rate follows a
+  window of 2 s instead, and `smoothing="svr"` by the support vector regression of Beauchamp et al.
+  (2022, [doi:10.1088/1741-2552/ac4594](https://doi.org/10.1088/1741-2552/ac4594)). Every criterion is an
+  argument, also how long the test unit fires (`min_duration_ms`) and how long before the control it
+  stops (`min_end_lag_ms`). On a control whose rate follows a
   triangle exactly, the polynomial overestimates ΔF by about 0.35 spikes/s (the tests). Section 17
   of `MODEL-NOTES.md` measures ΔF in A13 against the people.
 

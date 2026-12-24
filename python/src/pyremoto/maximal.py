@@ -84,7 +84,8 @@ class MaximalContraction:
     """The maximal contraction of a scenario, as :func:`maximal_contraction` finds it."""
 
     muscles: list[str]
-    tract: str
+    #: the tract that drives them, or the list of the tracts when each muscle has its own
+    tract: str | list[str]
     #: the lowest rate of the grid with every motoneuron active in most of the seeds; None when none is
     command_hz: float | None
     #: every run made in the search, in the order of the rate and of the seed
@@ -135,13 +136,20 @@ class MaximalContraction:
                              f"{self.muscles} active in most of the seeds: this scenario has no maximal contraction")
 
 
-def set_constant_command(scenario: Scenario, tract: str, rate_hz: float, duration_ms: float) -> Scenario:
+def set_constant_command(scenario: Scenario, tract: str | Sequence[str], rate_hz: float, duration_ms: float) -> Scenario:
     """Writes a constant command into the scenario, in place: the tract in a Poisson process at that rate.
 
     What the scenario had for the tract (a ramp, a series of points, a mean interval, a gamma order) gives way to it.
+    With several tracts, each gets the same command.
     """
     if not rate_hz > 0:
         raise ValueError(f"the rate of the tract must be positive: {rate_hz}")
+    if not isinstance(tract, str):
+        if not tract:
+            raise ValueError("name at least one tract")
+        for name in tract:
+            set_constant_command(scenario, name, rate_hz, duration_ms)
+        return scenario
     where = {"CD_NUCLEUS": "DT", "CD_NEURON_TYPE": tract}
     types = scenario.table("NEURON_TYPE")
     rows = types.rows(**where)
@@ -182,7 +190,7 @@ def measure_contraction(run: Run, muscles: Sequence[str], rate_hz: float = math.
                        {m: _mean(run, f"force-{m}", from_ms, to_ms) for m in muscles}, active, rates)
 
 
-def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str], *, tract: str,
+def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str], *, tract: str | Sequence[str],
                         seeds: Sequence[int] = SEEDS, step_hz: float = STEP_HZ, from_hz: float = 100.0,
                         to_hz: float = 1000.0, parallel: int = 1, jar: str | Path | None = None,
                         java: str | Path | None = None,
@@ -190,7 +198,8 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
     """Finds the maximal contraction of ``muscles`` in a scenario: see the definition above.
 
     ``tract`` is the descending tract that drives them (``"CM_ext"`` for the triceps surae, ``"CM_flex"``
-    for the tibialis anterior). The grid goes from ``from_hz`` to ``to_hz`` in steps of ``step_hz``. It is
+    for the tibialis anterior), or the list of the tracts in a scenario with one for each muscle, which
+    then all run at the same rate. The grid goes from ``from_hz`` to ``to_hz`` in steps of ``step_hz``. It is
     walked first in strides of four steps with the first seed, up to a rate with 95% of the units active,
     and then with every seed, four steps at a time, from the step after the stride before it. So a pool
     whole at a rate below that would be missed, if its units fell silent at a higher one. A pool already
@@ -250,7 +259,8 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
         warnings.warn(f"every motoneuron of {muscles} is already active at {command:g} spikes/s, the first rate of "
                       "the grid: start lower (from_hz), since the maximal contraction is at the lowest rate that does it",
                       stacklevel=2)
-    return MaximalContraction(muscles, tract, command, [done[k] for k in sorted(done)], version)
+    named = tract if isinstance(tract, str) else list(tract)
+    return MaximalContraction(muscles, named, command, [done[k] for k in sorted(done)], version)
 
 
 def _lost(run: Run, muscle: str, pool: int) -> int:

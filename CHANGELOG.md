@@ -92,6 +92,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   public scenarios with this muscle, only `legacy-postural-control` goes under 0.70. With twice the rate of its
   command the run stops at 2.7 to 4.3 s, and with the force it goes to the end, with the fibers held at 0.537 (three
   seeds).
+- **The code of the analysis of the gate** (`MODEL-NOTES.md`, section 42; `python/gate`): the conditions and the
+  calculations of the twelve measures, the program that writes the predictions of the calibrated model and of the one
+  before the calibration, and the one that compares them with people. The protocol asks for it in the tag that the
+  gate runs. It was tested on made-up data only, and no measure was run on ReMoto. Its `README.md` lists what the
+  protocol leaves open and how the code reads it.
+- **In `pyremoto`, for the same analysis:** `delta_f` smooths the rates by support vector regression too
+  (`smoothing="svr"`, Beauchamp et al., 2022) and takes how long the test unit fires (`min_duration_ms`) and how long
+  before the control it stops (`min_end_lag_ms`); `maximal_contraction` and `set_constant_command` take several tracts.
+  What they gave before is the same.
 
 ### Fixed
 

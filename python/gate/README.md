@@ -1,0 +1,76 @@
+# The programs of the gate of the ankle model
+
+The gate compares one frozen model of the ankle with twelve measures of people that took no part in its tuning.
+Its protocol, with the values of the people, the rules and the dated notes, is section 42 of
+[`docs/model-notes/calibration-and-person.md`](../../docs/model-notes/calibration-and-person.md). This folder has the
+code of the analysis, which the protocol asks to be written before the tag. It is not part of the `pyremoto` package.
+
+**Nobody runs the measures on ReMoto before the tag of the gate** (section 42.3). The tests of this code
+(`python/tests/test_gate_analysis.py`) use made-up data whose answer is known, and a made-up engine.
+
+| File | What it has |
+|---|---|
+| `conditions.py` | the scenario of each measure and what the experiment sets on it: the angle, the command, the stimulus, the turn |
+| `measures.py` | the calculation of each measure, on arrays |
+| `lab.py` | the runs of the engine, kept in a folder so that none is made twice |
+| `experiment.py` | the order of each measure: the maximal torque, the command of the level, the threshold, the runs, the value |
+| `predict.py` | the program that runs the two models and writes the predictions. It has no value of people |
+| `compare.py` | the program that compares the deposited predictions with people, by the rules |
+
+## On the day of the gate
+
+It needs Java 25, Python 3.10 or newer with `pip install "./python[analysis]"`, about 60 GB of free disk, and a clone at
+the tag with no change in it. The folder of the runs stays outside the clone.
+
+```sh
+git switch --detach v4.12.0
+./mvnw -pl remoto-cli -am package -DskipTests
+export JAVA_TOOL_OPTIONS=-Xmx2g
+
+python python/gate/predict.py plan                               # what runs, the time, and whether the model is one
+python python/gate/predict.py check                              # are the scenarios valid? Nothing is simulated
+python python/gate/predict.py run --out ../gate-runs --jobs 5    # it can be stopped and run again
+python python/gate/predict.py write --out ../gate-runs           # predictions.json and its SHA-256
+```
+
+`predictions.json` is then deposited in a public repository kept by a third party (section 42.5). Only after that:
+
+```sh
+python python/gate/compare.py ../gate-runs/predictions.json --deposited https://doi.org/... --sha256 ...
+```
+
+It writes `comparison.json` and `comparison.md`: the value of each model in each measure, the hits, the verdict of each
+group, the distances in interquartile ranges, and in how many measures the calibrated model is closer.
+
+`plan` counts about 8,200 simulated seconds, with half a step counted twice: some 14 hours with five runs together on a
+desktop computer of 2024. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
+changes or without a tag, a folder with the runs of another version, and calibrated scenarios that were not all built with
+the same version of the profile. The runs that the model itself stops, and the levels that it does not reach, are kept with the
+reason, as values that the model does not give; any other failure is an error, to be mended before going on.
+
+## What the protocol leaves open, and what this code does
+
+These are readings of the code, to be confirmed by a dated note of section 42.5 before the tag. None of them comes from
+a result of the model.
+
+| Measure | What is open | What the code does |
+|---|---|---|
+| all | the scenarios of the list have to be built with one version of the profile | it refuses to run until they are. Today only the scenario of 12 names the profile |
+| all | how many seeds may give no value | the median needs 3 of the 5; with fewer, the model gives no value |
+| 1 to 6, 12 | the level "to within 1% of the maximal torque" | in seed 1 first, and then in the mean of the five seeds |
+| 1 to 6, 12 | "the same command" at half the step | the maximal torque and the command are found at the step of the scenario, and used at both |
+| 7 to 11 | the current at half the step | a multiple of a threshold, or a size of the reflex: it is found again at each step by the same rule |
+| 1 | the numbers of the support vector regression | those of Beauchamp et al. (2022, [doi:10.1088/1741-2552/ac4594](https://doi.org/10.1088/1741-2552/ac4594)): kernel of 1.6 s, regularization 370, margin of 1/11 of the interquartile range, the five rates at each end with five times the weight |
+| 1 | the command of the triangle | made as that of `delta-f-ta` (section 17): the torque of constant commands every 20 spikes/s, so that the torque and not the command is a triangle, from the 40 spikes/s of the scenario |
+| 1 to 3 | the level of a triangle | the largest mean torque over 500 ms |
+| 1 to 5 | when a unit fires | 10 spikes in the triangle, the least that the regression takes; 3 intervals in the 6 s of the hold |
+| 4 and 5 | the maximal torque of a scenario with a tract for each muscle | the three tracts at the same rate, and the noise of the scenario |
+| 4 to 6 | the slow input in the ramp | it multiplies the command from the start of the ramp |
+| 6 | the 11 to 14 s of the source | counted from the start of the ramp |
+| 7, 9 to 11 | the EMG and the windows | the EMG without the noise of the recording; the M wave from 2 to 20 ms and the H reflex from 20 to 50 ms after the start of the pulse, as in `remoto sweep --protocol hm` |
+| 8 | the gastrocnemii are off in `legacy-h-reflex-m-wave` | they are on, in both models: the twitch is that of the three muscles |
+| 10 | 10 pairs every 15 s are 135 s, and a run has at most 2 million steps: 50 s at half the step | 4 pairs, 15 s apart |
+| 10 | the two equal pulses | the same number of steps in both (`pulseSteps` `width`), also in the curve that gives the current |
+| 12 | 20 turns 10 to 20 s apart, by the same limit | 20 turns in one run, 2.3 s apart, the first at 4 s; the plate is held until 500 ms after the start of the turn and comes back in 700 ms |
+| 12 | the ankle at 79° | 11° of dorsiflexion from the 90° between leg and foot |
+| 12 | the torque of 10% | that of the ankle, with the passive one, from 4 to 6 s of a run with no turn |

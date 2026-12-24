@@ -1,0 +1,610 @@
+"""The programs of the gate (python/gate), on made-up data whose answer is known.
+
+By section 42.3 of the model notes nobody compares ReMoto with the measures of the list before the gate, so no test
+here measures the model: the engine is replaced by a made-up one, and the real one only says whether the scenarios of the
+measures are valid.
+"""
+import ast
+import hashlib
+import json
+import math
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+GATE = REPO / "python" / "gate"
+if not GATE.is_dir():
+    pytest.skip("outside the repository", allow_module_level=True)
+sys.path.insert(0, str(GATE))
+
+import compare  # noqa: E402
+import conditions as c  # noqa: E402
+import experiment  # noqa: E402
+import measures as m  # noqa: E402
+import predict  # noqa: E402
+from lab import Lab, NoValue, Pending, Record  # noqa: E402
+
+from pyremoto import Scenario  # noqa: E402
+from pyremoto.execute import _find_jar, _find_java  # noqa: E402
+
+NOTES = REPO / "docs" / "model-notes" / "calibration-and-person.md"
+
+
+# ---------------------------------------------------------------------------- the list, against the notes
+
+
+def _notes(number):
+    text = NOTES.read_text(encoding="utf-8").replace("\r\n", "\n")
+    start = re.search(rf"^### {re.escape(number)} ", text, re.M).start()
+    end = re.compile(r"^##", re.M).search(text, start + 4)
+    return text[start:end.start() if end else None]
+
+
+def test_the_people_are_those_of_the_notes():
+    rows = re.findall(r"^\| (\d+) \| ([^|]+) \| ([^|]+) \|[^|]+\|[^|]+\| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", _notes("42.2"), re.M)
+    assert [int(r[0]) for r in rows] == list(c.MEASURES)
+    for number, group, name, *quartiles in rows:
+        people = compare.PEOPLE[int(number)]
+        assert (people.group, people.name) == (group, name)
+        if number == "12":
+            continue        # the notes of section 42.5 changed it: below
+        printed = [float(re.match(r"[\d.]+", q)[0]) for q in quartiles]
+        assert [people.q1, people.median, people.q3] == printed, name
+    twelve = compare.PEOPLE[12]
+    assert f"is {twelve.q1} to {twelve.q3} ms, with a median of {twelve.median} ms" in _notes("42.5")
+    assert [compare.ENOUGH[g] for g in ("motor pool", "nerve", "H reflex", "stretch reflex")] == [3, 1, 2, 1]
+
+
+def test_the_scenarios_and_the_course_are_those_of_the_notes():
+    listed, dated = _notes("42.2"), _notes("42.5")
+    for measure in c.MEASURES:
+        calibrated, comparator = c.SCENARIOS[measure]
+        assert f"`{calibrated.split(' ')[0]}`" in listed and f"`{comparator}`" in dated
+    for measure, (_, count) in experiment.UNITS.items():
+        part = re.search(rf"^- \*\*{measure}, .*?(?=^- \*\*\d+, )", listed, re.M | re.S)[0]
+        assert f"K = {count}" in part
+    angles = re.findall(r"\| Angle \(°\) \| (.+) \|", dated)[-1].split(" | ")
+    assert [a for _, a in c.TURN] == [float(a) for a in angles]
+
+
+def _imported(name, seen):
+    for node in ast.walk(ast.parse((GATE / f"{name}.py").read_text(encoding="utf-8"))):
+        found = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+            [node.module] if isinstance(node, ast.ImportFrom) else []
+        for module in found:
+            if (GATE / f"{module}.py").is_file() and module not in seen:
+                seen.add(module)
+                _imported(module, seen)
+    return seen
+
+
+def test_the_predictions_know_nothing_of_the_people():
+    used = _imported("predict", set())
+    assert used == {"conditions", "experiment", "lab", "measures"}
+    assert "predict" in _imported("compare", set())
+
+
+# ---------------------------------------------------------------------------- the conditions
+
+
+@pytest.fixture(scope="module")
+def ready():
+    return {name: scenario.data for name, scenario in experiment.every_condition()}
+
+
+def test_every_condition_fits_in_a_run(ready):
+    assert len(ready) == 80
+    for name, data in ready.items():
+        steps = data["durationMs"] / data["stepMs"]
+        assert steps <= c.MAX_STEPS and steps == pytest.approx(round(steps)), name
+        assert data["stepMs"] == (0.05 if "-x1-" in name else 0.025)
+        assert "subjectSeed" not in data["legacy"]["settings"]
+
+
+def test_the_real_runner_takes_every_condition():
+    try:
+        jar, java = _find_jar(REPO / "remoto-cli" / "target" / "remoto-cli.jar"), _find_java(None)
+    except FileNotFoundError as e:
+        pytest.skip(str(e))
+    assert predict.check(jar, str(java)) == 0
+
+
+def test_the_posture():
+    for measure, angle in ((1, -10), (2, -10), (3, 0), (4, 0), (6, -10), (12, 11)):
+        scenario = c.in_posture(c.base(c.CALIBRATED, measure), c.CONTRACTIONS[measure])
+        assert scenario.settings["jointAngle"] == angle
+
+
+def test_the_torque_of_measure_6_has_no_passive_part():
+    # the source takes the passive torque away; without the Hill muscle the model has none
+    for model in c.MODELS:
+        assert c.base(model, 6).settings.get("cdMuscleModel") is None
+
+
+def test_a_triangle_of_torque_from_constant_commands():
+    rates = [40.0, 60.0, 80.0, 100.0, 120.0]
+    torques = [2.0, 3.0, 7.0, 15.0, 30.0]
+    points = c.triangle_of(rates, torques, 20.0)
+    times, command = np.array(points).T
+    assert np.all(np.diff(times) > 0) and points[0] == [0.0, 40.0] and points[-1] == [22000.0, 40.0]
+    # the torque that each rate holds draws the triangle, at the points and not between them
+    held = np.interp(command, rates, torques)
+    assert held == pytest.approx(np.interp(times, [1000, 11000, 21000], [2, 20, 2]))
+    assert np.interp(11000 - 3000, times, command) == pytest.approx(np.interp(11000 + 3000, times, command))
+    with pytest.raises(ValueError, match="outside"):
+        c.triangle_of(rates, torques, 40.0)
+    assert c.scaled(points, 1.0) == points
+    assert max(r for _, r in c.scaled(points, 2.0)) == pytest.approx(2 * max(command) - 40)
+
+
+def test_a_hold_keeps_the_slow_input_of_the_scenario():
+    contraction = c.CONTRACTIONS[4]
+    scenario = c.base(c.CALIBRATED, 4)
+    given = {t: np.array(p) for t, p in scenario.settings["tractSeries"].items()}
+    c.hold(scenario, contraction, 80.0)
+    assert scenario.duration_ms == 12000
+    for tract, before in given.items():
+        after = np.array(scenario.settings["tractSeries"][tract])
+        assert after[0, 1] == 0 and after[-1, 0] <= 12000
+        steady = after[:, 0] >= 2000
+        kept = before[:len(after)][steady, 1]
+        assert after[steady, 1] / kept == pytest.approx(np.full(steady.sum(), 80 / before[:, 1].mean()), rel=1e-4)
+        ramp = np.searchsorted(after[:, 0], 1500)
+        assert after[ramp, 1] == pytest.approx(0.5 * 80 * before[ramp, 1] / before[:, 1].mean(), rel=1e-3)
+    # the comparator has no slow input, and has a rate at rest
+    scenario = c.hold(c.base(c.COMPARATOR, 4), contraction, 80.0)
+    assert scenario.settings["tractSeries"]["DT:CM_ext"] == [[0, 40], [1000, 40], [2000, 80], [12000, 80]]
+    command = scenario.table("DESCENDING_COMMANDS").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE="CM_ext")[0]
+    assert (command["CD_SIGNAL"], command["AMP"]) == ("series", 0)
+
+
+def test_the_turns_of_the_ankle():
+    contraction = c.CONTRACTIONS[12]
+    scenario = c.in_posture(c.base(c.COMPARATOR, 12), contraction)
+    c.set_turns(c.constant(scenario, contraction.muscles, 90.0, c.STRETCH_END))
+    times, angle = np.array(scenario.settings["jointAngleSignal"]["points"]).T
+    assert np.all(np.diff(times) > 0) and scenario.duration_ms == c.STRETCH_END == times[-1]
+    assert len(c.TURN_STARTS) == 20
+    for start in c.TURN_STARTS:
+        # still for the 100 ms before, and the course of the notes after
+        assert np.interp([start - 100, start], times, angle).tolist() == [0, 0]
+        assert np.interp(start + np.array([5, 7.5, 40, 65, 150]), times, angle) == pytest.approx([0.1, 0.35, 7.2, 9.7, 9.7])
+    with pytest.raises(ValueError, match="imposed"):
+        c.set_turns(c.base(c.CALIBRATED, 1))
+
+
+def test_the_stimuli_of_the_nerve():
+    scenario = c.pairs(c.base(c.CALIBRATED, 10, 0.5), 7.123456)
+    row = scenario.table("NERVE").rows(CD_NERVE="PTN")[0]
+    stimulus = scenario.settings["nerveStimulus"]["PTN"]
+    assert row["PEAK"] == 7.1235 and 1000 / row["FREQUENCY"] == pytest.approx(15000)
+    assert (stimulus["secondPulseInterval"], stimulus["pulseSteps"]) == (100, "width")
+    assert c.pair_starts()[-1] == (45005, 45105) and scenario.duration_ms > 45105 + c.H_WINDOW[1]
+    twitch = c.pulse(c.gastrocnemii_on(c.base(c.COMPARATOR, 8)), 30.0, width_ms=0.5, end_ms=500)
+    assert twitch.settings["nerveStimulus"]["PTN"]["pulseWidth"] == 0.5
+    assert all(c.motor_axons(twitch, x) > 0 for x in c.TRICEPS)
+    assert c.motor_axons(c.base(c.COMPARATOR, 8), "MG") == 0
+
+
+# ---------------------------------------------------------------------------- the calculations
+
+
+def test_the_units_that_count():
+    trains = [np.arange(n, dtype=float) for n in (12, 3, 20, 15, 11)]
+    twitch = np.array([1.0, 9.0, 2.0, 5.0, 3.0])
+    assert [t.size for t in m.largest(trains, twitch, 2, 10)] == [15, 11]
+    assert [t.size for t in m.largest(trains, twitch, None, 10)] == [15, 11, 20, 12]
+    assert [t.size for t in m.largest(trains, twitch, 9, 4, 10, 100)] == [15, 20]
+    assert m.median([1.0, math.nan, 4.0, 2.0]) == (2.0, 3)
+    assert math.isnan(m.median([math.nan])[0]) and m.median([])[1] == 0
+
+
+def _spikes(rate_hz, from_ms, to_ms):
+    """Spikes of an oscillator whose rate is ``rate_hz(t)``, by the integral of the rate."""
+    t = np.arange(from_ms, to_ms)
+    phase = np.cumsum(rate_hz(t)) / 1000
+    return np.interp(np.arange(1, int(phase[-1]) + 1), phase, t)
+
+
+def _triangle(t):
+    return np.interp(t, [1000, 11000, 21000], [0, 1, 0])
+
+
+def test_the_paired_units():
+    control = _spikes(lambda t: 8 + 10 * _triangle(t), 1100, 21150)
+    # recruited at 0.4 of the triangle and derecruited at 0.15: 10 × 0.25 = 2.5 pps
+    test = _spikes(lambda t: 7 + 8 * (_triangle(t) - 0.15), 5000, 19500)
+    # it stops about 1.1 s before the control, less than 1.5 s
+    late = _spikes(lambda t: 7 + 8 * _triangle(t), 5000, 20000)
+    found = m.delta_f_of_units([control, test, late])
+    assert math.isnan(found[0]) and math.isnan(found[2])
+    # the regression leaves alone the distances below its margin, 1/11 of the range of the rates
+    assert found[1] == pytest.approx(2.5, abs=0.4)
+    assert m.peak_rate_of_units([control]) == pytest.approx([18], abs=0.5)
+    # a unit that fires for less than 2 s is not a test unit
+    assert math.isnan(m.delta_f_of_units([control, _spikes(lambda t: 0 * t + 12, 10000, 11900)])[1])
+    assert m.delta_f_of_units([]).size == 0
+
+
+def test_the_threshold_in_percent_of_the_maximum():
+    times = np.arange(0, 22000, 0.5)
+    percent = 20 * _triangle(times)
+    trains = [_spikes(lambda t: 0 * t + 10, 1000 + 500 * k, 18000) for k in (4, 8, 12)]
+    expected = [20 * _triangle(t[0]) for t in trains]
+    assert m.threshold_of_units(trains, times, percent, 11000.0) == pytest.approx(expected, abs=1e-6)
+    # one that starts on the way down has no threshold on the way up
+    assert math.isnan(m.threshold_of_units([_spikes(lambda t: 0 * t + 10, 13000, 18000)], times, percent, 11000.0)[0])
+
+
+def test_the_rate_and_its_variation():
+    intervals = np.tile([80.0, 125.0], 40)                       # 12.5 and 8 pps
+    train = 4000.0 + np.concatenate([[0], np.cumsum(intervals)])
+    assert m.mean_rate_of_units([train, train[:3]], 4000, 10000)[0] == pytest.approx(10.25, abs=0.05)
+    assert m.rate_variation_of_units([train], 4000, 10000)[0] == pytest.approx(100 * 2.25 / 10.25, rel=0.03)
+    assert math.isnan(m.mean_rate_of_units([train[:3]], 4000, 10000)[0])
+    # the spikes outside the window do not count
+    assert m.mean_rate_of_units([np.concatenate([[1.0, 2.0, 3.0], train])], 4000, 10000)[0] < 11
+
+
+def test_the_variation_of_the_torque():
+    times = np.arange(0, 21500, 0.5)
+    slow, fast = np.sin(2 * np.pi * times / 1000), np.sin(2 * np.pi * times / 5)
+    torque = -20 * (1 + 0.03 * slow + 0.5 * fast)                # 1 Hz stays, 200 Hz goes
+    assert m.torque_variation(torque, 0.5, c.TORQUE_WINDOWS) == pytest.approx(3 / math.sqrt(2), rel=1e-3)
+
+
+def test_the_currents_of_the_curve():
+    currents = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+    assert m.motor_threshold(currents, [0, 0.1, 0.2, 1, 2, 3]) == 3
+    assert math.isnan(m.motor_threshold(currents, [0.1] * 6))
+    reflex = [0, 1.0, 3.0, 4.0, 2.0, 0.0]
+    assert m.current_of_largest(currents, reflex) == 4
+    assert m.current_of_reflex(currents, reflex, 2.5) == pytest.approx(2.75)       # and not the descending limb
+    assert m.current_of_reflex(currents, reflex, 4.5) == 4                           # that of the largest
+    assert math.isnan(m.current_of_reflex(currents, [0] * 6, 1)) and math.isnan(m.current_of_largest(currents, [0] * 6))
+
+
+def test_the_time_to_the_peak_of_a_twitch():
+    times = np.arange(0, 500, 0.05)
+    after = np.clip(times - 5, 0, None)
+    twitch = -12 * after / 110 * np.exp(1 - after / 110)          # it peaks 110 ms after the pulse
+    assert m.time_to_peak(twitch, 0.05, 5.0) == pytest.approx(110, abs=0.6)
+    assert math.isnan(m.time_to_peak(np.zeros(times.size), 0.05, 5.0))
+
+
+def _wave(times, start, size):
+    return size * np.where((times >= start) & (times < start + 10), np.sin(2 * np.pi * (times - start) / 10), 0)
+
+
+def test_the_two_reflexes_of_a_pair_and_the_latency():
+    times = np.arange(0, 400, 0.05)
+    emg = sum(_wave(times, t, size) for t, size in ((35, 4), (135, 1), (235, 6), (335, 2)))
+    # the mean of the sizes and not the mean of the ratios: 3 / 10
+    assert m.ratio_of_pairs((times, emg), [(5, 105), (205, 305)], c.H_WINDOW) == pytest.approx(0.3, abs=1e-6)
+    late = math.asin(0.05) * 10 / (2 * math.pi)                   # a sine reaches 5% of its peak a little later
+    assert m.reflex_latency((times[times < 60], emg[times < 60]), 5.0, c.H_WINDOW) == pytest.approx(30 + late, abs=0.01)
+    assert math.isnan(m.reflex_latency((times[times < 60], 0 * times[times < 60]), 5.0, c.H_WINDOW))
+
+
+def test_the_latency_of_a_stretch():
+    rng = np.random.default_rng(1)
+    times = np.arange(0, 20500, 0.05)
+    starts = 500.0 + 1000.0 * np.arange(20)
+    emg = rng.normal(0, 1, times.size)
+    assert math.isnan(m.stretch_latency((times, 0 * times), starts))
+    for start in starts:
+        emg[(times >= start + 44) & (times < start + 60)] *= 8
+        emg[(times >= start + 30) & (times < start + 33)] *= 8    # before 40 ms it is not a response
+    assert m.stretch_latency((times, emg), starts) == pytest.approx(44, abs=0.51)
+
+
+# ---------------------------------------------------------------------------- the whole way, on a made-up engine
+
+
+class MadeUp(Lab):
+    """A model with simple rules in the place of the engine. The torque is a tenth of the mean rate of the
+    command, in % of the maximum; the unit ``k`` fires while it is 0.25% times ``k`` above that of the base; the waves
+    follow the current."""
+
+    calls = 0
+
+    def _maximal(self, scenario, muscles, tracts, seeds):
+        MadeUp.calls += 1
+        sign = 1.0 if muscles == ["TA"] else -1.0
+        return {"command_hz": 500.0, "torque": sign * 100.0, "torque_of_each_seed": [sign * 100.0] * len(seeds),
+                "rates_hz": {}, "engine": "made up"}
+
+    def _sweep(self, scenario, column, values, measures):
+        MadeUp.calls += 1
+        assert column == experiment.CURRENT
+        rows = []
+        for v in values:
+            row = {"value": v, "M": 10.0 * min(1.0, max(0.0, (v - 4) / 4)), "reflex": 5.0,
+                   "H": max(0.0, 4.0 - abs(v - 5.0) * 2), "direct-SOL": 0, "direct-MG": 0, "direct-LG": 0}
+            for x in c.TRICEPS:
+                row[f"direct-{x}"] = c.motor_axons(scenario, x) * min(1.0, max(0.0, (v - 4) / 4))
+            rows.append({k: row[k] for k in ("value", *measures)})
+        return rows
+
+    def _simulate(self, scenario, series, muscles):
+        MadeUp.calls += 1
+        step = scenario.step_ms
+        times = np.arange(round(scenario.duration_ms / step) + 1) * step
+        arrays = {}
+        stimulus = scenario.table("NERVE").rows(CD_NERVE="PTN")
+        rates = [np.array(p) for t, p in scenario.settings.get("tractSeries", {}).items()]
+        if "torque" in series:
+            if rates:
+                rate = np.mean([np.interp(times, p[:, 0], p[:, 1]) for p in rates], axis=0)
+                # the anterior muscle pulls the other way
+                sign = 1.0 if "DT:CM_flex" in scenario.settings["tractSeries"] else -1.0
+                torque = sign * 0.1 * (1 + 0.001 * scenario.seed) * rate
+            else:
+                after = np.clip(times - 5, 0, None)
+                torque = -after * np.exp(-after / 110)
+            arrays["series:torque"] = torque
+        if "emg-raw-SOL" in series:
+            if "jointAngleSignal" in scenario.settings:
+                starts = [(t + 42, 5.0) for t in c.TURN_STARTS]
+            elif scenario.settings.get("nerveStimulus", {}).get("PTN", {}).get("secondPulseInterval"):
+                starts = [(t + 30, size) for pair in c.pair_starts() for t, size in zip(pair, (2.0, 0.6))]
+            else:
+                starts = [(5 + 30, 2.0)]
+                assert stimulus[0]["PEAK"] == 5.0
+            arrays["series:emg-raw-SOL"] = sum(_wave(times, t, size) for t, size in starts)
+        for muscle in muscles:
+            percent = np.abs(torque)
+            trains = []
+            for k in range(20):
+                fires = times[percent >= percent[0] + 0.25 * k]
+                rest = _spikes(lambda t: 2 + 0.2 * np.interp(t, times, percent), fires[0], fires[-1]) if fires.size > 1000 else []
+                trains.append(np.concatenate([fires[:1], rest]))
+            arrays[f"twitch:{muscle}"] = np.arange(20.0)
+            arrays[f"counts:{muscle}"] = np.array([t.size for t in trains])
+            arrays[f"spikes:{muscle}"] = np.concatenate(trains)
+        return Record({"seed": scenario.seed, "step_ms": step, "engine": "made up", "scenario_sha256": ""}, arrays)
+
+
+def _coarse(patch):
+    """Three seeds and steps of 1 and 0.5 ms, which the made-up engine does not mind."""
+    real = c.base
+    patch.setattr(c, "base", lambda model, measure, factor=1.0, seed=1: real(model, measure, 20 * factor, seed))
+    patch.setattr(c, "SEEDS", (1, 2, 3))
+
+
+@pytest.fixture
+def coarse(monkeypatch):
+    _coarse(monkeypatch)
+
+
+@pytest.fixture(scope="module")
+def made(tmp_path_factory):
+    out = tmp_path_factory.mktemp("gate")
+    with pytest.MonkeyPatch.context() as patch:
+        _coarse(patch)
+        assert experiment.run(MadeUp(out, jobs=4)) == []
+        values = experiment.predictions(MadeUp(out, offline=True))
+    return out, {(v.model, v.measure, v.step_factor, v.seed): v for v in values}
+
+
+@pytest.fixture
+def filled(coarse, made):
+    return made
+
+
+def test_the_whole_way_gives_every_value(filled):
+    out, values = filled
+    assert len(values) == 2 * 12 * 2 * 3
+    assert [v for v in values.values() if v.value is None] == []
+    for (_, measure, factor, _), v in values.items():
+        if measure in c.CONTRACTIONS:
+            level = 100 * c.CONTRACTIONS[measure].level
+            assert v.detail["level_percent"] == pytest.approx(level, abs=1.0), (measure, factor)
+            assert abs(v.detail["maximum"]) == 100
+        if measure in experiment.UNITS:
+            assert v.detail["units"] == experiment.UNITS[measure][1] and v.all_units is not None
+
+    def one(measure):
+        return values[c.CALIBRATED, measure, 0.5, 2]
+
+    assert one(7).detail["threshold_ma"] == 4.25 and one(7).value == pytest.approx(100 * (6.375 - 4) / 4)
+    assert one(9).value == pytest.approx(100 * (4 - 2 * 1.375) / 10)
+    assert one(8).detail["current_ma"] == pytest.approx(8.8) and one(8).value == pytest.approx(110, abs=2)
+    assert one(10).value == pytest.approx(0.3, abs=1e-3) and one(10).detail["current_ma"] == pytest.approx(4.25)
+    assert one(11).value == pytest.approx(30.1, abs=0.2)
+    assert one(12).value == pytest.approx(42, abs=1.1)
+    # the 18 largest of the 20 units have thresholds from 6.75 to 11%
+    assert one(3).value == pytest.approx(8.875, abs=0.05)
+    assert one(3).all_units == pytest.approx(8.625, abs=0.05)
+    # at 10% of the maximum every unit fires at 2 + 0.2 × 10 pps, with a slow input in the calibrated model alone
+    assert values[c.COMPARATOR, 5, 1.0, 1].value == pytest.approx(4, abs=0.05)
+    assert values[c.COMPARATOR, 4, 1.0, 1].value < 0.1 < one(4).value
+    assert values[c.COMPARATOR, 6, 1.0, 1].value < 0.1 < one(6).value
+
+
+def test_a_command_is_found_by_the_torque_and_kept_at_half_the_step(filled):
+    _, values = filled
+    for model in c.MODELS:
+        for measure in c.CONTRACTIONS:
+            assert len({values[model, measure, f, s].detail["command"] for f in c.STEP_FACTORS for s in c.SEEDS}) == 1
+
+
+def test_what_ran_is_not_run_again(filled):
+    before = MadeUp.calls
+    assert experiment.run(MadeUp(filled[0], jobs=4), [1, 7, 10, 12]) == [] and MadeUp.calls == before
+
+
+def test_a_missing_run_is_said_and_not_made(coarse, tmp_path):
+    missing = experiment.run(MadeUp(tmp_path, offline=True), measures=[7, 12], models=[c.COMPARATOR])
+    assert missing == ["comparator-07-curve-s1-x0.5-001", "comparator-07-curve-s1-x1-001",
+                                        "comparator-07-curve-s2-x0.5-001", "comparator-07-curve-s2-x1-001",
+                                        "comparator-07-curve-s3-x0.5-001", "comparator-07-curve-s3-x1-001",
+                                        "comparator-12-maximum"]
+    with pytest.raises(predict.NotReady, match="14 runs are missing"):
+        predict.write(MadeUp(tmp_path, offline=True), {}, [7, 12])
+
+
+def test_what_the_model_does_not_give_and_what_failed(coarse, tmp_path):
+    class NoMaximum(MadeUp):
+        def _maximal(self, *_):
+            MadeUp.calls += 1
+            raise NoValue("no command fires the whole pool")
+
+    first = experiment.Experiment(NoMaximum(tmp_path / "a"), c.CALIBRATED).value(6, 1.0, 1)
+    assert first.value is None and first.why == "no command fires the whole pool"
+    # it is a result of the model, so it is kept
+    kept = experiment.Experiment(MadeUp(tmp_path / "a", offline=True), c.CALIBRATED).value(6, 1.0, 1)
+    assert kept == first
+
+    class Broken(MadeUp):
+        def _maximal(self, *_):
+            raise OSError("no space left")
+
+    with pytest.raises(RuntimeError, match="6 of 6 values failed; the first: no space left"):
+        experiment.run(Broken(tmp_path / "b"), [6], [c.CALIBRATED])
+    with pytest.raises(Pending):
+        experiment.Experiment(MadeUp(tmp_path / "b", offline=True), c.CALIBRATED).value(6, 1.0, 1)
+
+
+def test_the_search_of_a_command():
+    asked = []
+
+    def torque(x):
+        asked.append(x)
+        return 0.01 * x ** 2
+
+    size, tried = experiment._search(torque, 25.0, 0.5, 10.0)
+    assert torque(size) == pytest.approx(25, abs=0.5) and len(tried) < 9 and tried[-1][0] == size
+    with pytest.raises(NoValue, match="no command holds"):
+        experiment._search(lambda x: 1.0, 25.0, 0.5, 10.0)
+
+
+# ---------------------------------------------------------------------------- the file and what is frozen
+
+
+def test_the_predictions_and_their_comparison(filled, tmp_path, monkeypatch, capsys):
+    out, values = filled
+    monkeypatch.setattr(experiment, "predictions", lambda *_: list(values.values()))      # they are calculated above
+    version = {"tag": "v0", "commit": "0" * 40, "code_sha256": predict.code_sha256(), "model": {"version": 2}}
+    path = predict.write(MadeUp(out, offline=True), version)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["tag"] == "v0" and len(data["values"]) == 144
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    asked = [str(path), "--deposited", "https://example.org/1", "--sha256"]
+    assert compare.main([*asked, "0" * 64]) == 2
+    assert compare.main([*asked, digest]) == 0
+    page = (out / "comparison.md").read_text(encoding="utf-8")
+    assert "| 12 | latency of the first response, SOL |" in page and digest in page
+    found = json.loads((out / "comparison.json").read_text(encoding="utf-8"))
+    assert [r["measure"] for r in found["measures"]] == list(range(1, 13)) and len(found["groups"]) == 4
+    monkeypatch.setattr(predict, "code_sha256", lambda: "another")
+    assert compare.main([*asked, digest]) == 2
+    assert "another version of the analysis" in capsys.readouterr().err
+
+
+def _made(change=None):
+    """Predictions in which the calibrated model is the median of the people, and the other one 1 range above it."""
+    rows = {}
+    for k, p in compare.PEOPLE.items():
+        for model in c.MODELS:
+            for f in c.STEP_FACTORS:
+                for s in c.SEEDS:
+                    value = p.median + (0 if model == c.CALIBRATED else p.q3 - p.q1)
+                    rows[model, k, f, s] = {"model": model, "measure": k, "step_factor": f, "seed": s, "value": value,
+                                            "all_units": None, "why": None}
+    if change:
+        change(rows)
+    return {"values": list(rows.values())}
+
+
+def test_the_rules_of_the_hits():
+    found = compare.compare(_made())
+    assert [g["hits"] for g in found["groups"].values()] == [6, 2, 3, 1] and all(g["passes"] for g in found["groups"].values())
+    assert [g["hits_of_the_comparator"] for g in found["groups"].values()] == [0, 0, 0, 0]
+    assert found["calibrated_closer"] == list(range(1, 13))
+    assert found["measures"][0][c.COMPARATOR]["distance_iqr"] == pytest.approx(1)
+
+    def change(rows):
+        for s in c.SEEDS:
+            rows[c.CALIBRATED, 12, 1.0, s]["value"] = 40.4                  # the limit is inside
+            rows[c.CALIBRATED, 7, 0.5, s]["value"] = 64.5                   # out at half the step alone
+            rows[c.CALIBRATED, 9, 1.0, s]["value"] = 80.0                   # further than the other model
+        for s in (1, 2):
+            rows[c.CALIBRATED, 8, 1.0, s]["value"] = 0.0                    # two seeds do not move the median
+            rows[c.CALIBRATED, 10, 1.0, s] |= {"value": None, "why": "no reflex"}
+        for s in (1, 2, 3):
+            rows[c.CALIBRATED, 11, 1.0, s] |= {"value": None, "why": "no reflex"}
+
+    found = compare.compare(_made(change))
+    hits = [r["measure"] for r in found["measures"] if r[c.CALIBRATED]["hit"]]
+    assert hits == [1, 2, 3, 4, 5, 6, 8, 10, 12]
+    assert found["groups"]["H reflex"] == {"hits": 1, "of": 3, "enough": 2, "passes": False, "hits_of_the_comparator": 0}
+    assert found["groups"]["nerve"]["passes"]
+    assert found["comparator_closer"] == [9, 11] and found["decided_by_a_missing_value"] == [11]
+    page = compare.text(found, {"tag": "v0", "deposited": "", "predictions_sha256": "", "code_sha256": ""})
+    assert "closer to the people in 10 of 12 measures; in 11 one of the models gives no value" in page
+    assert "- measure 11, calibrated: no reflex" in page
+
+
+def test_predictions_that_are_not_those_of_the_protocol():
+    data = _made()
+    with pytest.raises(ValueError, match="1 values missing"):
+        compare.compare({"values": data["values"][1:]})
+    with pytest.raises(ValueError, match="two values"):
+        compare.compare({"values": data["values"] + data["values"][:1]})
+
+
+def _git(folder, *args):
+    subprocess.run(["git", "-C", str(folder), "-c", "user.name=t", "-c", "user.email=t@example.org", *args], check=True,
+                   capture_output=True)
+
+
+def test_only_a_clean_tag_is_frozen(tmp_path):
+    (tmp_path / "python" / "gate").mkdir(parents=True)
+    code = tmp_path / "python" / "gate" / "a.py"
+    code.write_bytes(b"x = 1\ny = 2\n")
+    _git(tmp_path, "init")
+    _git(tmp_path, "config", "core.autocrlf", "false")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-m", "one")
+    with pytest.raises(predict.NotReady, match="has 0"):
+        predict.frozen(tmp_path)
+    _git(tmp_path, "tag", "v1")
+    version = predict.frozen(tmp_path)
+    assert version["tag"] == "v1" and len(version["commit"]) == 40
+    code.write_bytes(b"x = 1\r\ny = 2\r\n")
+    assert predict.code_sha256(tmp_path) == version["code_sha256"]             # the line ends do not count
+    code.write_bytes(b"x = 1\ny = 3\n")
+    assert predict.code_sha256(tmp_path) != version["code_sha256"]
+    with pytest.raises(predict.NotReady, match="has changes"):
+        predict.frozen(tmp_path)
+
+
+def test_a_folder_has_the_runs_of_one_version(tmp_path):
+    predict._same_folder(tmp_path, {"tag": "v1", "jar_sha256": "a"})
+    predict._same_folder(tmp_path, {"tag": "v1", "jar_sha256": "a"})
+    with pytest.raises(predict.NotReady, match="jar_sha256"):
+        predict._same_folder(tmp_path, {"tag": "v1", "jar_sha256": "b"})
+
+
+def test_the_calibrated_scenarios_must_be_of_one_model(monkeypatch):
+    def base(models):
+        def one(model, measure, *_):
+            data = {"origin": {"model": models(measure)} if models(measure) else {}}
+            return Scenario(data)
+        return one
+
+    two = {"name": "ankle", "version": 2}
+    monkeypatch.setattr(c, "base", base(lambda k: two))
+    assert predict.one_model() == two
+    monkeypatch.setattr(c, "base", base(lambda k: two if k != 6 else {"name": "ankle", "version": 1}))
+    with pytest.raises(predict.NotReady, match="one frozen model"):
+        predict.one_model()
+    monkeypatch.setattr(c, "base", base(lambda k: two if k != 6 else None))
+    with pytest.raises(predict.NotReady, match="names no profile"):
+        predict.one_model()
