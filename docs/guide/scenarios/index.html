@@ -230,6 +230,9 @@
             <p><b>Compare</b> them with A15, the command of 30%, and with A7. The clone is written from A7 and the
               file <code>scenarios/calibrated/force-variability-10-mvc.diff.json</code>, which
               gives the source of each change (issue #139).</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (346.9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 7%.</p>
           </li>
           <li id="force-variability-30-mvc">
             <b>A15 &middot; Force variability with the 30% MVC command of 2013 (calibrated)</b>
@@ -248,6 +251,9 @@
             <p><b>Compare</b> them with A14 and with A7. The clone is written from A7 and the file
               <code>scenarios/calibrated/force-variability-30-mvc.diff.json</code> (issue
               #139).</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (346.9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 18%.</p>
           </li>
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Triceps surae at 5% MVC with a constant command (calibrated)</b>
@@ -269,6 +275,9 @@
             <p><b>Compare</b> with A17 and A18, the same at 10% and 20%. The clone is written from A12 and the file
               <code>scenarios/calibrated/constant-command-triceps-5-mvc.diff.json</code>, which gives the
               source of each change (issue #139).</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (346.9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 2%.</p>
           </li>
           <li id="constant-command-triceps-10-mvc">
             <b>A17 &middot; Triceps surae at 10% MVC with a constant command (calibrated)</b>
@@ -290,6 +299,9 @@
             <p><b>Compare</b> with A16 and A18, the same at 5% and 20%. The clone is written from A12 and the file
               <code>scenarios/calibrated/constant-command-triceps-10-mvc.diff.json</code>, which gives
               the source of each change (issue #139).</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (346.9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 5%.</p>
           </li>
           <li id="constant-command-triceps-20-mvc">
             <b>A18 &middot; Triceps surae at 20% MVC with a constant command (calibrated)</b>
@@ -311,6 +323,9 @@
             <p><b>Compare</b> with A16 and A17, the same at 5% and 10%. The clone is written from A12 and the file
               <code>scenarios/calibrated/constant-command-triceps-20-mvc.diff.json</code>, which gives
               the source of each change (issue #139).</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (346.9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 10%.</p>
           </li>
           <li id="maximal-contraction-ta">
             <b>A19 &middot; Maximal contraction of the tibialis anterior with the whole pool (calibrated)</b>
@@ -437,7 +452,7 @@
             <i>8 s &middot; force-variability-5-mvc-ageing &middot; <a href="../../simulator/en/?scenario=force-variability-5-mvc-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a></i>
             <p>The triceps surae of an ankle of about 70 years, with fewer and larger motor units, holds 5% of its
               maximal torque. <b>Look at</b> how much the force fluctuates, under Analysis, from 3 s on: relative to
-              the mean, about 1.6 times the young model.</p>
+              the mean, almost three times the young model at the same level.</p>
             <p>The triceps surae of A14 in an ageing ankle, about 70 years, held at 5% of its own maximal torque
               (issue #114, section 35 of MODEL-NOTES.md). Four changes: 40% of the motoneurons of each pool are
               lost, from the largest down (the loss of the tibialis anterior of men at 65, McNeil et al. 2005);
@@ -457,6 +472,11 @@
               written from A7 and the file
               <code>scenarios/calibrated/force-variability-5-mvc-ageing.diff.json</code>, which gives
               the source of each change.</p>
+            <p>In % of the maximal contraction of the units that are left (140.8 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 4.9%. The 5% of the
+              young model above was 2.6% of its whole pool: at 5% of that pool its CV is 1.18%, so the ratio here is
+              2.8, and the loss alone gives 2.3 (section 46.4 of MODEL-NOTES.md). The 3.50% has the slow input drawn
+              with seed 2; this scenario, which carries that of seed 1, gives 3.26% with that seed.</p>
           </li>
           <li id="delta-f-ta-ageing">
             <b>A24 &middot; Triangular contraction of the tibialis anterior of the ageing ankle (calibrated)</b>
@@ -483,6 +503,8 @@
               clone is written from A13 and the file
               <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code>, which gives the
               source of each change.</p>
+            <p>In % of the maximal contraction of the units that are left (10.2 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 20.6%.</p>
           </li>
           <li id="constant-command-triceps-5-mvc-continuous">
             <b>A25 &middot; Triceps surae at 5% MVC with a constant command and the continuous membrane (calibrated)</b>
@@ -505,6 +527,9 @@
             <p><b>Compare</b> with A26 and A27, the same at 10% and 20%. The clone is written from A12 and the file
               <code>scenarios/calibrated/constant-command-triceps-5-mvc-continuous.diff.json</code>,
               which gives the source of each change.</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (349.6 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 2%.</p>
           </li>
           <li id="constant-command-triceps-10-mvc-continuous">
             <b>A26 &middot; Triceps surae at 10% MVC with a constant command and the continuous membrane (calibrated)</b>
@@ -527,6 +552,9 @@
             <p><b>Compare</b> with A25 and A27, the same at 5% and 20%. The clone is written from A12 and the file
               <code>scenarios/calibrated/constant-command-triceps-10-mvc-continuous.diff.json</code>,
               which gives the source of each change.</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (349.6 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 5%.</p>
           </li>
           <li id="constant-command-triceps-20-mvc-continuous">
             <b>A27 &middot; Triceps surae at 20% MVC with a constant command and the continuous membrane (calibrated)</b>
@@ -549,6 +577,9 @@
             <p><b>Compare</b> with A25 and A26, the same at 5% and 10%. The clone is written from A12 and the file
               <code>scenarios/calibrated/constant-command-triceps-20-mvc-continuous.diff.json</code>,
               which gives the source of each change.</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (349.6 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 10%.</p>
           </li>
           <li id="coherence-triceps-30-mvc">
             <b>A28 &middot; Triceps surae at 30% MVC with a slow input common to its units, one tract per muscle (calibrated)</b>
@@ -769,6 +800,9 @@
               proportional. <b>Change</b> the level with remoto sweep and a design, whose columns are in the
               description of the scenario, and measure each unit with the function recruitment of pyremoto (<a
               href="../scripting/">Outside the browser</a>). The comparison with the recordings is in issue #94.</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (51.3 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 11%.</p>
           </li>
           <li id="legacy-trapezoid-triceps">
             <b>A12 &middot; Trapezoidal contraction of the triceps surae</b>
@@ -784,6 +818,9 @@
               lateral one, the plateau averages 29.7% of the maximal torque, and the median recruitment threshold is
               5.6%, 5.6% and 5.1% of it; the median rate on the plateau is 17.6, 17.5 and 17.4 spikes/s.</p>
             <p><b>Change</b> the level as in A11.</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (346.9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 15%.</p>
           </li>
           <li id="legacy-delta-f-ta">
             <b>A13 &middot; Triangular contraction of the tibialis anterior</b>
@@ -803,6 +840,9 @@
               open dataset OSF 3maut have 4.2.</p>
             <p><b>Change</b> the seed and measure each unit with the function delta_f of pyremoto (<a
               href="../scripting/">Outside the browser</a>). The comparison with the recordings is in issue #96.</p>
+            <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
+              silent. In % of the maximal contraction of the whole pool (51.3 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 7%.</p>
           </li>
         </ol>
       </div>

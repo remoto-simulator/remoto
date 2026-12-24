@@ -15,7 +15,7 @@ unless ``--keep-runs``. ``people`` measures the same things in the public data, 
 folders given (each as its repository lays it out) by the readers of ``pyremoto.datasets``
 (``load_bradford2023``, ``load_crouzier``, ``load_ankleimage2024``), which check each file against
 its record in ``datasets/`` before reading it, and writes ``people.json``. ``report`` reads both
-and writes ``report.md``.
+and writes ``report-MAXIMUM.md``, with the option ``--maximum`` in the name.
 
 **The people.**
 
@@ -39,21 +39,28 @@ and writes ``report.md``.
 
 - ``levels``: the public scenario A11 (``legacy-trapezoid-ta``) as published, with the rate of
   its tract held constant for 12 s at the value that gives 10, 25 and 50% of the maximal torque of
-  the model (18.97 N·m; the calibration of section 15, linear between its points); the torque and
+  the model (``--maximum``; linear between the points of the calibration); the torque and
   ``emg-raw-TA`` from 2 to 12 s.
 - ``sine``: A11 with the rate of the tract following, point by point through the same calibration,
   a target that goes from 0 to 10, 25 and 50% and back as a sinusoid of 0.2 Hz, after 2 s at the
-  base; 22 s, the last 15 s (three periods) measured; seeds 1 to 3.
+  base; 22 s, the last 15 s (three periods) measured.
 - ``isokinetic``: A11 with the Hill muscle (``cdMuscleModel`` "hill", the muscle of
-  ``legacy-stretch-reflex``) and the tract in a Poisson process at 250 spikes/s (the maximal
-  contraction of section 15). The ankle is held at −25° (plantarflexion) for 1 s and then taken at
+  ``legacy-stretch-reflex``) and the tract in a Poisson process at the rate of the maximal
+  contraction. The ankle is held at −25° (plantarflexion) for 1 s and then taken at
   30, 90 or 300 °/s to +15° (``cdJointModel`` "imposed"), the range of Bradford et al.; seed 1.
 - ``angles``: the maximal contraction at a fixed angle, from −25 to 15° every 5°, of A11 (the
   tibialis anterior) and of A12 (``legacy-trapezoid-triceps``, the soleus and the two
   gastrocnemii, the knee extended), each with the Hill muscle and with the muscle of the scenario
   (the second-order system, ``SOCDS``); 2.5 s, the mean of the last second; seed 1.
-- ``triceps``: A12 as published with the tract constant at 10 to 70% of its maximal torque (180.7
-  N·m; section 15) and at the maximal contraction, 5 s, from 2 to 5 s; seeds 1 to 3.
+- ``triceps``: A12 as published with the tract constant at 10 to 70% of its maximal torque and at
+  the maximal contraction, 5 s, from 2 to 5 s.
+
+**The maximum** (``--maximum``). By default the 100% is the maximal contraction of the whole pool,
+the definition of section 46: 51.33 N·m in A11, with the tract at 850 spikes/s, and 346.89 N·m
+in A12, at 600. With ``--maximum 250`` it is the torque at 250 spikes/s, 18.97 and 180.7 N·m, which
+leaves most of the fast units silent: the tables of section 23.1 to 23.5 were measured so (``sine``
+and ``triceps`` with seeds 1 to 3), and a level in % of it is 0.37 of that level in A11 and 0.52 in
+A12. Each keeps its own records, runs and report.
 
 **The measures**, the same in the people and in ReMoto:
 
@@ -112,16 +119,37 @@ SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 TA = ("legacy-trapezoid-ta", "CM_flex", ("TA",))
 TRICEPS = ("legacy-trapezoid-triceps", "CM_ext", ("SOL", "MG", "LG"))
 
-# The calibration of section 15 (rate of the tract, spikes/s; mean |torque| from 2 to 5 s, % of the
-# maximal torque; seeds 1 to 3): the base at which the pool is silent, then the grid.
-TA_MVC_NM = 18.97
-TA_GRID = [(62.5, 0.0), (80, 0.11), (100, 2.54), (120, 9.04), (140, 19.13), (160, 30.13),
-           (180, 41.26), (200, 54.21), (250, 89.3)]
-# The rates of the levels: those of section 15 for 10 and 50%, the grid at 25%.
-TA_RATES = {10: 121.894, 25: 150.673, 50: 193.493}
-TRICEPS_MVC_NM = 180.7
-TRICEPS_RATES = {10: 86.43, 20: 103.807, 30: 117.864, 40: 131.057, 50: 143.808, 60: 155.932, 70: 169.38}
-MAX_RATE = 250.0
+# The calibration of each maximum: the torque that is 100% (N·m); the grid of the tibialis anterior (rate
+# of the tract, spikes/s; mean |torque| from 2 to 5 s, % of the maximal torque; seeds 1 to 3), from the
+# base at which the pool is silent; the rates of the levels, linear on the grid (with 250, those of
+# section 15 for 10 and 50%); and the rate of the maximal contraction, in a Poisson process.
+MAXIMA = {
+    "whole": {
+        "TA_MVC_NM": 51.33,
+        "TA_GRID": [(62.5, 0.0), (80, 0.04), (100, 0.94), (120, 3.34), (140, 7.07),
+                    (150, 9.21), (160, 11.14), (180, 15.25), (200, 20.04), (250, 33.01),
+                    (300, 41.46), (350, 45.95), (400, 49.09), (500, 54.35), (600, 58.13),
+                    (700, 63.14), (800, 70.46), (1000, 101.89)],
+        "TA_RATES": {10: 154.093, 25: 219.127, 50: 417.238},
+        "TA_MAX_RATE": 850.0,
+        "TRICEPS_MVC_NM": 346.89,
+        "TRICEPS_RATES": {10: 102.672, 20: 128.934, 30: 152.937, 40: 178.939, 50: 253.234, 60: 402.181,
+                          70: 567.384},
+        "TRICEPS_MAX_RATE": 600.0,
+    },
+    "250": {
+        "TA_MVC_NM": 18.97,
+        "TA_GRID": [(62.5, 0.0), (80, 0.11), (100, 2.54), (120, 9.04), (140, 19.13), (160, 30.13),
+                    (180, 41.26), (200, 54.21), (250, 89.3)],
+        "TA_RATES": {10: 121.894, 25: 150.673, 50: 193.493},
+        "TA_MAX_RATE": 250.0,
+        "TRICEPS_MVC_NM": 180.7,
+        "TRICEPS_RATES": {10: 86.43, 20: 103.807, 30: 117.864, 40: 131.057, 50: 143.808, 60: 155.932, 70: 169.38},
+        "TRICEPS_MAX_RATE": 250.0,
+    },
+}
+CAL = dict(MAXIMA["whole"])  # the one in use: ``main`` puts there the one asked for
+TRICEPS_LEVELS = tuple(MAXIMA["250"]["TRICEPS_RATES"])
 
 LEVELS = (10, 25, 50)
 LEVEL_MS, LEVEL_WINDOW = 12000.0, (2000.0, 12000.0)
@@ -141,7 +169,7 @@ BANDS_HZ = ((0.0, 1.0), (1.0, 5.0), (5.0, 15.0))
 
 def ta_rate(percent: float) -> float:
     """The rate of the tract that gives ``percent`` of the maximal torque, linear on the grid."""
-    rates, pcts = zip(*TA_GRID)
+    rates, pcts = zip(*CAL["TA_GRID"])
     if not 0 <= percent <= pcts[-1]:
         raise ValueError(f"{percent}% is outside the calibration")
     return float(np.interp(percent, pcts, rates))
@@ -188,14 +216,14 @@ def hill(s: Scenario, angle: float, angle_points: list | None = None) -> Scenari
 def isokinetic_scenario(speed: float) -> Scenario:
     move_ms = (ISO_END - ISO_START) / speed * 1000.0
     duration = ISO_HOLD_MS + move_ms + 300.0
-    s = constant(TA, MAX_RATE, duration, poisson=True)
+    s = constant(TA, CAL["TA_MAX_RATE"], duration, poisson=True)
     span_deg = ISO_END - ISO_START
     points = [[0.0, 0.0], [ISO_HOLD_MS, 0.0], [ISO_HOLD_MS + move_ms, span_deg], [duration, span_deg]]
     return hill(s, ISO_START, points)
 
 
 def angle_scenario(group: tuple, model: str, angle: float) -> Scenario:
-    s = constant(group, MAX_RATE, ANGLE_MS, poisson=True)
+    s = constant(group, CAL["TA_MAX_RATE" if group is TA else "TRICEPS_MAX_RATE"], ANGLE_MS, poisson=True)
     if model == "hill":
         return hill(s, angle)
     s.settings["jointAngle"] = angle
@@ -267,17 +295,17 @@ def peak_lag(t: np.ndarray, x: np.ndarray, y: np.ndarray, w: tuple[float, float]
 
 def measure_level(run, level: int) -> dict:
     t, tq = series(run, "torque")
-    pct = 100.0 * np.abs(tq) / TA_MVC_NM
+    pct = 100.0 * np.abs(tq) / CAL["TA_MVC_NM"]
     te, emg = series(run, "emg-raw-TA")
     fs = 1000.0 / float(np.median(np.diff(te)))
-    return {"torque": torque_measures(t, pct, LEVEL_WINDOW, TA_MVC_NM),
+    return {"torque": torque_measures(t, pct, LEVEL_WINDOW, CAL["TA_MVC_NM"]),
             "emg_rms": rms(window(te, bandpass(emg, fs, EMG_BAND_HZ), LEVEL_WINDOW))}
 
 
 def measure_sine(run) -> dict:
     t, tq = series(run, "torque")
     te, emg = series(run, "emg-raw-TA")
-    pct = 100.0 * np.abs(tq) / TA_MVC_NM
+    pct = 100.0 * np.abs(tq) / CAL["TA_MVC_NM"]
     lag = envelope_lag(te, emg, np.interp(te, t, pct), SINE_WINDOW)
     w = window(t, lowpass(pct, 1000.0 / float(np.median(np.diff(t))), 5.0), SINE_WINDOW)
     return {**lag, "torque_min_pct": float(w.min()), "torque_max_pct": float(w.max())}
@@ -316,7 +344,7 @@ def measure_angle(run, muscles: tuple[str, ...]) -> dict:
 
 def measure_triceps(run) -> dict:
     t, tq = series(run, "torque")
-    out = {"torque_pct": 100.0 * abs(float(np.mean(window(t, tq, TRICEPS_WINDOW)))) / TRICEPS_MVC_NM}
+    out = {"torque_pct": 100.0 * abs(float(np.mean(window(t, tq, TRICEPS_WINDOW)))) / CAL["TRICEPS_MVC_NM"]}
     for m in TRICEPS[2]:
         te, emg = series(run, f"emg-raw-{m}")
         fs = 1000.0 / float(np.median(np.diff(te)))
@@ -514,27 +542,27 @@ def cases(args) -> list[tuple[str, str, object]]:
     if "levels" in args.parts:
         out += [(f"level{lv}-s{s}", "levels", (lv, s)) for lv in LEVELS for s in args.seeds]
     if "sine" in args.parts:
-        out += [(f"sine{lv}-s{s}", "sine", (lv, s)) for lv in LEVELS for s in args.seeds[:3]]
+        out += [(f"sine{lv}-s{s}", "sine", (lv, s)) for lv in LEVELS for s in args.seeds]
     if "isokinetic" in args.parts:
         out += [(f"isokinetic{v}", "isokinetic", (v, 1)) for v in SPEEDS]
     if "angles" in args.parts:
         out += [(f"angle-{g}-{m}-{a:+d}", "angles", (g, m, a, 1)) for g in ("ta", "triceps")
                 for m in ("hill", "socds") for a in ANGLES]
     if "triceps" in args.parts:
-        out += [(f"triceps{lv}-s{s}", "triceps", (lv, s)) for lv in [*TRICEPS_RATES, "max"] for s in args.seeds[:3]]
+        out += [(f"triceps{lv}-s{s}", "triceps", (lv, s)) for lv in [*TRICEPS_LEVELS, "max"] for s in args.seeds]
     return out
 
 
 def simulate(part: str, p) -> tuple[Scenario, int]:
     if part == "levels":
-        return constant(TA, TA_RATES[p[0]], LEVEL_MS), p[1]
+        return constant(TA, CAL["TA_RATES"][p[0]], LEVEL_MS), p[1]
     if part == "sine":
         return sine_scenario(p[0]), p[1]
     if part == "isokinetic":
         return isokinetic_scenario(p[0]), p[1]
     if part == "angles":
         return angle_scenario(TA if p[0] == "ta" else TRICEPS, p[1], p[2]), p[3]
-    rate = MAX_RATE if p[0] == "max" else TRICEPS_RATES[p[0]]
+    rate = CAL["TRICEPS_MAX_RATE"] if p[0] == "max" else CAL["TRICEPS_RATES"][p[0]]
     return constant(TRICEPS, rate, TRICEPS_MS, poisson=p[0] == "max"), p[1]
 
 
@@ -552,19 +580,20 @@ def measure(part: str, p, result) -> dict:
 
 def run(args) -> None:
     folder = Path(args.out)
-    (folder / "records").mkdir(parents=True, exist_ok=True)
+    records = folder / f"records-{args.maximum}"
+    records.mkdir(parents=True, exist_ok=True)
     for name, part, p in cases(args):
-        record = folder / "records" / f"{name}.json"
+        record = records / f"{name}.json"
         if record.exists():
             continue
         print(name, flush=True)
         scenario, seed = simulate(part, p)
-        result = run_local(scenario, folder / "runs" / name, seed=seed, jar=args.jar, java=args.java)
+        result = run_local(scenario, folder / f"runs-{args.maximum}" / name, seed=seed, jar=args.jar, java=args.java)
         data = {"name": name, "part": part, "parameters": list(p), "seed": seed,
                 "engine": result.manifest.get("engineVersion"), **measure(part, p, result)}
         record.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         if not args.keep_runs:
-            shutil.rmtree(folder / "runs" / name, ignore_errors=True)
+            shutil.rmtree(folder / f"runs-{args.maximum}" / name, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------- report
@@ -677,9 +706,9 @@ def model_summary(records: list[dict]) -> dict:
             if torques:
                 top = max((t for a, t in torques.items() if -15 <= a <= 15), default=max(torques.values()))
                 out["angles"][f"{g}-{m}"] = {a: {"nm": t, "relative": t / top} for a, t in torques.items()}
-    for lv in TRICEPS_RATES:
+    for lv in TRICEPS_LEVELS:
         rows = []
-        for s in seeds[:3]:
+        for s in seeds:
             r, mx = by.get(f"triceps{lv}-s{s}"), by.get(f"tricepsmax-s{s}")
             if r and mx:
                 rows.append({"torque_pct": r["torque_pct"],
@@ -691,14 +720,16 @@ def model_summary(records: list[dict]) -> dict:
 
 def report(args) -> None:
     folder = Path(args.out)
-    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((folder / "records").glob("*.json"))]
+    kept = folder / f"records-{args.maximum}"
+    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(kept.glob("*.json"))]
     if not records:
-        raise SystemExit(f"no records in {folder / 'records'}: run first")
+        raise SystemExit(f"no records in {kept}: run first")
     pj = json.loads((folder / "people.json").read_text(encoding="utf-8")) if (folder / "people.json").exists() else {}
     ps, ms = people_summary(pj), model_summary(records)
     engines = sorted({r["engine"] for r in records})
     lines = [f"# The torque of the ankle against open data (issue #100)", "",
-             f"Engine: {', '.join(engines)}; {len(records)} runs.", ""]
+             f"Engine: {', '.join(engines)}; {len(records)} runs. The 100% of ReMoto: {CAL['TA_MVC_NM']:g} N·m in the "
+             f"tibialis anterior and {CAL['TRICEPS_MVC_NM']:g} N·m in the triceps surae (--maximum {args.maximum}).", ""]
 
     lines += ["## Variability of the torque on the plateaus of the tibialis anterior", "",
               "| level | side | n | mean (% MVC) | CV (%) | SD (% MVC) | power below 1 Hz | MDF 0.2–15 Hz (Hz) |",
@@ -775,7 +806,7 @@ def report(args) -> None:
               "| level | people GM | people GL | people SOL | ReMoto MG | ReMoto LG | ReMoto SOL "
               "| ReMoto torque (% MVC) |",
               "|---|---|---|---|---|---|---|---|"]
-    for lv in TRICEPS_RATES:
+    for lv in TRICEPS_LEVELS:
         kind = "ramp"
         p = {m: [cz[s][kind][str(lv)][m] for s in cz if str(lv) in cz[s].get(kind, {})] for m in ("GM", "GL", "SOL")}
         m = ms["triceps"].get(lv, [])
@@ -788,10 +819,10 @@ def report(args) -> None:
         lines += ["", "People, the plateau at 20%: " + ", ".join(f"{m} {span(v, 1)}" for m, v in hold.items())
                   + "; median [first and third quartiles] on the ramp: "
                   + "; ".join(f"{lv}%: " + ", ".join(f"{m} {quartiles([cz[s]['ramp'][str(lv)][m] for s in cz])}"
-                                                    for m in ("GM", "GL", "SOL")) for lv in TRICEPS_RATES) + "."]
+                                                    for m in ("GM", "GL", "SOL")) for lv in TRICEPS_LEVELS) + "."]
 
-    (folder / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (folder / "summary.json").write_text(json.dumps({"people": ps, "model": ms}, indent=1, default=float) + "\n",
+    (folder / f"report-{args.maximum}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / f"summary-{args.maximum}.json").write_text(json.dumps({"people": ps, "model": ms}, indent=1, default=float) + "\n",
                                          encoding="utf-8")
     print("\n".join(lines))
 
@@ -803,6 +834,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--parts", nargs="+", choices=["levels", "sine", "isokinetic", "angles", "triceps"],
                    default=["levels", "sine", "isokinetic", "angles", "triceps"])
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
+    p.add_argument("--maximum", choices=list(MAXIMA), default="whole",
+                   help="the 100%% of ReMoto: the whole pool active, or the tract at 250 spikes/s (%(default)s)")
     p.add_argument("--keep-runs", action="store_true")
     p.add_argument("--jar")
     p.add_argument("--java")
@@ -810,6 +843,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--crouzier")
     p.add_argument("--ankleimage")
     args = p.parse_args(argv)
+    CAL.update(MAXIMA[args.maximum])
     if hasattr(sys.stdout, "reconfigure"):  # a console that cannot print "−" or "°" prints "?"
         sys.stdout.reconfigure(errors="replace")
     if args.command == "run":

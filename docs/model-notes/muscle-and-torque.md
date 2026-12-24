@@ -8,28 +8,28 @@ notes, so a section cited here and not found here is in the
 
 **What was found**
 
+- The maximal contraction of a pool is its torque at the lowest rate of the tract at which every unit fires.
+  In A11 and A12 it is 51.3 and 346.9 N·m, and their "% MVC" was of 0.37 and 0.52 of that, at 250 spikes/s,
+  where no FF unit fires: a "30% MVC" was at 10 to 18% (sections 23.6 and 46).
+- At the level of people the units of these pools fire faster than theirs, and the torque fluctuates less: in
+  the tibialis anterior half as much at 10 and 25% and a sixth at 50% (section 46.4).
+- With the weight of the tract by size, the whole pool fires at rates of people: A19 in the tibialis
+  anterior and, with a stronger afterhyperpolarization, A22 and A41 in the triceps surae (section 46.2).
+- With the forces of the source, the triceps surae gives more torque than people. A41 takes a specific
+  tension of 38 N/cm², chosen for their torque (sections 23.9 to 23.12), and version 2 of the ankle profile
+  takes it too (section 46.5).
 - Nineteen of the twenty constants of the force–length and force–velocity relations are those of the
   published human table; the twentieth is not in it (section 7).
 - The force–length relation was measured from 0.68 to 1.32 of the optimal length, and the source has a
   force that resists the compression of the fibers under 0.70, which ReMoto does not have. The Hill
   muscle stops the run where its pennation reaches 90 degrees, 0.47 in the soleus (section 7).
-- With the command of A11 and A12 the maximal contraction recruits the slow units and none of the FF
-  ones, and the Hill muscle of the tibialis anterior develops 0.35 of its force. So the "% MVC" of
-  those scenarios is a fraction of a lower maximum (section 23.6).
-- With the weight of the tract by size, the whole pool fires at rates of people: A19 in the tibialis
-  anterior, A21 in the triceps surae (sections 23.7 and 23.8).
-- With the forces of the source, the triceps surae gives more torque than people. A41 takes a specific
-  tension of 38 N/cm², chosen for their torque; the moment arm of the model is shorter than theirs, and
-  the 61 N/cm² of the other scenarios make up for it (sections 23.9 to 23.12).
-- In the tibialis anterior the size of the fluctuations of the torque reproduces from 10 to 50% MVC, and
-  their spectrum does not (section 23.1).
 - The fatigue is an option. Each type of unit stays in the class of the units of the cat, but the fast
   ones decline too steadily, and none recovers (section 24).
 
 **What it changes for who uses the model**
 
-- Say which maximum a "% MVC" is of, and do not compare levels between A11 or A12 and the clones that
-  fire the whole pool.
+- Give a level in % of the maximal contraction of the scenario, which `python -m pyremoto maximal` measures,
+  and read the rates that come with it: in A11 and A12 no person reaches them.
 - For the torque against the angle of the ankle, use the Hill muscle: the SOCDS follows the moment arm
   alone (sections 23.4 and 23.10).
 - The torque of people is that of all the muscles of the group, and that of ReMoto only of those the
@@ -143,6 +143,10 @@ MVC. The first three are compared with Bradford, Tweedell and Leahy (2023, Sci D
 BioImage Archive S-BIAD1482, CC BY 4.0, `datasets/ankleimage2024.md`), whose files turned out not
 to hold it (23.4). No file of either dataset, nor anything derived from AnkleImage, is in this
 repository.
+
+**The levels of this section are in % of the torque at 250 spikes/s**, 18.97 N·m in the tibialis anterior and
+180.7 N·m in the triceps surae, 0.37 and 0.52 of what the whole pools give (issue #200). Section 46.3
+gives the level they really were at, and section 46.4 the comparisons made again at the level of people.
 
 **To replicate it:** `python/examples/ankle_torque.py run --out FOLDER`, then `people --out FOLDER
 --bradford DIR --crouzier DIR --ankleimage DIR`, then `report --out FOLDER`, runs the 87 runs below,
@@ -468,8 +472,8 @@ muscle, seed 1):
 pool gives: in the TA, 18.97 N·m. Their levels of 10 to 80% MVC are therefore 3.5 to 28% of the
 whole pool, while the levels of people are fractions of a contraction of the whole TA. This
 agrees with section 15, where at 70 and 80% the units of ReMoto fire 5 and 10 Hz below the
-subject's. What it changes in the comparisons in % MVC of sections 15, 17 and 23 was not
-measured.
+subject's. Section 46.4 makes the comparisons in % MVC of sections 15, 17 and 23 again at the level
+of the whole pool.
 
 **What the authors decided, and where the correction goes** (issue #150; section 3 of the
 CONSTITUTION, with the scientific review of section 7 of CONTRIBUTING):
@@ -632,8 +636,8 @@ keys of the clone on A11 and the Hill muscle, at 400 spikes/s, seed 1:
 250 spikes/s at 0°.
 - The maximum of the clone at 0° is 26.31 to 26.80 N·m, 1.39 to 1.41 times that, with a pool of
   674 N.
-- The commands of the levels with the weight of the tract were not searched. The comparisons in %
-  MVC of sections 15, 17 and 23 were not made again: they keep A11 and its maximum.
+- The commands of the levels with the weight of the tract were not searched. Sections 15, 17 and 23
+  keep A11 and its maximum; section 46.4 makes their comparisons again at the level of the whole pool.
 
 **Not in the clone:**
 - the triceps surae of A12 (point 5 of issue #159), not measured with the option;
@@ -737,7 +741,7 @@ forces of configuration 24 the same command gives 347.6 N·m (seed 1, the SOCDS)
 **The levels in % MVC** (point 5 of issue #164). The levels of sections 15, 21 and 23.5 are
 fractions of 180.7 N·m, A12 at 250 spikes/s, which the whole nuclei raise to 219.1 to 219.7 N·m with
 the forces of Arnold et al. (1.21 times; the window and the duration differ: 2 to 5 s of 5 s in
-section 15). Those sections keep A12 and its maximum: their comparisons were not made again here.
+section 15). Those sections keep A12 and its maximum; section 46.4 makes their comparisons again.
 Section 15.3 calibrates the levels of A12 again with the keys of this clone, for issue #161.
 
 **Not in the clone:**
@@ -1189,3 +1193,509 @@ the force of the muscle came out with one sample, which was not investigated.
 **What it does not do.** The units do not recover, the MUAP does not change with fatigue (the EMG of
 a tired unit is that of a rested one), the motoneuron does not tire (issue #93), and the fatigability
 is the same in every unit of a type.
+
+## 46. The maximal contraction of the model, and the levels in % of it (issue #200)
+
+**What is asked.** People are studied at a percentage of their maximal voluntary contraction (MVC). The levels of
+the model were fractions of the torque at a command chosen beforehand, 250 spikes/s in A11 and A12, at which
+most of the fast units are silent (section 23.6). A "20% MVC" of those scenarios is therefore not 20% of what
+their muscle can give. This section sets one definition, gives the maximum of each configuration by it, and
+says at which level the comparisons with people really were.
+
+### 46.1 The definition
+
+**The maximal contraction of a set of muscles, in a scenario**, is the mean torque from 1.5 to 2.5 s with the
+descending tract in a Poisson process at a constant rate, at the lowest rate of a grid of 25 spikes/s at which
+every motoneuron of those muscles is active in most of the seeds 1 to 5. The value is the mean over the five
+seeds.
+- A motoneuron is active with two spikes or more in that second, as in sections 23.7 and 23.8. Those that the
+  scenario takes away (`motoneuronLoss`, the ageing of A24) are not expected to fire.
+- Everything else is that of the scenario: the angle of the ankle, the muscle model, the forces, the
+  afferents. So the maximum belongs to a configuration and a posture, and not to a muscle: at another angle it
+  is measured again.
+- The rates of the units are not in the rule. They are given with the maximum and read beside those of people,
+  because a pool can need rates that no person reaches to fire whole.
+
+`python -m pyremoto maximal` measures it (`maximal_contraction`, in the guide of scripting).
+
+**Why most of the seeds, and not all of them.** The first form of the rule asked for every unit in every seed. In
+A19 that gave 400 spikes/s with the seeds 1 to 3, as in section 23.7, and 475 with the seeds 1 to 5, because one or
+two of the 350 units stayed silent in the seeds 4 and 5: the torque went from 26.31 to 27.90 N·m, 6% more, and the
+median S unit from 34 to 39 Hz. A rule that asks for every seed rises with their number, without a new unit in
+the pool. This change was made after seeing that result, and before measuring any other configuration.
+
+### 46.2 The maximum of each configuration
+
+The definition at 0°, step 0.05 ms, seeds 1 to 5, the SOCDS muscle:
+
+| configuration | tract, spikes/s | maximal torque (N·m), range of the seeds | median rate of the S, FR and FF units | 100% used until now (N·m) | that is, of the whole pool |
+|---|---|---|---|---|---|
+| A11, tibialis anterior as published | 850 | 51.33 (50.64–52.24) | 70, 67, 47 | 18.97, at 250 | 0.37 |
+| A19, and the tibialis anterior with the ankle profile | 400 | 26.31 (25.95–26.80) | 34, 34, 33 | 26.49, at 400 | 1.01 |
+| A24, the ageing tibialis anterior, with the S units alone | 250 | 10.17 (10.09–10.29) | 24, —, — | 10.60, at 400 | 1.04 |
+| A12, triceps surae as published | 600 | 346.88 (345.95–348.28) | 68, 65, 46 | 180.7, at 250 | 0.52 |
+| A23, the ageing triceps surae, S and FR units alone | 300 | 140.77 (140.69–140.85) | 38, 28, — | 137.41, at 250 | 0.98 |
+| A25, triceps surae with the continuous membrane | 475 | 349.56 (348.61–350.61) | 137, 114, 53 | 180.7, at 250 | 0.52 |
+| A21, triceps surae with the forces of Arnold et al. | 275 | 212.85 (211.84–213.94) | 34, 34, 34 | 219.6, at 300 | 1.03 |
+| A22, and the triceps surae with the ankle profile | 275 | 191.62 (190.85–192.42) | 18, 21, 22 | 198.35, at 300 | 1.04 |
+| A41, the same at 38 N/cm² | 275 | 109.25 (108.81–109.71) | 18, 21, 22 | 113.1, at 300 | 1.04 |
+
+The rates are the median over the units, then the mean over the seeds; those of the triceps surae are of the
+soleus, and the two gastrocnemii are within 2 spikes/s of them; in A23 the soleus has S units alone, and the
+FR are of the gastrocnemii. A7 and A14 to A18 have the pools of A12, A13 those of A11, A20 and A29 those of
+A19, A28 and A42 those of A22, and A26 and A27 those of A25.
+
+- **The published pools have no maximal contraction at rates of people.** They fire whole with the S units at
+  68 to 70 spikes/s, against 28.1 ± 5.8 in the tibialis anterior (Rubinstein and Kamen, 2005) and 19.9 ± 7.3
+  in the soleus (Kallio et al., 2013). The number is the maximum of the rule, and not a contraction of a
+  person: it says how much of the pool a level uses.
+- **With the continuous membrane the torque falls beyond that command.** The S units fire at 137 spikes/s at
+  475, and part of the pool falls silent above it: 319 N·m at 575 spikes/s and 53 at 1000 (seed 1). The rule
+  stops before that.
+- **Three calibrated pools have one**: A19 (34 spikes/s, at the edge of one deviation of the people) and A22
+  and A41 (18). A21 fires whole with the S units at 34 spikes/s and A23 at 38, above one deviation of the
+  soleus of people.
+- **The maximum of the calibrated pools hardly moves.** It is within 1 to 4% of the 100% that their sections
+  used, which came from one or three seeds and mostly from a higher step of the grid. Their levels stay as
+  they are.
+- **The command makes a small difference.** The tract of the levels fires in a gamma process, and that of the
+  maximum in a Poisson one: at 250 spikes/s in A11 the first gives 0.89 of the torque of the second (section
+  15).
+
+### 46.3 The level that each comparison really was at
+
+**In the scenarios without calibration, a level in % MVC was a level in % of the torque at 250 spikes/s**:
+18.97 N·m in the tibialis anterior, 0.37 of the maximum of section 46.2, and 180.7 N·m in the triceps surae,
+0.52 of it (180.4 in A7, A14 and A15, whose maximum has the window of issue #25). A "20% MVC" was 7% in the
+first and 10% in the second. In the calibrated ones the old and the new maximum differ by 1 to 4%, and the
+level by less than 2 points.
+
+| scenario | the level it names | mean torque (N·m) | % of the maximum used until now | % of the whole pool |
+|---|---|---|---|---|
+| A7 | — | 84.5 | 46.8 | 24.4 |
+| A11 (plateau, seed 1) | 30% | 5.40 | 28.5 | 10.5 |
+| A12 (plateau, seed 1) | 30% | 53.7 | 29.7 | 15.5 |
+| A13 (peak, seed 1) | 20% | 3.73 | 19.7 | 7.3 |
+| A14 | 10% | 24.5 | 13.6 | 7.1 |
+| A15 | 30% | 63.7 | 35.3 | 18.4 |
+| A16; A17; A18 | 5; 10; 20% | 7.8; 17.3; 35.8 | 4.3; 9.6; 19.8 | 2.2; 5.0; 10.3 |
+| A20 (peak, seed 1) | 20% | 5.13 | 19.4 | 19.5 |
+| A22 (plateau, by its command) | 30% | 59.5 | 30.0 | 31.1 |
+| A23, of its own maximum | 5% | 6.9 | 5.0 | 4.9 |
+| A24, of its own maximum (peak, seed 1) | 20% | 2.10 | 19.8 | 20.6 |
+| A25; A26; A27, the continuous membrane | 5; 10; 20% | 7.8; 17.5; 35.6 | 4.3; 9.7; 19.7 | 2.2; 5.0; 10.2 |
+| A28 | 30% | 59.3 to 61.1 | 29.9 to 30.8 | 31.0 to 31.9 |
+| A29 | 20% | 5.5 to 5.7 | 20.8 to 21.7 | 20.9 to 21.8 |
+| A42 | 30% | 60.5 to 61.9 | 30.5 to 31.2 | 31.6 to 32.3 |
+
+- **The public scenarios keep their commands and their names.** Their text now says at which level of the
+  whole pool they are.
+- **The ageing models were compared at two levels.** The 5% of A23 is 4.9% of the units that are left, and the
+  5% of the young model beside it in section 35, 77.35 spikes/s, is 2.6% of its whole pool. Section 46.4
+  compares them at the same one.
+- **The copies with the ankle profile (section 37.2)** took 198.4 N·m, 1.04 of their whole pool: those of A14
+  and A15 were at 14 and 37% of it, and those of A16 to A18 at 5, 10 and 21%.
+- **Two comparisons mixed two processes.** The levels come from the tract in a gamma process, and the 100%
+  from one in a Poisson process, which gives more torque at the same rate. The definition keeps the Poisson
+  process for the maximum, as in people the intervals are most irregular there; the levels are found by the
+  torque, so the mix does not move them.
+- **The loads of the position tasks are not levels of this kind.** G4 to G9 and the clonus carry 1.2 N·m,
+  which the engine writes as 0.0152 of 79 N·m, and E3 to E6 11.9 N·m, 0.15 of it. The 79 N·m come from the
+  original program and are the maximum of no pool. In G1 to G3 the contraction called maximal is the tract at
+  250 spikes/s with the Hill muscle, about 0.58 of what the whole pool gives with it (104.1 of 180.3 N·m,
+  section 23.6).
+
+### 46.4 The comparisons made again at the level of people
+
+**What was done.** The comparisons whose level changed by more than a few points were run again, with the same
+scenario, the same measures and the same people, and the command at the rate that gives the level in % of the
+whole pool (section 46.2: 51.33 N·m in the tibialis anterior and 346.88 in the triceps surae). Only the rate
+of the tract changes, and in the triceps surae its order, as in each section. Seeds 1 to 5, step 0.05 ms,
+engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1`.
+The values of the other sections stay as they are, at the level of section 46.3. The rates come from a new
+grid of constant commands; at the rates it shares with the grid of section 15 it gives the same torque:
+
+| level, % of the whole pool | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 70 |
+|---|---|---|---|---|---|---|---|---|
+| tibialis anterior, tract of A11 (spikes/s) | 128.9 | 154.1 | 199.8 | 238.4 | 291.4 | 417.2 | 637.3 | 793.7 |
+| triceps surae, tract of A12 (spikes/s) | 85.7 | 102.7 | 128.9 | 152.9 | 178.9 | 253.2 | 402.2 | 567.4 |
+
+**What it changes.** At the level of people the published pools work much harder than the tables of the other
+sections say. The rows of the validity matrix whose verdict changed:
+
+| measure | before, at the levels of section 46.3 | at the level of people |
+|---|---|---|
+| rate–force slope of the tibialis anterior, 30 to 70% | reproduced | above the people |
+| rate at recruitment of the soleus and the medial gastrocnemius, A12 | reproduced | above the people |
+| peak rate in the triangle of the tibialis anterior, 20% | reproduced | above the people |
+| torque SD in plantar flexion, 10 and 30%, and near 47% | reproduced | below the people |
+| CV and SD of the torque of the tibialis anterior, 10 to 50% | reproduced | below the people |
+| CV of the force of the tibialis anterior, 15 to 30% | reproduced | below the people |
+| order of the two gastrocnemii in the EMG, 10 to 50% | reproduced | the lateral above the medial |
+| level of the EMG of the medial gastrocnemius, 10 to 40% | above the people at 30 and 40% | reproduces |
+| synchrony of the units of the medial gastrocnemius | reproduced | below the people |
+| CV of the torque of older over young adults, 2.5% | not run | reproduces |
+| the same, 5% | open | above the people |
+
+The others keep theirs, with other values. **All point the same way**: at the level of people these pools have
+to fire their slow units fast enough to fuse, so the rates come out too high and the torque too smooth.
+Section 15.1 and issue #160 looked for what makes the units of the tibialis anterior start too slowly; at
+their level the larger gap is on the plateau.
+
+**Recruitment and rate coding in the trapezoid (section 15).** A11 and A12 at the thresholds of the people, as
+in the last table of section 15. The plateau reached 28.9 to 31.0% at 30% in the tibialis anterior and 29.5 to
+30.1% in the triceps surae. The 80% of the tibialis anterior was not run: it takes 861 spikes/s, more than the
+command of the maximum.
+
+| muscle, level | side | plateau rate (Hz) | rate at recruitment (Hz) | rate–force slope (Hz per % MVC) |
+|---|---|---|---|---|
+| TA 30% | people | 14.2 [12.8–17.4] | 9.9 [8.3–13.2] | 0.53 [0.27–0.68] |
+| | section 15, at 11% | 13.4 | 7.3 | 0.56 |
+| | at 30% | 18.0 [17.8–18.5] | 8.7 [8.3–9.2] | 0.71 [0.70–0.72] |
+| TA 50% | people | 18.4 [15.9–21.7] | 14.3 [9.8–15.4] | 0.41 [0.17–0.50] |
+| | section 15, at 18% | 14.4 | 6.9 | 0.44 |
+| | at 50% | 27.0 [26.6–27.6] | 9.1 [8.8–9.6] | 0.99 [0.91–1.04] |
+| TA 70% | people, one subject | 22.0 | 13.7 | 0.32 |
+| | section 15, at 26% | 16.7 | 6.7 | 0.32 |
+| | at 70% | 42.1 [41.3–42.5] | 10.2 [9.8–10.7] | 0.97 [0.95–1.03] |
+| SOL 10% | people | 6.9 [5.6–8.6] | 6.0 [5.1–6.0] | 0.46 [0.13–0.68] |
+| | section 15, at 5% | 11.8 | 6.8 | 1.09 |
+| | at 10% | 14.4 [14.3–14.5] | 7.6 [7.5–7.8] | 1.40 [1.32–1.42] |
+| SOL 30% | people | 7.6 [7.2–9.6] | 7.2 [6.7–7.9] | 0.28 [0.19–0.38] |
+| | section 15, at 15% | 13.6 | 8.0 | 0.61 |
+| | at 30% | 16.8 [16.7–17.1] | 9.2 [8.9–9.4] | 0.74 [0.68–0.80] |
+| SOL 50% | people | 9.9 [7.9–10.0] | 8.3 [5.0–8.6] | 0.21 [0.15–0.45] |
+| | section 15, at 26% | 14.5 | 9.0 | 0.46 |
+| | at 50% | 25.2 [25.0–25.4] | 11.1 [10.9–11.4] | 0.86 [0.80–0.90] |
+| GM 10% | people | 8.6 [8.0–9.2] | 6.0 [5.7–7.5] | 0.59 [0.45–0.88] |
+| | section 15, at 5% | 11.5 | 7.0 | 1.09 |
+| | at 10% | 14.2 [13.4–14.4] | 7.4 [7.3–7.8] | 1.37 [1.32–1.46] |
+| GM 30% | people | 10.5 [9.7–11.9] | 7.7 [6.4–9.0] | 0.35 [0.26–0.45] |
+| | section 15, at 15% | 13.9 | 8.4 | 0.59 |
+| | at 30% | 17.4 [17.0–17.6] | 9.1 [8.9–9.5] | 0.69 [0.66–0.75] |
+| GM 50% | people | 13.5 [11.1–14.6] | 9.3 [7.0–10.0] | 0.33 [0.22–0.34] |
+| | section 15, at 26% | 15.9 | 9.1 | 0.43 |
+| | at 50% | 26.5 [26.0–26.5] | 11.3 [11.1–11.4] | 0.73 [0.67–0.77] |
+
+- **The tibialis anterior now fires too fast, not too slowly.** On the plateau it is 4, 9 and 20 Hz above the
+  median of the people at 30, 50 and 70%, above every subject, where section 15 found it at their rate or
+  below. The slope agreed only at the wrong level: it is above every subject at 30 and 50%, and three times
+  that of the one subject at 70%. The start comes closer: inside the people at 30%, and still 5 and 3.5 Hz
+  below their median at 50 and 70%.
+- **In the triceps surae the gap grows.** The plateau is 7.5 to 15 Hz above the people in the soleus and 5.6
+  to 13 Hz in the medial gastrocnemius, against 4.6 to 6.0 and 2.4 to 3.4 Hz in section 15. The slope is 2.6
+  to 4.1 and 2.0 to 2.3 times theirs, and the start 1.6 to 2.8 and 1.4 to 2.0 Hz above their median.
+- **The thresholds do not change.** The median threshold of all the units is 0.16 to 0.23 of the level,
+  against 0.34 to 0.86. With only the K largest units it is 0.49, 0.71, 0.76 and 0.66 in the tibialis anterior
+  at 10, 30, 50 and 70% (people: 0.69, 0.51, 0.66 and 0.64) and 0.70 to 0.97 in the triceps surae.
+- **A22 keeps its place.** Its 100% was 198.3 N·m, 1.03 of its maximum by the definition of section 46.1, so
+  its 10, 30 and 50% are 10, 31 and 52%. The comparison of section 15.3 against A12 "as published" becomes
+  wider, in favour of A22.
+
+**ΔF in the triangle (section 17).** A13 with the series of its tract through the new grid, to 20% of the
+whole pool in 10 s and back in 10 s. The torque peaks at 19.3 to 20.0% over the seeds.
+
+| | section 17, at 7% | at 20% | young adults of OSF 3maut |
+|---|---|---|---|
+| units with 10 spikes; with a ΔF | 524; 382 | 859; 577 | 663; 244 |
+| ΔF (spikes/s) | −0.08 [−0.59, 0.43] | −0.06 [−0.48, 0.38] | 4.23 [3.36, 4.98] |
+| recruitment threshold (% MVT) | 4.2 [1.3, 8.9] | 4.1 [1.1, 9.3] | 6.4 [2.1, 11.1] |
+| derecruitment threshold (% MVT) | 4.5 [2.5, 9.8] | 4.8 [1.8, 10.6] | 4.8 [2.9, 8.4] |
+| rate at recruitment (spikes/s) | 5.5 [3.2, 7.4] | 7.2 [4.7, 9.1] | 8.6 [7.4, 10.2] |
+| rate at derecruitment (spikes/s) | 5.1 [2.9, 6.9] | 7.1 [5.0, 8.7] | 6.1 [4.9, 7.2] |
+| peak rate (spikes/s) | 14.3 [11.8, 16.2] | 19.1 [16.1, 21.2] | 15.3 [13.8, 16.9] |
+
+- **ΔF stays at zero** (medians of the seeds −0.19 to 0.03), as it must with `gammaCa` 0.
+- **The peak rate no longer agrees**: it is 3.8 spikes/s above the people, over their third quartile. The rate
+  at recruitment comes closer, 0.2 below their first quartile. The numbers are those of A20 (18.9 and 7.3),
+  whose level always was of its whole pool.
+
+**The fluctuation of the torque and the common input (section 11).** `legacy-force-variability` with no slow
+input, at constant commands, from 6 to 16 s; the median of the five seeds and their range. The people at 10,
+30 and 50% are those of Hug et al. (2021); at 46.6%, the torque is that of Watanabe et al. (2013) and the
+coherence that of the heel raise.
+
+| level | torque reached (%) | torque SD (% MVC): section 11 | at the level | people | rate SOL, GM, GL (spikes/s) | ISI CV |
+|---|---|---|---|---|---|---|
+| 10% | 9.6 | 0.16, at 7% | 0.10 [0.09–0.12] | 0.15 [0.14, 0.17] | 15.6, 15.4, 15.2 | 0.05 |
+| 30% | 29.8 | 0.31, at 18% | 0.19 [0.17–0.21] | 0.37 [0.30, 0.42] | 21.1, 21.1, 21.3 | 0.04 |
+| 46.6% | 46.9 | 0.35, at 24% | 0.06 [0.05–0.08] | 0.46 (SD 0.18) | 27.7, 27.2, 27.3 | 0.03 |
+| 50% | 50.0 | 0.37, at 31% | 0.06 [0.05–0.08] | 0.62 [0.48, 0.69] | 30.7, 29.8, 29.8 | 0.03 |
+
+The torque SD of section 11 is in % of 180.4 N·m; in % of the whole pool it is about half of it.
+
+| level | coherence from 1 to 5 Hz, SOL (units per group): people / ReMoto / all the units | GM | GL |
+|---|---|---|---|
+| 10% | 0.38 (3) / 0.11 / 0.75 | 0.65 (8) / 0.13 / 0.51 | 0.46 (1), one subject / 0.10 / 0.27 |
+| 30% | 0.31 (2) / 0.11 / 0.85 | 0.60 (7) / 0.15 / 0.67 | 0.29 (2) / 0.11 / 0.45 |
+| 46.6% | 0.23 (3) / 0.12 / 0.91 | 0.61 (7) / 0.16 / 0.78 | 0.56 (4) / 0.13 / 0.56 |
+| 50% | 0.33 (2) / 0.11 / 0.92 | 0.55 (4) / 0.14 / 0.77 | 0.36 (1) / 0.11 / 0.56 |
+
+- **The torque without a slow input fluctuates less than that of people at every level.** Section 11 found it
+  inside the people at 10 and 30% and near 47%, and that was the wrong level and the wrong 100%. At 10 and 30%
+  it is now two thirds and half of their median, below their first quartile in every seed. At 46.6 and 50% it
+  is about a tenth, since the fused units there leave almost nothing to fluctuate.
+- **That opens room for a slow input.** The paradox of section 11, that the force of ReMoto already fluctuates
+  as much as that of people without the common input the coherence asks for, does not hold at their level. The
+  depths of a slow input were not run again here.
+- **The coherence of a few units stays at chance**, 0.10 to 0.16 within a muscle and 0.10 to 0.14 between two,
+  and the units still fire faster (15 to 31 spikes/s, against 7 to 13) and more regularly (ISI CV 0.05 to
+  0.03, against 0.10 to 0.18).
+
+**The fluctuation of the torque from 10 to 80% (issue #25).** The same scenario at constant commands, with the
+gamma orders of the 2013 study, seeds 1 to 5, 2 to 5 s.
+
+| level | tract (spikes/s), order | torque reached (%) | torque SD (% MVC) | Watanabe et al. (2013), 11 subjects | torque CV (%) | rate SOL, GM, GL (spikes/s) |
+|---|---|---|---|---|---|---|
+| 10% | 103, 7 | 9.6 | 0.09 ± 0.02 | 0.15 ± 0.07 | 0.96 | 14.5, 14.3, 14.6 |
+| 20% | 129, 5 | 19.7 | 0.12 ± 0.03 | 0.31 ± 0.19 | 0.62 | 17.6, 17.6, 17.5 |
+| 30% | 153, 4 | 29.8 | 0.20 ± 0.04 | 0.31 ± 0.16 | 0.68 | 19.8, 20.0, 19.9 |
+| 40% | 179, 4 | 40.0 | 0.14 ± 0.05 | 0.50 ± 0.19 | 0.36 | 22.6, 22.3, 22.3 |
+| 50% | 253, 4 | 50.0 | 0.06 ± 0.01 | 0.46 ± 0.18 | 0.12 | 30.2, 28.6, 28.5 |
+| 60% | 402, 3 | 60.3 | 0.09 ± 0.02 | 0.58 ± 0.27 | 0.15 | 40.5, 37.6, 37.3 |
+| 70% | 488, 2 | 69.8 | 0.28 ± 0.04 | 0.77 ± 0.40 | 0.40 | 46.0, 40.0, 39.8 |
+| 80% | 558, 2 | 79.9 | 0.47 ± 0.09 | 0.83 ± 0.31 | 0.59 | 50.4, 42.0, 42.3 |
+
+- **The SD is below the mean of the people at every level**, inside one deviation of it from 10 to 30%, and
+  outside from 40% on.
+- **It does not grow with the torque.** The slope of the log of the SD on that of the mean is 0.41 (95% CI
+  0.11 to 0.71 over the 40 runs), against 0.80 (0.63 to 0.97) in the people. But one line does not describe
+  it: the SD falls from 30 to 50%, where the units fuse, and grows again from 60% on, where the order of the
+  tract goes down to 3 and 2. The 0.62 of issue #25, with each level calibrated on its torque, was of levels
+  in % of the torque at 250 spikes/s, which end at 42% of the whole pool.
+
+**The torque of the tibialis anterior and the EMG of the triceps surae (section 23).** A11 and A12 with a
+constant command, seeds 1 to 5, the people of sections 23.1, 23.2 and 23.5; median and range.
+
+| tibialis anterior, level | side | torque reached (%) | CV (%) | SD (% MVC) | power below 1 Hz | median frequency (Hz) |
+|---|---|---|---|---|---|---|
+| 10% | people | 10.0 | 2.84 [2.04–5.40] | 0.287 [0.204–0.536] | 0.37 [0.22–0.50] | 1.9 [1.0–4.7] |
+| | section 23.1, at 3.5% | | 2.87 | 0.270 | 0.65 | 0.8 |
+| | at 10% | 9.8 | 1.47 [1.42–1.81] | 0.154 [0.135–0.178] | 0.53 [0.44–0.65] | 1.2 [0.8–1.4] |
+| 25% | people | 24.7 | 1.70 [1.09–2.96] | 0.423 [0.268–0.754] | 0.51 [0.35–0.71] | 0.8 [0.6–1.2] |
+| | section 23.1, at 9% | | 1.64 | 0.401 | 0.60 | 1.0 |
+| | at 25% | 24.7 | 0.85 [0.74–1.09] | 0.208 [0.184–0.272] | 0.56 [0.51–0.59] | 1.0 [1.0–1.4] |
+| 50% | people | 49.1 | 1.77 [0.91–3.29] | 0.874 [0.453–1.582] | 0.66 [0.55–0.77] | 0.6 [0.4–0.8] |
+| | section 23.1, at 18% | | 1.24 | 0.605 | 0.53 | 1.2 |
+| | at 50% | 50.7 | 0.28 [0.19–0.30] | 0.144 [0.098–0.154] | 0.49 [0.31–0.58] | 1.2 [1.0–1.4] |
+
+The SD of section 23.1 is in % of 18.97 N·m; in % of the whole pool it is 0.37 of it.
+
+- **The size of the fluctuations does not reproduce.** Section 23.1 found it inside the people at every level.
+  At their level it is half of their median at 10 and 25% and a sixth of it at 50%, below every person but for
+  one seed of five at 25%.
+- **The spectrum does not either, as before.** The share of the power below 1 Hz stays near a half, and that
+  of the people rises with the level. At 25% both measures are inside the people; at 10% the share is above
+  every person, and at 50% it is below them.
+- **The delay of the torque on the EMG** in the sinusoids is 112, 98 and 82 ms at 10, 25 and 50% (107 to 119,
+  89 to 114 and 80 to 86), against 187 to 243 ms in three people and 0 to 44 in the fourth: a little farther
+  from the three than the 117, 113 and 107 ms of section 23.2.
+- **The EMG grows with the torque as before.** The exponent of the RMS is 0.81 [0.77–0.87], against 0.69
+  [0.39–1.12]; the RMS at 10 and 25% is 0.25 and 0.54 of that at 50%, against 0.34 and 0.62.
+
+| triceps surae, RMS in % of the maximal contraction | people GM | people GL | people SOL | MG | LG | SOL |
+|---|---|---|---|---|---|---|
+| 10% | 6.4 [2.6–13.7] | 3.8 [1.0–5.8] | 9.3 [3.6–16.2] | 8.6 | 8.6 | 13.8 |
+| 20% | 11.8 [5.7–22.7] | 6.2 [1.8–12.5] | 15.2 [6.5–26.7] | 15.0 | 15.6 | 25.3 |
+| 30% | 17.4 [10.2–28.8] | 9.8 [3.9–21.9] | 20.4 [8.1–38.6] | 19.6 | 21.6 | 34.6 |
+| 40% | 23.7 [16.6–37.5] | 15.3 [7.8–31.8] | 27.6 [12.4–49.8] | 25.0 | 28.4 | 42.2 |
+| 50% | 32.1 [22.6–46.3] | 23.7 [11.8–41.9] | 37.1 [18.5–61.0] | 34.8 | 43.3 | 49.1 |
+| 60% | 42.6 [28.4–61.1] | 32.6 [17.3–62.1] | 46.3 [24.1–65.5] | 47.5 | 54.9 | 57.0 |
+| 70% | 54.1 [40.0–73.9] | 49.8 [21.4–79.8] | 55.9 [39.2–89.9] | 58.9 | 66.2 | 63.1 |
+
+- **The level of each head comes closer, and the order is lost.** The soleus and the medial gastrocnemius are
+  inside the people at every level, where section 23.5 had the medial above every person at 30 and 40%. The
+  lateral is above every person at 10 and 20%, and by a little at 50%, and no longer at 30 and 40%. But the
+  lateral gastrocnemius is now level with the medial at 10% and above it from 20% on, where in the medians of
+  the people it is the lowest.
+
+**The ageing triceps surae (section 35).** Section 35 has the young model at 5% of the torque at 250 spikes/s,
+which is 2.6% of its whole pool, and the old one at 4.9% of its own. Here each is at the same level of its own
+maximum, 346.88 and 140.77 N·m; constant commands of order 7, seeds 1 to 5, 3 to 7.8 s. The old model has the
+loss and the reinnervation of A23, and not its slow input unless said.
+
+| level | tract, young; old (spikes/s) | CV of the torque, young (%) | old (%) | old over young | Tracy (2007), the abstract |
+|---|---|---|---|---|---|
+| 2.5% | 76.8; 66.4 | 2.13 [1.75–2.47] | 3.33 [2.89–4.09] | 1.57 | 1.54 |
+| 5% | 87.2; 71.9 | 1.18 [0.99–1.50] | 2.69 [2.38–3.05] | 2.29 | 1.44 (1.78 and 1.24%) |
+| 5%, the old with the slow input of A23 | 87.2; 71.9 | 1.18 | 3.28 [2.94–3.77] | 2.78 | 1.44 |
+| 10% | 103.9; 79.5 | 1.00 [0.79–1.56] | 1.78 [1.59–2.05] | 1.78 | alike |
+
+- **The loss alone gives more than the people have**, but for 2.5%. By the power law of section 35 the ratio
+  is that of the maxima without the reinnervation to the power 0.52, 1.85 with these maxima and 1.33 with
+  those of section 35; the mean of the three levels is 1.88.
+- **The slow input of A23 has no gap to fill.** Its depth was fitted to bring the loss, 1.35 times, to the
+  1.44 of Tracy. At the same level it takes the model farther from the people. Of the increase of the CV
+  squared, from 1.42 to 10.84 %², the loss is 62% and the slow input 38%, against 55 and 45% in section 35.
+- **The young model has the CV of the young people at 5%**, 1.18 against 1.24%, and the old one 1.5 times that
+  of the old, 2.69 against 1.78%.
+- **The old model has 41% of the strength of the young**, and not 76%: the units lost are the ones the old
+  100% left silent.
+
+**The spectrum of the EMG and the synchrony of the units (section 21).** A11 and A12 with a constant command,
+seeds 1 to 5, 2 to 12 s. The torque reached 4.8, 9.8 and 19.9% in the tibialis anterior and 4.8, 9.9 and 19.8%
+in the triceps surae; the 5, 10 and 20% of section 21 were 2, 4 and 7% of the whole pool in the first, and 2,
+5 and 10% in the second. The median frequency of the EMG (Hz), mean ± standard deviation of the seeds:
+
+| muscle | level | people | default MUAP | ReMoto_AIDP MUAP: section 21 | at the level | with the positions drawn (section 21.1), at the level |
+|---|---|---|---|---|---|---|
+| SO | 5% | 121.4 ± 18.6 | 171.6 ± 2.0 | 126.9 | 122.7 ± 1.4 | 122.4 ± 2.5 |
+| SO | 10% | 120.3 ± 21.2 | 175.2 ± 11.5 | 122.7 | 122.2 ± 2.6 | 122.5 ± 5.7 |
+| SO | 20% | 130.3 ± 23.0 | 172.4 ± 8.1 | 121.8 | 128.1 ± 7.2 | 126.7 ± 6.7 |
+| MG | 5% | 122.9 ± 20.9 | 213.8 ± 5.9 | 134.1 | 150.6 ± 8.7 | 138.5 ± 8.4 |
+| MG | 10% | 124.9 ± 20.4 | 215.3 ± 6.1 | 150.2 | 150.3 ± 7.0 | 133.4 ± 9.5 |
+| MG | 20% | 135.7 ± 28.0 | 213.6 ± 2.2 | 151.9 | 146.9 ± 5.0 | 136.9 ± 9.1 |
+| LG | 5% | 133.5 ± 23.0 | 207.6 ± 5.6 | 149.5 | 138.5 ± 8.1 | 151.3 ± 16.6 |
+| LG | 10% | 136.1 ± 25.9 | 207.6 ± 4.2 | 139.5 | 142.7 ± 7.6 | 150.8 ± 16.4 |
+| LG | 20% | 141.1 ± 35.5 | 216.9 ± 5.6 | 140.1 | 151.4 ± 11.3 | 145.0 ± 10.1 |
+| TA | 5% | 96.5 ± 15.2 | 211.6 ± 7.8 | 144.1 | 146.1 ± 7.3 | 142.3 ± 10.1 |
+| TA | 10% | 97.6 ± 18.0 | 224.8 ± 8.6 | 140.2 | 152.3 ± 7.5 | 143.6 ± 7.4 |
+| TA | 20% | 99.8 ± 19.6 | 226.0 ± 2.6 | 153.5 | 154.6 ± 3.2 | 149.5 ± 6.5 |
+
+- **The level hardly moves the median frequency, and the verdicts stay**, but for the medial gastrocnemius at
+  5% with the preset positions, which goes beyond one deviation of the people, as it did at 10%. With the MUAP
+  of the ReMoto_AIDP scenarios the soleus and the lateral gastrocnemius are inside one deviation at every
+  level, and the tibialis anterior, the lowest in people, is 23 to 30 Hz above the soleus.
+- **The synchrony of the soleus is less far from people at the same level.** At 10% its E is 0.0065, against
+  0.0038 [0.0024, 0.0057], 1.7 times and not 2.4; that of the medial gastrocnemius is 0.0062, against 0.0118
+  [0.0094, 0.0183], half. In the three muscles E falls from 0.0089–0.0097 at 5% to 0.0038–0.0041 at 20%.
+- **The peak is as narrow as before.** E within ±1 ms is 0.87 to 1.27 of E, against 0.08 to 0.53 in people,
+  and the coherency of the pairs from 100 to 200 Hz is 0.010 to 0.014, against −0.003 to 0.009.
+
+**The force and the common input of the tibialis anterior (section 26).** A11 with a constant command and with
+the best one of the grid of section 26.3, a slow modulation (d) of 1% and an oscillation of 15 to 30 Hz (b) of
+2.5% of the rate; seeds 1 to 5, 2 to 32 s, the same seven people. The 15, 20, 25 and 30% of section 26.3 were
+6, 7, 9 and 11% of the whole pool. Median [range] of the seeds; in the people, of the subjects:
+
+| level | side | force CV (%) | coherence of the groups, 1–5 Hz | 15–30 Hz | runs inside the range on all four measures |
+|---|---|---|---|---|---|
+| 15% | people | 1.71 [1.14–4.58] | 0.61 [0.36–0.81] | 0.28 [0.08–0.48] | |
+| | constant | 1.11 [0.96–1.63] | 0.11 [0.10–0.13] | 0.041 [0.040–0.042] | 0 of 5 |
+| | modulated | 1.75 [1.57–2.62] | 0.29 [0.29–0.32] | 0.152 [0.134–0.169] | 0 of 5 |
+| 20% | people | 1.36 [1.16–2.57] | 0.62 [0.15–0.76] | 0.32 [0.06–0.55] | |
+| | constant | 1.15 [1.01–1.27] | 0.10 [0.09–0.14] | 0.039 [0.036–0.044] | 0 of 5 |
+| | modulated | 2.04 [1.61–2.19] | 0.30 [0.28–0.32] | 0.128 [0.111–0.136] | 5 of 5 |
+| 25% | people | 1.56 [0.97–3.83] | 0.65 [0.33–0.75] | 0.27 [0.11–0.42] | |
+| | constant | 0.90 [0.76–1.19] | 0.11 [0.10–0.12] | 0.039 [0.036–0.040] | 0 of 5 |
+| | modulated | 1.74 [1.43–2.07] | 0.34 [0.27–0.34] | 0.114 [0.109–0.119] | 3 of 5 |
+| 30% | people | 1.73 [0.88–4.02] | 0.66 [0.33–0.74] | 0.29 [0.07–0.38] | |
+| | constant | 0.87 [0.75–1.06] | 0.10 [0.07–0.10] | 0.036 [0.034–0.037] | 0 of 5 |
+| | modulated | 1.72 [1.66–2.04] | 0.27 [0.26–0.29] | 0.093 [0.089–0.103] | 0 of 5 |
+
+- **With a constant command the force is now too steady too.** The median of its CV is just below the least
+  variable person at the four levels, and 7 of the 20 runs are inside the range; at the levels of section 26.3
+  the medians were inside it, 1.16 to 2.09%. Both coherences stay below every person.
+- **The modulated command comes closer to people than in section 26.3.** Its force CV is inside the range in
+  the 20 runs, and the four measures are in 8 of them, against 1 of 12 there. What fails is always the
+  coherence from 1 to 5 Hz, below every person at 15 and 30%.
+- **The two still do not meet.** With d = 2% that coherence reaches the middle half of the people, 0.49 to
+  0.61, and the force CV, 2.8 to 3.2%, goes above every person at 20% (2.57%), as in section 26.3. No command
+  of the grid of 24 puts the three measures in the middle half; two put them in the range with seed 1, d = 1%
+  with b of 2.5 and of 5%.
+- **The units are farther from people.** They fire at 17.4 to 22.6 spikes/s with a CoV of 0.03 to 0.11,
+  against medians of 10.8 to 11.8 spikes/s and 0.17 to 0.23.
+
+**What this does not show.**
+- **The rates needed are those of these pools, not of people.** From 50% on in the tibialis anterior and from
+  60% on in the triceps surae the tract fires above 400 spikes/s, and the units fire above every person at the
+  same level. A level of 70 or 80% there is a level of torque, and says little of the units.
+- **The levels are those of a constant command.** In the trapezoid, the triangle and the sinusoid the torque
+  follows the command with the calibration of the constant one.
+- **The scenarios are not the runs of this section.** They keep their commands: their level is in section
+  46.3.
+- **What only section 11, 21 or 26 measured stays at its level**: the depths of a slow input, the EMG without
+  the cross terms between the units, the spread of the delays of the tract, the continuous membrane and the
+  search of `calibrate`.
+- **One muscle or one group.** People reach a level with all the muscles that act on the ankle, and the model
+  with one or three of them.
+
+### 46.5 The maximal forces of version 2 of the ankle profile
+
+| muscle | maximal force along the fibers (N) | specific tension (N/cm²) | sum of the twitch tensions of the SOCDS (N) | source | class |
+|---|---|---|---|---|---|
+| tibialis anterior | 674 | 61 | 674 | Arnold et al. (2010), as in version 1 | taken from another model |
+| soleus | 2233.9 | 38 | that force times cos 28.3° | areas of Arnold et al., tension of section 23.10, as in A41 | tuned |
+| medial gastrocnemius | 813.6 | 38 | times cos 9.9° | the same | tuned |
+| lateral gastrocnemius | 377.5 | 38 | times cos 12.0° | the same | tuned |
+
+The values for the engine are those of the diff of A41. Issue #202 puts them in the profile with the others;
+the profile of today, the engine and the scenarios do not change. **The torque of the triceps surae then
+counts as tuned**: the profile cannot be compared with people by it. The choice is provisional, and open to
+the authors.
+
+**Why 38 N/cm² now, when section 23.12 kept the 61.** That section left it to one clone because each command
+of the profile would have to be found again and no measure was known to come nearer people. Neither holds any
+more:
+- **A level in % of the maximum does not move with the tension.** In the SOCDS the force of every unit has the
+  same factor in a muscle, so the torque and its maximum change together, by nearly the same factor in the
+  three muscles. Only what is set in N·m changes: a load, a background torque, a stiffness.
+- **Three samples of men with the knee straight now say the same thing at 0°.** The triceps surae as 70 to 90%
+  of the torque of plantar flexion (section 23.10), against the maximum of section 46.2:
+
+  | people | plantar flexion (N·m) | 70%; 90% of it | at 61 N/cm² | at 38 N/cm² |
+  |---|---|---|---|---|
+  | Stafilidis and Sickinger (2019), 14 men | 126.7 ± 29.4 | 89; 114 | 191.6 | 109.3 |
+  | Yacyshyn et al. (2017), 11 men, activation of 97 to 98% | 147.8 ± 18.7 | 103; 133 | | |
+  | Lacourpaille et al. (2017), 12 men | 150.2 ± 29.5 | 105; 135 | | |
+
+  With 61 the triceps surae alone gives 1.3 to 1.5 times the whole plantar flexion of these people. With 38 it
+  is inside the 70 to 90% of the three.
+
+**What would change it.** The two new samples have more torque than the one the 38 were chosen for: at 90%
+they would ask for 46 to 47 N/cm², and the forces measured in people gave 41 to 42 (section 23.11). And the
+arm of the model stays short, so 38 leaves the torque below people at 20° of dorsiflexion (section 23.10).
+Issue #202 chooses the values as a whole, and issue #188 measures the reflex loop at a torque in N·m: both may
+move it.
+
+**Why the tibialis anterior keeps the 674 N.** Its share of the dorsiflexion is 57% (section 23.6). At 0° that
+gives 21.6 ± 6.2 N·m in 15 men (van Schaik, 1992, total torque), 23.1 ± 6.7 in 26 men (Hussain and Frey-Law,
+2016) and 18.4 ± 3.1 in 14 people (Cudicio et al., 2022), against 26.3 with the 674 N: inside one deviation of
+the first two, and above the third. In the six people of Bradford et al. (2023) it is inside the range
+(section 23.7). At 38 N/cm² the torque would be 16.4 N·m, also inside one deviation of the three. So these
+data do not choose between the two, and the value with a source of its own stays.
+
+### 46.6 What the maximum is without the weight of the tract by size
+
+The exponent 1.75 of the profile, which makes each axon weigh more on the larger units, has no source, and
+section 37.2 blamed it for the rows of the force variability that the copies of A14 and A15 lost. This is what
+the maximal contraction is with it and without it, everything else being the profile:
+
+| pool | tract, spikes/s | maximal torque (N·m) | median rate of the S, FR and FF units |
+|---|---|---|---|
+| tibialis anterior, with the weight | 400 | 26.31 | 34, 34, 33 |
+| without it | 850 | 27.25 (26.89–27.74) | 70, 67, 47 |
+| triceps surae, with the weight | 275 | 191.62 | 18, 21, 22 |
+| without it | 600 | 204.74 (204.41–205.48) | 26, 30, 26 |
+
+- **The torque is not lost: the rates are.** Without the weight both pools can still fire whole, and give 4
+  and 7% more torque, but the tract has to fire a little over twice as fast.
+- **In the tibialis anterior the weight is needed.** Without it the S units fire at 70 spikes/s, more than
+  twice the 28.1 ± 5.8 of people. No contraction of that pool is both whole and at human rates.
+- **In the triceps surae it is not needed by this measure.** The slow potassium conductance of A22 keeps the
+  rates low: the S units fire at 26 spikes/s without the weight, inside one deviation of the 19.9 ± 7.3 of the
+  soleus, and the order of the types stays.
+- **The 128.3 N·m of section 37.2 are not the maximum without the weight.** They are the torque at 300
+  spikes/s, 0.63 of it. So the copy of A14 without the weight, at 14% of them, was at 9% of what that pool
+  gives.
+
+**The force at the same level is as steady with the weight as without it.** The triceps surae of the table at
+10 and 30% of each maximum, the tract in a gamma process of order 7 and 4, as in A14 and A15; seeds 1 to 5, 6
+to 16 s; mean [range] of the seeds:
+
+| level | pool | tract, spikes/s | SD of the torque (% of the maximum) | rate of the soleus (spikes/s) | CV of its intervals |
+|---|---|---|---|---|---|
+| 10% | with the weight | 100.0 | 0.109 [0.100–0.125] | 10.4 | 0.036 |
+| | without it | 101.3 | 0.116 [0.093–0.155] | 10.5 | 0.035 |
+| 30% | with the weight | 141.8 | 0.239 [0.174–0.291] | 12.8 | 0.027 |
+| | without it | 146.0 | 0.218 [0.188–0.258] | 13.0 | 0.026 |
+
+- **So section 37.2 blamed the wrong value.** Its copy of A14 without the weight had an SD of 0.163% of 128.3
+  N·m, a torque that is not the maximum of that pool. The same SD is 0.10% of the 204.74 N·m of the whole
+  pool.
+- **Both are below people**: the first quartile of the 17 people of Hug et al. (2021) is 0.14% at 10% and
+  0.30% at 30%. What takes these rows from the copies is not the weight, and this section does not say what
+  does.
+- **It is no reason to take the weight out of the profile, nor a source for its exponent.** The other row that
+  section 37.2 gives to it, the median frequency of the medial gastrocnemius at 5%, was compared at 3% of the
+  pool without the weight, and was not run again.

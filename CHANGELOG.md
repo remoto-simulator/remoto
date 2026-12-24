@@ -36,6 +36,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **One definition of the maximal contraction, and a command that measures it** (issue #200; `MODEL-NOTES.md`,
+  section 46). A level in % MVC of A11 and A12 was a level in % of the torque at 250 spikes/s, at which most
+  of the fast units are silent: 0.37 of what the whole pool of the tibialis anterior gives, and 0.52 of that
+  of the triceps surae. So a "20% MVC" was at 7 and at 10%.
+  - `python -m pyremoto maximal`, or `maximal_contraction`, gives the mean torque at the lowest rate of the
+    tract at which every motoneuron is active in most of the seeds 1 to 5, with the rates of the units.
+  - Every row of the validity matrix with a level in % MVC now says which maximum it uses, and at which level
+    of the whole pool it is.
+  - The comparisons with people were made again at their level: A11 and A12 fire faster there and hold the
+    force more steadily than people, and rows on the rates, on the fluctuation of the force, on the synchrony
+    and on the EMG that said "reproduces" no longer do. The level of the EMG of the medial gastrocnemius now
+    does. Without the weight of the tract by size the force of the triceps surae is as steady as with it,
+    against what section 37.2 said.
+  - The programs `ankle_torque.py`, `ankle_emg_spectrum.py`, `corticomuscular_coherence.py` and
+    `force_variability.py` of `python/examples` run at those levels.
+  - The maximal force of each muscle for version 2 of the ankle profile is chosen, with its source. That of
+    the triceps surae is tuned to the torque of people. The profile of today does not change.
+  - No scenario changes its command or its results; the text of 13 of them now says the level of the whole
+    pool.
 - **The chain fiber of the spindle can contribute to the Ia and II afferents, as an option of the scenario** (issue
   #197; `MODEL-NOTES.md`, section 6.1). The original program never sets the gains of this fiber, so the gains "of
   bag 2 and chain" reach bag2 only. With `spindleChain` at `"source"`, or *Chain fiber* on the *Proprioceptors*

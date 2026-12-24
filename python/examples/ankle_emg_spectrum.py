@@ -12,7 +12,7 @@ processing of the study, and regenerates the tables of section 21 of ``MODEL-NOT
 ``run`` simulates what is missing and keeps one small JSON record per run (the measures, the seed,
 the torque and the engine version); it can be stopped and started again, and it deletes each run
 once measured unless ``--keep-runs`` (a run of the triceps surae takes about 0.25 GB). ``report``
-reads the records and writes ``emg.csv``, ``muaps.csv`` and ``report.md``, with the values of the
+reads the records and writes ``emg-MAXIMUM.csv``, ``muaps-MAXIMUM.csv`` and ``report-MAXIMUM.md``, with the values of the
 people beside those of ReMoto. ``people`` computes the values of the people from the published
 data, in the folder ``DATA`` where ``EMG_data.zip`` was downloaded (read in place by
 ``pyremoto.datasets.defreitas2024.load_defreitas2024``, which checks it against the record first),
@@ -28,8 +28,15 @@ they equal those of the paper apart from four standard deviations that the paper
 
 **The runs.** The public scenarios A11 and A12 (``legacy-trapezoid-ta`` and
 ``legacy-trapezoid-triceps``) with the rate of the descending tract held constant for 12 s at
-the value that gives 5, 10 and 20% of the maximal torque of the model (the calibration of section 15
-of ``MODEL-NOTES.md``), seeds 1 to 5. Each level and seed is one run of ``remoto run``.
+the value that gives 5, 10 and 20% of the maximal torque of the model, seeds 1 to 5. Each level and
+seed is one run of ``remoto run``.
+
+**The maximum** (``--maximum``). By default the 100% is the maximal contraction of the whole pool,
+the definition of section 46 of ``MODEL-NOTES.md``: 51.33 N·m in A11 and 346.89 N·m in A12. With
+``--maximum 250`` it is the torque with the tract at 250 spikes/s, 18.97 and 180.7 N·m, which leaves
+most of the fast units silent (the calibration of section 15): the first tables of section 21 were
+measured so, and a level in % of it is 0.37 of that level in A11 and 0.52 in A12. Each keeps its
+own records, runs and report.
 
 **The MUAPs** (``--muaps``):
 
@@ -104,12 +111,17 @@ FS_HZ = 20000.0
 BEFORE, AFTER = 600, 900  # samples: 30 ms before and 45 ms after the discharge
 AIDP_THICKNESS_MM = 18.4
 
-# group: base scenario, descending tract, muscles, maximal torque (N·m), tract rate (spikes/s) per level
+# group: base scenario, descending tract, muscles
 GROUPS = {
-    "ta": ("legacy-trapezoid-ta", "CM_flex", ("TA",), 18.97,
-           {5: 107.568, 10: 121.894, 20: 141.579}),
-    "triceps": ("legacy-trapezoid-triceps", "CM_ext", ("SOL", "MG", "LG"), 180.7,
-                {5: 74.863, 10: 86.43, 20: 103.807}),
+    "ta": ("legacy-trapezoid-ta", "CM_flex", ("TA",)),
+    "triceps": ("legacy-trapezoid-triceps", "CM_ext", ("SOL", "MG", "LG")),
+}
+# maximum, group: the torque that is 100% (N·m), the tract rate (spikes/s) of each level
+MAXIMA = {
+    "whole": {"ta": (51.33, {5: 128.887, 10: 154.093, 20: 199.838}),
+              "triceps": (346.89, {5: 85.679, 10: 102.672, 20: 128.934})},
+    "250": {"ta": (18.97, {5: 107.568, 10: 121.894, 20: 141.579}),
+            "triceps": (180.7, {5: 74.863, 10: 86.43, 20: 103.807})},
 }
 MUAPS = {"default": None, "aidp": 1.0, "aidp-ta-1.2": 1.2, "aidp-ta-1.4": 1.4, "aidp-drawn": 1.0}
 DRAWN = {"aidp-drawn"}  # the positions of the units drawn in each seed (muDistribution 2)
@@ -133,9 +145,10 @@ PEOPLE_MUAP = {
 }
 
 
-def scenario(group: str, muap: str, level: int) -> Scenario:
+def scenario(group: str, muap: str, level: int, maximum: str = "whole") -> Scenario:
     """A11 or A12 with the tract constant at the rate of the level, and the MUAP asked for."""
-    base, tract, muscles, _, rates = GROUPS[group]
+    base, tract, muscles = GROUPS[group]
+    rates = MAXIMA[maximum][group][1]
     s = Scenario.load(SCENARIOS / f"{base}.json")
     s.duration_ms = DURATION_MS
     s.table("CONFIGURATION").set({"TFIN": DURATION_MS})
@@ -239,16 +252,17 @@ def cases(args) -> list[tuple[str, str, int, int]]:
 
 def run(args) -> None:
     folder = Path(args.out)
-    (folder / "records").mkdir(parents=True, exist_ok=True)
+    records = folder / f"records-{args.maximum}"
+    records.mkdir(parents=True, exist_ok=True)
     top = max(args.levels)
     for group, muap, level, seed in cases(args):
         name = record_name(group, muap, level, seed)
-        record = folder / "records" / f"{name}.json"
+        record = records / f"{name}.json"
         if record.exists():
             continue
         print(name, flush=True)
-        _, _, muscles, max_torque, _ = GROUPS[group]
-        result = run_local(scenario(group, muap, level), folder / "runs" / name, seed=seed,
+        muscles, max_torque = GROUPS[group][2], MAXIMA[args.maximum][group][0]
+        result = run_local(scenario(group, muap, level, args.maximum), folder / f"runs-{args.maximum}" / name, seed=seed,
                            jar=args.jar, java=args.java)
         torque = result.series("torque")
         inside = (torque.times_ms >= WINDOW_MS[0]) & (torque.times_ms <= WINDOW_MS[1])
@@ -259,7 +273,7 @@ def run(args) -> None:
                 "muaps": {m: muap_measures(result, m) for m in muscles} if level == top else {}}
         record.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         if not args.keep_runs:
-            shutil.rmtree(folder / "runs" / name, ignore_errors=True)
+            shutil.rmtree(folder / f"runs-{args.maximum}" / name, ignore_errors=True)
 
 
 def mean_sd(values: list[float]) -> str:
@@ -271,9 +285,10 @@ def mean_sd(values: list[float]) -> str:
 
 def report(args) -> None:
     folder = Path(args.out)
-    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((folder / "records").glob("*.json"))]
+    kept = folder / f"records-{args.maximum}"
+    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(kept.glob("*.json"))]
     if not records:
-        raise SystemExit(f"no records in {folder / 'records'}: run first")
+        raise SystemExit(f"no records in {kept}: run first")
     muaps = [m for m in MUAPS if any(r["muap"] == m for r in records)]
     emg_rows, muap_rows = [], []
     for r in records:
@@ -282,7 +297,7 @@ def report(args) -> None:
                              "torque_pct": r["torque_pct"], **v})
         for m, units in r["muaps"].items():
             muap_rows += [{"muscle": m, "muap": r["muap"], "seed": r["seed"], **u} for u in units]
-    for name, rows in (("emg.csv", emg_rows), ("muaps.csv", muap_rows)):
+    for name, rows in ((f"emg-{args.maximum}.csv", emg_rows), (f"muaps-{args.maximum}.csv", muap_rows)):
         if rows:
             with (folder / name).open("w", newline="", encoding="utf-8") as fh:
                 w = csv.DictWriter(fh, fieldnames=list(rows[0]))
@@ -320,7 +335,7 @@ def report(args) -> None:
         torque[(r["group"], r["level_pct"])].append(r["torque_pct"])
     lines.append("\nThe torque from 2 to 12 s, in % of the maximal torque of the model: "
                  + "; ".join(f"{g} at {lv}%: {statistics.mean(v):.2f}" for (g, lv), v in sorted(torque.items())) + ".")
-    (folder / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / f"report-{args.maximum}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
@@ -455,6 +470,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--muaps", nargs="+", choices=list(MUAPS), default=DEFAULT_MUAPS)
     p.add_argument("--levels", type=int, nargs="+", choices=[5, 10, 20], default=[5, 10, 20])
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
+    p.add_argument("--maximum", choices=list(MAXIMA), default="whole",
+                   help="the 100%% of ReMoto: the whole pool active, or the tract at 250 spikes/s (%(default)s)")
     p.add_argument("--keep-runs", action="store_true")
     p.add_argument("--jar")
     p.add_argument("--java")

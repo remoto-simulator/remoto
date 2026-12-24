@@ -25,6 +25,10 @@ What is run (``--groups``):
 - ``poisson2013``: the same rates as Poisson processes, the comparison of the study.
 - ``orders``: three of the rates at orders 1, 2, 4 and 7, to see what the order moves.
 - ``calibrated``: the commands found by ``calibrate``.
+- ``whole``: the levels in % of the maximal contraction of the whole pool, the definition of section
+  46 of ``MODEL-NOTES.md``. Poisson axons at 250 spikes/s leave most of the fast units silent, so the
+  levels of the other groups are about half of what they say (0.52 of it). It goes in a folder of its
+  own, with the rate of that contraction: ``run --groups mvc,whole --out OTHER``.
 
 The processing is that of the experiment: 5 s simulated and the last 3 s analysed; the torque
 through a zero-phase 4th-order Butterworth low-pass filter at 25 Hz, with its regression line
@@ -64,6 +68,12 @@ MUSCLES = ("SOL", "MG", "LG")
 COMMANDS_2013 = [(10, 95.0, 7), (20, 110.0, 5), (30, 125.0, 4), (40, 140.0, 4),
                  (50, 155.0, 4), (60, 170.0, 3), (70, 185.0, 2), (80, 200.0, 2)]
 MVC_RATE_HZ = 250.0
+WHOLE_RATE_HZ = 600.0  # that of the maximal contraction of the whole pool
+
+#: The commands of the levels in % of the maximal contraction of the whole pool (--mvc-rate 600), with
+#: the gamma orders of the 2013 study: the rate is linear between runs on either side of the level.
+COMMANDS_WHOLE = [(10, 102.672, 7), (20, 128.934, 5), (30, 152.937, 4), (40, 178.939, 4),
+                  (50, 253.234, 4), (60, 402.181, 3), (70, 488.408, 2), (80, 558.088, 2)]
 
 #: Table 3 of Watanabe et al. (2013): target level, torque mean and torque SD (% MVC), each as
 #: mean and SD across the 11 subjects.
@@ -73,23 +83,26 @@ EXPERIMENT = [(10, 9.56, 0.95, 0.15, 0.07), (20, 19.08, 0.84, 0.31, 0.19), (30, 
 #: The published slope of the torque SD against the mean torque in log-log, with its 95 % interval.
 EXPERIMENT_SLOPE = (0.80, 0.63, 0.97)
 
-GROUP_NAMES = {"mvc": "MVC (Poisson, 250/s)", "gamma2013": "Gamma command of 2013",
+GROUP_NAMES = {"mvc": "MVC (Poisson)", "gamma2013": "Gamma command of 2013",
                "poisson2013": "Poisson command, same rates", "orders": "Orders at fixed rates",
-               "calibrated": "Calibrated command"}
+               "calibrated": "Calibrated command", "whole": "Levels of the whole pool"}
 
 
 # ---------------------------------------------------------------------------- what is run
 
 
-def conditions(groups, out):
+def conditions(groups, out, mvc_rate_hz=MVC_RATE_HZ):
     """The conditions of the groups asked for: name, group, target level, rate and order (None: Poisson)."""
     found = []
     for group in groups:
         if group == "mvc":
-            found.append(dict(name="mvc", group="mvc", level=100, rate_hz=MVC_RATE_HZ, order=None))
+            found.append(dict(name="mvc", group="mvc", level=100, rate_hz=mvc_rate_hz, order=None))
         elif group == "gamma2013":
             found += [dict(name=f"gamma2013-{level:02d}", group=group, level=level, rate_hz=rate, order=float(order))
                       for level, rate, order in COMMANDS_2013]
+        elif group == "whole":
+            found += [dict(name=f"whole-{level:02d}", group=group, level=level, rate_hz=rate, order=float(order))
+                      for level, rate, order in COMMANDS_WHOLE]
         elif group == "poisson2013":
             found += [dict(name=f"poisson2013-{level:02d}", group=group, level=level, rate_hz=rate, order=None)
                       for level, rate, _ in COMMANDS_2013]
@@ -165,7 +178,11 @@ def simulate(base, condition, seed, args, records):
     """Runs one condition with one seed and writes its record; returns the record."""
     file = records / condition["name"] / f"seed-{seed}.json"
     if file.is_file() and not args.force:
-        return json.loads(file.read_text(encoding="utf-8"))
+        kept = json.loads(file.read_text(encoding="utf-8"))
+        if condition["group"] == "mvc" and kept["rate_hz"] != condition["rate_hz"]:
+            raise SystemExit(f"{file} has the MVC at {kept['rate_hz']:g} spikes/s, and not at "
+                             f"{condition['rate_hz']:g}: use another folder, or --force")
+        return kept
     started = time.time()
     folder = Path(tempfile.mkdtemp(prefix="remoto-fv-"))
     try:
@@ -193,7 +210,7 @@ def stage_run(args):
     records = out / "records"
     base = Scenario.load(args.scenario)
     # seed by seed, so that a batch stopped half-way has every condition
-    todo = [(c, seed) for seed in args.seeds for c in conditions(args.groups, out)
+    todo = [(c, seed) for seed in args.seeds for c in conditions(args.groups, out, args.mvc_rate)
             if c["group"] == "mvc" or c["level"] in args.levels]
     print(f"{len(todo)} runs of {args.duration_ms:g} ms, window {args.window[0]:g} to {args.window[1]:g} ms, "
           f"in {records}", flush=True)
@@ -270,7 +287,7 @@ def _mvc(records):
     runs = [r for r in records if r["group"] == "mvc"]
     if not runs:
         raise SystemExit("no record of the MVC: run the run stage with the group mvc")
-    mvc = {"runs": len(runs), "torque": _mean([r["torque"]["mean"] for r in runs]),
+    mvc = {"runs": len(runs), "rate_hz": runs[0]["rate_hz"], "torque": _mean([r["torque"]["mean"] for r in runs]),
            "torque_sd_across_seeds": _sd([r["torque"]["mean"] for r in runs]), "muscles": {}}
     for muscle in runs[0]["muscles"]:
         ms = [r["muscles"][muscle] for r in runs]
@@ -400,7 +417,7 @@ def markdown(summary, records):
              f"from {summary['window_ms'][0]:g} to {summary['window_ms'][1]:g} ms. {len(records)} runs; the record "
              "of each one has the hash of the scenario that ran, which differs by the command.", "",
              "## The MVC of the model", "",
-             f"Poisson axons at {MVC_RATE_HZ:g} spikes/s, {mvc['runs']} run(s). Mean torque: "
+             f"Poisson axons at {mvc['rate_hz']:g} spikes/s, {mvc['runs']} run(s). Mean torque: "
              f"{mvc['torque']:.2f} {unit} (SD across seeds {_text(mvc['torque_sd_across_seeds'], 2)}). "
              "This is the 100 % of the tables below.", "",
              "| Muscle | Units | Active | Mean rate (Hz) | Highest rate of a unit (Hz) |", "|---|---|---|---|---|"]
@@ -474,7 +491,7 @@ def markdown(summary, records):
 # ---------------------------------------------------------------------------- the figures
 
 INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-COLORS = {"gamma2013": "#257de0", "poisson2013": "#f47230", "calibrated": "#00b894"}
+COLORS = {"gamma2013": "#257de0", "poisson2013": "#f47230", "calibrated": "#00b894", "whole": "#8e44ad"}
 MUSCLE_COLORS = {"SOL": "#257de0", "MG": "#f47230", "LG": "#00b894"}
 
 
@@ -767,8 +784,10 @@ def main(argv=None):
     parser.add_argument("--scenario", default=str(SCENARIO), help="the scenario (default: %(default)s)")
     parser.add_argument("--tract", default="CM_ext", help="the descending tract (default: %(default)s)")
     parser.add_argument("--groups", default="mvc,gamma2013", type=lambda t: t.split(","),
-                        help="run: what to run, of mvc, gamma2013, poisson2013, orders, calibrated "
+                        help="run: what to run, of mvc, gamma2013, poisson2013, orders, calibrated, whole "
                              "(default: mvc,gamma2013)")
+    parser.add_argument("--mvc-rate", type=float,
+                        help="run: the rate of the axons in the MVC, spikes/s (default: 250, or 600 with the group whole)")
     parser.add_argument("--seeds", default="1-10", type=_numbers, help="the seeds, 1-10 or 1,2,3 (default: 1-10)")
     parser.add_argument("--duration-ms", default=5000.0, type=float, help="the length of each run (default: 5000)")
     parser.add_argument("--window", default="2000,5000", type=lambda t: _numbers(t, float),
@@ -791,6 +810,8 @@ def main(argv=None):
                                           '{"10": {"rate_mean(spikes-SOL,2000,5000)": 8.0}, ...}')
     parser.add_argument("--no-figures", action="store_true", help="report: only the table and the text")
     args = parser.parse_args(argv)
+    if args.mvc_rate is None:
+        args.mvc_rate = WHOLE_RATE_HZ if "whole" in args.groups else MVC_RATE_HZ
     if len(args.window) != 2 or not args.window[0] < args.window[1] <= args.duration_ms:
         parser.error(f"the window must be inside the run: {args.window} in {args.duration_ms:g} ms")
     if args.jar is None and (REPO / "remoto-cli" / "target" / "remoto-cli.jar").is_file():

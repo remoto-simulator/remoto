@@ -1560,6 +1560,35 @@ for t in achado.trials:                    <span class="c"># cada candidato: um 
             estreita pode só dizer que a busca não olhou outro lugar. Isso mede o ajuste aos alvos, e não valida o
             comando.</p>
         </div>
+        <h3 class="mt-14" id="maximal-contraction">A contração máxima, e um nível em % dela</h3>
+        <div class="prose">
+          <p>As pessoas são estudadas numa porcentagem da contração voluntária máxima. Para comparar o modelo no mesmo
+            nível, tire o máximo dele do <b>núcleo inteiro</b>, e não de um comando escolhido antes: nos cenários sem
+            calibração, um trato a 250 disparos/s deixa a maior parte das unidades rápidas calada. O
+            <code>maximal_contraction</code> acha esse máximo, para os músculos de uma contração e o trato que os comanda:</p>
+        </div>
+        <pre class="term"><span class="p">$</span> python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex --torque 5.3
+
+<span class="c"># o mesmo em Python</span>
+from pyremoto import maximal_contraction
+achado = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", parallel=4)
+achado.command_hz, achado.torque, achado.rates["TA"]
+achado.percent(5.3)                        <span class="c"># o nível de um torque de 5,3 N·m</span></pre>
+        <div class="prose">
+          <p>O máximo é o torque médio de 1,5 a 2,5&nbsp;s, com o trato num processo de Poisson a uma taxa constante: a
+            menor taxa, em passos de 25 disparos/s, em que todos os motoneurônios desses músculos disparam duas vezes ou
+            mais nesse segundo, na maioria das sementes de 1 a 5. Os motoneurônios que o cenário retira
+            (<code>motoneuronLoss</code>) não contam. O ângulo, o modelo de músculo e as forças são os do
+            cenário, então cada cenário tem o seu máximo.</p>
+          <p class="mt-11"><b>Leia as taxas que vêm junto.</b> Um núcleo pode precisar de taxas que nenhuma pessoa alcança
+            para disparar inteiro. O resultado dá a taxa mediana das unidades S, FR e FF, para ler ao lado das de pessoas na
+            contração máxima do mesmo músculo. Um cenário cujo núcleo não fica inteiro em nenhuma taxa da grade não tem
+            máximo, e o comando avisa. Se o núcleo já estiver inteiro na primeira taxa, ele avisa para começar mais baixo,
+            com <code>--from-hz</code>.</p>
+          <p class="mt-11">O resultado é uma <code>MaximalContraction</code>, cujas <code>runs</code> são todas as simulações da
+            busca, cada qual uma <code>Contraction</code>. Para um comando seu, o <code>set_constant_command</code> o grava num
+            cenário e o <code>measure_contraction</code> tira da corrida o torque, as forças e as unidades.</p>
+        </div>
         <h3 class="mt-14">Medir uma contração como num experimento</h3>
         <div class="prose">
           <p>O <code>remoto sweep</code> mede uma série como o motor a gravou. Um experimento de variabilidade da

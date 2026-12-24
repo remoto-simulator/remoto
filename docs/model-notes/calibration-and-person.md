@@ -183,6 +183,14 @@ units from the largest down (`motoneuronLoss`, issue #80), the reinnervation of 
 units that stay (`reinnervation`, issue #91), less neuromodulation (`persistentModulation`, issue
 #96) and the descending command (a slow common input, section 26.3).
 
+**The two models of this section are not at the same level (issue #200).** The 5% of the young one is 2.6%
+of what its whole pool gives, and that of the old one 4.9% of what the units that are left give. At 5% of
+each one's own maximum the loss and the reinnervation alone take the CV of the torque to 2.3 times that of
+the young model, more than the 1.44 of Tracy (2007): the slow input, fitted here to fill a gap, has none to
+fill. Section 46.4, in [Muscle and torque](muscle-and-torque.md), has the comparison made again. And in the
+rows with d = 0.0055 the slow input of the run with seed 2 is the one drawn with that seed; A23 carries that
+of seed 1, and with seed 2 its CV is 3.26%, not 3.50%.
+
 **The variant.** Each change is set from a measure of people where one is open, and otherwise from
 the abstract of a study:
 
@@ -531,7 +539,9 @@ seeds of the row with that command:
   Without the weight the row reproduces, but the tract at 300 spikes/s no longer recruits the pool
   whole, and the maximum falls to 128.3 N·m. With the `gKQ` of the clone A15 gives 0.240. By the rule
   of section 37.3 the weight stays in the profile: the rows of A19 to A22 and A24 were measured with
-  it, and A14 and A15 lose theirs.
+  it, and A14 and A15 lose theirs. **Section 46.6 corrects the reading of this table** (issue #200): the
+  128.3 N·m are 0.63 of what the pool without the weight gives whole, and at the same level of the whole
+  pool the SD is the same with the weight and without it, below people in both.
 - **The MDF keeps its rows** in the soleus and the lateral gastrocnemius at the three levels, with
   either membrane, and the medial gastrocnemius at 10% stays out, as in the clones; **the medial
   gastrocnemius at 5% goes out** (149.2 and 150.8 Hz, against 134.1 and 139.5 in the clones). The
@@ -1256,7 +1266,8 @@ on 2026-12-23, and the SD of its latency, 6.5 ms, is about three times that of t
   ± 0.67 SD, and the table of section 42.2 marks it; a standard error between participants gives the SD by
   √n. An SD or a standard error between units does not serve.
 - **The level of force** is the same fraction of the maximal torque as in the people. The maximal torque
-  of the model is measured once, in the frozen version, in the posture of the experiment.
+  of the model is measured once, in the frozen version, in the posture of the experiment, by the definition of
+  section 46.1 (the first note on the maximal torque in section 42.5).
 - **The stimulus** is set as in the people, as a multiple of the motor threshold or a fraction of Mmax
   or Hmax, with the same background contraction.
 - **The units.** One rule for each measure, which a program can apply. By default, in each seed, the K
@@ -1398,3 +1409,18 @@ group passes only with both.
 **Same people as a reserve.** The article of Contreras-Hernandez et al. in *J Physiol* (2026,
 [doi:10.1113/JP287588](https://doi.org/10.1113/JP287588)) has the 25 people of the one of 2024: it cannot be used
 for calibration.
+
+**2026-12-23, the maximal torque** (issue #200, announced in issue #190). Section 42.3 asks for the maximal torque
+of the model in the posture of the experiment, and did not say how to measure it. The reason of this note is that gap:
+two ways of measuring it differ by 1.9 to 2.7 times in the scenarios without calibration. No measure of the
+list was run.
+
+- **The definition is that of section 46.1**, measured with `maximal_contraction` of pyremoto in the frozen version:
+  the whole pool active, the tract in a Poisson process at the lowest rate that does it, 1.5 to 2.5 s, the mean of
+  seeds 1 to 5. One value for the five seeds, and not one for each.
+- **The posture is the angle of the ankle** of the experiment. The knee has no place in the model, whose
+  gastrocnemii have the lengths of the extended knee.
+- **It is measured for each configuration that a measure uses**, since a change of the forces, of the muscle or of
+  the angle changes it, and before the command of any level is found (section 42.4).
+- **The torque of the triceps surae becomes *tuned*** with the forces of version 2 of the profile (section 46.5). No
+  measure of the list is a torque in N·m, so none loses its place.

@@ -1564,6 +1564,35 @@ for t in found.trials:                     <span class="c"># every candidate: a 
             only mean that the search looked nowhere else. This measures the fit to the targets, and does not validate the
             command.</p>
         </div>
+        <h3 class="mt-14" id="maximal-contraction">The maximal contraction, and a level in % of it</h3>
+        <div class="prose">
+          <p>People are studied at a percentage of their maximal voluntary contraction. To compare the model at the same
+            level, take its maximum from the <b>whole pool</b>, and not from a command chosen beforehand: in the scenarios
+            without calibration, a tract at 250 spikes/s leaves most of the fast units silent.
+            <code>maximal_contraction</code> finds it, for the muscles of a contraction and the tract that drives them:</p>
+        </div>
+        <pre class="term"><span class="p">$</span> python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex --torque 5.3
+
+<span class="c"># the same from Python</span>
+from pyremoto import maximal_contraction
+found = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", parallel=4)
+found.command_hz, found.torque, found.rates["TA"]
+found.percent(5.3)                         <span class="c"># the level of a torque of 5.3 N·m</span></pre>
+        <div class="prose">
+          <p>The maximum is the mean torque from 1.5 to 2.5&nbsp;s, with the tract in a Poisson process at a constant rate:
+            the lowest rate, in steps of 25 spikes/s, at which every motoneuron of those muscles fires twice or more in that
+            second, in most of the seeds 1 to 5. Motoneurons that the scenario takes away (<code>motoneuronLoss</code>) are
+            not counted. The angle, the muscle model and the forces are those of the scenario, so
+            each scenario has its own maximum.</p>
+          <p class="mt-11"><b>Read the rates that come with it.</b> A pool can need rates that no person reaches to fire
+            whole. The result gives the median rate of the S, FR and FF units, to be read beside those of people at the
+            maximal contraction of the same muscle. A scenario whose pool is not whole at any rate of the grid has no
+            maximum, and the command says so. If the pool is already whole at the first rate, it warns you to start
+            lower, with <code>--from-hz</code>.</p>
+          <p class="mt-11">The result is a <code>MaximalContraction</code>, whose <code>runs</code> are every simulation of the
+            search, each a <code>Contraction</code>. For one command of your own, <code>set_constant_command</code> writes it
+            into a scenario and <code>measure_contraction</code> takes the torque, the forces and the units from the run.</p>
+        </div>
         <h3 class="mt-14">Measuring a contraction as an experiment does</h3>
         <div class="prose">
           <p><code>remoto sweep</code> measures a series as the engine wrote it. An experiment on force variability

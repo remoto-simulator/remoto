@@ -42,6 +42,11 @@ frequency (MDF) of the EMG by muscle and level, and the MDF and the duration of 
 the TA has the lowest MDF of the four at every level, 96.5 to 99.8 Hz against 120.3 to 141.1 Hz, and
 the longest MUAPs.
 
+**The levels of this section are in % of the torque at 250 spikes/s**, 18.97 N·m in the tibialis anterior and
+180.7 N·m in the triceps surae, 0.37 and 0.52 of what the whole pools give (issue #200). Section 46.3, in
+[Muscle and torque](muscle-and-torque.md), gives the level they really were at, and section 46.4 the
+comparison made again at the level of people.
+
 **To replicate it:** `python/examples/ankle_emg_spectrum.py run --out FOLDER`, then `report --out
 FOLDER`, runs the 90 runs below with the processing of the study and regenerates both tables, the
 values of the people beside those of ReMoto (about 1 h 45 min one at a time on a desktop of 12

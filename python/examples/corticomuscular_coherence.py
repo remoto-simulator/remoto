@@ -17,12 +17,13 @@ file measures the three in the people and in ReMoto, with an oscillation in the 
 ``people`` decomposes each file of ``DIR`` (``S1.zip`` to ``S7.zip`` as the repository gives them,
 or their folders) and keeps one JSON record per file in ``FOLDER/people/`` and its spike times in an
 ``.npz`` beside it; it can be stopped and started again. ``run`` simulates what is missing and keeps
-one record per run in ``FOLDER/records/`` (with ``--keep``, it keeps the outputs named of each run, with
-the SHA-256 of all of them in ``outputs.sha256``). ``report`` writes ``FOLDER/report.md`` and
-``FOLDER/summary.json``. ``search`` is a trial of ``pyremoto.calibrate`` on the case of the grid (issue
+one record per run in ``FOLDER/records-MAXIMUM/`` (with ``--keep``, it keeps the outputs named of each
+run, with the SHA-256 of all of them in ``outputs.sha256``). ``report`` writes
+``FOLDER/report-MAXIMUM.md`` and ``FOLDER/summary-MAXIMUM.json``. ``search`` is a trial of ``pyremoto.calibrate`` on the case of the grid (issue
 #153): as many runs as the grid, at 20% MVC with seed 1, in which the calibration chooses the rate,
 the order and the two depths against the medians of the people; it needs neither the dataset nor the
-other steps, keeps one record per run in ``FOLDER/search/`` and writes ``FOLDER/search/report.md``.
+other steps, keeps one record per run in ``FOLDER/search-MAXIMUM/`` and writes its ``report.md``. MAXIMUM is that of the
+option ``--maximum``, below.
 
 **The people.** Seven men, the right tibialis anterior, isometric dorsiflexion with the knee at 75°
 and the foot at 30° of plantarflexion, trapezoids of 10 s up, 60 s held and 10 s down at 15, 20, 25
@@ -50,7 +51,7 @@ synchronized by a common trigger.
   contraction at the same level is tried: in four files the EEG of the two contractions is swapped.
 
 **The runs**: the public scenario A11 (``legacy-trapezoid-ta``), its tract ``CM_flex`` (400
-gamma axons, order 4) at the rate that gives the level by the calibration of section 15, as a
+gamma axons, order 4) at the rate that gives the level by the calibration of ``--maximum``, as a
 ``series`` signal on the rate (``MOD_TYPE`` ``rate``, ``MEAN`` 0) of points every 2 ms:
 ``rate · (1 + d · s(t) + b · β(t))``, where ``s`` is Gaussian noise low-pass filtered at 5 Hz and
 ``β`` Gaussian noise band-pass filtered from 15 to 30 Hz (4th-order Butterworth, zero phase), each
@@ -64,6 +65,12 @@ moved by the difference between the calibrated rates of the level and of the tor
 a second one at that rate still misses the level by more than 1% MVC, moved once more in the same
 way. 32 s, step 0.05 ms, measured from 2 to 32 s. ``β`` is ReMoto's stand-in for the EEG: it is the
 oscillation itself, with no noise of measurement and nothing else of the cortex.
+
+**The maximum** (``--maximum``). By default the 100% is the maximal contraction of the whole pool,
+the definition of section 46 of ``MODEL-NOTES.md``, 51.33 N·m in A11. With ``--maximum 250`` it is the
+torque with the tract at 250 spikes/s, 18.97 N·m, which leaves most of the fast units silent: the
+tables of section 26 with it are of levels that are 0.37 of those they name. Each keeps its own
+records and its own report.
 
 **The measures**, the same code in both:
 
@@ -118,9 +125,21 @@ EEG_LAPLACIAN = ("Cz", ("FC1", "FC2", "CP1", "CP2"))
 EEG_REJECT = 3.0
 
 TRACT = "CM_flex"
-TA_GRID = [(62.5, 0.0), (80, 0.11), (100, 2.54), (120, 9.04), (140, 19.13), (160, 30.13),
-           (180, 41.26), (200, 54.21), (250, 89.3)]
-TA_MVC_NM = 18.97
+# The calibration of each maximum: the torque that is 100% (N·m); the rate of the tract (spikes/s) and the
+# mean |torque| from 2 to 5 s in % of it (seeds 1 to 3); and the rates that ``search`` may choose.
+MAXIMA = {
+    "whole": {"TA_MVC_NM": 51.33,
+              "TA_GRID": [(62.5, 0.0), (80, 0.04), (100, 0.94), (120, 3.34), (140, 7.07),
+                          (150, 9.21), (160, 11.14), (180, 15.25), (200, 20.04), (250, 33.01),
+                          (300, 41.46), (350, 45.95), (400, 49.09), (500, 54.35), (600, 58.13),
+                          (700, 63.14), (800, 70.46), (1000, 101.89)],
+              "SEARCH_RATE_HZ": (190.0, 210.0)},
+    "250": {"TA_MVC_NM": 18.97,
+            "TA_GRID": [(62.5, 0.0), (80, 0.11), (100, 2.54), (120, 9.04), (140, 19.13), (160, 30.13),
+                        (180, 41.26), (200, 54.21), (250, 89.3)],
+            "SEARCH_RATE_HZ": (130.0, 150.0)},
+}
+CAL = dict(MAXIMA["whole"])  # the one in use: ``main`` puts there the one asked for
 RUN_MS, RUN_WINDOW = 32000.0, (2000.0, 32000.0)
 PROBE_MS, PROBE_WINDOW = 6000.0, (2000.0, 6000.0)
 SERIES_STEP_MS = 2.0
@@ -129,7 +148,7 @@ GRID_LEVEL = 20
 GRID = [(d, b, 4.0) for d in (0.0, 0.01, 0.02, 0.05) for b in (0.0, 0.025, 0.05, 0.1)] + \
        [(d, b, k) for k in (1.0, 10.0) for d in (0.0, 0.02) for b in (0.0, 0.05)]
 LEVEL_TOLERANCE = 1.0  # % MVC: a second short run when the first one misses the level by more
-LEVEL_SEEDS = (1, 2, 3)
+LEVEL_SEEDS = (1, 2, 3, 4, 5)
 GROUPS = (3, 5, 7, 10, 14, 20)
 TOTALS = (5, 10, 14, 20, 28, 40)
 
@@ -140,7 +159,8 @@ PEOPLE_20 = {"force_cv": (1.16, 1.30, 1.36, 2.00, 2.57), "cst_low": (0.15, 0.44,
              "cst_beta": (0.06, 0.13, 0.32, 0.38, 0.55)}
 PEOPLE_20_UNITS, PEOPLE_20_PER_GROUP, PEOPLE_20_EEG = 26, 12, 0.086
 SEARCH_TRIALS = len(GRID)
-SEARCH_SPACE = {"rate_hz": (130.0, 150.0), "order": (1.0, 10.0), "slow_depth": (0.0, 0.05), "beta_depth": (0.0, 0.1)}
+SEARCH_SPACE = {"order": (1.0, 10.0), "slow_depth": (0.0, 0.05), "beta_depth": (0.0, 0.1)}  # and SEARCH_RATE_HZ
+SEARCH_SEEDS = (1, 2, 3)  # that of the search, and those that the best command runs again with
 SEARCH_LEVEL_WEIGHT = 5.0  # the level is a condition of the comparison: 1% MVC off it costs 0.25
 
 
@@ -483,8 +503,8 @@ def people(args) -> None:
 
 
 def ta_rate(percent: float) -> float:
-    """The rate of the tract that gives ``percent`` of the MVC with no modulation (section 15)."""
-    rates, pcts = zip(*TA_GRID)
+    """The rate of the tract that gives ``percent`` of the MVC with no modulation."""
+    rates, pcts = zip(*CAL["TA_GRID"])
     return float(np.interp(percent, pcts, rates))
 
 
@@ -532,7 +552,7 @@ def cases(commands: list[tuple[float, float, float]]) -> list[tuple[str, dict]]:
 
 def torque_of(result, a: float, b: float):
     tq = result.series("torque")
-    return steady((np.asarray(tq.times_ms, float), 100.0 * np.abs(np.asarray(tq.values, float)) / TA_MVC_NM), a, b)
+    return steady((np.asarray(tq.times_ms, float), 100.0 * np.abs(np.asarray(tq.values, float)) / CAL["TA_MVC_NM"]), a, b)
 
 
 def units_of(result, a: float, b: float) -> list[np.ndarray]:
@@ -594,10 +614,11 @@ def keep_only(run_dir: Path, keep: list[str]) -> None:
 
 def run(args) -> None:
     folder = Path(args.out)
-    (folder / "records").mkdir(parents=True, exist_ok=True)
+    records = folder / f"records-{args.maximum}"
+    records.mkdir(parents=True, exist_ok=True)
     commands = [(0.0, 0.0, 4.0)] + [tuple(float(v) for v in c.split(",")) for c in args.command or []]
     for name, p in cases(commands):
-        record = folder / "records" / f"{name}.json"
+        record = records / f"{name}.json"
         if record.exists():
             continue
         print(name, flush=True)
@@ -607,13 +628,13 @@ def run(args) -> None:
             # by the difference between the calibrated rates of the target and of what it gave, and,
             # if a second short run at that rate still misses the level, moved once more in the same way
             # (the slope of the calibration, not that of two short runs, whose torques are noisy)
-            rates, pcts = zip(*TA_GRID)
+            rates, pcts = zip(*CAL["TA_GRID"])
 
             def short(r: float) -> float:
                 res = run_local(scenario(r, p["d"], p["b"], p["order"], p["seed"], PROBE_MS),
-                                folder / "runs" / f"{name}-probe", seed=p["seed"], jar=args.jar, java=args.java)
+                                folder / f"runs-{args.maximum}" / f"{name}-probe", seed=p["seed"], jar=args.jar, java=args.java)
                 got = torque_of(res, *PROBE_WINDOW).mean
-                shutil.rmtree(folder / "runs" / f"{name}-probe", ignore_errors=True)
+                shutil.rmtree(folder / f"runs-{args.maximum}" / f"{name}-probe", ignore_errors=True)
                 probe.append({"rate": r, "torque_mean_pct": got})
                 return got
 
@@ -624,15 +645,15 @@ def run(args) -> None:
             rate = r1
             if abs(got1 - p["level"]) > LEVEL_TOLERANCE:
                 rate = max(rates[0], r1 - (float(np.interp(got1, pcts, rates)) - target))
-        result = run_local(scenario(rate, p["d"], p["b"], p["order"], p["seed"], RUN_MS), folder / "runs" / name,
+        result = run_local(scenario(rate, p["d"], p["b"], p["order"], p["seed"], RUN_MS), folder / f"runs-{args.maximum}" / name,
                            seed=p["seed"], jar=args.jar, java=args.java)
         data = {"name": name, **p, "tract_rate": rate, "probe": probe, "engine": result.manifest.get("engineVersion"),
                 **measure_run(result, p["seed"])}
         record.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         if args.keep:
-            keep_only(folder / "runs" / name, args.keep.split(","))
+            keep_only(folder / f"runs-{args.maximum}" / name, args.keep.split(","))
         elif not args.keep_runs:
-            shutil.rmtree(folder / "runs" / name, ignore_errors=True)
+            shutil.rmtree(folder / f"runs-{args.maximum}" / name, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------- search
@@ -642,7 +663,7 @@ def search(args) -> None:
     """The calibration on the case of the grid: ``SEARCH_TRIALS`` runs, then the best command with the
     other two seeds. A run is kept under the hash of its scenario, so the search can be stopped and
     started again: the same call tries the same candidates."""
-    folder = Path(args.out) / "search"
+    folder = Path(args.out) / f"search-{args.maximum}"
     (folder / "records").mkdir(parents=True, exist_ok=True)
     a, b = (int(v) for v in RUN_WINDOW)
     group = PEOPLE_20_PER_GROUP
@@ -650,7 +671,7 @@ def search(args) -> None:
     # the records of a search that already ran have these names, so they stay as they were
     low = f"coherence(disparos-TA,{a},{b},{LOW_HZ[0]:g},{LOW_HZ[1]:g},{group})"
     beta = f"coherence(disparos-TA,{a},{b},{BETA_HZ[0]:g},{BETA_HZ[1]:g},{group})"
-    targets = {level: GRID_LEVEL / 100.0 * TA_MVC_NM, cv: PEOPLE_20["force_cv"][2] / 100.0,
+    targets = {level: GRID_LEVEL / 100.0 * CAL["TA_MVC_NM"], cv: PEOPLE_20["force_cv"][2] / 100.0,
                low: PEOPLE_20["cst_low"][2], beta: PEOPLE_20["cst_beta"][2]}
     weights = {level: SEARCH_LEVEL_WEIGHT}
 
@@ -678,20 +699,20 @@ def search(args) -> None:
     def said(trial) -> None:
         print(trial.number, {k: round(v, 4) for k, v in trial.params.items()}, f"cost {trial.cost:.3f}", flush=True)
 
-    found = calibrate(base, targets, tract=TRACT, space=SEARCH_SPACE, weights=weights, n_trials=args.trials,
+    found = calibrate(base, targets, tract=TRACT, space={"rate_hz": CAL["SEARCH_RATE_HZ"], **SEARCH_SPACE}, weights=weights, n_trials=args.trials,
                       simulate=lambda candidate: record(candidate)["measures"], progress=said)
     lines = ["| trial | seed | d | b | order | rate (spikes/s) | torque (% MVC) | force CV (%) | CST coh. 1–5 Hz "
              "| CST coh. 15–30 Hz | β–CST coh. | cost | cost, on the measures of the grid | in the range "
              "| in the middle half |", "|" + "---|" * 15]
     rows = []
     for trial, seed in [(t, base.seed) for t in found.trials] + [(found.trials[found.last_drop], s)
-                                                                  for s in LEVEL_SEEDS if s != base.seed]:
+                                                                  for s in SEARCH_SEEDS if s != base.seed]:
         r = record(found.candidate(trial, seed=seed))
         got = {"force_cv": r["torque_cv_pct"], "cst_low": at_size(r["cst"], group, "low"),
                "cst_beta": at_size(r["cst"], group, "beta")}
         eeg = at_size(r["beta_cst"], PEOPLE_20_UNITS)
         # the cost of the grid: the same targets on the measures of the table of section 26.3
-        grid = {level: r["torque_mean_pct"] / 100.0 * TA_MVC_NM, cv: got["force_cv"] / 100.0, low: got["cst_low"],
+        grid = {level: r["torque_mean_pct"] / 100.0 * CAL["TA_MVC_NM"], cv: got["force_cv"] / 100.0, low: got["cst_low"],
                 beta: got["cst_beta"]}
         flags = [PEOPLE_20[k][0] <= v <= PEOPLE_20[k][4] for k, v in got.items()] + [eeg >= PEOPLE_20_EEG]
         half = [PEOPLE_20[k][1] <= v <= PEOPLE_20[k][3] for k, v in got.items()]
@@ -831,10 +852,10 @@ def report(args) -> None:
     for lv, row in ppl.items():
         lines.append(f"| {lv}% | {span(row['cst_high'], 3)} | {span(row['cst_chance'], 3)} |")
     lines.append("")
-    runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((folder / "records").glob("*.json"))]
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((folder / f"records-{args.maximum}").glob("*.json"))]
     out = {"people": ppl, "runs": []}
     if runs and ppl:
-        lines += ["## ReMoto", "",
+        lines += ["## ReMoto", "", f"100% is {CAL['TA_MVC_NM']:g} N·m (--maximum {args.maximum}).", "",
                   "Each run is compared with the people of the level nearest its mean torque, at their median "
                   "number of units per group (CST coherence) and of units (coherence with β). *range* says "
                   "whether the force CV, the CST coherence from 1 to 5 Hz and that from 15 to 30 Hz are each "
@@ -863,8 +884,8 @@ def report(args) -> None:
                          f"{''.join('y' if f else '·' for f in half)} |")
         out["runs"] = runs
         lines.append("")
-    (folder / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (folder / "summary.json").write_text(json.dumps(out, indent=1, default=float) + "\n", encoding="utf-8")
+    (folder / f"report-{args.maximum}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / f"summary-{args.maximum}.json").write_text(json.dumps(out, indent=1, default=float) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
@@ -876,6 +897,9 @@ def main() -> None:
         p.add_argument("--out", required=True)
         if name == "people":
             p.add_argument("--zicher", required=True)
+        if name != "people":
+            p.add_argument("--maximum", choices=list(MAXIMA), default="whole",
+                           help="the 100%% of ReMoto: the whole pool active, or the tract at 250 spikes/s (%(default)s)")
         if name in ("run", "search"):
             p.add_argument("--jar")
             p.add_argument("--java")
@@ -886,8 +910,9 @@ def main() -> None:
             p.add_argument("--keep", help="outputs to keep in each run, separated by commas (catalog,spikes-TA,"
                                           "torque), with outputs.sha256 of all of them; the rest is deleted")
             p.add_argument("--command", action="append",
-                           help="d,b,order: a command to run at the four levels with three seeds (repeatable)")
+                           help="d,b,order: a command to run at the four levels with every seed (repeatable)")
     a = ap.parse_args()
+    CAL.update(MAXIMA[getattr(a, "maximum", "whole")])
     {"people": people, "run": run, "report": report, "search": search}[a.command_name](a)
 
 

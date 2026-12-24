@@ -225,6 +225,9 @@
             <p><b>Compare</b> com o A15, o comando de 30%, e com o A7. O clone é escrito a partir do A7 e do arquivo
               <code>scenarios/calibrated/force-variability-10-mvc.diff.json</code>, que dá a fonte
               de cada mudança (issue #139).</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 7%.</p>
           </li>
           <li id="force-variability-30-mvc">
             <b>A15 &middot; Variabilidade da força com o comando de 30% da CVM de 2013 (calibrada)</b>
@@ -242,6 +245,9 @@
             <p><b>Compare</b> com o A14 e com o A7. O clone é escrito a partir do A7 e do arquivo
               <code>scenarios/calibrated/force-variability-30-mvc.diff.json</code> (issue
               #139).</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 18%.</p>
           </li>
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Tríceps sural a 5% da CVM com comando constante (calibrado)</b>
@@ -263,6 +269,9 @@
             <p><b>Compare</b> com o A17 e o A18, o mesmo a 10% e a 20%. O clone é escrito a partir do A12 e do
               arquivo <code>scenarios/calibrated/constant-command-triceps-5-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 2%.</p>
           </li>
           <li id="constant-command-triceps-10-mvc">
             <b>A17 &middot; Tríceps sural a 10% da CVM com comando constante (calibrado)</b>
@@ -284,6 +293,9 @@
             <p><b>Compare</b> com o A16 e o A18, o mesmo a 5% e a 20%. O clone é escrito a partir do A12 e do
               arquivo <code>scenarios/calibrated/constant-command-triceps-10-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 5%.</p>
           </li>
           <li id="constant-command-triceps-20-mvc">
             <b>A18 &middot; Tríceps sural a 20% da CVM com comando constante (calibrado)</b>
@@ -305,6 +317,9 @@
             <p><b>Compare</b> com o A16 e o A17, o mesmo a 5% e a 10%. O clone é escrito a partir do A12 e do
               arquivo <code>scenarios/calibrated/constant-command-triceps-20-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 10%.</p>
           </li>
           <li id="maximal-contraction-ta">
             <b>A19 &middot; Contração máxima do tibial anterior com o núcleo inteiro (calibrado)</b>
@@ -426,7 +441,7 @@
             <i>8 s &middot; force-variability-5-mvc-ageing &middot; <a href="../../../simulator/pt/?scenario=force-variability-5-mvc-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural de um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, mantém 5%
               do seu torque máximo. <b>Olhe</b> quanto a força oscila, em Análise, de 3 s em diante: em relação à
-              média, cerca de 1,6 vez o modelo jovem.</p>
+              média, quase três vezes o modelo jovem no mesmo nível.</p>
             <p>O tríceps sural do A14 num tornozelo que envelhece, por volta dos 70 anos, mantido a 5% do seu
               próprio torque máximo (issue #114, seção 35 do MODEL-NOTES.md). Quatro mudanças: 40% dos
               motoneurônios de cada núcleo se perdem, dos maiores para baixo (a perda do tibial anterior de homens
@@ -447,6 +462,11 @@
               partir do A7 e do arquivo
               <code>scenarios/calibrated/force-variability-5-mvc-ageing.diff.json</code>, que dá a
               fonte de cada mudança.</p>
+            <p>Em % da contração máxima das unidades que restam (140,8 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 4,9%. Os 5% do modelo
+              jovem acima eram 2,6% do núcleo inteiro dele: a 5% desse núcleo o CV dele é 1,18%, então a razão aqui é
+              de 2,8, e a perda sozinha dá 2,3 (seção 46.4 do MODEL-NOTES.md). Os 3,50% têm a entrada lenta sorteada
+              com a semente 2; este cenário, que traz a da semente 1, dá 3,26% com aquela semente.</p>
           </li>
           <li id="delta-f-ta-ageing">
             <b>A24 &middot; Contração em triângulo do tibial anterior do tornozelo que envelhece (calibrado)</b>
@@ -473,6 +493,8 @@
               escrito a partir do A13 e do arquivo
               <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code>, que dá a fonte de
               cada mudança.</p>
+            <p>Em % da contração máxima das unidades que restam (10,2 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 20,6%.</p>
           </li>
           <li id="constant-command-triceps-5-mvc-continuous">
             <b>A25 &middot; Tríceps sural a 5% da CVM com comando constante e a membrana contínua (calibrado)</b>
@@ -497,6 +519,9 @@
               arquivo
               <code>scenarios/calibrated/constant-command-triceps-5-mvc-continuous.diff.json</code>, que
               dá a fonte de cada mudança.</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (349,6 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 2%.</p>
           </li>
           <li id="constant-command-triceps-10-mvc-continuous">
             <b>A26 &middot; Tríceps sural a 10% da CVM com comando constante e a membrana contínua (calibrado)</b>
@@ -521,6 +546,9 @@
               arquivo
               <code>scenarios/calibrated/constant-command-triceps-10-mvc-continuous.diff.json</code>, que
               dá a fonte de cada mudança.</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (349,6 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 5%.</p>
           </li>
           <li id="constant-command-triceps-20-mvc-continuous">
             <b>A27 &middot; Tríceps sural a 20% da CVM com comando constante e a membrana contínua (calibrado)</b>
@@ -545,6 +573,9 @@
               arquivo
               <code>scenarios/calibrated/constant-command-triceps-20-mvc-continuous.diff.json</code>, que
               dá a fonte de cada mudança.</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (349,6 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 10%.</p>
           </li>
           <li id="coherence-triceps-30-mvc">
             <b>A28 &middot; Tríceps sural a 30% da CVM com uma entrada lenta comum às suas unidades, um trato por músculo (calibrado)</b>
@@ -762,6 +793,9 @@
               nível com o remoto sweep e um design, cujas colunas estão na descrição do cenário, e meça cada unidade
               com a função recruitment do pyremoto (<a href="../scripting/">Fora do navegador</a>). A comparação com
               os registros está na issue #94.</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (51,3 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 11%.</p>
           </li>
           <li id="legacy-trapezoid-triceps">
             <b>A12 &middot; Contração em trapézio do tríceps sural</b>
@@ -777,6 +811,9 @@
               tem em média 29,7% do torque máximo e o limiar de recrutamento mediano é de 5,6%, 5,6% e 5,1% dele; a
               taxa mediana no platô é de 17,6, 17,5 e 17,4 disparos/s.</p>
             <p><b>Mude</b> o nível como no A11.</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 15%.</p>
           </li>
           <li id="legacy-delta-f-ta">
             <b>A13 &middot; Contração em triângulo do tibial anterior</b>
@@ -796,6 +833,9 @@
               4,2.</p>
             <p><b>Mude</b> a semente e meça cada unidade com a função delta_f do pyremoto (<a
               href="../scripting/">Fora do navegador</a>). A comparação com os registros está na issue #96.</p>
+            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
+              rápidas calada. Em % da contração máxima do núcleo inteiro (51,3 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 7%.</p>
           </li>
         </ol>
       </div>

@@ -292,6 +292,26 @@ over any duration. Before pyremoto 0.9.0 the interval was written with its fract
 ran at another rate. A tract whose rate follows a ramp or a series of points has no single rate, and
 `rate_hz` is refused for it.
 
+## Measure the maximal contraction
+
+People are studied at a percentage of their maximal contraction. `maximal_contraction` gives that of the
+model from the whole pool, for the muscles of a contraction and the tract that drives them:
+
+```python
+from pyremoto import maximal_contraction
+
+found = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", parallel=4)
+found.command_hz, found.torque, found.rates["TA"]
+found.percent(5.3)                         # the level of a torque of 5.3 N·m, in % of the maximum
+```
+
+Or from the shell: `python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex
+--torque 5.3`. The maximum is the mean torque from 1.5 to 2.5 s with the tract in a Poisson process, at
+the lowest rate, in steps of 25 spikes/s, at which every motoneuron fires twice or more in that second, in
+most of the seeds 1 to 5 (section 46 of `MODEL-NOTES.md`). Read the rates of the units beside those of
+people: a pool can need rates that no person reaches to fire whole. When the pool is already whole at the
+first rate of the grid, a warning says to start lower (`from_hz`, `--from-hz`).
+
 ## Read a run
 
 ```python
@@ -556,7 +576,8 @@ the median frequency and the duration of their surface MUAPs, with the processin
 (`emg_periodogram`, `median_frequency((20, 1000), centred=True)`). It runs the public scenarios A11
 and A12 with a constant command at each level, seeds 1 to 5, with the default MUAP, the MUAP keys of
 the ReMoto_AIDP scenarios and these with the MUAP of the tibialis anterior lengthened, and regenerates
-the tables of section 21 of `MODEL-NOTES.md`, the values of the people beside those of ReMoto.
+the tables of `MODEL-NOTES.md`, the values of the people beside those of ReMoto: those of section 46.4, with
+the levels in % of the whole pool, or with `--maximum 250` those of section 21.
 
 ```bash
 python python/examples/ankle_emg_spectrum.py run    --out results/ankle-emg-spectrum
@@ -585,8 +606,9 @@ the share of the RMS among the soleus and the two gastrocnemii from 10 to 70% MV
 public scenarios A11 and A12; `people` measures the people, with the same code, in the folders of
 Bradford, Tweedell and Leahy (2023), Crouzier et al. and AnkleImage, downloaded as
 `datasets/bradford2023.md`, `datasets/crouzier.md` and `datasets/ankleimage2024.md` say (none of
-their files is in the repository); `report` regenerates the tables of section 23 of
-`MODEL-NOTES.md`.
+their files is in the repository); `report` regenerates the tables of
+`MODEL-NOTES.md`: those of section 46.4, with the levels in % of the whole pool, or with `--maximum 250` in
+`run` and `report` those of section 23.
 
 ```bash
 python python/examples/ankle_torque.py run    --out results/ankle-torque
@@ -639,9 +661,10 @@ groups of units (`cumulative_coherence`) and the CV of the force. `people` decom
 Zicher et al. (DKUM 96397, CC BY 4.0, `datasets/zicher2025.md`; the dataset has no decomposed
 units) and measures the three with the EEG; `run` runs the public scenario A11 with an oscillation
 of 15 to 30 Hz and a slow common modulation added to the rate of its tract, at three gamma orders
-(the grid at 20%, and the command as published at 15 to 30% with three seeds; `--command d,b,order`
-adds a command at those levels and seeds); `report` writes the tables of section 26 of
-`MODEL-NOTES.md`. The rate of the tract is all in a series (`MEAN` 0), since the engine reads
+(the grid at 20%, and the command as published at 15 to 30% with five seeds; `--command d,b,order`
+adds a command at those levels and seeds); `report` writes the tables of
+section 46.4 of `MODEL-NOTES.md`, with the levels in % of the whole pool; with `--maximum 250` the levels are
+those of section 26. The rate of the tract is all in a series (`MEAN` 0), since the engine reads
 `MEAN` as a whole number of ms.
 
 ```bash
@@ -665,7 +688,8 @@ person in a steady contraction.
 of Watanabe et al. (2013), on the scenario `legacy-force-variability`: the maximal contraction
 of the model (Poisson axons at 250 spikes/s), the eight levels with the gamma commands of the study
 (and, on request, the same rates as Poisson processes), ten seeds each, 5 s simulated and the last
-3 s analyzed, everything in % of the simulated MVC.
+3 s analyzed, everything in % of the simulated MVC. With `run --groups mvc,whole`, in a folder of its own, the
+levels are in % of the whole pool (section 46.4 of `MODEL-NOTES.md`).
 
 ```bash
 python python/examples/force_variability.py run    --out results/force-variability

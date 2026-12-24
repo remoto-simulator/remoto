@@ -13,6 +13,8 @@ notes, so a section cited here and not found here is in the
 - A slow modulation of the command brings that coherence to the values of people, and an oscillation
   brings that from 15 to 30 Hz. The force then fluctuates more than theirs: in the triceps surae, 2.4
   to 3.2 times as much from 1 to 5 Hz, at the coherence of people (sections 26.3 and 38).
+- At 15 to 30% of its whole pool, the force of A11 with a constant command is steadier than that of people
+  (section 46.4).
 - With those commands the units fire more regularly than those of every person (section 38.6). A
   noise of each motoneuron of its own gives the irregularity of people, but takes the coherence to
   chance (section 39). A weaker one gives a part of both only at the edges of the range of people, and
@@ -98,6 +100,10 @@ the spikes at the muscle (`disparos-<M>`) and, for each subject, the same number
 as that subject. Both sides: two groups of half of the active units, 100 draws, windows of 1 s with a
 Hann taper and no overlap; the people at the assumed 2048 Hz, in their first 10 s (the same 10
 windows as the run) and over the whole plateau.
+
+**The levels of this section are in % of the torque at 250 spikes/s**, 180.40 N·m, 0.52 of what the whole
+pool gives (issue #200). Section 46.3, in [Muscle and torque](muscle-and-torque.md), gives the level they
+really were at, and section 46.4 the comparison made again at the level of people.
 
 | muscle | subjects | units per group, median (range) | people, 10 s: median (range) | people, whole plateau | ReMoto, 10 s: median (range) |
 |---|---:|---|---|---|---|
@@ -593,6 +599,10 @@ quartile; range]. The chance level of one contraction is 0.053 or 0.054.
   rest, over about 55 s of each hold, with the target on a screen.
 
 ### 26.3 ReMoto: a beta oscillation and a slow modulation added to the command
+
+**The levels of this section are in % of the torque at 250 spikes/s**, 18.97 N·m, 0.37 of what the whole
+pool gives (issue #200). Section 46.3, in [Muscle and torque](muscle-and-torque.md), gives the level they
+really were at, and section 46.4 the comparison made again at the level of people.
 
 - **The runs.** A11 (`legacy-trapezoid-ta`; 350 units of the TA, its tract `CM_flex` of 400
   axons, gamma of order 4), with the tract at a constant rate r, the one that gives the level by the

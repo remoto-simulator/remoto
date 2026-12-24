@@ -13,10 +13,11 @@ notes, so a section cited here and not found here is in the
   decomposition finds is not known (section 15).
 - In the tibialis anterior the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz in people, and
   none of the changes tried corrects it within the limits set by the maximal rate (sections 15.1 and
-  15.2).
-- In the soleus and the medial gastrocnemius the units start at about the rate of people, but the
-  rate rises too steeply with the force. A stronger afterhyperpolarization lowers that slope: it is
-  in the clone A22 (section 15.3).
+  15.2). Those levels were a third of what they say: at the level of people the units of A11 start at 8.7 to
+  10.2 Hz, but fire 4 to 20 Hz faster than theirs on the plateau (section 46.4).
+- In the soleus and the medial gastrocnemius the rate rises too steeply with the force, and at the level of
+  people the units of A12 fire 6 to 15 Hz faster than theirs. A stronger afterhyperpolarization lowers that
+  slope: it is in the clone A22 (sections 15.3 and 46.4).
 - With `gammaCa` 0, the default, the pulse membrane has no persistent current and the pool shows no
   ΔF (section 17). In the tables the calcium current turns on far below the spike, and no `gammaCa` gives a
   ΔF with them (section 17.1).
@@ -31,7 +32,7 @@ notes, so a section cited here and not found here is in the
 - Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. To have the
   current, use `persistentCalcium` `"sustained"`, `gammaCa` 0.30 and a command that starts from 0.
 - For the rate coding of the triceps surae, start from A22 and not from A12.
-- A recruitment threshold in % of the maximum depends on what the maximum is: see section 23.6, in
+- A recruitment threshold in % of the maximum depends on what the maximum is: see section 46, in
   [Muscle and torque](muscle-and-torque.md).
 
 ## 10. The modulation of the persistent currents
@@ -115,6 +116,11 @@ its rate over its first three intervals (the rate at recruitment), its mean rate
 the slope of its rate against the force on the rise. ReMoto gives the same for every unit that
 fires, measured with the same functions (`trapezoid_phases` and `recruitment` of pyremoto; a unit
 whose first spike falls on the plateau has no threshold and is counted apart).
+
+**The levels of this section are in % of the torque at 250 spikes/s**, 18.97 N·m in the tibialis anterior and
+180.7 N·m in the triceps surae, 0.37 and 0.52 of what the whole pools give (issue #200). Section 46.3, in
+[Muscle and torque](muscle-and-torque.md), gives the level they really were at, and section 46.4 the
+comparison made again at the level of people.
 
 - **The people**, three public datasets: Caillet et al. (2023, `datasets/caillet2023.md`), the
   tibialis anterior at 30% (6 subjects) and 50% MVC (4); Avrillon et al. (2024,
@@ -663,6 +669,10 @@ default of the model changes: A12 and A21 keep the `gKQ` of configuration 24.
 a triangle, the smoothed rate of a low-threshold control unit when a higher-threshold test unit is
 recruited minus its rate when the test unit is derecruited. A unit whose currents hold it on leaves
 at a lower input than the one that brought it in, and ΔF is positive.
+
+**The levels of this section are in % of the torque at 250 spikes/s**, 18.97 N·m, 0.37 of what the whole
+pool gives (issue #200). Section 46.3, in [Muscle and torque](muscle-and-torque.md), gives the level they
+really were at, and section 46.4 the comparison made again at the level of people.
 
 - **The people**: the young adults of the open dataset OSF 3maut (`datasets/osf-3maut.md`), the
   tibialis anterior in triangular dorsiflexions to 20% MVC: 29 participants, 663 units, 244 with a

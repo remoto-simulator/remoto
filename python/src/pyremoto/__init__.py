@@ -24,6 +24,8 @@ from .execute import Client, RunFailed, run_local  # noqa: E402
 from .sweep import sweep_local  # noqa: E402
 from .calibrate import (Calibration, Trial, calibrate, common_modulation, rate_targets,  # noqa: E402
                         relative_error, set_descending_command)
+from .maximal import (Contraction, MaximalContraction, maximal_contraction, measure_contraction,  # noqa: E402
+                      set_constant_command)
 from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse, JointImpedance, PowerLaw,  # noqa: E402
                        Recruitment, Spectrum, Steady, Synchrony, Trapezoid, TwoPointConduction, UnitStatistics,
                        cumulative_coherence,
@@ -45,6 +47,7 @@ __all__ = [
     "Scenario", "Table", "public_scenario_ids", "run_local", "Client", "RunFailed",
     "sweep_local", "calibrate", "Calibration", "Trial", "rate_targets", "relative_error",
     "set_descending_command", "common_modulation",
+    "maximal_contraction", "MaximalContraction", "measure_contraction", "Contraction", "set_constant_command",
     "steady", "Steady", "emg_spectrum", "emg_periodogram", "DE_FREITAS_NOTCHES_HZ", "Spectrum", "evoked_response", "EvokedResponse",
     "two_point_conduction", "TwoPointConduction",
     "discharge_statistics", "UnitStatistics", "trapezoid_phases", "Trapezoid", "recruitment", "Recruitment",
