@@ -15,7 +15,7 @@ a muscle of a run, whose true discharges are known.
 """
 
 # The version of ReMoto, which scripts/deploy.sh sets with that of the poms: 4.10.0.dev0 is 4.10.0-SNAPSHOT.
-__version__ = "4.11.0.dev0"
+__version__ = "4.11.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
