@@ -12,8 +12,10 @@ notes, so a section cited here and not found here is in the
   after it or never; in people it comes well before. Lower thresholds of the Ia afferents, a sensory
   time constant of 1.0 ms and weaker Ia synapses give the order and the Hmax/Mmax of people (section
   14.2).
-- As published, the H reflex does not fall with the rate of the pulses. A depression of the Ia synapses
-  of 1.7% per spike, recovering in 4500 ms, follows people (section 14.1).
+- As published, the H reflex does not fall with the rate of the pulses. The depression of the Ia
+  synapses of the calibrated clones, 1.7% per spike recovering in 4500 ms, was fitted to a source read
+  the wrong way round: at 1 to 5 Hz it takes 21 to 32% of the reflex, and people lose 57 to 70%
+  (section 14.1).
 - The Ia afferents alone give a posterior root reflex with the latency and the size of that of people,
   and not its depression by a pair of pulses. No fast depression tried gives the pairs and the trains
   together (sections 14.4 and 14.5).
@@ -25,7 +27,8 @@ notes, so a section cited here and not found here is in the
 **What it changes for who uses the model**
 
 - For the H reflex, start from the clones: B12 for the order of the two waves and Hmax/Mmax, B13 for
-  trains, B14 for the posterior roots, B11 for the F wave.
+  trains (its depression is about half that of people or less), B14 for the posterior roots, B11 for the F
+  wave.
 - In a train, choose a period that is a whole number of steps, or the option `pulseSteps` (section 14.3).
 - The values above were chosen to match people. They are a calibration, and not a prediction of the
   model.
@@ -171,10 +174,19 @@ ms on the tibial nerve in the popliteal fossa, at an intensity that gave about h
 of 0.1, 0.2, 0.3, 0.5, 1, 2 and 5 Hz there were trains of 10 pulses, three trains 30 s apart above
 0.1 Hz. The H reflex of pulses 2 to 10 is taken as a percentage of the first, and the median of
 those is kept; the depression is 100 minus that median. In the lower limbs:
-- the depression reaches 29.5% (right leg) and 29.7% (left leg), with 95% intervals of 18.5 to 40.5
-  and 12.1 to 47.4;
-- half of it is reached at 0.62 Hz, and 90% of it at 1.18 and 1.40 Hz;
+- the reflex comes down to 29.5% of the first (right leg) and 29.7% (left leg), with 95% intervals of
+  18.5 to 40.5 and 12.1 to 47.4: a depression of 70.5 and 70.3%;
+- half of the depression is reached at 0.62 Hz, and 90% of it at 1.18 and 1.40 Hz;
 - 1, 2 and 5 Hz do not differ.
+
+**A correction (2026-12-24, issue #188).** Until release 4.10.0 this section read the 29.5 and 29.7%
+as the depression, and they are what is left of the reflex. The article does not say it in so many
+words: the column of its Table 1 is "Maximum Depression (% of H1)". Three things in it decide. Its
+Methods give Hn/H1 × 100, where a lower value is a greater depression; its Discussion finds the legs
+more depressed than the arms, whose values are 43.9 and 50.6%; and in its Figure 3 the reflex of the
+legs is at about 41% of the first at 1 Hz and 30% at the end. The pairs of `TAU` and `VARIATION` below
+were fitted to the curve read the wrong way round. The runs stand; what changes is what they are
+compared with.
 
 The article does not give the form of the sigmoid it fits. The comparison below uses, for each leg,
 the Hill curve `D = Dmax f^n / (f^n + S50^n)` through those numbers, with `n = ln 9 / ln(f90 / S50)`
@@ -210,17 +222,17 @@ wave and the H reflex of each pulse are measured in the windows of the protocol 
 Ia→motoneuron rows of the scenario are set in three ways:
 - "N", as in the scenario;
 - "D" with 1500 ms and 11%, the values of the rows;
-- "D" with 5000 ms and 2.1%, fitted below.
+- "D" with 5000 ms and 2.1%, fitted below to the curve read the wrong way round.
 
 | frequency (Hz) | Ceñal Cisneros et al. (Hill curve) | "N" | "D", 1500 ms, 11% | "D", 5000 ms, 2.1% |
 |---:|---:|---:|---:|---:|
-| 0.1 | 0.1 | 0.0 | 0.0 | −0.1 (−1.0 to 1.3) |
-| 0.2 | 1.0 | 0.0 | −0.9 | 1.7 (−2.2 to 4.6) |
-| 0.3 | 3.0 | −0.2 | −1.1 | 5.5 (1.3 to 9.2) |
-| 0.5 | 10.1 | 0.1 | 15.8 | 13.0 (3.1 to 18.3) |
-| 1 | 24.0 | 0.0 | 47.7 | 21.0 (11.1 to 25.3) |
-| 2 | 28.8 | 0.0 | 64.4 | 24.8 (11.7 to 34.2) |
-| 5 | 29.6 | 0.0 | 95.0 | 31.2 (16.8 to 42.1) |
+| 0.1 | 0.3 | 0.0 | 0.0 | −0.1 (−1.0 to 1.3) |
+| 0.2 | 2.3 | 0.0 | −0.9 | 1.7 (−2.2 to 4.6) |
+| 0.3 | 7.1 | −0.2 | −1.1 | 5.5 (1.3 to 9.2) |
+| 0.5 | 24.0 | 0.1 | 15.8 | 13.0 (3.1 to 18.3) |
+| 1 | 57.0 | 0.0 | 47.7 | 21.0 (11.1 to 25.3) |
+| 2 | 68.3 | 0.0 | 64.4 | 24.8 (11.7 to 34.2) |
+| 5 | 70.2 | 0.0 | 95.0 | 31.2 (16.8 to 42.1) |
 
 Depression in %, 100 minus the median of Hn/H1 with n from 2 to 10. "N" and 1500 ms are seed 1. 5000
 ms is the mean of seeds 1 to 3, as the article averages three trains, with the lowest and highest
@@ -233,12 +245,13 @@ first.
 - **"N"** gives no depression at any rate: the ten reflexes of a train are within 0.012 mV of each
   other.
 - **1500 ms and 11%** give none up to 0.3 Hz, where the conductance is back to 98.7% or more of its
-  full value after the 3.3 s or more between pulses. They give 16% at 0.5 Hz, and 48% at 1 Hz: twice
-  the 24% of the Hill curve, and below the 74% of Floeter and Kohn at the same H reflex of 20% of
-  Mmax. At 5 Hz the depression is 95%, and the reflex of the tenth pulse is 0.02 mV.
-- **5000 ms and 2.1%** come within 4.0 points of the Hill curve at every frequency (rms 2.5).
-  Between seeds, the depression at 5 Hz goes from 17 to 42%, about the width of the 95% intervals of
-  the article (12 to 47%).
+  full value after the 3.3 s or more between pulses. They give 16% at 0.5 Hz and 48% at 1 Hz, 8 and 9
+  points below the Hill curve, and below the 74% of Floeter and Kohn at the same H reflex of 20% of
+  Mmax. They are 4 points below the curve at 2 Hz. At 5 Hz the depression is 95%, 25 points above it,
+  and the reflex of the tenth pulse is 0.02 mV. Over the seven frequencies they are the nearest of the
+  three to the curve (rms 11 points).
+- **5000 ms and 2.1%** come within 2 points of the Hill curve up to 0.3 Hz, and are 11 to 44 points
+  below it from 0.5 Hz (rms 26). Between seeds, the depression at 5 Hz goes from 17 to 42%.
 
 **The fit takes a short cut, checked against the runs.** Suppose the Ia afferents fire only with the
 pulse, once each. Then every Ia→motoneuron synapse that the pulse reaches has the same history, and
@@ -249,7 +262,8 @@ multiplied by `s(k)`. That curve was measured from 0.5 to 1 in steps of 0.01, fo
 falls steeply: the reflex halves when the conductance falls by 14, 18 and 16% (seeds 1, 2 and 3).
 With it, a pair of `TAU` and `VARIATION` gives the depression at every frequency without a run. A
 grid from 100 ms to 28 s and from 0.25 to 30% gives 5012 ms and 2.14%, rounded here to 5000 ms and
-2.1%, as the nearest to the Hill curve (rms 2.4 points over the seven frequencies). Pairs from 3500
+2.1%, as the nearest to the curve read the wrong way round, which levels off at 29.6% (rms 2.4 points over
+the seven frequencies). Pairs from 3500
 to 7100 ms and from 2.0 to 2.5% come within 1.5 times that error. The short cut agrees with the runs
 to within 1.6 points at every frequency, for 7000 ms and 1.6% (seeds 1 to 3; an earlier fit to seed
 1 alone) and for 5000 ms and 2.1%.
@@ -263,11 +277,11 @@ reflex falls with the conductance at the intensity of the test, and that depends
 of configuration 24 discussed above and on the seed.
 
 The defaults of the scenario and of configuration 24 are unchanged. The 5000 ms and 2.1% are a
-measure, fitted at one intensity to a curve rebuilt from the summary of an article; which set of
-people the depression should follow was settled by issue #151, below.
+measure, fitted at one intensity to a curve rebuilt from the summary of an article and read the wrong
+way round; which set of people the depression should follow was settled by issue #151, below.
 
-**With the thresholds of section 14.2, 4500 ms and 1.7% follow Ceñal Cisneros et al. (issue
-#151).** The authors chose the people of Ceñal Cisneros et al. as the target of the fit, with the
+**With the thresholds of section 14.2, 4500 ms and 1.7% do not follow Ceñal Cisneros et al.: they were
+fitted to the curve read the wrong way round (issues #151 and #188).** The authors chose the people of Ceñal Cisneros et al. as the target of the fit, with the
 trains of Floeter and Kohn only as a check, and one pair of `TAU` and `VARIATION` in the "D" of the
 engine, with no new model of depression. The base is `h-reflex-m-wave`
 (section 14.2), seeds 1 to 3.
@@ -276,26 +290,27 @@ engine, with no new model of depression. The base is `h-reflex-m-wave`
   nothing to Hmax between about 5.2 and 6.7 mA, so the intensity was set on a grid of 0.02 mA.
 - **The short cut.** At 5.55 mA the reflex halves when every Ia→motoneuron conductance falls by 13
   to 15% (seeds 1 to 3), against 14 to 18% in the base above. On the grid of the short cut the
-  nearest pair is 4467 ms and 1.70% (rms 1.9 points over the seven rates), rounded to 4500 ms and
-  1.7%. Pairs from 3.2 to 7.1 s and from 1.46 to 1.99% come within 1.5 times that error. The pair of
+  pair nearest to that curve is 4467 ms and 1.70% (rms 1.9 points over the seven rates), rounded to 4500
+  ms and 1.7%. Pairs from 3.2 to 7.1 s and from 1.46 to 1.99% come within 1.5 times that error. The pair of
   the base above, 5000 ms and 2.1%, gives 4.6 points here.
 - **The runs.** Trains of 10 pulses at 5.55 mA with 4500 ms and 1.7% in the 30 Ia→motoneuron rows:
 
 | frequency (Hz) | Ceñal Cisneros et al. (Hill curve) | short cut | runs: mean of seeds 1 to 3 (lowest and highest seed) |
 |---:|---:|---:|---:|
-| 0.1 | 0.1 | 0.5 | −0.5 (−1.1 to −0.3) |
-| 0.2 | 1.0 | 2.1 | 0.9 (0.3 to 1.5) |
-| 0.3125 | 3.3 | 5.4 | 6.5 (2.4 to 10.8) |
-| 0.5 | 10.1 | 9.9 | 8.9 (6.6 to 13.1) |
-| 1 | 24.0 | 20.5 | 20.5 (19.4 to 21.4) |
-| 2 | 28.8 | 29.0 | 27.8 (24.7 to 29.5) |
-| 5 | 29.6 | 32.1 | 31.8 (29.8 to 35.1) |
+| 0.1 | 0.3 | 0.5 | −0.5 (−1.1 to −0.3) |
+| 0.2 | 2.3 | 2.1 | 0.9 (0.3 to 1.5) |
+| 0.3125 | 7.9 | 5.4 | 6.5 (2.4 to 10.8) |
+| 0.5 | 24.0 | 9.9 | 8.9 (6.6 to 13.1) |
+| 1 | 57.0 | 20.5 | 20.5 (19.4 to 21.4) |
+| 2 | 68.3 | 29.0 | 27.8 (24.7 to 29.5) |
+| 5 | 70.2 | 32.1 | 31.8 (29.8 to 35.1) |
 
-The runs come within 3.5 points of the Hill curve at every rate (rms 2.1), and within 1.2 points of
-the short cut. At 1, 2 and 5 Hz they are inside the 95% intervals of the maximal depression of the
-article (18.5 to 40.5% in the right leg, 12.1 to 47.4% in the left). The levelling from 1 Hz is not
-reproduced: the depression still rises from 20.5% at 1 Hz to 31.8% at 5 Hz, beyond the spread of
-the seeds, where the article finds no difference among 1, 2 and 5 Hz.
+The runs come within 1.4 points of the Hill curve up to 0.3125 Hz, and are 15 points below it at 0.5 Hz
+and 36 to 41 points below it from 1 Hz (rms 26). They are within 1.2 points of the short cut. At 1, 2
+and 5 Hz they are outside the 95% intervals of the maximal depression of the article (59.5 to 81.5% in
+the right leg, 52.6 to 87.9% in the left). The levelling from 1 Hz is not reproduced either: the
+depression still rises from 20.5% at 1 Hz to 31.8% at 5 Hz, beyond the spread of the seeds, where the
+article finds no difference among 1, 2 and 5 Hz.
 - **0.3125 Hz in place of 0.3 Hz.** The period of 0.3 Hz, 3333.33 ms, is not a multiple of the
   step. The train advances one period when the time is a period or more past the start of the last
   pulse, and the pulse lasts while the time is within 1 ms of that start, inclusive
@@ -319,7 +334,37 @@ the seeds, where the article finds no difference among 1, 2 and 5 Hz.
 in the 30 `AF Ia-MN *` rows, on the keys of `h-reflex-m-wave`, written again
 from the original. It stores the train of 10 pulses of 5.55 mA at 1 Hz, in 9055 ms. As stored (seed
 1), the reflex goes from 3.64 mV at the first pulse to 2.65 mV at the tenth (459 to 398
-motoneurons), a median of 78.6% of the first over pulses 2 to 10. The rows of the matrix name it.
+motoneurons), a median of 78.6% of the first over pulses 2 to 10, where the Hill curve leaves 43%. The rows
+of the matrix name it. The clone and the profile of the ankle keep the pair as published, so their
+results stay the same, bit for bit.
+
+**A pair for the curve read the right way: 2500 ms and 7.5% (issue #188).** It is for version 2 of the profile
+of the ankle; no public scenario has it. The target, the short cut and the rule are those of issue #151: the
+smallest rms error over the seven rates, with one pair of `TAU` and `VARIATION`. The base is
+`legacy-h-reflex-m-wave` with the profile of the ankle and the candidates for its version 2 (the chain fibre on, the
+sustained persistent calcium with `gammaCa` 0.30 and the triceps surae at 38 N/cm², section 46.5), the Ia
+synapses at 330 and the four muscles on. The intensity is that of half of Hmax in each seed, 5.547, 5.578 and 5.480 mA.
+There the reflex halves when the conductance falls by about 15%.
+
+| depression (%) at | 0.1 Hz | 0.2 | 0.3125 | 0.5 | 1 | 2 | 5 | rms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| people (Hill curve) | 0.3 | 2.3 | 7.9 | 24.0 | 57.0 | 68.3 | 70.2 | |
+| 4500 ms, 1.7% (short cut) | 1.0 | 4.2 | 7.9 | 13.4 | 21.8 | 28.8 | 32.6 | 24.9 |
+| 1500 ms, 11% (short cut) | 0.1 | 2.0 | 7.4 | 18.7 | 41.9 | 67.7 | 90.2 | 9.7 |
+| 2500 ms, 7.5% (short cut) | 0.7 | 5.9 | 14.2 | 27.5 | 47.7 | 66.4 | 81.4 | 6.3 |
+| 2500 ms, 7.5% (runs, mean of seeds 1 to 3) | 0.7 | 4.8 | 14.4 | 27.1 | 47.6 | 65.9 | 81.5 | 6.3 |
+| the same, lowest and highest seed | −0.1, 2.0 | −0.8, 10.6 | 12.0, 18.8 | 23.2, 29.3 | 47.2, 48.5 | 59.6, 70.2 | 80.4, 83.0 | |
+
+- **The runs give the short cut** to within 1.2 points at every rate. Those of 2 and 5 Hz with seed 1 were made on two
+  machines and are the same.
+- **The levelling from 1 Hz is not reproduced.** The model is 9 points below the people at 1 Hz and 11 above them at 5
+  Hz, inside the 95% interval of the plateau of the left leg (52.6 to 87.9%) and at the edge of that of the right (59.5 to
+  81.5%). One pair whose depression grows with the rate cannot give both.
+- **The minimum is shallow.** From 2500 ms with 7.5% to 3000 ms with 6.5% the error is the same to 0.2 points: a slower
+  recovery makes up for a smaller fall. The pair is one of a family, and not a measure of the synapse.
+- **It is tuned** to these people, and says nothing of a pair of pulses (section 14.5).
+
+Step 0.05 ms, engine `…-cmp1`, on an AMD Ryzen 5 7500X3D with Windows 11 and Java 25.0.5.
 
 ### 14.2 The thresholds of the Ia afferents, the sensory time constant and the Ia synapse
 
@@ -746,7 +791,7 @@ None of the mechanisms the model has gives the depression at 200 to 400 ms, wher
 about half of the first reflex.
 
 **A fast component of the depression, as an option.** The clone depresses its 30 Ia synapses with one
-component, a fall of 1.7% per spike that recovers with τ 4500 ms, chosen in section 14.2 for the trains
+component, a fall of 1.7% per spike that recovers with τ 4500 ms, chosen in section 14.1 for the trains
 of 0.1 to 5 Hz. Synapses can have a second, faster one (Varela et al., 1997, J Neurosci 17:7926, two
 depressions with their own falls and time constants). The engine now has it as an option, off by
 default (`fastDepressionTau` and `fastDepressionVariation`, engine suffix `fdp1`): each synapse with
@@ -758,7 +803,7 @@ H<sub>n</sub>/H<sub>1</sub> from the second pulse), seeds 1 to 3:
 
 | τ (ms), fall | 25 ms | 50 ms | 100 ms | 200 ms | 400 ms | TA, 200 and 400 ms | depression at 5 Hz |
 |---|---|---|---|---|---|---|---:|
-| people | 0.01 (0.01–0.06) | 0.02 (0.01–0.13) | 0.14 (0.07–0.53) | 0.64 (0.47–0.84) | 0.52 (0.35–0.73) | 0.60, 0.45 | 29.5% (18.5–40.5) |
+| people | 0.01 (0.01–0.06) | 0.02 (0.01–0.13) | 0.14 (0.07–0.53) | 0.64 (0.47–0.84) | 0.52 (0.35–0.73) | 0.60, 0.45 | 70.5% (59.5–81.5) |
 | none (the clone) | 0.24 (0.24–0.33) | 0.43 (0.41–0.51) | 0.89 (0.88–0.89) | 0.93 (0.89–0.93) | 0.93 (0.90–0.95) | 1.00, 1.01 | 31.8% |
 | 300, 3% | 0.21 (0.18–0.24) | 0.36 (0.34–0.44) | 0.83 (0.81–0.86) | 0.86 (0.84–0.87) | 0.88 (0.87–0.89) | 0.96, 0.98 | 38.6% |
 | 1000, 6% | 0.12 (0.10–0.14) | 0.29 (0.27–0.33) | 0.73 (0.69–0.77) | 0.76 (0.73–0.80) | 0.80 (0.77–0.81) | 0.85, 0.89 | 72.9% |
@@ -766,15 +811,19 @@ H<sub>n</sub>/H<sub>1</sub> from the second pulse), seeds 1 to 3:
 | 1000, 10% | 0.09 (0.08–0.10) | 0.22 (0.18–0.24) | 0.60 (0.54–0.64) | 0.67 (0.57–0.69) | 0.72 (0.66–0.77) | 0.83, 0.85 | 88.1% |
 
 The second reflex of the soleus over the first, as in the table above (the TA: medians). The
-depression at 5 Hz: the people of section 14.2, the plateau of the right leg and its 95% interval; the
-model, the median of the seeds. The TA of the people at 200 and 400 ms: section 14.4.
+depression at 5 Hz: the people of section 14.1, the plateau of the right leg and its 95% interval; the
+model, the median of the seeds. The TA of the people at 200 and 400 ms: section 14.4. Until release
+4.10.0 the depression of the people was given here as 29.5% (18.5–40.5), which is what is left of their
+reflex (section 14.1); the conclusions below are those of the right value.
 
-- **A fall large enough for the pairs takes the trains out of the people.** With 10% and τ 1000 ms the
-  soleus is at 0.67 at 200 ms and 0.72 at 400 ms, within the quartiles of the people, and the trains
-  at 5 Hz are depressed 88.1%, against 18.5 to 40.5%. With 3% and τ 300 ms the trains stay within
-  (38.6%) and the pairs barely move (0.86 and 0.88); 6% and 15% leave 400 ms above the third quartile
-  of the people (0.80) and already depress the trains 72.9% and 66.7%. Both come from the same synapses,
-  and each pulse of a train at 5 Hz comes 200 ms after the one before.
+- **The fast component brings the trains at 5 Hz to the people, and the pairs only near them.** With 6%
+  and τ 1000 ms and with 15% and τ 300 ms the trains are depressed 72.9% and 66.7%, within the interval
+  of the people, and the second reflex at 200 ms (0.76 and 0.67) is within their quartiles; at 400 ms it
+  is at 0.80, above their third quartile (0.73). With 10% and τ 1000 ms the soleus is within the
+  quartiles at 200 ms (0.67) and at 400 ms (0.72), and the trains are depressed 88.1%, above the interval
+  of the right leg and at the edge of that of the left (87.9). With 3% and τ 300 ms the trains are
+  depressed too little (38.6%) and the pairs barely move (0.86 and 0.88). No value between these was
+  run, nor the trains at the other rates.
 - **The order of the people is not reached.** With every fall and τ measured the second reflex grows
   with the interval, while that of the people is smaller at 400 ms (0.52) than at 200 ms (0.64), in the
   soleus and in the TA. A depression that recovers monotonically does not give that; what does was not
@@ -785,9 +834,11 @@ model, the median of the seeds. The TA of the people at 200 and 400 ms: section 
 
 **The choices of the authors, made by Rogerio on 21/12/2026:** the fast component stays in the engine
 as an option, off by default and with no value chosen, and no clone uses it, since no fall and time
-constant measured gives the pairs of the people with the trains of section 14.2 within theirs. The
-rows of the validity matrix on the pairs point here. With the option off the trains are those of
-section 14.2, bit for bit.
+constant measured gives the pairs of the people with the trains of section 14.1 within theirs. The
+choice was made with the trains of the people read the wrong way round (section 14.1); with the right
+value none of the four gives both either, and two of them give the trains at 5 Hz and the pair at 200
+ms. The rows of the validity matrix on the pairs point here. With the option off the trains are those of
+section 14.1, bit for bit.
 
 ## 20. The F wave: the recurrent discharge and the waves it gives
 

@@ -921,19 +921,19 @@
           <li id="h-reflex-depression">
             <b>B13 &middot; H-reflex depression at 1 Hz (calibrated)</b>
             <i>9.1 s &middot; h-reflex-depression &middot; <a href="../../simulator/en/?scenario=h-reflex-depression">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Ten pulses on the nerve, one per second, evoke an H reflex that weakens along the train, as in
-              people. <b>Look at</b> the EMG of the soleus: the reflex falls from 3.64 mV at the first pulse to 2.65
+            <p>Ten pulses on the nerve, one per second, evoke an H reflex that weakens along the train, less
+              than in people. <b>Look at</b> the EMG of the soleus: the reflex falls from 3.64 mV at the first pulse to 2.65
               mV at the tenth.</p>
             <p>B12 with the depression of the Ia synapses on the motoneurons switched on (issue #151): &quot;D&quot; in
               the 30 Ia&rarr;motoneuron rows in place of &quot;N&quot;, with a time constant of 4500 ms and a fall of
-              1.7% per spike, the pair fitted to the 21 people of Ce&ntilde;al Cisneros et al. (2026). It stores a
+              1.7% per spike, a pair fitted to the 21 people of Ce&ntilde;al Cisneros et al. (2026) with their result
+              read the wrong way round (issue #188). It stores a
               train of 10 pulses of 5.55 mA at 1 Hz on the posterior tibial nerve, an H reflex of about half of Hmax
               with no M wave. In trains of 10 pulses from 0.1 to 5 Hz, seeds 1 to 3, the depression of the H reflex
-              (100 minus the median of the reflexes of pulses 2 to 10 over the first) comes within 3.5 points of the
-              curve rebuilt from the summary of the article: 20.5% at 1 Hz, 27.8% at 2 Hz and 31.8% at 5 Hz, against
-              24.0, 28.8 and 29.6%. At 1, 2 and 5 Hz it is inside the 95% intervals of the article.</p>
-            <p>What it does not reproduce: the levelling of the people from 1 Hz, since the depression still rises from
-              1 to 5 Hz, and the trains of Floeter and Kohn (1997) at 1 Hz, whose plateau is 74% and 56% below the
+              (100 minus the median of the reflexes of pulses 2 to 10 over the first) is 20.5% at 1 Hz, 27.8% at 2 Hz
+              and 31.8% at 5 Hz, against 57.0, 68.3 and 70.2% in the curve rebuilt from the summary of the article.</p>
+            <p>What it does not reproduce: the depression of the people from 0.5 Hz and its levelling from 1 Hz, and
+              the trains of Floeter and Kohn (1997) at 1 Hz, whose plateau is 74% and 56% below the
               first pulse, against 17.7% and 12.4% here. The rows of the table store 1500 ms and 11%, which give 40%
               at 1 Hz on this base. The F wave was not measured in this clone.</p>
             <p>From the first pulse to the tenth, the motoneurons that fire in the reflex fall from 459 to 398.
@@ -1372,9 +1372,10 @@
               similar, and the reflex about a third.</p>
             <p>E8 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is found again for the same torque: with the profile the tract at 53 spikes/s gives a mean torque of -3.29 N·m from 2 to 22 s, against -7.03 in E8, and 69.0283 spikes/s give -7.04 (seed 1). The same identification as in E8 gives an intrinsic stiffness of 39.9 N·m/rad against 37.1, and a reflex gain of 7.85 N·m·s/rad against 25.5. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
+              tibialis anterior, in any task. Its command is found again for the same torque: with the profile the tract at 53 spikes/s gives a mean torque of -3.29 N·m from 2 to 22 s, against -7.03 in E8, and 69.0283 spikes/s give -7.04 (seed 1). The same identification as in E8 gives an intrinsic stiffness of 39.9 N·m/rad against 37.1, and a reflex gain of 7.85 N·m·s/rad against 25.5. Compared with 10 people, it does not reproduce them: over five seeds, with the mean of the torque taken out of
+              the identification, the stiffness is 26 N&middot;m/rad and the reflex gain 2.9 N&middot;m&middot;s/rad, below
+              every one of them (MODEL-NOTES.md section 25.7). The stiffness and the reflex gain of the ankle are outside the
+              validity of ReMoto: do not take them as those of people.</p>
             <p>The clone is written from E8 and the file
               <code>scenarios/calibrated/ankle-perturbations.diff.json</code>, which gives the
               source of each change.</p>
@@ -1387,9 +1388,8 @@
               the soleus: two bursts, and the foot stops.</p>
             <p>E9 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its push stays as in E9, and its Ia→motoneuron conductance of the triceps surae stays double that of E10, now over the profile: 660 nS in the 27 rows, against the 330 of the profile. With the profile the clonus is gone: the push gives two volleys of the soleus, of 455 spikes at 2.04 s and 84 at 2.49 s, and the foot stops at 10.4°, held by the 2 N·m, against ten volleys every 0.41 s in E9 (seed 1). What takes it is the depression of the Ia synapses of the profile: a copy with the synapses of E9 beats ten times, and one with the slow potassium conductance or the twitch tensions of E9 does not. With the depression, a larger gain gives a clonus that does not die out only from 935 nS, where the soleus already fires at rest before the push. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
-              so.</p>
+              tibialis anterior, in any task. Its push stays as in E9, and its Ia→motoneuron conductance of the triceps surae stays double that of E10, now over the profile: 660 nS in the 27 rows, against the 330 of the profile. With the profile the clonus is gone: the push gives two volleys of the soleus, of 455 spikes at 2.04 s and 84 at 2.49 s, and the foot stops at 10.4°, held by the 2 N·m, against ten volleys every 0.41 s in E9 (seed 1). What takes it is the depression of the Ia synapses of the profile: a copy with the synapses of E9 beats ten times, and one with the slow potassium conductance or the twitch tensions of E9 does not. With the depression, a larger gain gives a clonus that does not die out only from 935 nS, where the soleus already fires at rest before the push. Compared with people, it does not reproduce them: their clonus stays, at 4.5 to 7 Hz, and here it dies
+              (MODEL-NOTES.md section 25.7). The clonus of the ankle is outside the validity of ReMoto.</p>
             <p>The clone is written from E9 and the file
               <code>scenarios/calibrated/clonus.diff.json</code>, which gives the source of each
               change.</p>
@@ -1484,15 +1484,17 @@
             <p>Quick movements of the ankle, recorded in a person, measure its stiffness and its reflex while the
               muscles hold a light contraction. <b>Look at</b> the torque beside the angle: each movement brings an
               immediate response of the muscles and then a reflex.</p>
-            <p>The four muscles of the ankle holding a plantar flexion of 4.3 N&middot;m while the ankle follows
+            <p>The four muscles of the ankle holding a plantar flexion of 4.6 N&middot;m while the ankle follows
               the pulse-step perturbations of 2&deg; with which van 't Veld et al. (2021, CC BY 4.0) measured the
               intrinsic stiffness and the reflex gain of the ankle in people: 20 s of the position measured in one
               of them, imposed as a series of points every 2 ms. The Ia afferents of the four muscles are on, with
               no fusimotor drive, and the CM_ext tract fires at a constant rate.</p>
             <p><b>Look at</b> the torque beside the angle: each step into dorsiflexion brings at once the response
               of the muscles and, some tens of milliseconds later, a burst of the soleus from its Ia afferents. The
-              identification of the article separates the two: here the stiffness is 0.41 times the median of the
-              people at 5 N&middot;m of plantar flexion, and the reflex gain 2.3 times.</p>
+              identification of the article separates the two: here the stiffness is 0.40 times the median of the
+              people at 5 N&middot;m of plantar flexion, and the reflex gain 2.5 times.</p>
+            <p>No combination of the options of the model brings both into the range of people (MODEL-NOTES.md section 25.7):
+              the stiffness and the reflex gain of the ankle are outside the validity of ReMoto.</p>
           </li>
           <li id="legacy-clonus">
             <b>E9 &middot; Ankle clonus</b>
@@ -1509,6 +1511,8 @@
               Each dorsiflexion fires a burst of the soleus, whose torque turns the foot down about 250 ms later; the
               held torque brings the foot back up, and the stretch fires the next burst, about 2.5 times per second with
               about 3&deg; from peak to peak. In people the clonus of the ankle beats at 4.5 to 7 Hz.</p>
+            <p>The clonus of the ankle is outside the validity of ReMoto: use this scenario to see how the loop oscillates, and
+              not for its frequency.</p>
           </li>
           <li id="legacy-clonus-healthy-gain">
             <b>E10 &middot; Ankle clonus test, healthy gain</b>

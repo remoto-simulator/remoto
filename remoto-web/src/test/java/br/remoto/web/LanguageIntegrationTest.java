@@ -147,12 +147,12 @@ class LanguageIntegrationTest {
                 "data-mostrar-cenario=\"legacy-force-variability\"");
         assertThat(card(pt, "legacy-force-variability")).contains("Versões calibradas:",
                 "data-mostrar-cenario=\"force-variability-10-mvc\"");
-        // a clone with the calibrated profile not yet compared with people says so (issue #170)
+        // the clones with the calibrated profile were compared with people in issue #188: no scenario has the mark
+        // "updated, not compared" now (PublicScenarioCatalogTest checks which would have it)
+        assertThat(pt).doesNotContain("selo-atualizado");
         assertThat(card(pt, "clonus"))
-                .contains("class=\"selo-calibrado selo-atualizado\"", "atualizado, não comparado",
-                        "data-mostrar-cenario=\"legacy-clonus\"")
+                .contains("class=\"selo-calibrado\"", "a partir de", "data-mostrar-cenario=\"legacy-clonus\"")
                 .as("a clone is not the configuration of the old database").doesNotContain("banco-original");
-        assertThat(a14).as("a compared clone keeps its mark").doesNotContain("selo-atualizado");
         // where each came from, and the name and the title it had (issue #193)
         assertThat(a14).contains("Nome até a 4.9.0: projectfr-force-variability-10-calibrated.").doesNotContain("Origem:");
         assertThat(card(pt, "legacy-force-variability")).contains("Origem: projectFR, ForceVariability.");
@@ -174,7 +174,7 @@ class LanguageIntegrationTest {
 
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(en).contains("Legacy (13)", "Calibrated versions:", "updated, not compared");
+        assertThat(en).contains("Legacy (13)", "Calibrated versions:").doesNotContain("updated, not compared");
     }
 
     private static String between(String page, String from, String to) {

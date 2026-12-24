@@ -226,7 +226,7 @@
         "VARIATION": 1.7
       },
       "rows": 30,
-      "why": "the depression of the Ia synapses on the motoneurons (\"D\" in place of \"N\"), with the pair of TAU and VARIATION fitted to the depression of the H reflex against the rate of the pulses of the 21 people of Ceñal Cisneros et al. (2026), from the Hill curve rebuilt from their Table 1 and Results, on the base of h-reflex-m-wave; the people to follow and one pair of the engine are the choice of the authors (issue #151, MODEL-NOTES.md section 14.1). The rows of the scenario store 1500 ms and 11%, which give 40% at 1 Hz on this base"
+      "why": "the depression of the Ia synapses on the motoneurons (\"D\" in place of \"N\"), with the pair of TAU and VARIATION fitted to the H reflex against the rate of the pulses of the 21 people of Ceñal Cisneros et al. (2026), from the Hill curve rebuilt from their Table 1 and Results, on the base of h-reflex-m-wave. The fit took the 29.5% of their table as the depression, and it is what is left of the reflex, so the pair gives less than half the depression of those people from 1 Hz (issue #188); the people to follow and one pair of the engine are the choice of the authors (issue #151, MODEL-NOTES.md section 14.1). The rows of the scenario store 1500 ms and 11%, which give 40% at 1 Hz on this base"
     },
     {
       "table": "NEURON_TYPE",

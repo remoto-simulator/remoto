@@ -912,19 +912,19 @@
           <li id="h-reflex-depression">
             <b>B13 &middot; Depressão do reflexo H a 1 Hz (calibrada)</b>
             <i>9,1 s &middot; h-reflex-depression &middot; <a href="../../../simulator/pt/?scenario=h-reflex-depression">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Dez pulsos no nervo, um por segundo, provocam um reflexo H que enfraquece ao longo do trem, como nas
-              pessoas. <b>Olhe</b> o EMG do sóleo: o reflexo cai de 3,64 mV no primeiro pulso para 2,65 mV no
+            <p>Dez pulsos no nervo, um por segundo, provocam um reflexo H que enfraquece ao longo do trem, menos do
+              que nas pessoas. <b>Olhe</b> o EMG do sóleo: o reflexo cai de 3,64 mV no primeiro pulso para 2,65 mV no
               décimo.</p>
             <p>O B12 com a depressão das sinapses Ia nos motoneurônios ligada (issue #151): &quot;D&quot; nas 30 linhas
               Ia&rarr;motoneurônio no lugar de &quot;N&quot;, com constante de tempo de 4500 ms e queda de 1,7% por
-              disparo, o par ajustado às 21 pessoas de Ce&ntilde;al Cisneros et al. (2026). Ele guarda um trem de 10
+              disparo, um par ajustado às 21 pessoas de Ce&ntilde;al Cisneros et al. (2026) com o resultado delas lido
+              ao contrário (issue #188). Ele guarda um trem de 10
               pulsos de 5,55 mA a 1 Hz no nervo tibial posterior, um reflexo H de cerca de metade do Hmax sem onda M.
               Em trens de 10 pulsos de 0,1 a 5 Hz, nas sementes 1 a 3, a depressão do reflexo H (100 menos a mediana
-              dos reflexos dos pulsos 2 a 10 sobre o primeiro) fica a até 3,5 pontos da curva refeita do resumo do
-              artigo: 20,5% a 1 Hz, 27,8% a 2 Hz e 31,8% a 5 Hz, contra 24,0, 28,8 e 29,6%. Em 1, 2 e 5 Hz ela fica
-              dentro dos intervalos de 95% do artigo.</p>
-            <p>O que ele não reproduz: a estabilização das pessoas a partir de 1 Hz, já que a depressão continua
-              subindo de 1 a 5 Hz, e os trens de Floeter e Kohn (1997) a 1 Hz, cujo platô fica 74% e 56% abaixo do
+              dos reflexos dos pulsos 2 a 10 sobre o primeiro) é de 20,5% a 1 Hz, 27,8% a 2 Hz e 31,8% a 5 Hz, contra
+              57,0, 68,3 e 70,2% na curva refeita do resumo do artigo.</p>
+            <p>O que ele não reproduz: a depressão das pessoas a partir de 0,5 Hz e a estabilização dela a partir de
+              1 Hz, e os trens de Floeter e Kohn (1997) a 1 Hz, cujo platô fica 74% e 56% abaixo do
               primeiro pulso, contra 17,7% e 12,4% aqui. As linhas da tabela guardam 1500 ms e 11%, que dão 40% a 1 Hz
               nesta base. A onda F não foi medida neste clone.</p>
             <p>Do primeiro ao décimo pulso, os motoneurônios que disparam no reflexo caem de 459 para 398.
@@ -1356,8 +1356,10 @@
               parecida, e o reflexo, cerca de um terço.</p>
             <p>O E8 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
-              em qualquer tarefa. O comando é reajustado para o mesmo torque: com o perfil o trato a 53 disparos/s dá um torque médio de -3,29 N·m de 2 a 22 s, contra -7,03 no E8, e 69,0283 disparos/s dão -7,04 (semente 1). A mesma identificação do E8 dá uma rigidez intrínseca de 39,9 N·m/rad contra 37,1, e um ganho reflexo de 7,85 N·m·s/rad contra 25,5. <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              em qualquer tarefa. O comando é reajustado para o mesmo torque: com o perfil o trato a 53 disparos/s dá um torque médio de -3,29 N·m de 2 a 22 s, contra -7,03 no E8, e 69,0283 disparos/s dão -7,04 (semente 1). A mesma identificação do E8 dá uma rigidez intrínseca de 39,9 N·m/rad contra 37,1, e um ganho reflexo de 7,85 N·m·s/rad contra 25,5. Comparado com 10 pessoas, ele não as reproduz: em cinco sementes, com a média do torque tirada da identificação,
+              a rigidez é 26 N&middot;m/rad e o ganho reflexo 2,9 N&middot;m&middot;s/rad, abaixo de todas elas (seção 25.7 do
+              MODEL-NOTES.md). A rigidez e o ganho reflexo do tornozelo estão fora da validade do ReMoto: não os tome como os
+              de pessoas.</p>
             <p>O clone é escrito a partir do E8 e do arquivo
               <code>scenarios/calibrated/ankle-perturbations.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -1370,8 +1372,8 @@
               duas salvas, e o pé para.</p>
             <p>O E9 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
-              em qualquer tarefa. O empurrão fica como no E9, e a condutância Ia→motoneurônio do tríceps sural continua o dobro da do E10, agora sobre o perfil: 660 nS nas 27 linhas, contra as 330 do perfil. Com o perfil o clônus some: o empurrão dá duas salvas do sóleo, de 455 disparos em 2,04 s e 84 em 2,49 s, e o pé para em 10,4°, seguro pelos 2 N·m, contra dez salvas a cada 0,41 s no E9 (semente 1). O que o tira é a depressão das sinapses Ia do perfil: uma cópia com as sinapses do E9 bate dez vezes, e uma com a condutância lenta de potássio ou as tensões do abalo do E9 não. Com a depressão, um ganho maior só dá um clônus que não se apaga a partir de 935 nS, quando o sóleo já dispara em repouso, antes do empurrão. <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              em qualquer tarefa. O empurrão fica como no E9, e a condutância Ia→motoneurônio do tríceps sural continua o dobro da do E10, agora sobre o perfil: 660 nS nas 27 linhas, contra as 330 do perfil. Com o perfil o clônus some: o empurrão dá duas salvas do sóleo, de 455 disparos em 2,04 s e 84 em 2,49 s, e o pé para em 10,4°, seguro pelos 2 N·m, contra dez salvas a cada 0,41 s no E9 (semente 1). O que o tira é a depressão das sinapses Ia do perfil: uma cópia com as sinapses do E9 bate dez vezes, e uma com a condutância lenta de potássio ou as tensões do abalo do E9 não. Com a depressão, um ganho maior só dá um clônus que não se apaga a partir de 935 nS, quando o sóleo já dispara em repouso, antes do empurrão. Comparado com pessoas, ele não as reproduz: o clônus delas se mantém, a 4,5 a 7 Hz, e aqui ele se apaga (seção
+              25.7 do MODEL-NOTES.md). O clônus do tornozelo está fora da validade do ReMoto.</p>
             <p>O clone é escrito a partir do E9 e do arquivo
               <code>scenarios/calibrated/clonus.diff.json</code>, que dá a fonte de cada
               mudança.</p>
@@ -1464,15 +1466,17 @@
             <p>Movimentos rápidos do tornozelo, registrados numa pessoa, medem a rigidez e o reflexo dele enquanto
               os músculos mantêm uma contração leve. <b>Olhe</b> o torque ao lado do ângulo: cada movimento traz uma
               resposta imediata dos músculos e depois um reflexo.</p>
-            <p>Os quatro músculos do tornozelo mantendo uma flexão plantar de 4,3 N&middot;m enquanto o tornozelo
+            <p>Os quatro músculos do tornozelo mantendo uma flexão plantar de 4,6 N&middot;m enquanto o tornozelo
               segue as perturbações pulso-degrau de 2&deg; com que van 't Veld et al. (2021, CC BY 4.0) mediram a
               rigidez intrínseca e o ganho reflexo do tornozelo de pessoas: 20 s da posição medida em uma delas,
               impostos como uma série de pontos a cada 2 ms. As aferentes Ia dos quatro músculos estão ligadas, sem
               comando fusimotor, e o trato CM_ext dispara a uma taxa constante.</p>
             <p><b>Olhe</b> o torque ao lado do ângulo: cada degrau em dorsiflexão traz de imediato a resposta dos
               músculos e, algumas dezenas de milissegundos depois, uma salva do sóleo vinda das suas aferentes Ia. A
-              identificação do artigo separa as duas: aqui a rigidez é 0,41 vez a mediana das pessoas a 5 N&middot;m
-              de flexão plantar, e o ganho reflexo 2,3 vezes.</p>
+              identificação do artigo separa as duas: aqui a rigidez é 0,40 vez a mediana das pessoas a 5 N&middot;m
+              de flexão plantar, e o ganho reflexo 2,5 vezes.</p>
+            <p>Nenhuma combinação das opções do modelo põe os dois na faixa das pessoas (seção 25.7 do MODEL-NOTES.md): a
+              rigidez e o ganho reflexo do tornozelo estão fora da validade do ReMoto.</p>
           </li>
           <li id="legacy-clonus">
             <b>E9 &middot; Clônus do tornozelo</b>
@@ -1489,6 +1493,8 @@
               dorsiflexão dispara uma salva do sóleo, cujo torque gira o pé para baixo uns 250 ms depois; o torque
               mantido traz o pé de volta para cima, e o estiramento dispara a salva seguinte, cerca de 2,5 vezes por segundo,
               com cerca de 3&deg; de pico a pico. Nas pessoas o clônus do tornozelo bate a 4,5 a 7 Hz.</p>
+            <p>O clônus do tornozelo está fora da validade do ReMoto: use este cenário para ver como a alça oscila, e não pela
+              frequência.</p>
           </li>
           <li id="legacy-clonus-healthy-gain">
             <b>E10 &middot; Teste do clônus do tornozelo, ganho saudável</b>

@@ -183,8 +183,8 @@ final class ScenarioGroups {
                 "legacy-ankle-perturbations",
                 "legacy-clonus",
                 "legacy-clonus-healthy-gain",
-                // two clones with the calibrated profile of the ankle (issue #170), not yet compared, which issue
-                // #188 uses: E18 and E19. E11 to E17 and E20 were withdrawn (issue #195)
+                // two clones with the calibrated profile of the ankle (issue #170), measured in issue #188: E18 and
+                // E19. E11 to E17 and E20 were withdrawn (issue #195)
                 "ankle-perturbations",
                 "clonus");
 

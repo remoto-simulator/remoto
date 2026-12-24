@@ -12,14 +12,14 @@ notes, so a section cited here and not found here is in the
   to the static drive is missing unless the chain fibre, an option, is on (section 6.1). Against Ia afferents
   of cats and rats, the shape of the ramp, the plateau and the release reproduces; the effect of
   the history of the stretch is absent (section 22).
-- Under perturbations of the position of the ankle, the intrinsic stiffness is less than half that of
-  people and the reflex gain 2.7 times theirs (sections 25 and 25.6). With the short-range stiffness,
-  an option, the stiffness reaches that of people and the gain falls below it (section 25.1).
+- Under perturbations of the ankle, the intrinsic stiffness is less than half that of people and the
+  reflex gain 2.7 times theirs (sections 25 and 25.6). No combination of the options gives both: the loop is
+  outside the validity (section 25.7).
 - The M1 is later, larger and more dependent on the velocity than in people. Without the mass of the
   intrafusal fibres, an option, its size in the soleus is inside their range, but not its latency (section
   25.5).
 - The group II afferents give the M2 its latency, but not its size (section 25.4).
-- The loop of the stretch reflex alone sustains a clonus of the ankle, at less than half the frequency
+- The stretch reflex alone sustains a clonus of the ankle, at less than half the frequency
   of people (section 28).
 - At rest the reciprocal inhibition is far stronger than in people, and the protocols of the recurrent and
   the Ib inhibition give none (section 45).
@@ -37,7 +37,8 @@ notes, so a section cited here and not found here is in the
   and 7).
 - Do not compare the Ib rate, or the effect of its synapses, before and after `gto1`: the tendon organ
   adapted in milliseconds, not seconds (section 44).
-- Do not take the size of these inhibitions from a scenario (section 45).
+- Do not take the stiffness, the reflex gain, the clonus or the size of these inhibitions from a scenario
+  (sections 25.7 and 45).
 
 ## 5. The afferents
 
@@ -428,6 +429,20 @@ fibres of the model through a term in `|v|^0.3` (section 6). **What does not.**
 
 **The K and the G of this section carry an error of the identification, larger with a larger mean torque:
 section 25.6 measures both sides again and says what changes.**
+
+**Correction, 2026-12-24 (issue #188): the torque at rest.** The torques "from rest" of sections 25 to 25.6
+take −2.789 N·m as the torque at rest. It was the mean from 1 to 3 s of a run with the ankle still at 0° and
+no command, and that window holds what is left of a burst of the reflex at the start of the run. From 2 s on
+the torque is **−2.470 N·m**, the same from 2 to 4 s and from 4 to 6 s, in E8 and in E18. So those torques are
+0.32 N·m less negative than they should be: E8 is at −4.62 N·m from rest and not at −4.30, and E18 at −4.57
+and −4.30 (seeds 1 and 2) and not at −4.25 and −3.98. No K, G, B, M1 or latency changes, and neither does the
+correction of section 25.6, which uses the whole torque.
+
+Two things that depend on the rest do change. With no command and the perturbation on, the torque is +0.05 N·m
+from rest and not +0.37. The part of the command of section 25.2 becomes 0.47, 0.52, 0.80, 0.34, 0.42 and 0.45,
+in place of 0.44, 0.48, 0.78, 0.30, 0.38 and 0.43 (the rows of its table, without the first and that of the
+synapses off), and what that section concludes stands. The torques of the still ankle at 47 to 70 spikes/s were
+means of the same 1 to 3 s, and were not measured again.
 
 **What is compared (issue #102).** Two studies of the group of van 't Veld, on the same device: the
 subject seated, the knee at 150°, the right foot on a plate that a motor turns about the ankle. In
@@ -1480,6 +1495,209 @@ with the arithmetic within 0.02.
 
 What section 25.3 finds about the spacing and the seeds compares runs at nearly the same torque, whose error is nearly the
 same; its K, 36.8 to 54.7, corrected is about 30 to 47, still below every subject.
+
+### 25.7 One combination for the stiffness and the reflex gain
+
+**What is asked (issue #188).** At −5 N·m the people of van 't Veld et al. (2021a) have a stiffness K of 85.3
+(66.2–96.4) N·m/rad and a reflex gain G of 7.46 (4.86–17.06) N·m·s/rad, the median and the range of the medians of the
+subjects (section 25.6). No scenario of ReMoto has both in the range. The options had been tried one at a time: the short-range
+stiffness brings K into it and takes G out (section 25.1), and the mass of the spindle and the strength of the Ia synapses
+move G and hardly K (sections 25.2 and 25.5). This section looks for one combination that has both, by a rule written before
+the runs, and says what is done if there is none.
+
+**In short.** No combination serves. In 18 variants at −4.7 to −5.2 N·m from rest (seed 1), K enters the range only with a γ far above that of
+whole muscle, and there no reflex gain is left (−2.6 to 0.2). G is inside its range in one variant, with no short-range stiffness and a
+fusimotor drive, where K is 24. **The stiffness, the reflex gain and the clonus of the ankle are outside the validity of ReMoto.**
+
+**These data are tuning.** K and G (2021a) and the M1 (2021b) choose the combination here, so an agreement with them is a
+fit and not a validation. The latency of the stretch reflex took no part in the choice, because the gate tests it
+(section 42.2).
+
+#### What the sources say of the three parameters
+
+`hillShortRangeStiffness` takes γ (the stiffness over the active force, per optimal length), the critical stretch δ (over the
+optimal length) and the time constant τ of the reference length (section 25.1).
+
+| parameter | value | source | measured in |
+|---|---|---|---|
+| γ | 280 | Getz, Cooke and Lehman (1998), as used by De Groote et al. (2017) | isolated muscle fibres, ramps |
+| γ | 23.4; 24.1 ± 2.4 in the cross-validation, without the long extensor of the toes | Cui et al. (2008), [PMC2488157](https://pmc.ncbi.nlm.nih.gov/articles/PMC2488157/) | whole muscles of the leg of the cat at 100 Hz, a stretch of 2 mm at 100 mm/s, the tendon taken apart as a spring in series |
+| δ | 0.0057 | Getz, Cooke and Lehman (1998), as used by De Groote et al. (2017) | isolated muscle fibres |
+| δ | 0.005 to 0.012, rising with the velocity | de Vlugt et al. (2011), [doi:10.1016/j.jbiomech.2011.05.022](https://doi.org/10.1016/j.jbiomech.2011.05.022) | 8 people, active flexors of the wrist, 1.3 to 3.25 rad/s |
+| τ | 29.5 ± 0.8 ms, the time to the end of the stiff phase, at every velocity | de Vlugt et al. (2011) | the same people |
+| τ | 30 to 40 ms, the time after a stretch in which the stiffness comes back | Lin and Rymer (1993), abstract only, [doi:10.1152/jn.1993.70.3.997](https://doi.org/10.1152/jn.1993.70.3.997) | the soleus of the cat with no reflex |
+
+- **The γ of 280 is that of a fibre; in whole muscles it is about 23, twelve times less.** The model of Cui et al. was
+  then taken to people with no new fit. With a generic tendon it gives the stiffness of the elbow within about 30% of the measured one, at 7.5
+  to 30% of the maximal force (Hu et al., 2011, 5 people, [PMC3075303](https://pmc.ncbi.nlm.nih.gov/articles/PMC3075303/)). Scaled to the triceps surae, its range holds nearly all the
+  stiffnesses measured with ultrasound at 0 to 30% of the maximal force (Jakubowski et al., 2022, 7 people, [PMC10077951](https://pmc.ncbi.nlm.nih.gov/articles/PMC10077951/)).
+- **A τ of 30 ms has an indirect support.** With a reference that follows the fibre in 30 ms, a stretch at a constant
+  velocity comes near its ceiling in about that time whatever the velocity, which is what de Vlugt et al. measured in the
+  wrist. Their record holds the first 40 ms, and says nothing of the force during a hold.
+- **The 100 and 300 ms of section 25.1 have no source in active muscle,** and were left out.
+- **The sources do not agree on the recovery.** In skinned fibres of the soleus of the rat at 22 °C the stiffness is at about 70% 1 ms
+  after a stretch and comes back in about 0.3 s (Horslen et al., 2023, [PMC10560558](https://pmc.ncbi.nlm.nih.gov/articles/PMC10560558/)), against the 30 to 40 ms of the whole muscle of the
+  cat. The option has one τ. No record was found, in people, of the torque of the ankle that falls during a hold with no
+  reflex.
+
+Three levels came from this:
+
+| level | [γ, δ, τ in ms] | what it is | largest added force, over the active force |
+|---|---|---|---|
+| none | — | the option off | 0 |
+| fibre | [280, 0.0057, 30] | the values of the option for an isolated fibre, with the τ that has a support | 160% |
+| whole muscle | [23.4, 0.012, 30] | the γ of Cui et al., the largest δ seen in people, the τ of de Vlugt et al. | 28% |
+
+#### The method
+
+- **Scenario and identification.** `ankle-perturbations` (E18, the ankle profile), with the perturbation of section 25 for
+  22 s. K and G are those of `parallel_cascade` with `center=True` over 4 to 22 s (section 25.6).
+- **Torque.** The command is found again for each variant, so that the mean torque is −4.9 N·m from rest, that of the
+  people. Rest is the passive torque with the ankle still at 0° and no command: −2.470 N·m, measured here in both
+  scenarios, the same from 2 to 4 s and from 4 to 6 s. The parameters of the Hill muscles are the same in the two.
+- **The rest of section 25 was wrong by 0.32 N·m.** Its −2.789 N·m was a mean from 1 to 3 s, which holds what is left of a
+  burst at the start of the run (section 25, note of 2026-12-24). Stage B had started with it. The five variants already
+  run at −7.689 N·m were set aside and run again at −7.370, and take no part in the choice.
+- **What stays fixed.** The strength of the Ia synapses (`GMAX` 330) and their depression were tuned to the H reflex, and
+  are not used here to move G. The chain fibre is on (`spindleChain` `"source"`), as in version 2 of the profile (section 6.1).
+- **The depression was corrected on the way.** Stage A ran with 4500 ms and 1.7%, a pair fitted to a source that had been
+  read the wrong way round (section 14.1). Stages B and C have the corrected one, 2500 ms and 7.5%. The rule below did not change.
+- **Conditions.** Step 0.05 ms, engine `…-cmp1`; seeds 1 to 5 in stage A, seed 1 in stage B. AMD Ryzen 5
+  7500X3D, Windows 11, Java 25.0.5.
+
+#### The rule, written before the runs
+
+The levels, the filter and the rule were written on 2026-12-24, before the first run of this section.
+
+**Stage B, the screening.** Twelve variants with seed 1: the three levels of short-range stiffness, the spindle with and
+without its mass, and a fusimotor drive (dynamic and static) of 0 and 0 or of 50 and 48 spikes/s. A variant goes on with K
+from 60 to 105 and G from 4.0 to 18, the ranges of people widened by the spread between seeds. If more than three do, the
+three nearest go on, by |K − 85.3| / 30.2 + |G − 7.46| / 12.2. If none does, one round of refinement is allowed, and only
+one: up to six variants with values between the levels already run or inside the interval of a source.
+
+**Stage C, the candidates.** One serves if, at the step of the scenario and at half of it:
+
+1. the median K of seeds 1 to 5 is between 66.2 and 96.4 N·m/rad;
+2. the median G is between 4.86 and 17.06 N·m·s/rad;
+3. the median torque is within 0.5 N·m of −4.9 N·m from rest;
+4. the M1 of the soleus over the 49 ramps of section 25.5 is between 3.3 and 24.7, the range of the people, with the torque
+   before the ramps within 0.5 N·m of −2.99 N·m from rest.
+
+Half the step counts as converged if the medians of K and G move by less than the spread between the seeds. Among those
+that serve, in this order: values with a source before values that were fitted; fewer options on; the nearest to the medians of
+the people; the dependence of the M1 on the velocity nearest to theirs, 0.09.
+
+**If none serves,** the stiffness, the reflex gain and the clonus are declared outside the validity. Version 2 of the
+profile then has the chain fibre on, the short-range stiffness off, the original mass of the spindle and the Ia synapses at 330.
+
+**The clonus is not in the rule.** It is only recorded, whatever it gives.
+
+#### Stage A: the base measured again
+
+The two published scenarios, with the chain fibre off and on, at the command of each. Medians of seeds 1 to 5, with the
+lowest and the highest seed; the torque is the mean from 4 to 22 s.
+
+| scenario | chain fibre | command, spikes/s | torque, N·m | from rest, N·m | K, N·m/rad | G, N·m·s/rad |
+|---|---|---|---|---|---|---|
+| `legacy-ankle-perturbations` (E8) | off | 53 | −6.99 (−7.09 to −6.89) | −4.52 (−4.62 to −4.42) | 34.3 (29.9–38.2) | 18.7 (17.8–20.1) |
+| the same | on | 53 | −10.64 (−10.66 to −10.41) | −8.17 (−8.19 to −7.94) | 48.7 (42.8–54.7) | 34.8 (33.2–36.5) |
+| `ankle-perturbations` (E18) | off | 69.0283 | −6.99 (−7.12 to −6.79) | −4.52 (−4.65 to −4.32) | 26.0 (23.9–32.7) | 2.9 (2.5–3.7) |
+| the same | on | 69.0283 | −8.05 (−8.11 to −7.85) | −5.58 (−5.64 to −5.38) | 31.9 (27.1–34.8) | 7.0 (6.7–7.1) |
+| people at −5 N·m | | | | −4.91 | 85.3 (66.2–96.4) | 7.46 (4.86–17.06) |
+
+- **The numbers of section 25.6 stand with five seeds.** Seed 1 of E8 and seeds 1 and 2 of E18 give the values of that
+  section again. The stiffness is below that of every subject in the four rows.
+- **The chain fibre adds torque at the same command:** 3.7 N·m in E8 and 1.1 N·m in E18. So the rows with it on are not at the
+  torque of the people, and their K and G are not compared with those of the rows with it off. This is why the command is
+  found again in each variant of stage B.
+
+#### Stage B: the screening
+
+Seed 1, the depression corrected, the command found for a torque of −7.370 N·m, −4.9 from rest.
+
+| short-range stiffness | mass of the spindle | fusimotor drive | command, spikes/s | torque from rest, N·m | K | G |
+|---|---|---|---|---|---|---|
+| none | original | 0, 0 | 69.458 | −4.96 | 29.2 | 4.3 |
+| none | original | 50, 48 | 67.026 | −4.96 | 24.1 | 5.9 |
+| none | none | 0, 0 | 71.331 | −5.04 | 29.2 | 0.4 |
+| none | none | 50, 48 | 66.959 | −4.67 | 31.9 | 3.2 |
+| whole muscle | original | 0, 0 | 70.548 | −5.20 | 28.6 | 2.7 |
+| whole muscle | original | 50, 48 | 67.468 | −4.88 | 33.2 | 2.9 |
+| whole muscle | none | 0, 0 | 70.840 | −4.97 | 35.0 | −0.7 |
+| whole muscle | none | 50, 48 | 67.226 | −4.72 | 31.4 | 2.4 |
+| fibre | original | 0, 0 | 69.543 | −4.87 | 76.0 | −2.6 |
+| fibre | original | 50, 48 | 67.205 | −5.06 | 78.1 | −0.7 |
+| fibre | none | 0, 0 | 69.893 | −5.05 | 78.2 | −2.1 |
+| fibre | none | 50, 48 | 66.975 | −5.03 | 78.4 | −1.7 |
+| people | | | | −4.91 | 85.3 (66.2–96.4) | 7.46 (4.86–17.06) |
+
+No variant goes on. K passes the filter in the four with the γ of a fibre, and G in the two with no short-range stiffness and the
+mass of the spindle.
+
+**The round of refinement,** chosen and written down after the table above and before its runs. All six have the original mass and
+the fusimotor drive, which left the most G, and τ = 40 ms, the end of the interval of the sources. γ goes from 23.4 to 280, and δ up to
+0.025, the largest that Rack and Westbury (1974) give for the cat, as cited by de Vlugt et al. (2011).
+
+| γ | δ | command, spikes/s | torque from rest, N·m | K | G |
+|---|---|---|---|---|---|
+| 23.4 | 0.025 | 67.506 | −4.97 | 37.5 | 3.5 |
+| 80 | 0.012 | 67.744 | −5.05 | 54.0 | 0.5 |
+| 80 | 0.025 | 67.276 | −4.85 | 51.5 | 0.3 |
+| 150 | 0.025 | 67.491 | −5.14 | 65.2 | 0.2 |
+| 280 | 0.0057 | 66.518 | −4.85 | 84.9 | −0.9 |
+| 280 | 0.025 | 67.113 | −5.12 | 89.2 | −1.2 |
+
+- **None goes on, so none serves,** and there is no second round. With no candidate, stage C was not run: each variant has one
+  seed and one step.
+- **K and G pull against each other.** As γ rises K rises and G falls, and at γ = 80, with K still below the people, G is
+  already below 1. A G within about ±2 is not a reflex (section 25.6).
+- **The γ of whole muscle barely moves K:** 28.6 to 37.5, against 24.1 to 31.9 without it. The value with the best support in people is not the one that
+  brings the stiffness of the ankle.
+- **Without its mass the spindle gives less G here,** and not a G inside the range as in E8 (section 25.6). E8 has
+  neither the profile nor the depression of the synapses.
+- **Why G falls with the short-range stiffness is a hypothesis, not tested:** with a stiffer fibre the tendon takes more of
+  the stretch, and the spindle, in parallel with the fibre, reads less.
+
+#### The M1 and the clonus of the base
+
+The base is the first row of stage B: the profile, the chain fibre on, the corrected depression, no short-range stiffness and the original
+mass. Both are recorded, and nothing was chosen by them.
+
+- **The M1 of the soleus over the 49 ramps** of section 25.5 rises 17.1 times the background, inside the range of the people (6.5, 3.3–24.7).
+  It depends on the velocity far more than theirs: 0.68 ± 0.09 against 0.09 (−0.05 to 0.34). The torque before the ramps was −2.40 N·m
+  from rest, 0.59 from the −2.99 aimed at, outside the tolerance of the rule. One set of ramps, seeds 1 to 7.
+- **The clonus.** With the chain fibre on, `legacy-clonus` (E9) keeps it over the 6 s of the run, at 2.35 to 2.42 Hz with seeds 1 to 3, against
+  5.4 ± 0.9 Hz (4.5–7.0) in the people of Wallace, Ross and Thomas (2012). `clonus` (E19), with the corrected depression too, gives one volley and the foot
+  stops at 10.4°; as published it gives two (section 37.6).
+
+#### What is chosen
+
+By the last clause of the rule, **the stiffness, the reflex gain and the clonus of the ankle are outside the validity of the model.** Do not
+take them from a scenario as those of people. For version 2 of the profile:
+
+| option | in version 2 | why |
+|---|---|---|
+| `hillShortRangeStiffness` | off | with the γ of whole muscle K stays below the people; with that of a fibre the reflex goes away |
+| `spindleMass` | the original | without it G is lower in the profile, and K stays far below the people |
+| Ia→motoneuron synapses | `GMAX` 330, 2500 ms and 7.5% | tuned to the H reflex (section 14.1), and not moved here |
+| `spindleChain` | `"source"` | section 6.1 |
+
+This is what version 2 starts from, and the stiffness is open to a later test. The profile of today, the engine and the results of
+the public scenarios do not change.
+
+**What this does not show.**
+
+- The three parameters of the short-range stiffness come from a cat, from the wrist and from isolated fibres. None was
+  measured in the ankle of people.
+- **The stiffness at rest, where part of what is missing is.** With no active force the option gives none. ReMoto has 15.6 N·m/rad
+  (section 25.6), against 51.6 (32.0–80.1) in these people at 0 N·m, who were not fully at rest, and about 30 and 41 in
+  the relaxed ankle of two other samples (Zhang et al., 2013; Mirbagheri et al., 2008; read off their figures). The model has four muscles, and with the
+  angle imposed no other tissue of the joint. A passive stiffness of the joint was not among the options of this section.
+- **The range is that of one sample,** 10 subjects at one torque. Two others give less near it: about 56 N·m/rad at 4 N·m (Zhang et al.,
+  2013) and 61 ± 8 at 5, the reflex included (Jakubowski et al., 2024). Every variant with a γ below 80 is below these too.
+- One seed for each variant. Over five seeds K moves by 9 and G by 1.2 in E18 (stage A), less than what the two are short of here.
+
+No default of the model was changed.
 
 ## 28. Ankle clonus: the oscillation of the stretch reflex
 

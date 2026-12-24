@@ -100,8 +100,9 @@ E8 = REPOSITORY / "scenarios" / "legacy-ankle-perturbations.json"
 POSTURAL = REPOSITORY / "scenarios" / "legacy-postural-control.json"
 FS = 2048.0
 REST_MS = 2000.0
-#: The torque of ReMoto at rest: the passive torque at 0° with no command (section 25).
-TORQUE_REST_NM = -2.789
+#: The torque of ReMoto at rest: the passive torque at 0° with no command, from 2 s on (section 25; -2.789 until
+#: release 4.10.0, a mean that held the end of the burst at the start of the run, issue #188).
+TORQUE_REST_NM = -2.470
 MUSCLES = ("SOL", "MG", "LG", "TA")
 TRICEPS = ("SOL", "MG", "LG")
 

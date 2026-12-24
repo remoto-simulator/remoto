@@ -105,6 +105,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **The depression of the H reflex in people was read the wrong way round** (issues #98, #151 and #188;
+  `MODEL-NOTES.md`, sections 2.1, 14.1 and 14.5). Ceñal Cisneros et al. (2026) give 29.5 and 29.7% of the first
+  reflex as what is left of it on the plateau in the legs, a depression of about 70%, and the notes took it as a
+  depression of 29.5%. No result changes: the scenarios give the same output, bit for bit.
+  - The pair of `h-reflex-depression`, `posterior-root-reflexes` and the profile of the ankle (4500 ms and 1.7%)
+    was fitted to the wrong curve. It gives 20.5% at 1 Hz and 31.8% at 5 Hz, against 57.0 and 70.2%, and its row
+    of the validity matrix goes from "reproduces" to "does not reproduce".
+  - The fast component of the depression (issue #163) was compared with the same value. With the right one, two of
+    the four values run give the trains at 5 Hz, and still none gives the trains and the pairs of pulses together.
+- **The torque of the ankle at rest was wrong by 0.32 N·m in the notes** (issue #188; `MODEL-NOTES.md`, section 25). The
+  passive torque at 0° with no command is −2.470 N·m, and the notes had −2.789, a mean that held the end of the burst
+  at the start of the run. The torques "from rest" of sections 25 to 25.6 are 0.32 N·m more negative than written, and
+  `legacy-ankle-perturbations` holds 4.62 N·m and not 4.30. No result changes.
 - **An error in a table of the scenario stops the run, and no longer shortens the network** (issue #208). The assembly
   of the network wrote the error to the terminal and went on with the rows read before it. With an empty name in one
   row of the descending commands, a scenario ran with no neurons and ended as done. An empty cell in the primary key
@@ -131,6 +144,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The stiffness, the reflex gain and the clonus of the ankle are declared outside the validity of the model** (issue
+  #188; `MODEL-NOTES.md`, section 25.7). A search by a rule written before the runs, over 18 combinations of the
+  short-range stiffness, the mass of the spindle and the fusimotor drive, found none with the stiffness and the reflex gain
+  of people together.
+  - The validity matrix has three new rows, two of them for `ankle-perturbations` (E18) and `clonus` (E19), which until
+    now were not compared with people. The scenarios that show these measures say it in their text.
+  - For version 2 of the ankle profile the short-range stiffness stays off, the spindle keeps its mass, and the Ia synapses
+    keep 330, with a depression of 2500 ms and 7.5% (section 14.1), fitted to the H reflex read the right way. The
+    profile of today does not change.
+  - No result changes.
 - **"Use in Python", in the results of a simulation, installs pyremoto from PyPI** (issue #182):
   `pip install "pyremoto[neo,nwb]==X.Y.Z"`, with the version of the site, in the place of the address of the
   repository.

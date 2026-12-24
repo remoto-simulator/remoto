@@ -607,8 +607,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   second pulse, which does not reproduce with pulses, was not measured. At 0.025 ms (seed 1) the
   maximum over Mmax is 0.729 (0.726 at 0.05 ms), the chronaxie 346 µs (346), the threshold ratio 6.28
   (6.30) and I90/I10 1.19 to 1.20 at every width, as at 0.05 ms.
-- **B13 (`h-reflex-depression`): the depression moves away from the
-  Hill curve.** With the continuous membrane the keys of B12 give a larger reflex, so the intensity
+- **B13 (`h-reflex-depression`): the depression grows, and stays far below that of people.** With the continuous membrane the keys of B12 give a larger reflex, so the intensity
   was found again on the same grid of section 14.1 (5.40 to 5.70 mA by 0.02, seeds 1 to 3): 5.52 mA
   gives 0.47, 0.46 and 0.54 of Hmax (5.55 mA and 48 to 52% with pulses). Trains of 10 pulses, the
   depression of the Ia synapses of the clone ("D", 4500 ms and 1.7%), seeds 1 to 3, the processing of
@@ -616,20 +615,19 @@ The same torque comes from fewer spikes of the command, as in issue #137.
 
   | rate (Hz) | Hill curve | pulse | continuous |
   |---|---|---|---|
-  | 0.1 | 0.1 | −0.5 | 1.0 (−0.1 to 1.5) |
-  | 0.2 | 1.0 | 0.9 | 4.3 (3.4 to 5.1) |
-  | 0.3125 | 3.3 | 6.5 | 9.5 (7.6 to 11.3) |
-  | 0.5 | 10.1 | 8.9 | 15.1 (12.7 to 16.1) |
-  | 1 | 24.0 | 20.5 | 25.5 (24.6 to 26.1) |
-  | 2 | 28.8 | 27.8 | 30.3 (28.8 to 31.4) |
-  | 5 | 29.6 | 31.8 | 35.6 (33.3 to 36.9) |
+  | 0.1 | 0.3 | −0.5 | 1.0 (−0.1 to 1.5) |
+  | 0.2 | 2.3 | 0.9 | 4.3 (3.4 to 5.1) |
+  | 0.3125 | 7.9 | 6.5 | 9.5 (7.6 to 11.3) |
+  | 0.5 | 24.0 | 8.9 | 15.1 (12.7 to 16.1) |
+  | 1 | 57.0 | 20.5 | 25.5 (24.6 to 26.1) |
+  | 2 | 68.3 | 27.8 | 30.3 (28.8 to 31.4) |
+  | 5 | 70.2 | 31.8 | 35.6 (33.3 to 36.9) |
 
-  The continuous membrane comes within 6.2 points of the Hill curve (rms 4.1), against 3.5 (rms 2.1)
-  with pulses: the same synaptic depression takes more from its reflex at every rate from 0.2 Hz. At
-  1, 2 and 5 Hz it stays inside the 95% intervals of the maximal depression of the article (18.5 to
-  40.5% and 12.1 to 47.4%), and the levelling from 1 Hz is still not reproduced (25.5 to 35.6%). The
-  pair 4500 ms and 1.7% was fitted on the pulse membrane; fitting it again on this one would be
-  another choice of the model. The step was not run.
+  The same synaptic depression takes more from the reflex of the continuous membrane at every rate. From
+  0.5 Hz both are far below the Hill curve: by up to 38 points here (rms 23) and up to 41 with pulses (rms
+  26). At 1, 2 and 5 Hz both are outside the 95% intervals of the maximal depression of the article (59.5
+  to 81.5% and 52.6 to 87.9%). Until release 4.10.0 this table had the curve read the wrong way round, and
+  the pair 4500 ms and 1.7% was fitted to it, on the pulse membrane (section 14.1). The step was not run.
 - **A14 and A15 (`force-variability-10-mvc` and `-30-mvc`): the force varies more than
   in people.** Seeds 1 to 4, 6 to 16 s, the standard deviation of the torque by the processing of
   section 11, in % of 180.40 N·m; the row compares the mean of the seeds with the quartiles of the
@@ -718,8 +716,8 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   plateau).
 - **B13 and B14 lose less.** B14 keeps its latencies and its strength-duration curve, but its maximum
   moves from the first quartile of the people to the third (seed 3 above it) and its recruitment
-  keeps the quartiles at 50 µs only. B13 stays inside the intervals of the article at 1, 2 and 5 Hz
-  but twice as far from the Hill curve. Both rest on the reflex of B12, which grows above the people;
+  keeps the quartiles at 50 µs only. B13 does not reproduce the depression of people with either membrane
+  (section 14.1). Both rest on the reflex of B12, which grows above the people;
   whether either is worth a copy with this membrane is for the authors to decide.
 - **The same command gives faster units.** The clones with a command need 10 to 40% less of it for
   the same torque (0.60 of it in A19, 0.69 to 0.90 in the others), and their units fire faster. The

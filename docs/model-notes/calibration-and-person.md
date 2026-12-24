@@ -425,7 +425,7 @@ on 2026-12-23. Release 4.9.0 is the last one that has them, and the sections bel
 | the threshold by charge on the posterior tibial nerve, with `tauSensory` 1.0 ms | the nerve | B12, B13 | #98, #148 |
 | the thresholds of the Ia afferents at 0.35 times those of configuration 24 (6.3 and 3.15 mA) | the four | B12 to B14 (the TA in B14) | #148, #110 |
 | the Ia synapses on the motoneurons at 0.55 times their `GMAX` (330) | SOL, MG, LG | B12 to B14 | #148 |
-| the depression of the Ia synapses on the motoneurons ("D", `TAU` 4500, `VARIATION` 1.7) | the four | B13, B14 | #151 |
+| the depression of the Ia synapses on the motoneurons ("D", `TAU` 4500, `VARIATION` 1.7), fitted to a source read the wrong way round (section 14.1) | the four | B13, B14 | #151 |
 | the recurrent discharge, 0.009, fit again with the profile (section 37.3; 0.023 in B11 to B14) | SOL | — | #139, #170 |
 | the recurrent discharge, 0.002, chosen with the profile (section 37.3) | TA | — | #170 |
 | the weight of the tract by size, exponent 1.75 | the four | A19 to A22, A24 | #159, #164 |
@@ -445,7 +445,7 @@ reinnervation and `persistentModulation`), a variant of the subject and not of t
 | the continuous membrane | it keeps the rows of A16 to A18 only (A25 to A27); the other clones lose theirs | 2.1 |
 | the share of the first-order curve of people (`muapFirstOrderFraction`, `mfo1`) | the authors kept the half as the default; a clone with the option chooses its `DUR_EMG` with it | 21.3 |
 | the dendritic persistent current (`THRESHOLDCA` × 0.75, `gammaCa` 2) | it gives the ΔF of people, but the runs do not converge in the step | 17.1 |
-| the fast component of the depression (`fdp1`) | no value gives the pairs and the trains of people together | 14.5 |
+| the fast component of the depression (`fdp1`) | none of the four values run gives the pairs and the trains of people together | 14.5 |
 | the spread of the delays of the tract (`tsd1`) | no measurement gives it; the authors have not chosen one | 21.4 |
 | the short-range stiffness of the Hill muscle (`srs1`), the spindle with no mass (`spm1`) | options of the muscle and the spindle that no clone uses | 25.1, 25.5 |
 | the queue per delay in the groups of synapses (`synapseQueueOrder` "arrival", `sqo1`) | an option that no clone uses; whether it becomes the default is left to the authors | 21.5 |
@@ -778,7 +778,7 @@ E16) it becomes a constant rate in the same process, as A30 to A33 did.
   90.9 (75.9–105.2) and 10.94 (8.15–19.60) at −5 N·m. With the profile G falls to 0.31 of that of E8,
   below the median of the people and just below their range, and K stays below it. Without the error that
   the mean of the torque adds (section 25.6) K is 32.7 and G 2.5, below every subject (4.86–17.06). This is one run
-  of one seed, and no row of the matrix measures the clone yet (step 5 of the issue).
+  of one seed; five seeds give 26.0 and 2.9 (section 25.7), and the matrix has the row.
 - **E19: the depression of the Ia synapses takes the clonus.** Copies of E9 with the 660 nS and one
   value of the profile put back to that of E9 (seed 1):
 
@@ -967,8 +967,8 @@ scenarios.
 | Halar et al. (1980) | people; tibial and sural nerves | velocity against temperature | section 13; the slopes of `Temperature` | tuned |
 | Todnem et al. (1989) | people; median nerve and others | velocity against temperature | section 13 | compared |
 | Kong, Lesser and Gozani (2009) | 29 people; nerves of the leg | variation between sessions | section 18, the error of an exam in the inference | compared |
-| van 't Veld et al. (2021a), `vantveld2021a` | 10 people; ankle | intrinsic stiffness, reflex gain | matrix; section 25; the angle of `legacy-ankle-perturbations`; it guides #188 | tuned |
-| van 't Veld et al. (2021b), `vantveld2021b` | 10 people, which may be those of the row above; SOL, MG, LG | M1 and M2 on ramp-and-hold stretches | matrix; section 25; it guides #188 | tuned |
+| van 't Veld et al. (2021a), `vantveld2021a` | 10 people; ankle | intrinsic stiffness, reflex gain | matrix; sections 25 and 25.7; the angle of `legacy-ankle-perturbations`; it was the rule of the search of #188, which found no combination | tuned |
+| van 't Veld et al. (2021b), `vantveld2021b` | 10 people, which may be those of the row above; SOL, MG, LG | M1 and M2 on ramp-and-hold stretches | matrix; sections 25 and 25.7; it was in the rule of #188 | tuned |
 | Wallace, Ross and Thomas (2012) | 14 people with a spinal cord injury; SOL | frequency of the clonus | matrix; sections 28 and 28.1 | compared |
 | Hidler and Rymer (1999) and (2000); Beres-Jones et al. (2003) | people with a spinal cord injury; SOL | clonus against the load, its mechanism | section 28 | compared |
 | Vandervoort and McComas (1983); Sale et al. (1982) | people; SOL, gastrocnemius | evoked twitch: contraction and relaxation times | sections 28 and 28.1, for the twitches of the clonus. People of the first are in the thesis of Vandervoort (1984), below, which guides #200 | tuned |
@@ -998,7 +998,7 @@ scenarios.
 | Zengel et al. (1985) | cat, motoneurons of the MG | membrane time constant, input resistance | matrix; the motoneurons of the original program | tuned |
 | Burke et al. (1973) | cat, units of the MG | twitch, fatigue | matrix; section 24; the fatigue option and `legacy-fatigue-mg` | tuned |
 | Rafuse, Gordon and Orozco (1992) | cat | size of the units after a partial denervation | section 19, the rule of the reinnervation | tuned |
-| Getz, Cooke and Lehman (1998) | muscle fibres of animals | short-range stiffness | section 25.1, the values of `hillShortRangeStiffness` | tuned |
+| Getz, Cooke and Lehman (1998) | muscle fibres of animals | short-range stiffness | sections 25.1 and 25.7, the values of `hillShortRangeStiffness` | tuned |
 | Gogan et al. (1984) | cat motoneurons | delay of the recurrent discharge | section 20 | tuned |
 | Varela et al. (1997) | rat cortex | two depressions of a synapse | section 14.5, the form of the fast depression | tuned |
 | Blum et al. (2017), `blum2017` | cat, 12 Ia afferents | rate against length, velocity and force | matrix; section 22; `legacy-spindle-ramp-stretch` | compared |
@@ -1053,7 +1053,7 @@ scenarios.
 | Fidancı et al. (2023) | 30 people; TA | maximal M wave | read for the calibration of #202 (#205); no value used yet | tuned |
 | Hultborn et al. (1987) | 7 people; SOL, vastus lateralis | velocity of the Ia afferents; time course of the Ib inhibition, one person | read for the calibration of #202 and #201 (#205); no value used yet | tuned |
 | Lacourpaille et al. (2017), `lacourpaille2017` | 12 men and 12 women; plantar flexors | maximal torque at three angles, per person | read for the calibration of #200 (#205); no value used yet. One author of `hug2021jap` and of Goreau et al. (2024), a source of section 42.2, whose people were measured years later; nothing says that people are shared | tuned |
-| Jakubowski et al. (2024), `jakubowski2024` | 17 young and 17 older people; plantar flexors | maximal torque; stiffness of the ankle, reflex included, to 30% MVC, per person | read for the calibration of #188 and #200 (#205); no value used yet | tuned |
+| Jakubowski et al. (2024), `jakubowski2024` | 17 young and 17 older people; plantar flexors | maximal torque; stiffness of the ankle, reflex included, to 30% MVC, per person | read for the calibration of #188 and #200 (#205); section 25.7, the stiffness at 5 N·m beside that of `vantveld2021a`; nothing fit | tuned |
 | Kishimoto et al. (2021), `kishimoto2021` | 25 people; plantar flexors | activation, twitch and torque at ten levels, per person | read for the calibration of #200 (#205); no value used yet. Of the article, only the abstract was read | tuned |
 | Hussain and Frey-Law (2016), `hussain2016` | 26 men and 27 women; plantar and dorsiflexors | maximal torque against angle and velocity | read for the calibration of #200 (#205); no value used yet | tuned |
 | Yacyshyn et al. (2017) | 11 men; plantar flexors | maximal torque, activation and relaxation at three angles | read for the calibration of #200 (#205); no value used yet. One author of Dalton et al. (2008); nothing says that people are shared | tuned |
@@ -1068,14 +1068,20 @@ scenarios.
 | Yanagawa et al. (1991) | 17 people; SOL | Ib inhibition at rest and at the start of a contraction | matrix; section 45: compared at rest (#201), with nothing fit; it guides version 2 of the profile | tuned |
 | Delwaide and Oliver (1988) | 6 people after a stroke, the side called normal; SOL | Ib inhibition by interval | matrix; section 45: compared at rest (#201), with nothing fit; it guides version 2 of the profile | tuned |
 | Pascual-Valdunciel et al. (2025), `pascualvaldunciel2025` | 8 people by the article, 123 units; TA | duration of the inhibition of the TA from the tibial nerve | read for the calibration of #201 (#205); no value used yet. Two of its three tables are not described in the article, and are not to be used | tuned |
-| Zhang et al. (2013) | 36 healthy people and 27 with spasticity; ankle | stiffness, viscosity and reflex gains, −20 to 20 N·m | read for the calibration of #188 (#205); no value used yet | tuned |
-| Mirbagheri et al. (2008) | 11 healthy people and 20 after a stroke; ankle | intrinsic stiffness and reflex gain by angle, at rest | read for the calibration of #188 (#205); no value used yet. One author of Zhang et al. (2013); nothing says that people are shared | tuned |
+| Zhang et al. (2013) | 36 healthy people and 27 with spasticity; ankle | stiffness, viscosity and reflex gains, −20 to 20 N·m | read for the calibration of #188 (#205); section 25.7, the stiffness beside that of `vantveld2021a`; nothing fit | tuned |
+| Mirbagheri et al. (2008) | 11 healthy people and 20 after a stroke; ankle | intrinsic stiffness and reflex gain by angle, at rest | read for the calibration of #188 (#205); section 25.7, the stiffness at rest beside that of `vantveld2021a`; nothing fit. One author of Zhang et al. (2013); nothing says that people are shared | tuned |
 | Tan et al. (2024) | 14 people; SOL | stretch reflex at three levels of background | read for the calibration of #188 (#205); no value used yet | tuned |
 | Chen et al. (2020) | 20 healthy people and 24 with a spinal cord injury; plantar flexors | torque of the stretch reflex, passive stiffness | read for the calibration of #188 (#205); no value used yet | tuned |
 | Kim et al. (2015) | 8 men with a spinal cord injury and 7 healthy men; plantar flexors | twitch | read for the calibration of #188 (#205); no value used yet | tuned |
 | Curuk et al. (2026) | 33 people with a spinal cord injury, 19 of them with clonus; SOL, TA | frequency and bursts of the clonus, Hmax/Mmax | read for the calibration of #188 (#205); no value used yet. Three authors of Chen et al. (2020), so patients may be shared; one author of `popesco2026a`, and nothing says that people are shared | tuned |
 | Pinniger et al. (2006) | rat; short flexor of the toes, 20 °C | decay of the tension after a stretch | read for the calibration of #188 (#205); no value used yet | tuned |
 | De Groote et al. (2018) | a simulation of the knee | short-range stiffness; its 50 ms are an assumption | read for the calibration of #188 (#205); no value used yet | tuned |
+| Cui et al. (2008) | 13 cats, six muscles of the leg, the soleus among them | short-range stiffness of the muscle and the tendon | section 25.7, a level of γ in the screening of #188 | tuned |
+| Hu et al. (2011) | 5 people; elbow and arm | stiffness of the elbow and of the hand, against a model with the γ of Cui et al. (2008) | section 25.7, the support of that level in people | tuned |
+| Jakubowski et al. (2022) | 7 people; triceps surae | stiffness of the triceps surae and of the ankle, to 30% MVC | section 25.7, the support of that level in the triceps surae. The laboratory of `jakubowski2024`; whether people are shared was not checked | tuned |
+| de Vlugt et al. (2011) | 8 people; flexors of the wrist | elastic limit and stiffness of the first 40 ms of a stretch | section 25.7, the δ and the τ of the screening of #188 | tuned |
+| Lin and Rymer (1993) | cat, the soleus | recovery of the stiffness after a stretch | section 25.7, the τ; only the abstract was read | tuned |
+| Horslen et al. (2023) | rat, 11 skinned fibres of the soleus | recovery of the stiffness after a movement | section 25.7, against a single τ; no value used | tuned |
 | Williams and Constandinou (2014) | a simulation, with constants of the cat | transfer function of the Golgi tendon organ | section 44, the unit of time of the filter | tuned |
 | Macefield et al. (2003) | 10 people, 37 afferents; dorsiflexors, extensors of the toes, long peroneus | rate of the spindle afferents at rest | read for the choice of the chain fibre of the spindle (#197, section 6.1), which it does not decide; no value used | tuned |
 | van Schaik (1992), thesis | 15 women and 15 men of 20 to 40 years; dorsiflexors | maximal torque, twitch and tetanus at ten angles, per person | read for the calibration of #200 (#205); no value used yet. The laboratory of Vandervoort and McComas (1983) and of Sale et al. (1982) | tuned |
