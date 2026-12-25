@@ -62,14 +62,12 @@ class RemotoCliTest {
         assertThat(lines).hasSize(3);
         assertThat(lines.get(0)).isEqualTo("NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios");
         assertThat(lines.get(1)).startsWith("0,");
-        // O ",900,3" do fim são os motoneurônios da onda M e os do reflexo H. Era ",900,0" até a
-        // correção da perda de carga em eventos sinápticos coincidentes (SynapseGroup.start
-        // atribuía ron a partir de um sumOn não recalculado, então o segundo evento do mesmo passo
-        // descartava a contribuição do primeiro). O reflexo H é monossináptico — Ia direto no
-        // motoneurônio —, logo é a via onde a carga perdida mais pesava: com ela de volta, três
-        // motoneurônios passam a cruzar o limiar onde nenhum cruzava, e H_p2p deixa de ser zero.
-        // O valor está fixado de propósito, para que mudar de novo apareça.
-        assertThat(lines.get(2)).startsWith("40,").endsWith(",900,3");
+        // The ",900,1" at the end is the motoneurons of the M wave and those that fire again in the window of the
+        // H reflex. At 40 mA the antidromic volley cancels the reflex, and what is left there is a motoneuron or two
+        // near the threshold. It was 0 until the coincident synaptic events stopped losing charge (syn2), and 3
+        // until the pulses of the synapses stopped holding each other (evt1, issue #219): with the queue of before and
+        // nothing else changed, the engine gives 3 again. The value is fixed so that another change shows.
+        assertThat(lines.get(2)).startsWith("40,").endsWith(",900,1");
         assertThat(out.resolve("run-2").resolve("results").resolve("emg-SOL.csv.gz")).exists();
         assertThat(out.resolve("run-2").resolve("config.json")).exists();
     }

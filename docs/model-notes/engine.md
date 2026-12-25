@@ -22,6 +22,8 @@ notes, so a section cited here and not found here is in the
   all, at any duration (section 3).
 - Two synaptic events in the same step used to lose charge. Counting both raised the force of the
   scenario measured by about 17% (section 8).
+- With a fast command the pulses of the synapses held each other open, and the conductance came out up to 11% too high. Without
+  that, the force of the triceps in the maximal contraction is 3 to 6% lower (section 8.2).
 
 **What it changes for who uses the model**
 
@@ -931,8 +933,9 @@ is the same to the 0.0002 nA of the search and the input resistance to 0.00001%,
   late, and the gates decayed from the value of the evaluation before; each spike carried that error to the next. A pulse now ends at
   its own instant. The code of the original already had this rule.
 - **So did those of the synapses,** which also started late. Arrivals and ends are now taken one by one, in the order of their
-  instants. A spike that arrives during the pulse of its own synapse extends that pulse alone; before, it could also hold the pulses
-  that had started after it.
+  instants. A spike that arrives during the pulse of its own synapse extends that pulse alone; before, it also held the pulses
+  that had started after it, which is the largest change of `evt1` in a strong contraction and does not come from the step (section
+  8.2). The trains of the table are regular and do not show it.
 - **The sustained calcium current turned on and off at the end of the step.** It now does so where the soma crosses the threshold,
   interpolated within the step as the instant of the spike is.
 - **At 0.05 ms the soma of part of the FR units was past the stability limit of the Runge-Kutta.** After an action potential the slow
@@ -946,6 +949,9 @@ is the same to the 0.0002 nA of the search and the input resistance to 0.00001%,
   - The two compartments now advance by an implicit method of the same order, the Lobatto IIIC of three stages, which reads the
     conductances at the same three instants and is stable at any step. No conductance of this membrane depends on the
     potential, so it takes no iteration.
+
+**In the network, the step no longer weighs.** In `maximal-contraction-triceps`, seed 1, from 0.5 to 1.5 s, half the step changes the force of the
+three muscles by 0.06 to 0.08% and the number of spikes by less than 0.1%. Before, it changed them by 0.6 to 0.9% and by 1.1 to 1.7%.
 
 **What is left.** The dendrite still advances before the soma, as in the original, so what a synapse does to the dendrite reaches the soma
 half a step early: the 0.024 ms of the synaptic trains, the same in every spike, which halves with the step. With
@@ -1061,6 +1067,30 @@ depression of the H reflex in a train of pulses) and of later studies (reciproca
 conditioning); force variability in the measure of Watanabe et al. (2013); other configurations and
 muscles; and the charge a volley loses in each motoneuron, since what was measured is the output
 (how many fire, and the EMG).
+
+### 8.2 A pulse that held the others (engine `evt1`)
+
+**With a fast command the synapses gave more conductance than the sum of their pulses, up to 11%.** Each spike opens its synapse for a
+pulse (0.2 ms in the excitatory ones), and a spike that arrives during that pulse makes it last longer. The synapses in a pulse wait
+in a queue for their end, and only the first one is looked at. In the original (`MultSynapticConductance`, the same in the deposits of 2014 and
+2015) the synapse whose pulse was extended kept its place, so the ones that had started after it stayed open until it ended.
+Found on 2026-12-25 in issue #219, when a test changed from three motoneurons to one, and corrected in `evt1`: an extended pulse goes to
+the end of the queue, and each one ends at its own instant.
+
+It takes two spikes of the same axon within 0.2 ms, so it grows with the rate of each axon and with the number of axons. For 120 axons
+in Poisson processes, those of a motoneuron in the ankle scenarios (400 axons, 30% of connection), at 0.05 ms, three trains of 2 s:
+
+| rate of each axon, spikes/s | 25 | 50 | 75 | 100 | 150 | 200 | 250 | 300 |
+|---|---|---|---|---|---|---|---|---|
+| mean conductance before, against `evt1` | +0.0% | +0.2% | +0.5% | +0.8% | +2.1% | +4.0% | +7.3% | +11.1% |
+
+- **It is not an error of the step.** Before the correction, a quarter of the step gave the same excess, so `remoto converge` could
+  not see it. The new conductance is that of the synapses taken one by one (`SynapseGroupTest`).
+- **In the maximal contraction the force falls.** In `maximal-contraction-triceps`, with the tract at 300 spikes/s, seed 1, from 0.5 to
+  1.5 s, the soleus goes from 1715 to 1657 N (−3.4%), the medial gastrocnemius from 664 to 627 N (−5.6%) and the lateral from 308
+  to 291 N (−5.3%), with 5 to 8% fewer spikes. This is all of `evt1`, and not this correction alone.
+- **A single volley, as that of the H reflex at rest, does not change:** no axon fires twice within the pulse.
+- With a gamma process of high order an axon hardly ever fires twice in 0.2 ms, and the excess is smaller; it was not measured.
 
 ## 9. Parameters that a model choice leaves unread
 

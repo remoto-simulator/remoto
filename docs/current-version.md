@@ -575,6 +575,9 @@ corrections made since, each with a suffix of its own in the engine version:
   channels and of the synapses ended, and those of the synapses also started, at the first evaluation
   that found them due, up to half a step late, which is what the original does. They now do so at their
   own instants, and the sustained calcium current turns on and off where the soma crosses its threshold.
+  A synapse whose pulse was extended by a second spike no longer holds open the ones that started
+  after it, which gave up to 11% too much conductance with a command of 300 spikes/s per axon
+  (`MODEL-NOTES.md`, section 8.2).
   The two compartments of the pulse membrane, and the interneurons, advance by an implicit method of
   fourth order (Lobatto IIIC) in place of the Runge-Kutta, which was unstable at 0.05 ms after each
   spike in part of the FR units of the ankle profile. The same motoneuron in NEURON was the

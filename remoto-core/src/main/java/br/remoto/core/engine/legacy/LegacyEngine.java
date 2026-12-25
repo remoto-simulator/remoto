@@ -222,7 +222,9 @@ public final class LegacyEngine implements SimulationEngine {
      *   the Runge-Kutta, an implicit method of the same order moves the two compartments of the pulse membrane
      *   ({@link br.remoto.core.model.neuron.SpinalMembrane}): with the parameters of the ankle profile the
      *   Runge-Kutta was unstable at 0.05 ms after each spike of the FR units. The spikes a synapse receives start
-     *   in the order of their arrival in every group, which replaces the queues of {@code sqo2}. Against the same
+     *   in the order of their arrival in every group, which replaces the queues of {@code sqo2}, and one that extends
+     *   the pulse of its synapse no longer holds the end of the pulses started after it, which gave up to 11% too much
+     *   conductance with a command of 300 spikes/s per axon, at any step. Against the same
      *   motoneuron in NEURON the difference at 0.05 ms went from 2 to 9 ms in 1 s to about 0.1 ms or less. It
      *   changes every run with spinal neurons.</li>
      * </ul>

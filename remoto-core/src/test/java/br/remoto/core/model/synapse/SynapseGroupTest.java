@@ -84,6 +84,36 @@ class SynapseGroupTest {
     }
 
     @Test
+    void theGroupIsTheSumOfItsSynapsesInAFastCommand() {
+        // the axons of a motoneuron in the maximal contraction: Poisson trains of 300 spikes/s, in which one spike in
+        // seventeen falls in the pulse of the one before. In the original each of those also held the end of the
+        // pulses started after it, and the conductance came out 11% too high (section 8.2 of the model notes)
+        int axons = 120;
+        java.util.Random random = new java.util.Random(219);
+        SynapseGroup group = new SynapseGroup(70, 0.2, 1, 0.5, 2.5, true);
+        Synapse[] synapses = new Synapse[axons];
+        SynapseGroup[] alone = new SynapseGroup[axons];
+        Synapse[] its = new Synapse[axons];
+        for (int i = 0; i < axons; i++) {
+            synapses[i] = group.add("axon " + i, 0.6, 0.3, SynapticDynamics.NONE);
+            alone[i] = new SynapseGroup(70, 0.2, 1, 0.5, 2.5, true);
+            its[i] = alone[i].add("axon", 0.6, 0.3, SynapticDynamics.NONE);
+        }
+        for (int step = 0; step < 4000; step++) {
+            double t = step * STEP;
+            double sum = 0;
+            for (int i = 0; i < axons; i++) {
+                if (random.nextDouble() < 300 * STEP / 1000) {
+                    group.receiveSpike(t, synapses[i]);
+                    alone[i].receiveSpike(t, its[i]);
+                }
+                sum += alone[i].value(t);
+            }
+            assertThat(group.value(t)).as("at %s ms", t).isCloseTo(sum, within(1e-10));
+        }
+    }
+
+    @Test
     void theSpikesStartInTheOrderOfTheirArrival() {
         // through 5 ms and through 0.3 ms: the second does not wait for the first (issue #172)
         SynapseGroup delays = new SynapseGroup(70, 0.2, 1, 0.5, 2.5, false);

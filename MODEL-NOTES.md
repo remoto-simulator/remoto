@@ -279,6 +279,7 @@ changes. A new section takes the next number, in the file of its theme.
 - <a name="7-the-muscle-and-the-motor-unit"></a>[7. The muscle and the motor unit](docs/model-notes/muscle-and-torque.md#7-the-muscle-and-the-motor-unit)
 - <a name="8-coincident-synaptic-events"></a>[8. Coincident synaptic events](docs/model-notes/engine.md#8-coincident-synaptic-events)
   - <a name="81-the-h-reflex-recruitment-curve-before-and-after-the-correction"></a>[8.1 The H-reflex recruitment curve, before and after the correction](docs/model-notes/engine.md#81-the-h-reflex-recruitment-curve-before-and-after-the-correction)
+  - <a name="82-a-pulse-that-held-the-others-engine-evt1"></a>[8.2 A pulse that held the others (engine `evt1`)](docs/model-notes/engine.md#82-a-pulse-that-held-the-others-engine-evt1)
 - <a name="9-parameters-that-a-model-choice-leaves-unread"></a>[9. Parameters that a model choice leaves unread](docs/model-notes/engine.md#9-parameters-that-a-model-choice-leaves-unread)
 - <a name="10-the-modulation-of-the-persistent-currents"></a>[10. The modulation of the persistent currents](docs/model-notes/motoneurons.md#10-the-modulation-of-the-persistent-currents)
 - <a name="11-the-common-input-to-the-motor-units-coherence-between-cumulative-spike-trains"></a>[11. The common input to the motor units: coherence between cumulative spike trains](docs/model-notes/descending-command.md#11-the-common-input-to-the-motor-units-coherence-between-cumulative-spike-trains)

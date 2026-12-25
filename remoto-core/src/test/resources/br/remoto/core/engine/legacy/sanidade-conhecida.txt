@@ -79,6 +79,7 @@ constant-command-triceps-20-mvc | evento-fora-da-janela
 constant-command-triceps-20-mvc-continuous | evento-fora-da-janela
 constant-command-triceps-5-mvc | evento-fora-da-janela
 constant-command-triceps-5-mvc-continuous | evento-fora-da-janela
+maximal-contraction-triceps | evento-fora-da-janela
 maximal-contraction-triceps-high-tension | evento-fora-da-janela
 legacy-isometric-contraction | evento-fora-da-janela
 legacy-soleus-contraction | evento-fora-da-janela
