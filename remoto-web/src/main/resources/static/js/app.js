@@ -863,7 +863,7 @@
     const li = cardOf(id);
     if (!li) return false;
     showTab('cenarios');
-    if (li.hidden) clearScenarioFilters();
+    if (li.hidden) clearScenarioFilters(li);
     for (let d = li.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     choose(id);
     recordAddress();
@@ -891,11 +891,14 @@
   const openGroups = new Set(kept('remoto.grupos').split(' ').filter(Boolean));
   let listTop = 0;
   let filterScenarios = () => {};
-  function clearScenarioFilters() {
+  // what hides the line of a scenario: the search first, and the filter only if it still hides it
+  function clearScenarioFilters(li) {
     const box = document.querySelector('#cenarios .cenarios');
     if (!box) return;
     box.querySelector('.busca').value = '';
-    keep('remoto.tipo', '');
+    filterScenarios();
+    if (!li || !li.hidden) return;
+    keep('remoto.tipo', 'todos');
     filterScenarios();
   }
   function setupScenarios(root) {
@@ -913,22 +916,24 @@
     });
     filterScenarios = () => {
       const q = search.value.trim().toLowerCase();
-      const type = kept('remoto.tipo');
+      const type = kept('remoto.tipo') || 'calibrado'; // the calibrated ones, until another is chosen
       keep('remoto.busca', search.value);
       box.querySelectorAll('.opcao-filtro').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === type)));
       let visible = 0;
       box.querySelectorAll('.cenario').forEach((li) => {
-        const match = (!q || li.dataset.busca.includes(q)) && (!type || li.dataset.tipo === type);
+        // a search looks in all of them, whatever the filter; one's own have no type and always show
+        const match = q ? li.dataset.busca.includes(q)
+          : type === 'todos' || !li.dataset.tipo || li.dataset.tipo === type;
         li.hidden = !match;
         if (match) visible++;
       });
       // grupo sem nenhum cenário à mostra some durante a busca; havendo resultado, abre para ele
       // aparecer. O que a busca abriu ela mesma fecha quando o texto sai — sem mexer no que a
-      // pessoa abriu com a mão. Sem busca nem filtro, todo grupo aparece, até "Meus cenários" vazio,
-      // que diz como se faz um. The parts of a group (calibrated, legacy, a task) hide the same way
+      // pessoa abriu com a mão. Sem busca, "Meus cenários" aparece sempre, até vazio, que diz como
+      // se faz um. The parts of a group (calibrated, legacy, a task) hide the same way
       box.querySelectorAll('.grupo, .parte').forEach((g) => {
         const achou = [...g.querySelectorAll('.cenario')].some((li) => !li.hidden);
-        g.hidden = !!(q || type) && !achou;
+        g.hidden = !achou && (!!q || !g.matches('.grupo-meus'));
         if (!g.matches('.grupo')) return;
         if (q && achou && !g.open) {
           g.dataset.abertoPelaBusca = '';
@@ -938,13 +943,21 @@
           delete g.dataset.abertoPelaBusca;
         }
       });
-      box.querySelector('.sem-resultado').hidden = !(q || type) || visible > 0;
+      box.querySelector('.sem-resultado').hidden = !q || visible > 0;
+      const onlyLegacy = box.querySelector('.so-legados');
+      if (onlyLegacy) onlyLegacy.hidden = !!q || type !== 'calibrado';
     };
     search.addEventListener('input', filterScenarios);
     box.querySelectorAll('.opcao-filtro').forEach((b) => b.addEventListener('click', () => {
       keep('remoto.tipo', b.dataset.tipo);
       filterScenarios();
     }));
+    const showAll = box.querySelector('[data-mostrar-todos]');
+    if (showAll) showAll.addEventListener('click', () => {
+      const all = box.querySelector('.opcao-filtro[data-tipo="todos"]');
+      all.click();
+      all.focus();
+    });
     filterScenarios();
     const list = box.querySelector('.lista');
     list.scrollTop = listTop;
@@ -963,7 +976,7 @@
         revealScenario(chosen);
       }
       if (box.dataset.abrirMeus) {
-        // what an import says is in the group, which a filter or a search would hide
+        // what an import says is in the group, which a search would hide
         clearScenarioFilters();
         box.querySelector('.grupo-meus').scrollIntoView({ block: 'nearest' });
       }

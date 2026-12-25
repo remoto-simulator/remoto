@@ -41,6 +41,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   2026-12-25; `python/gate`): the original, the changes of the task, and then the profile. It waits for version 2 of the profile
   and refuses any other. No published scenario changes, and no measure was run on ReMoto.
 
+- **The list of scenarios opens with the calibrated ones**, and the buttons are now *Calibrated*, *Legacy* and *All*, each with a
+  tip that says what it means. A line at the foot says how many themes have only legacy scenarios, and shows them. The search
+  looks in all the scenarios, whichever button is chosen, and *My scenarios* is always in view.
+
 ### Fixed
 
 - **The exports of `pyremoto` to Neo and NWB took the integration step as the sampling interval of every series**, and the

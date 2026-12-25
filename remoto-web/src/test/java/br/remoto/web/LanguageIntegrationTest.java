@@ -136,6 +136,11 @@ class LanguageIntegrationTest {
     void theCalibratedScenariosComeFirstAndTheOthersAreInLegacy() throws Exception {
         String pt = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        // the filter: the calibrated ones first and chosen, and the themes it leaves out said at the foot
+        String filter = between(pt, "class=\"filtro-tipo\"", "class=\"barra-lista\"");
+        assertThat(filter).containsSubsequence("data-tipo=\"calibrado\" aria-pressed=\"true\"",
+                "data-tipo=\"legado\" aria-pressed=\"false\"", "data-tipo=\"todos\" aria-pressed=\"false\"");
+        assertThat(pt).contains("Mais 4 temas só têm cenários legados.");
         String contraction = between(pt, "data-grupo=\"contraction\"", "data-grupo=\"reflexes\"");
         int legados = contraction.indexOf("class=\"parte legados\"");
         assertThat(legados).as("A has its legacy ones").isPositive();

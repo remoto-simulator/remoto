@@ -39,9 +39,13 @@
              th:aria-label="#{scenarios.search.aria}">
     </label>
     <div class="filtro-tipo" role="group" th:aria-label="#{scenarios.filter.aria}">
-      <button type="button" class="opcao-filtro" data-tipo="" aria-pressed="true" th:text="#{scenarios.filter.all}">Todos</button>
-      <button type="button" class="opcao-filtro" data-tipo="calibrado" aria-pressed="false" th:text="#{scenarios.filter.calibrated}">Calibrados</button>
-      <button type="button" class="opcao-filtro" data-tipo="legado" aria-pressed="false" th:text="#{scenarios.filter.legacy}">Legados</button>
+      <!-- the calibrated ones first and chosen at the start, since a new study starts from them -->
+      <button type="button" class="opcao-filtro" data-tipo="calibrado" aria-pressed="true"
+              th:title="#{scenarios.filter.calibrated.title}" th:text="#{scenarios.filter.calibrated}">Calibrados</button>
+      <button type="button" class="opcao-filtro" data-tipo="legado" aria-pressed="false"
+              th:title="#{scenarios.filter.legacy.title}" th:text="#{scenarios.filter.legacy}">Legados</button>
+      <button type="button" class="opcao-filtro" data-tipo="todos" aria-pressed="false"
+              th:title="#{scenarios.filter.all.title}" th:text="#{scenarios.filter.all}">Todos</button>
     </div>
     <div class="barra-lista">
       <span class="notas" th:text="#{scenarios.hint}">Abra um tema e escolha um cenário.</span>
@@ -133,6 +137,13 @@
         </section>
       </th:block>
     </details>
+    <!-- the themes that the filter of the calibrated ones leaves out, said at the foot of the list (app.js) -->
+    <th:block th:with="n=${#lists.size(publicGroups.?[key != 'teaching' and scenarios.isEmpty()])}">
+    <p class="notas so-legados" hidden th:if="${n > 0}">
+      <th:block th:text="${n == 1} ? #{scenarios.onlyLegacy.one} : #{scenarios.onlyLegacy.many(${n})}">Mais 4 temas só têm cenários legados.</th:block>
+      <button type="button" class="botao-texto" data-mostrar-todos th:text="#{scenarios.onlyLegacy.show}">Mostrar todos</button>
+    </p>
+    </th:block>
     <p class="vazio sem-resultado" hidden th:text="#{scenarios.none.search}">Nenhum cenário com esse texto.</p>
    </div>
 
