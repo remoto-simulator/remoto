@@ -18,6 +18,9 @@
 #   descending tracts — legacy-antidromic-stimulation has an event at 218.9 ms in a run of 40 ms,
 #   far beyond any conduction delay. QUESTION: does the descending tract draw future instants that are
 #   never simulated, and export them as a result?
+#   Engine aff1 (issue #220, 2026-12-25) removed eight lines of this type, those of clonus, legacy-clonus, five variants of
+#   legacy-position-task and legacy-spindle-ramp-stretch: the fibre wrote the passage of a spike at the electrode ahead of
+#   time, when the receptor fired, and now writes it when the spike passes.
 #
 # valor-nao-finito (value not finite): no public scenario commits it. It is the one that matters most to
 # keep that way.
@@ -32,19 +35,12 @@ legacy-position-task | evento-fora-da-janela
 legacy-position-task | forca-negativa
 position-task-ageing | evento-fora-da-janela
 position-task-ageing | forca-negativa
-legacy-position-task-continuous | evento-fora-da-janela
 legacy-position-task-continuous | forca-negativa
-legacy-position-task-demyelinated | evento-fora-da-janela
 legacy-position-task-demyelinated | forca-negativa
-legacy-position-task-demyelinated-continuous | evento-fora-da-janela
 legacy-position-task-demyelinated-continuous | forca-negativa
-legacy-position-task-conduction-block | evento-fora-da-janela
 legacy-position-task-conduction-block | forca-negativa
-legacy-position-task-conduction-block-continuous | evento-fora-da-janela
 legacy-position-task-conduction-block-continuous | forca-negativa
-legacy-clonus | evento-fora-da-janela
 legacy-clonus | forca-negativa
-clonus | evento-fora-da-janela
 clonus | forca-negativa
 legacy-clonus-healthy-gain | evento-fora-da-janela
 legacy-clonus-healthy-gain | forca-negativa
@@ -90,4 +86,3 @@ legacy-position-task-ia-ii | evento-fora-da-janela
 legacy-position-task-ii | evento-fora-da-janela
 legacy-position-task-ia-ib | evento-fora-da-janela
 legacy-identification-soleus-renshaw | evento-fora-da-janela
-legacy-spindle-ramp-stretch | evento-fora-da-janela
