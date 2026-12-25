@@ -128,24 +128,24 @@ isolated motoneurons: three of the 900 of the soleus of `legacy-bistability` (th
 one, a fast fatigue-resistant one and the last fast one; units 1, 825 and 900), built by the
 factory of the engine with each membrane and `gammaCa` 0.3 and 0.05, and characterised by
 `MotoneuronCharacterization` at 0.1, 0.05, 0.025, 0.0125 and 0.00625 ms. The currents of the f–I
-points are multiples of the rheobase found at the finest step, the same at every step. Engine
-`ap1`; `MotoneuronStepSurveyTest` writes the whole table with `-Dremoto.step.survey=FILE`.
+points are multiples of the rheobase found at the finest step, the same at every step. The continuous
+membrane was measured with engine `ap1`, and the pulse one again with `evt1` (issue #219, 2026-12-25), with each
+rule of its calcium current; `MotoneuronStepSurveyTest` writes the whole table with `-Dremoto.step.survey=FILE`.
 
 Error of the default step, 0.05 ms, against 0.00625 ms (range over the three units and the two
 levels):
 
-| quantity | pulse membrane | continuous membrane |
-|---|---|---|
-| input resistance | none (0.0000%) | none (0.0000%) |
-| time constant | 0.006 to 0.014%, order 2 | 0.09 to 0.18%, order 1 |
-| rheobase | −2.7 to −0.04%, not converging | none: the same to the 0.0002 nA of the search |
-| rate at 1.1 to 3 times the rheobase | −6.0 to +4.6% | −0.41 to +0.49% |
-| amplitude of the afterhyperpolarisation | −2.7 to −1.6% | −1.8 to +2.3% |
-| duration of the afterhyperpolarisation | −0.34 to +0.20% | −0.01 to +0.16% |
+| quantity | pulse membrane, calcium `"original"` | pulse membrane, calcium `"sustained"` | continuous membrane |
+|---|---|---|---|
+| input resistance | none (0.0000%) | none (0.0000%) | none (0.0000%) |
+| time constant | 0.006 to 0.014%, order 2 | the same | 0.09 to 0.18%, order 1 |
+| rheobase | −2.7 to −0.04%, not converging | none: the same at every step | none: the same to the 0.0002 nA of the search |
+| rate at 1.1 to 3 times the rheobase | −0.4 to +2.8%; **+4.3 and +24%** in one unit (below) | within 0.03% | −0.41 to +0.49% |
+| amplitude of the afterhyperpolarisation, with the calcium current | −0.12 to +0.06% | −0.08 to +0.02% | −1.8 to +2.3% |
+| duration of the afterhyperpolarisation, with the calcium current | −0.32 to +0.56% | +0.01 to +0.12% | −0.01 to +0.16% |
 
-In the pulse membrane the two rows of the afterhyperpolarisation are without the calcium current of the dendrite, whatever
-the `gammaCa`: `MotoneuronCharacterization` left it out of that measure until engine `evt1` (issue #219), which also changes the
-errors of the pulse membrane (section 2.3); this table was not made again.
+Before `evt1` the pulse membrane with `"original"` had −6.0 to +4.6% in the rates, and −2.7 to −1.6% and −0.34 to +0.20% in the
+afterhyperpolarisation, which `MotoneuronCharacterization` then measured without the calcium current.
 
 - **The continuous membrane converges, with an apparent order near 2 in the rates** (1.2 to 2.2
   between the three finest steps in most points), and its error at the default step is under 0.5%.
@@ -153,11 +153,13 @@ errors of the pulse membrane (section 2.3); this table was not made again.
   potential frozen in the step. That "time constant" is not passive in this membrane — 57 ms in
   the smallest unit with `gammaCa` 0.3, 22 ms with 0.05, against 11.5 ms in the pulse membrane:
   the persistent currents are already open at the 0.5 nA of the probe.
-- **The pulse membrane does not converge smoothly**: the rheobase of the smallest unit with
-  `gammaCa` 0.3 reads 3.459, 3.297, 3.053, 3.459 and 3.388 nA from the coarsest to the finest step,
-  and the rates near the rheobase move by several percent. That is the grid-pinned event of the
-  table above (the start of a pulse, of the calcium current here), not the integrator; it is
-  larger near the rheobase, where one event more or less changes the interval.
+- **The pulse membrane does not converge smoothly with the calcium rule `"original"`**, the default: the
+  rheobase of the smallest unit with `gammaCa` 0.3 reads 3.459, 3.297, 3.053, 3.459 and 3.388 nA from the
+  coarsest to the finest step, before and after `evt1`. At 1.1 times the last one that unit fires at 8.7, 8.6, 9.9, 7.4 and
+  7.0 spikes/s, and at 1.5 times at 14.3, 14.1, 13.2, 13.6 and 13.5: the two large errors of the table. That
+  rule inverts the gate at each step or two while the soma is above its threshold, so the current depends on the step; it is
+  not the integrator. With `"sustained"`, the rule of the ankle profile, the same unit has the same rheobase at every step
+  and its rates are within 0.03%.
 - **0.1 ms is too coarse for the continuous membrane**: at 3 times the rheobase a fast unit reads
   103 spikes/s where the finer steps read 94.5 to 94.9, and another 125 where they read 180.
 - **Above the range in which they fire repetitively, the motoneurons of the continuous membrane
@@ -947,6 +949,9 @@ is the same to the 0.0002 nA of the search and the input resistance to 0.00001%,
   `coherence-triceps-30-mvc`, `coherence-triceps-30-mvc-noise`, `maximal-contraction-triceps` and `trapezoid-triceps`. They are 365 of
   the 900 units of the soleus, 275 of the 600 of the medial gastrocnemius and 120 of the 260 of the lateral. In the legacy
   scenarios the largest value is 0.87.
+  - `PulseMembraneStabilityTest` fires each pulse motoneuron of every public scenario alone at 0.05 ms, several times in 30 ms.
+    With `dec1` 941 alternate in each of these six scenarios, of 1760 or 2110 (more than by the formula, which takes one spike), and
+    none in the others; with `evt1`, none.
   - The two compartments now advance by an implicit method of the same order, the Lobatto IIIC of three stages, which reads the
     conductances at the same three instants and is stable at any step. No conductance of this membrane depends on the
     potential, so it takes no iteration.

@@ -99,10 +99,12 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         return value;
     }
 
+    /** Back to a channel just made: the instant of the last run too, from which {@link #start} moves the gates. */
     public final void reset() {
         value = 0.0;
         inPulse = false;
         held = false;
+        t0 = 0.0;
         resetGates();
     }
 

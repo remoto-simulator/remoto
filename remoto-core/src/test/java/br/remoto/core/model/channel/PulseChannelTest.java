@@ -72,6 +72,23 @@ class PulseChannelTest {
                 GMAX * (1 - Math.exp(-0.008 * 20.01)) * Math.exp(-0.014 * 20.01), within(1e-12));
     }
 
+    /** A membrane is measured many times, with a reset before each run (issue #219). */
+    @Test
+    void aChannelThatWasUsedAndResetIsLikeANewOne() {
+        SodiumChannel used = new SodiumChannel(GMAX, 120, PULSE, 22, 13, 0.5, 4);
+        used.start(200);
+        used.value(230);
+        used.reset();
+        SodiumChannel fresh = new SodiumChannel(GMAX, 120, PULSE, 22, 13, 0.5, 4);
+        for (SodiumChannel na : new SodiumChannel[] {used, fresh}) {
+            na.value(0.25);
+            na.start(0.31);
+        }
+        for (double t = 0.35; t < 3; t += 0.05) {
+            assertThat(used.value(t)).as("at %s ms", t).isEqualTo(fresh.value(t));
+        }
+    }
+
     @Test
     void oSodioAtivaEInativaNoMesmoPulso() {
         SodiumChannel na = new SodiumChannel(GMAX, 50, PULSE, ALPHA, BETA, 0.5, 2.0);

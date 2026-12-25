@@ -1,5 +1,6 @@
 package br.remoto.core.engine.legacy;
 
+import br.remoto.core.model.neuron.MotoneuronMembrane;
 import br.remoto.core.model.neuron.MotoneuronMembraneModel;
 import br.remoto.core.model.random.Rng;
 import br.remoto.core.protocol.MotoneuronCharacterization;
@@ -24,7 +25,7 @@ import java.util.Map;
  * The measurement behind the step table of the two motoneuron membranes in {@code MODEL-NOTES.md},
  * section 2 (issue #47): the isolated motoneurons of the soleus of the public scenario
  * {@code legacy-bistability}, built by the factory of the engine, characterised at five
- * integration steps with each membrane.
+ * integration steps with each membrane, and the pulse one with each rule of its calcium current.
  *
  * <p>It asserts nothing: it writes the table to the file named by {@code -Dremoto.step.survey=FILE}
  * and is skipped without it. What is a defect is pinned by {@link MotoneuronStepTest}.
@@ -35,13 +36,16 @@ class MotoneuronStepSurveyTest {
     static final double[] STEPS = {0.1, 0.05, 0.025, 0.0125, 0.00625};
     /** The first slow unit, a fast fatigue-resistant one in the middle of its range and the last fast one. */
     static final int[] UNITS = {1, 825, 900};
+    /** The pulse membrane with the calcium rule "sustained"; without the suffix the rule is "original". */
+    private static final String SUSTAINED = ", sustained";
+    private static final String[] MODELS = {ReMoto.mnModelPulse, ReMoto.mnModelPulse + SUSTAINED, ReMoto.mnModelContinuous};
 
     @Test
     void survey() throws Exception {
         StringBuilder out = new StringBuilder();
         for (double gammaCa : new double[] {0.3, 0.05}) {
             for (int unit : UNITS) {
-                for (String model : new String[] {ReMoto.mnModelPulse, ReMoto.mnModelContinuous}) {
+                for (String model : MODELS) {
                     out.append(table(model, gammaCa, unit));
                 }
             }
@@ -56,7 +60,7 @@ class MotoneuronStepSurveyTest {
         out.append("model | gammaCa | unit | current (nA) | step | spikes | shortest, median, longest interval (ms) | lowest and highest soma potential after 200 ms (mV)\n");
         for (double gammaCa : new double[] {0.3, 0.05}) {
             for (int unit : UNITS) {
-                for (String model : new String[] {ReMoto.mnModelPulse, ReMoto.mnModelContinuous}) {
+                for (String model : MODELS) {
                     double rheobase = measure(model, gammaCa, unit, STEPS[STEPS.length - 1], Double.NaN).get("rheobase (nA)");
                     for (double factor : new double[] {1.1, 1.5, 2, 3, 5}) {
                         for (double step : STEPS) {
@@ -103,7 +107,7 @@ class MotoneuronStepSurveyTest {
         Scenario scenario = new JsonCodec().fromBytes(
                 Files.readAllBytes(Path.of("..", "scenarios", "legacy-bistability.json")), Scenario.class);
         Configuration conf = LegacyConfigurations.load(LegacyJson.toConfig(scenario.legacy()));
-        conf.setCdMotoneuronModel(model);
+        conf.setCdMotoneuronModel(model.replace(SUSTAINED, ""));
         conf.setMiscellaneous(ReMoto.gammaCa, gammaCa);
         conf.setStep(stepMs);
         Neuron[][] neurons = new Neuron[conf.getJointVO().getNumNuclei() + 1][];
@@ -119,6 +123,9 @@ class MotoneuronStepSurveyTest {
             }
             for (Neuron neuron : nucleus) {
                 if (neuron instanceof Motoneuron mn && "SOL".equals(mn.getCdNucleus()) && mn.getIndex() == unit) {
+                    if (model.endsWith(SUSTAINED)) {
+                        ((MotoneuronMembrane) mn.membrane()).setCalciumSustained(true);
+                    }
                     return mn;
                 }
             }
