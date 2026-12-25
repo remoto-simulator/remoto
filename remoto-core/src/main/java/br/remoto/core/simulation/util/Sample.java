@@ -10,20 +10,20 @@ public class Sample
 	private int order;
 
 	/**
-	 * Um contador de decimação por série, para a variante que guarda várias séries na mesma lista.
+	 * One decimation counter per series, for the variant that keeps several series in one list.
 	 *
-	 * <p>Antes havia um contador só, compartilhado: com {@code order > 1} ele era avançado pela
-	 * chamada de todas as séries juntas, então a decimação se distribuía entre elas em vez de
-	 * valer para cada uma. Com seis unidades motoras guardadas e {@code order = 2}, metade delas
-	 * nunca era amostrada e simplesmente não saía na saída; com {@code order = 4}, três quartos.
+	 * <p>There used to be a single, shared counter: with {@code order > 1} the calls of all the
+	 * series together advanced it, so the decimation was spread among them instead of holding for
+	 * each one. With six stored motor units and {@code order = 2}, half of them were never sampled
+	 * and were simply missing from the output; with {@code order = 4}, three quarters.
 	 *
-	 * <p>Como {@code order = baseFrequency / frequency} e a frequência de decimação é fixa em
-	 * 20000 Hz, {@code order} vale 1 no passo padrão de 0,05 ms — e aí o contador compartilhado
-	 * guardava toda chamada, igual a um contador por série. O defeito era latente no padrão e
-	 * disparava em qualquer passo mais fino, isto é, justamente em quem refina o passo para
-	 * conferir convergência.
+	 * <p>As {@code order = baseFrequency / frequency} and the decimation frequency is fixed at
+	 * 20000 Hz, {@code order} is 1 at the default step of 0.05 ms, and there the shared counter kept
+	 * every call, the same as one counter per series. The defect was latent at the default and
+	 * showed at any finer step, that is, exactly for whoever refines the step to check convergence.
 	 *
-	 * <p>Chamado só da thread da simulação: a atualização paralela toca neurônios, não músculo.
+	 * <p>Called only from the thread of the simulation: the parallel update touches neurons, not
+	 * muscle.
 	 */
 	private final java.util.Map<String, int[]> itByIndex = new java.util.HashMap<>();
 
@@ -48,9 +48,9 @@ public class Sample
 	}
 
 	/**
-	 * Mesma decimação, para uma série de um observável só: guarda em vetores primitivos,
-	 * sem criar um objeto por amostra. Os instantes e os valores são idênticos aos da
-	 * variante acima.
+	 * The same decimation, for a series of one observable: it keeps the samples in primitive arrays,
+	 * without an object per sample. The instants and the values are identical to those of the variant
+	 * above.
 	 */
 	public void sample(DoubleSeries store, double t, double y){
 		if(it == 0 || it == order){

@@ -9,108 +9,108 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A decimação das saídas.
+ * The decimation of the outputs.
  *
- * <p>{@code order = baseFrequency / frequency}: com a frequência de decimação fixa em 20000 Hz, o
- * passo padrão de 0,05 ms dá {@code order = 1} e tudo é guardado. Passo pela metade dá 2, um
- * quarto dá 4.
+ * <p>{@code order = baseFrequency / frequency}: with the decimation frequency fixed at 20000 Hz, the
+ * default step of 0.05 ms gives {@code order = 1} and everything is kept. Half the step gives 2, a
+ * quarter gives 4.
  *
- * <p>O teste que importa aqui é {@link #cadaSerieTemOSeuProprioContador}: ele falha na versão
- * anterior do {@code Sample}, que tinha um contador só para todas as séries guardadas na mesma
- * lista. Com {@code order = 2} e duas séries, uma delas nunca era amostrada.
+ * <p>{@link #eachSeriesHasACounterOfItsOwn} fails in the earlier version of {@code Sample}, which had
+ * a single counter for all the series kept in one list. With {@code order = 2} and two series, one of
+ * them was never sampled.
  */
 class SampleTest {
 
-    /** 20000 Hz de decimação com passo de 0,05 ms: base de 20000 Hz, order 1. */
-    private static Sample doPassoPadrao() {
+    /** Decimation at 20000 Hz with a step of 0.05 ms: base of 20000 Hz, order 1. */
+    private static Sample atTheDefaultStep() {
         return new Sample(20000, 1000 / 0.05);
     }
 
-    /** O mesmo com o passo pela metade: base de 40000 Hz, order 2. */
-    private static Sample doPassoPelaMetade() {
+    /** The same with half the step: base of 40000 Hz, order 2. */
+    private static Sample atHalfTheStep() {
         return new Sample(20000, 1000 / 0.025);
     }
 
     @Test
-    void noPassoPadraoGuardaTudo() {
-        SignalLog saida = new SignalLog();
-        Sample sample = doPassoPadrao();
+    void theDefaultStepKeepsEverything() {
+        SignalLog out = new SignalLog();
+        Sample sample = atTheDefaultStep();
 
         for (int i = 0; i < 10; i++) {
-            sample.sample(saida, "1", i * 0.05, i);
+            sample.sample(out, "1", i * 0.05, i);
         }
 
-        assertThat(saida).hasSize(10);
+        assertThat(out).hasSize(10);
     }
 
     @Test
-    void comOPassoPelaMetadeGuardaMetade() {
-        DoubleSeries saida = new DoubleSeries();
-        Sample sample = doPassoPelaMetade();
+    void halfTheStepKeepsHalf() {
+        DoubleSeries out = new DoubleSeries();
+        Sample sample = atHalfTheStep();
 
         for (int i = 0; i < 10; i++) {
-            sample.sample(saida, i * 0.025, i);
+            sample.sample(out, i * 0.025, i);
         }
 
-        assertThat(saida).hasSize(5);
+        assertThat(out).hasSize(5);
     }
 
     @Test
-    void cadaSerieTemOSeuProprioContador() {
-        // seis unidades motoras guardadas, como no cenário 17, com o passo pela metade
-        List<String> unidades = List.of("1", "65", "131", "163", "196", "228");
-        SignalLog saida = new SignalLog();
-        Sample sample = doPassoPelaMetade();
+    void eachSeriesHasACounterOfItsOwn() {
+        // six stored motor units, as in scenario 17, with half the step
+        List<String> units = List.of("1", "65", "131", "163", "196", "228");
+        SignalLog out = new SignalLog();
+        Sample sample = atHalfTheStep();
 
-        for (int passo = 0; passo < 20; passo++) {
-            for (String unidade : unidades) {
-                sample.sample(saida, unidade, passo * 0.025, passo);
+        for (int step = 0; step < 20; step++) {
+            for (String unit : units) {
+                sample.sample(out, unit, step * 0.025, step);
             }
         }
 
-        Map<String, Integer> porUnidade = new LinkedHashMap<>();
-        for (Object item : saida) {
-            porUnidade.merge(((Signal) item).getType(), 1, Integer::sum);
+        Map<String, Integer> perUnit = new LinkedHashMap<>();
+        for (Object item : out) {
+            perUnit.merge(((Signal) item).getType(), 1, Integer::sum);
         }
 
-        assertThat(porUnidade.keySet())
-                .as("toda unidade guardada tem de aparecer na saída; com o contador compartilhado, "
-                        + "metade delas nunca era amostrada e a série simplesmente não existia")
-                .containsExactlyInAnyOrderElementsOf(unidades);
-        assertThat(porUnidade.values())
-                .as("e todas com a mesma contagem: a decimação vale por série, não entre séries")
+        assertThat(perUnit.keySet())
+                .as("every stored unit has to be in the output; with the shared counter half of them "
+                        + "were never sampled, and the series simply did not exist")
+                .containsExactlyInAnyOrderElementsOf(units);
+        assertThat(perUnit.values())
+                .as("and all with the same count: the decimation holds per series, not among series")
                 .containsOnly(10);
     }
 
     @Test
-    void aPrimeiraAmostraDeCadaSerieEntraSempre() {
-        SignalLog saida = new SignalLog();
+    void theFirstSampleOfEachSeriesIsAlwaysKept() {
+        SignalLog out = new SignalLog();
         Sample sample = new Sample(20000, 1000 / 0.0125);   // order 4
 
-        sample.sample(saida, "a", 0, 1);
-        sample.sample(saida, "b", 0, 2);
-        sample.sample(saida, "c", 0, 3);
+        sample.sample(out, "a", 0, 1);
+        sample.sample(out, "b", 0, 2);
+        sample.sample(out, "c", 0, 3);
 
-        assertThat(saida).hasSize(3);
+        assertThat(out).hasSize(3);
     }
 
     @Test
-    void asDuasVariantesDecimamIgual() {
-        SignalLog comObjeto = new SignalLog();
-        DoubleSeries comVetor = new DoubleSeries();
-        Sample a = doPassoPelaMetade();
-        Sample b = doPassoPelaMetade();
+    void bothVariantsDecimateAlike() {
+        SignalLog withObjects = new SignalLog();
+        DoubleSeries withArrays = new DoubleSeries();
+        Sample a = atHalfTheStep();
+        Sample b = atHalfTheStep();
 
         for (int i = 0; i < 17; i++) {
-            a.sample(comObjeto, "1", i * 0.025, i);
-            b.sample(comVetor, i * 0.025, i);
+            a.sample(withObjects, "1", i * 0.025, i);
+            b.sample(withArrays, i * 0.025, i);
         }
 
-        assertThat(comObjeto).hasSameSizeAs(comVetor);
-        for (int i = 0; i < comVetor.size(); i++) {
-            Signal s = (Signal) comObjeto.get(i);
-            assertThat(s.getTime()).isEqualTo(comVetor.get(i).getTime());
-            assertThat(s.getValue()).isEqualTo(comVetor.get(i).getValue());
+        assertThat(withObjects).hasSameSizeAs(withArrays);
+        for (int i = 0; i < withArrays.size(); i++) {
+            Signal s = (Signal) withObjects.get(i);
+            assertThat(s.getTime()).isEqualTo(withArrays.get(i).getTime());
+            assertThat(s.getValue()).isEqualTo(withArrays.get(i).getValue());
         }
     }
 }
