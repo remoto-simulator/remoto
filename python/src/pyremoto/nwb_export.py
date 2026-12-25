@@ -12,6 +12,9 @@ The file holds:
   tract) in ``misc``;
 * in ``misc`` as well, one TimeSeries per column of the stored signals of a neuron (Vs, Vd and
   the conductances);
+* the ``rate`` of each TimeSeries is that of its own times: the engine keeps some series at every
+  integration step and thins others to about 20 kHz. One whose times are not evenly spaced (the mean
+  interval of a tract with Gaussian intervals, one sample per interval drawn) has ``timestamps``;
 * the provenance: the seed, the engine version and the hash of the scenario in ``notes``, and the
   scenario itself, in full, in ``protocol``.
 
@@ -30,7 +33,7 @@ from pathlib import Path
 from typing import Iterable
 
 from . import __version__
-from .run import Run
+from .run import Run, sampling_interval_ms
 
 __all__ = ["to_nwb", "write_nwb"]
 
@@ -80,7 +83,6 @@ def to_nwb(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
                         "cord circuits and ankle muscles."),
         **nwbfile_kwargs,
     )
-    step_s = run.step_ms * 1e-3
     modules: dict[str, object] = {}
 
     def module(name: str, description: str):
@@ -88,10 +90,18 @@ def to_nwb(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
             modules[name] = nwb.create_processing_module(name, description)
         return modules[name]
 
+    def sampling(times_ms) -> dict[str, object]:
+        """When the samples were taken, in seconds: the start and the rate, or every time."""
+        interval = sampling_interval_ms(times_ms, run.step_ms)
+        if interval is None:
+            return {"timestamps": times_ms * 1e-3}
+        return {"starting_time": float(times_ms[0]) * 1e-3 if len(times_ms) else 0.0,
+                "rate": 1.0 / (interval * 1e-3)}
+
     spike_names = list(spikes) if spikes is not None else [o.name for o in run.outputs("disparos")]
     if spike_names:
         nwb.units = Units(name="units", description="Spikes of the simulated neurons, one row per neuron "
-                                                    "and point of recording", resolution=step_s)
+                                                    "and point of recording", resolution=run.step_ms * 1e-3)
         for column, description in (
                 ("output", "the ReMoto output the spikes come from"),
                 ("nucleus", "motor nucleus, interneuron side (IN_ext, IN_flex) or DT for descending tracts"),
@@ -121,23 +131,21 @@ def to_nwb(run: Run, *, spikes: Iterable[str] | None = None, series: Iterable[st
         else:
             target = module("misc", "Other outputs of the ReMoto run")
         target.add(TimeSeries(name=name, data=s.values, unit=unit, conversion=factor,
-                              starting_time=float(s.times_ms[0]) * 1e-3 if len(s.times_ms) else 0.0,
-                              rate=1.0 / step_s, description=s.output.label,
-                              comments=f"unit in the run: {s.unit or 'none'}"))
+                              description=s.output.label, comments=f"unit in the run: {s.unit or 'none'}",
+                              **sampling(s.times_ms)))
 
     signal_names = list(signals) if signals is not None else \
         [o.name for o in run.outputs("tabela") if o.quantity == "signals"]
     for name in signal_names:
         sig = run.signals(name)
         name = sig.output.name
-        t0 = float(sig.times_ms[0]) * 1e-3 if len(sig.times_ms) else 0.0
+        when = sampling(sig.times_ms)
         target = module("misc", "Other outputs of the ReMoto run")
         for column, values in sig.columns.items():
             unit, factor = _SI.get(sig.units[column], (sig.units[column] or "n.a.", 1.0))
             target.add(TimeSeries(name=f"{name}_{_safe(column)}", data=values, unit=unit,
-                                  conversion=factor, starting_time=t0, rate=1.0 / step_s,
-                                  description=f"{sig.output.label}: {column}",
-                                  comments=f"unit in the run: {sig.units[column] or 'none'}"))
+                                  conversion=factor, description=f"{sig.output.label}: {column}",
+                                  comments=f"unit in the run: {sig.units[column] or 'none'}", **when))
     return nwb
 
 

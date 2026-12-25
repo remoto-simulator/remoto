@@ -122,7 +122,13 @@ class SpikeOutput:
 
 @dataclass
 class Series:
-    """A time series sampled at every integration step."""
+    """A time series, with the time of each sample.
+
+    The interval between samples is not always the integration step of the run. The engine keeps the EMG
+    at every step, and thins the force, the torque, the joint angle and the other series of the muscles,
+    the tendons, the receptors and the joint to about 20 kHz: with a step of 0.025 ms those have a sample
+    every 0.05 ms. The mean interval of a tract with Gaussian intervals has one sample per interval drawn.
+    """
 
     output: Output
     times_ms: np.ndarray
@@ -377,6 +383,24 @@ class Run:
     def __repr__(self) -> str:
         return (f"Run({str(self.path)!r}, scenario={self.scenario_name!r}, seed={self.seed}, "
                 f"engine={self.engine_version!r}, {len(self.catalog)} outputs)")
+
+
+def sampling_interval_ms(times_ms: np.ndarray, step_ms: float) -> float | None:
+    """The interval (ms) between the samples of a series, read from its own times.
+
+    The engine takes samples at integration steps, so the interval is a whole number of steps, and it
+    comes back as that multiple of ``step_ms``, free of the rounding of the times in the file. None
+    when the times are not evenly spaced, to within half a step. A series with fewer than two samples
+    has no interval of its own, and gets the step.
+    """
+    if len(times_ms) < 2:
+        return step_ms
+    last = len(times_ms) - 1
+    interval = round((times_ms[-1] - times_ms[0]) / last / step_ms) * step_ms
+    if not interval > 0:
+        return None
+    off = np.abs(times_ms - (times_ms[0] + np.arange(last + 1) * interval)).max()
+    return float(interval) if off < step_ms / 2 else None
 
 
 def _unit(header: str) -> str:

@@ -1,15 +1,83 @@
+import gzip
 import json
 
 import numpy as np
 import pytest
 
 from pyremoto import Run, to_neo, to_nwb, write_nwb
+from pyremoto.run import sampling_interval_ms
 
 
 @pytest.fixture
 def run(run_dir):
     with Run(run_dir) as r:
         yield r
+
+
+@pytest.fixture
+def fine_run(run_dir):
+    """The run as the engine writes it with a step of 0.025 ms: the EMG and the stored signals at every
+    step, the force every 0.05 ms, and the mean interval of a Gaussian tract at each interval drawn."""
+    def write(name, header, times):
+        rows = "".join(f"{float(t)!r},{float(t)!r}\n" for t in times)
+        (run_dir / "results" / f"{name}.csv.gz").write_bytes(gzip.compress(f"{header}\n{rows}".encode()))
+
+    (run_dir / "results" / "tabela-parametros.csv.gz").write_bytes(
+        gzip.compress(b"parametro,valor\npasso,0.025\nduracao,10.0\n"))
+    steps = np.arange(400)
+    write("forca-SOL", "t_ms,valor[N]", steps[::2] * 0.025)
+    write("emg-SOL", "t_ms,valor[mV]", steps * 0.025)
+    write("sinais-SOL-S-1", "t_ms,Vs[mV]", steps * 0.025)
+    write("trato-isi-medio-CM_ext", "t_ms,valor[ms]", [0.0, 3.05, 6.05, 9.075])
+    with Run(run_dir) as r:
+        yield r
+
+
+def test_the_interval_comes_from_the_times():
+    steps = np.arange(1000)
+    for step, every in ((0.05, 1), (0.025, 2), (0.0125, 4), (0.005, 10), (0.02, 2), (0.03, 1), (0.1, 1)):
+        times = steps[::every] * step
+        assert sampling_interval_ms(times, step) == every * step  # exact, whatever the rounding of the times
+        assert sampling_interval_ms(times + 7.5, step) == every * step
+        assert sampling_interval_ms(np.round(times, 3), step) == every * step
+    # no interval of its own: the step of the run
+    assert sampling_interval_ms(np.array([]), 0.025) == sampling_interval_ms(np.array([3.0]), 0.025) == 0.025
+    # a sample missing, one out of place, the same instant twice
+    assert sampling_interval_ms(np.delete(steps, 500) * 0.05, 0.05) is None
+    assert sampling_interval_ms(np.array([0.0, 3.05, 6.05, 9.05]), 0.05) is None
+    assert sampling_interval_ms(np.array([1.0, 1.0]), 0.05) is None
+
+
+def test_neo_takes_the_sampling_of_each_series(fine_run):
+    pytest.importorskip("neo")
+    seg = to_neo(fine_run).segments[0]
+    signals = {s.name: s for s in seg.analogsignals}
+    for name, period in (("forca-SOL", 0.05), ("emg-SOL", 0.025), ("sinais-SOL-S-1 Vs", 0.025)):
+        s = signals[name]
+        assert float(s.sampling_period.rescale("ms")) == pytest.approx(period)
+        assert float(s.t_stop.rescale("ms")) == pytest.approx(10.0)
+        # the values were written equal to the times
+        np.testing.assert_allclose(s.times.rescale("ms").magnitude, s.magnitude[:, 0], atol=1e-9)
+    (mean,) = seg.irregularlysampledsignals
+    assert mean.name == "trato-isi-medio-CM_ext" and mean.annotations["subtype"] == "CM_ext"
+    np.testing.assert_allclose(mean.times.rescale("ms").magnitude, [0.0, 3.05, 6.05, 9.075])
+
+
+def test_nwb_takes_the_sampling_of_each_series(fine_run, tmp_path):
+    pynwb = pytest.importorskip("pynwb")
+    path = write_nwb(fine_run, tmp_path / "fine.nwb")
+    assert not pynwb.validate(path=str(path))
+    with pynwb.NWBHDF5IO(str(path), "r") as io:
+        nwb = io.read()
+        behavior, misc = nwb.processing["behavior"], nwb.processing["misc"]
+        for s, rate in ((behavior["forca-SOL"], 20000.0), (behavior["emg-SOL"], 40000.0),
+                        (misc["sinais-SOL-S-1_Vs"], 40000.0)):
+            assert s.rate == pytest.approx(rate) and s.starting_time == 0.0
+            assert len(s.data) / s.rate == pytest.approx(10.0e-3)
+            np.testing.assert_allclose(np.arange(len(s.data)) / s.rate * 1e3, s.data[:], atol=1e-9)
+        mean = misc["trato-isi-medio-CM_ext"]
+        assert mean.rate is None
+        np.testing.assert_allclose(mean.timestamps[:], [0.0, 3.05e-3, 6.05e-3, 9.075e-3])
 
 
 def test_neo_block(run):

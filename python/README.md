@@ -1078,6 +1078,11 @@ soma, stimulus point), annotated with its nucleus, category, type and name and g
 `Group` per output, and an `AnalogSignal` per time series and per stored signal. The annotations of
 the block identify the run.
 
+The sampling interval of each series, in both formats, is that of its own times, and not always the
+integration step: with a step of 0.025 ms, the EMG has a sample every 0.025 ms and the force every
+0.05 ms. A series without even spacing (the mean interval of a tract with Gaussian intervals) goes as
+an `IrregularlySampledSignal` in Neo and with `timestamps` in NWB.
+
 In **NWB**, the units table holds one row per neuron and point, with the columns `output`,
 `nucleus`, `category`, `neuron_type`, `neuron_name`, `neuron_index` and `recording_point`; force,
 EMG, joint angle and the other biomechanical series go to the processing module `behavior`, the

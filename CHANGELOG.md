@@ -28,6 +28,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - The stiffness, the reflex gain and the clonus of the ankle stay outside the validity of the model.
   - No result changes.
 
+### Fixed
+
+- **The exports of `pyremoto` to Neo and NWB took the integration step as the sampling interval of every series**, and the
+  engine keeps the force, the torque, the joint angle and the other series of the muscles and the joint at about 20 kHz. With a
+  step below 0.05 ms those series came out with a time axis too short, and no warning: half as long at 0.025 ms, a tenth in
+  `legacy-node-axons` (0.005 ms). The interval now comes from the times of each series.
+  - At 0.05 ms the files are the same, with one exception: the mean interval of a tract with Gaussian intervals has one sample
+    per interval drawn, and is now an `IrregularlySampledSignal` in Neo and a `TimeSeries` with `timestamps` in NWB.
+  - The runs, their CSV files and the EMG and stored signals in the exports were right. A file exported from a run with a finer
+    step should be made again; no run has to be repeated.
+
 ## 4.11.0 (2026-12-24, 5:29 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25613984](https://doi.org/10.5281/zenodo.25613984).

@@ -60,6 +60,7 @@ sys.path.insert(0, str(REPO / "python" / "src"))
 from pyremoto import (Scenario, discharge_statistics, power_law, run_local, set_descending_command,  # noqa: E402
                       steady)
 from pyremoto.analysis import lowpass  # noqa: E402
+from pyremoto.run import sampling_interval_ms  # noqa: E402
 
 SCENARIO = REPO / "scenarios" / "legacy-force-variability.json"
 MUSCLES = ("SOL", "MG", "LG")
@@ -148,10 +149,11 @@ def measure(run, window, tract):
         "muscles": {},
     }
     # the filtered torque of the window at 200 samples/s, for the spectrum
-    stride = max(1, round(5.0 / run.step_ms))
-    smooth = lowpass(torque.values, 25.0, step_ms=run.step_ms)
+    dt = sampling_interval_ms(torque.times_ms, run.step_ms)
+    stride = max(1, round(5.0 / dt))
+    smooth = lowpass(torque.values, 25.0, step_ms=dt)
     inside = (torque.times_ms >= a) & (torque.times_ms <= b)
-    record["torque_trace"] = {"step_ms": stride * run.step_ms,
+    record["torque_trace"] = {"step_ms": stride * dt,
                               "values": [round(float(v), 5) for v in smooth[inside][::stride]]}
     for muscle in MUSCLES:
         if f"spikes-{muscle}" not in run.catalog:

@@ -88,7 +88,8 @@ def lowpass(values: Sequence[float], cutoff_hz: float, *, step_ms: float, order:
     Butterworth" is read as here, the ``butter(4, ...)`` followed by ``filtfilt`` of the usual
     analysis scripts; a text that means a 2nd-order filter run twice wants ``order=2``.
 
-    ``step_ms`` is the time between two samples: the integration step of the run. The filter is
+    ``step_ms`` is the time between two samples of the series, ``times_ms[1] - times_ms[0]``: in a run
+    with a step of 0.025 ms, the torque has a sample every 0.05 ms. The filter is
     applied in second-order sections, which stay accurate when the cutoff is thousands of times
     below the sampling rate, as 25 Hz is below the 20 kHz of a 0.05 ms step.
     """
