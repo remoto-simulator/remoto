@@ -9,34 +9,31 @@ notes, so a section cited here and not found here is in the
 **What was found**
 
 - The units of ReMoto are recruited early: their median threshold is a fifth of the level of the
-  contraction, against a third or more in people. How much of the difference is the units a
-  decomposition finds is not known (section 15).
+  contraction, against a third or more in people. How much of that comes from the decomposition is
+  not known (section 15).
 - In the tibialis anterior the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz in people, and
   none of the changes tried corrects it within the limits set by the maximal rate (sections 15.1 and
   15.2). Those levels were a third of what they say: at the level of people the units of A11 start at 8.7 to
   10.2 Hz, but fire 4 to 20 Hz faster than theirs on the plateau (section 46.4).
 - In the soleus and the medial gastrocnemius the rate rises too steeply with the force, and at the level of
-  people the units of A12 fire 6 to 15 Hz faster than theirs. A stronger afterhyperpolarization lowers that
-  slope: it is in the clone A22 (sections 15.3 and 46.4).
-- With `gammaCa` 0, the default, the pulse membrane has no persistent current and the pool shows no
-  ΔF (section 17). In the tables the calcium current turns on far below the spike, and no `gammaCa` gives a
-  ΔF with them (section 17.1).
-- With the current by the rule of its article (`persistentCalcium` `"sustained"`) and `gammaCa` 0.30, ΔF is
+  people the units of A12 fire 6 to 15 Hz faster than theirs. A stronger afterhyperpolarization, in the
+  clone A22, lowers that slope (sections 15.3 and 46.4).
+- With `gammaCa` 0, the default, the pulse membrane has no persistent current and no ΔF. In the tables the
+  calcium current turns on far below the spike, and no `gammaCa` gives one (sections 17 and 17.1).
+- With `persistentCalcium` `"sustained"`, the rule of its article, and `gammaCa` 0.30, ΔF is
   about 3 spikes/s, against 4.2 in young people, and the units come in and leave at the rates of people. No
   scenario has it yet (section 17.2).
-- The equations of the continuous membrane come from the MyoGen simulator, and the source of their
-  constants is not known (section 43).
+- The equations of the continuous membrane come from the MyoGen simulator; the source of their
+  constants is not known (section 43). At 0.05 ms its spikes leave those of NEURON by up to 20 ms in 2 s (section 43.2).
 - The spike thresholds come from the cat; the rheobase is 1.6 to 1.8 times that of 2008 (section 43.1).
-- With the continuous membrane the spikes of an isolated motoneuron move away from those of NEURON by up to 20 ms in 2 s at the
-  default step, and by 1.1 ms at a quarter of it (section 43.2).
 
 **What it changes for who uses the model**
 
 - Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. To have the
   current, use `persistentCalcium` `"sustained"`, `gammaCa` 0.30 and a command that starts from 0.
-- For the rate coding of the triceps surae, start from A22 and not from A12.
+- For the rate coding of the triceps surae, start from A22, not A12.
 - Compare rates with people only over units chosen by their criterion (section 15).
-- A recruitment threshold in % of the maximum depends on what the maximum is: see section 46, in
+- A recruitment threshold in % of the maximum depends on the maximum: section 46, in
   [Muscle and torque](muscle-and-torque.md).
 
 ## 10. The modulation of the persistent currents
