@@ -15,7 +15,7 @@ notes, so a section cited here and not found here is in the
   lowers that force by 1.3%, and its standard deviation between seeds is 3.5% (sections 2 and 2.2).
 - The continuous membrane of the motoneuron needs a lower command than the pulse one in the same
   ankle task, and gives the same torque with higher rates (section 2.1).
-- The same motoneuron in the NEURON simulator fires the same spikes, each within 0.1 ms in 1 s, at the default step. It took
+- The same motoneuron with the pulse membrane in the NEURON simulator fires the same spikes, each within 0.1 ms in 1 s, at the default step. It took
   corrections that the comparison itself asked for: before them ReMoto fired up to 0.9% faster, and in part of the FR units of the
   ankle profile the potential was wrong for some steps after a spike (section 2.3).
 - The configurations of the old database are not the public scenarios: some of them do not fire at
@@ -155,6 +155,8 @@ errors of the pulse membrane (section 2.3); this table was not made again.
 
 - **The continuous membrane converges, with an apparent order near 2 in the rates** (1.8 to 2.0
   between the three finest steps in 18 of the 22 points), and its error at the default step is under 0.9%.
+  Against NEURON the instants of the spikes move away by up to 20 ms in 2 s (section 43.2, in
+  [Motoneurons](motoneurons.md)).
   The time constant converges with order 1: the gates advance by exponential Euler with the
   potential frozen in the step. That "time constant" is not passive in this membrane — 58 ms in
   the smallest unit with `gammaCa` 0.3, 22 ms with 0.05, against 11.5 ms in the pulse membrane:

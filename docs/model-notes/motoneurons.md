@@ -27,6 +27,8 @@ notes, so a section cited here and not found here is in the
 - The equations of the continuous membrane come from the MyoGen simulator, and the source of their
   constants is not known (section 43).
 - The spike thresholds come from the cat; the rheobase is 1.6 to 1.8 times that of 2008 (section 43.1).
+- With the continuous membrane the spikes of an isolated motoneuron move away from those of NEURON by up to 20 ms in 2 s at the
+  default step, and by 1.1 ms at a quarter of it (section 43.2).
 
 **What it changes for who uses the model**
 
@@ -1244,3 +1246,32 @@ identification and force studies, start the S units of the soleus lower, at 10.5
 **What it changes for who uses the model.** Give an injected current as a multiple of the rheobase of the
 unit, and not in nA taken from an experiment. The spike of the continuous membrane does not read these thresholds since
 the engine `ap1`. No equation, constant, result or default changes with this section.
+
+### 43.2 The continuous membrane against NEURON
+
+**At the default step the spikes of an isolated motoneuron move away from those of NEURON by up to 20 ms in 2 s. The
+difference comes from the step, and it is a known limit of 0.05 ms with this membrane.**
+
+*What was compared* (issue #221, 2026-12-25). Units 1 and 401 (S) and 900 (FF) of the soleus of `legacy-bistability`, built by the
+factory of the engine `nap1`, each alone, with a constant current of 2 to 35 nA in the soma for 2 s and `gammaCa` 0 or 0.3.
+In NEURON 9.0.2 the same equations, with a variable step (tolerance 1e-7, 1 ms at most). The densities of the two sodium currents are
+those of the tables and the areas those of NEURON; the other conductances, the capacitances and the coupling are the values of
+ReMoto. A spike is the crossing of 40 mV. Of the 16 cases, 4 are silent in both.
+
+In the other 12 cases:
+
+| | 0.05 ms | 0.0125 ms |
+|---|---|---|
+| largest difference between the instants of a case | 0.5 to 20 ms | 0.08 to 1.1 ms |
+| cases with another number of spikes | 5 | 1 |
+
+- **ReMoto never fires more, and fires one spike less in those cases**: 154 against 155 in the case of the 20 ms (unit 401,
+  12 nA, `gammaCa` 0.3), and 83 against 84 in the one that is left at 0.0125 ms (unit 1, 3 nA, `gammaCa` 0.3).
+- **The persistent sodium is not the cause.** Without it the instants also differ, by up to 12.5 ms at 0.05 ms.
+- **It served to check the unit of the persistent sodium.** Density times area in NEURON gives the maximal conductance of the
+  factory in the 8 digits written: 0.08113752, 0.10793553 and 0.26639724 µS.
+- **What it does not cover:** synaptic input, the other units and the network. The files of this comparison are not in the
+  repository; the one of the pulse membrane is in `python/neuron` (section 2.3).
+
+**What it changes for who uses the model.** At 0.05 ms the number of spikes is within about 1% of that of NEURON in these cases. For
+the instants of the spikes, as in a comparison between trains, run the scenario at a smaller step.
