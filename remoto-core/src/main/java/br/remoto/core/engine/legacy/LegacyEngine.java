@@ -211,6 +211,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   at short lengths, as an option (scenario settings "hillCompression", issue #209). It is in the
      *   source of the active force, and the original left it out. Without the setting no reference
      *   changed.</li>
+     *   <li>{@code dec1}: with a step above 0.05 ms, the series of the muscles, the tendons, the receptors
+     *   and the joint have a sample per step. The original thins them to 20 kHz by the whole part of a
+     *   ratio of frequencies, which is 0 at those steps, and kept only the first sample of each. It
+     *   changes what is written, not the simulation, and nothing at 0.05 ms or less: no reference
+     *   changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -219,7 +224,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

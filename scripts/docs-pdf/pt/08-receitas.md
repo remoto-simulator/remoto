@@ -97,7 +97,7 @@ reflexo, que descem.
 
 *Em 6 e 10 mA nenhum axônio motor dispara: o que a janela da onda M mostra ali não é onda M. Cenário B12 como
 está, média de três sementes (1 a 3), janelas de 2 a 20 ms (M) e de 20 a 50 ms (H) depois
-do pulso; motor remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1. O sóleo tem 900
+do pulso; motor remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1. O sóleo tem 900
 motoneurônios.*
 
 **Olhe** o EMG do sóleo. A latência de cada resposta depende das distâncias do eletrodo à medula e à placa

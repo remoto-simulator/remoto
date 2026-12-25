@@ -31,7 +31,9 @@ public class Sample
 		this.frequency = frequency;
 		this.baseFrequency = baseFrequency;
 
-		order = (int) (baseFrequency / frequency);
+		// at least 1: with a step above 0.05 ms the ratio is below 1, there is nothing to thin, and an
+		// order of 0 kept the first sample only, because the counter never came back to it (engine dec1)
+		order = Math.max(1, (int) (baseFrequency / frequency));
 
 		it = 0;
 	}

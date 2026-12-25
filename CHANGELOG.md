@@ -16,7 +16,17 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.12.0. Software version on `master`: `4.12.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1`.
+
+### Results changed
+
+- **With a step above 0.05 ms, the force, the torque, the joint angle and the other series of the muscles, the tendons, the
+  receptors and the joint have a sample per step** (engine suffix `dec1`). They came out with the first sample only, and the
+  run ended with success: in `legacy-force-task` at 0.1 ms, 62 of its 108 series.
+  - At 0.05 ms or less, the step of every public scenario, nothing changes, bit for bit, and no reference was made again.
+  - The spikes, the EMG and the stored signals of those runs were right. A run with a coarser step has to be repeated for
+    the series above and for what was computed from them: without a window, `mean(torque)` in `remoto sweep` gave the value of
+    the first sample, and with a window after it, no value.
 
 ### Changed
 

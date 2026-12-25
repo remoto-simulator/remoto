@@ -571,6 +571,12 @@ corrections made since, each with a suffix of its own in the engine version:
   `legacy-postural-control` and `legacy-position-task-ia-ib`, and their references were regenerated.
   `CragoTendonOrganTest` pins it against the solution of the equation; measures in
   `MODEL-NOTES.md`, section 44.
+- **A sample per step at a step above 0.05 ms (suffix `dec1`):** the series of the muscles, the
+  tendons, the receptors and the joint are thinned to 20 kHz by the whole part of the ratio of the
+  two frequencies, which is 0 when the step is above 0.05 ms, and each of them came out with its
+  first sample only. The simulation itself was right: the spikes, the EMG and the stored signals
+  had every step. At 0.05 ms or less nothing changes, and no reference was regenerated.
+  `SampleTest` and `CoarseStepSeriesTest` pin it.
 - **A queue per delay in the groups of synapses (suffix `sqo2`, issue #172):** the synapses of one
   compartment of a neuron share one queue of the spikes received, which the original takes out in
   the order they were fired, so where their delays differ a spike through the short delay waited for

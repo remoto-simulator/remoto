@@ -2,9 +2,11 @@ package br.remoto.core.simulation.util;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,6 +20,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>{@link #eachSeriesHasACounterOfItsOwn} fails in the earlier version of {@code Sample}, which had
  * a single counter for all the series kept in one list. With {@code order = 2} and two series, one of
  * them was never sampled.
+ *
+ * <p>{@link #aStepAboveTheDefaultKeepsEveryStep} fails in the version before the engine {@code dec1}:
+ * with a step above 0.05 ms the ratio is below 1 and was truncated to 0, the counter never came back
+ * to it, and each series kept its first sample only.
  */
 class SampleTest {
 
@@ -112,5 +118,72 @@ class SampleTest {
             assertThat(s.getTime()).isEqualTo(withArrays.get(i).getTime());
             assertThat(s.getValue()).isEqualTo(withArrays.get(i).getValue());
         }
+    }
+
+    /**
+     * At 0.1 ms the ratio is 10000 / 20000. There is nothing to thin, so every step is kept, in both
+     * variants. One sample per series means that the order was truncated to 0 again.
+     */
+    @Test
+    void aStepAboveTheDefaultKeepsEveryStep() {
+        for (double step : new double[] {0.051, 0.06, 0.1, 0.2, 1}) {
+            assertKeeps(step, 1);
+        }
+    }
+
+    /**
+     * What the steps up to 0.05 ms keep: one step in each {@code order}, from the first, with the
+     * order cut to a whole number (1 at 0.04 and 0.03 ms). These are the instants and the values of
+     * every release so far, and the references of the public scenarios rest on them.
+     */
+    @Test
+    void theStepsUpToTheDefaultKeepWhatTheyKept() {
+        assertKeeps(0.05, 1);
+        assertKeeps(0.04, 1);
+        assertKeeps(0.03, 1);
+        assertKeeps(0.025, 2);
+        assertKeeps(0.02, 2);
+        assertKeeps(0.0125, 4);
+        assertKeeps(0.005, 10);
+    }
+
+    /** Both variants keep the steps 0, order, 2·order and so on, with the instant and the value given. */
+    private static void assertKeeps(double step, int order) {
+        DoubleSeries withArrays = new DoubleSeries();
+        SignalLog withObjects = new SignalLog();
+        Sample a = new Sample(20000, 1000 / step);
+        Sample b = new Sample(20000, 1000 / step);
+        List<Double> times = new ArrayList<>();
+        List<Double> values = new ArrayList<>();
+        for (int i = 0; i < 41; i++) {
+            double t = i * step;
+            double y = 3 - i * 0.7;
+            a.sample(withArrays, t, y);
+            b.sample(withObjects, "1", t, y);
+            b.sample(withObjects, "2", t, -y);
+            if (i % order == 0) {
+                times.add(t);
+                values.add(y);
+            }
+        }
+        List<Double> negated = values.stream().map(y -> -y).toList();
+        assertThat(column(withArrays, null, Signal::getTime)).as("instants at %s ms", step).isEqualTo(times);
+        assertThat(column(withArrays, null, Signal::getValue)).as("values at %s ms", step).isEqualTo(values);
+        assertThat(column(withObjects, "1", Signal::getTime)).as("instants of unit 1 at %s ms", step).isEqualTo(times);
+        assertThat(column(withObjects, "1", Signal::getValue)).as("values of unit 1 at %s ms", step).isEqualTo(values);
+        assertThat(column(withObjects, "2", Signal::getTime)).as("instants of unit 2 at %s ms", step).isEqualTo(times);
+        assertThat(column(withObjects, "2", Signal::getValue)).as("values of unit 2 at %s ms", step).isEqualTo(negated);
+    }
+
+    /** The instants or the values of a store, of one series only when {@code type} is given. */
+    private static List<Double> column(List<?> store, String type, Function<Signal, Double> what) {
+        List<Double> column = new ArrayList<>();
+        for (Object item : store) {
+            Signal s = (Signal) item;
+            if (type == null || type.equals(s.getType())) {
+                column.add(what.apply(s));
+            }
+        }
+        return column;
     }
 }
