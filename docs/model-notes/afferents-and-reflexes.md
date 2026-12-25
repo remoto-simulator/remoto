@@ -32,7 +32,7 @@ notes, so a section cited here and not found here is in the
 - In a window cut out of a contraction, use `parallel_cascade` with `center=True`: without it the mean of
   the torque adds to the stiffness and the gain (section 25.6).
 - Do not use the spindle for an effect of the previous stretch: the model has none.
-- The group II fibres are as irregular as the Ia ones, whatever their declared order says (section 5).
+- Receptor-driven afferents fire 5 to 20% too slowly; group II is as irregular as Ia (section 5).
 - Before `hill1`, an Ia rate of hundreds of spikes/s came from the muscle, not the spindle (sections 6
   and 7).
 - Do not compare the Ib rate, or the effect of its synapses, before and after `gto1`: the tendon organ
@@ -79,6 +79,31 @@ to 50 ms) is 3.31, 2.72, 1.11, 0.08 and 0 mV, while the M wave (from 5 to 28 ms)
 five, the same samples. At the 12 mA of the scenario the reflex goes sooner: with 10% of the Ia of
 both the soleus and the lateral gastrocnemius lost, the pulse fires 96 soleus Ia instead of 136 and
 the H reflex falls from 0.61 to 0.001 mV. The 14 mA, which fire 224, leave room for a gradual fall.
+
+**Known limit: the fibre also waits for its spike to reach the electrode (issue #220, measured on 2026-12-25).**
+After a spike made by the receptor, the fibre is silent for its refractory period of 5 ms and for the time
+the spike takes from the muscle to the point of the stimulus, even with no stimulus. The electrode should only
+stimulate and record: the period should count from the spike of the receptor. The code of 2014 already does this.
+The loss grows with the rate and with the conduction time, so also with the length of the nerve and with cold.
+A fibre alone, with the electrode at 0.2 m:
+
+| Fibre | Rate of the receptor (Hz) | Now (Hz) | With the 5 ms alone (Hz) | Loss |
+|---|---|---|---|---|
+| Ia, 64.5 m/s | 20 | 17.2 | 18.2 | 5% |
+| Ia, 64.5 m/s | 50 | 35.6 | 40.0 | 11% |
+| Ia, 64.5 m/s | 100 | 55.2 | 66.6 | 17% |
+| II, 32.5 m/s | 50 | 32.1 | 40.0 | 20% |
+
+In the network, against a prototype with the 5 ms alone (not in the engine):
+
+- in `clonus`, one seed, the prototype gives 7% more Ia spikes; the clonus still dies out, and the final angle
+  is the same;
+- in `legacy-stretch-reflex`, seeds 1 to 4, it gives 12% more Ia spikes of the soleus from 300 to 700 ms, before the
+  stretch, and 4% more from 700 to 900 ms. The change of the spikes of the motoneurons in the stretch is not told
+  apart from the spread between seeds.
+
+It was not measured in the ankle profile. The correction changes results and comes after the gate, so that
+version 2 of the profile and the predictions of the gate come from one engine.
 
 ## 6. The muscle spindle
 

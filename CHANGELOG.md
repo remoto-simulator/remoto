@@ -77,6 +77,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - The runs, their CSV files and the EMG and stored signals in the exports were right. A file exported from a run with a finer
     step should be made again; no run has to be repeated.
 
+### Known limits
+
+- **The Ia, Ib and II fibres driven by the spindle or the tendon organ fire too slowly** (issue #220; `MODEL-NOTES.md`, section 5).
+  After each spike the fibre waits for its refractory period and also for the spike to travel from the muscle to the electrode, as
+  in the original program. Alone, an Ia fibre loses 5% of its rate at 20 Hz and 11% at 50 Hz, and a group II fibre 20% at 50 Hz.
+  It counts in the scenarios with an active spindle or tendon organ. The correction comes after the gate.
+
 ## 4.11.0 (2026-12-24, 5:29 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25613984](https://doi.org/10.5281/zenodo.25613984).
