@@ -105,12 +105,13 @@ class PersistentModulationTest {
      * control unit fires during the whole discharge of the test unit, as the analysis asks. Without
      * the persistent currents there is no hysteresis and ΔF is about zero; with them the test unit
      * keeps firing on the way down, at a current below the one that recruited it, and ΔF grows with
-     * the factor. Above 1 the units of this scenario keep firing with no current at all, and there is
-     * no derecruitment to measure.
+     * the factor. From about 0.9 on, the test unit leaves within a quarter of a second of the control
+     * one, near the end of the ramp, and the analysis has no control left to read (engine
+     * {@code nap1}; before it the persistent sodium was absent and 1 could still be read).
      */
     @Test
     void deltaFGrowsWithTheFactor() throws Exception {
-        double[] factors = {0, 0.5, 0.75, 1.0};
+        double[] factors = {0, 0.25, 0.5, 0.75};
         double[] deltaF = new double[factors.length];
         double[] recruitment = new double[factors.length];
         double[] derecruitment = new double[factors.length];

@@ -234,6 +234,12 @@ public final class LegacyEngine implements SimulationEngine {
      *   Now only the refractory period counts, and that stimulus fires the axon and annihilates the spike on
      *   its way, as in the motor axon. It changes the runs in which a spindle or a tendon organ makes a fibre
      *   fire; the others keep their results.</li>
+     *   <li>{@code nap1}: the persistent sodium of the continuous-kinetics membrane has the conductance its
+     *   density asks for. The area of the soma is in cm², and it was multiplied as if it were in µm², so
+     *   the current was 1e8 times too small, that is, absent, in every release with that membrane
+     *   (4.1.0 to 4.11.0; issue #221). Only that membrane has the current: the ten public scenarios with it
+     *   changed, with their references, and nine of them, whose command had been calibrated without the
+     *   current, have a new command. The pulse membrane, and every scenario with it, is untouched.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -242,7 +248,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 
