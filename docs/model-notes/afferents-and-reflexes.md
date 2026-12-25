@@ -32,7 +32,7 @@ notes, so a section cited here and not found here is in the
 - In a window cut out of a contraction, use `parallel_cascade` with `center=True`: without it the mean of
   the torque adds to the stiffness and the gain (section 25.6).
 - Do not use the spindle for an effect of the previous stretch: the model has none.
-- Receptor-driven afferents fire 5 to 20% too slowly; group II is as irregular as Ia (section 5).
+- Before `aff1` receptor-driven afferents fired 5 to 30% too slowly; group II is as irregular as Ia (section 5).
 - Before `hill1`, an Ia rate of hundreds of spikes/s came from the muscle, not the spindle (sections 6
   and 7).
 - Do not compare the Ib rate, or the effect of its synapses, before and after `gto1`: the tendon organ
@@ -80,30 +80,55 @@ five, the same samples. At the 12 mA of the scenario the reflex goes sooner: wit
 both the soleus and the lateral gastrocnemius lost, the pulse fires 96 soleus Ia instead of 136 and
 the H reflex falls from 0.61 to 0.001 mV. The 14 mA, which fire 224, leave room for a gradual fall.
 
-**Known limit: the fibre also waits for its spike to reach the electrode (issue #220, measured on 2026-12-25).**
-After a spike made by the receptor, the fibre is silent for its refractory period of 5 ms and for the time
-the spike takes from the muscle to the point of the stimulus, even with no stimulus. The electrode should only
-stimulate and record: the period should count from the spike of the receptor. The code of 2014 already does this.
-The loss grows with the rate and with the conduction time, so also with the length of the nerve and with cold.
-A fibre alone, with the electrode at 0.2 m:
+**The rate no longer depends on where the electrode is (engine `aff1`, issue #220, 2026-12-25).** After a spike made by
+the receptor, the fibre was silent for its refractory period of 5 ms and also for the time the spike takes from the
+muscle to the point of the stimulus, even with no stimulus. The original wrote the spike with the instant at which it
+would pass the electrode, and counted the period from there; the code of 2014 already did this. Now:
 
-| Fibre | Rate of the receptor (Hz) | Now (Hz) | With the 5 ms alone (Hz) | Loss |
+- the refractory period of the receptor counts from its own spike;
+- the axon at the electrode is refractory only after a spike has passed there, so a stimulus given while a spike is on its way
+  fires the axon. Before, it was ignored;
+- the spike of the stimulus that goes back to the muscle and the one of the receptor that comes annihilate where they meet, as in the
+  motor axon, and the spinal cord gets the one of the stimulus. With none on the way, the one of the stimulus reaches the
+  receptor and leaves it refractory. It does not restart the count to the next spike of the receptor, a choice of the model.
+
+A fibre alone, with a constant rate of the receptor and the electrode at 0.2 m, 60 s. The loss grew with the rate and with the
+conduction time, so also with the length of the nerve and with cold. What is left below the rate of the receptor is the 5 ms:
+
+| Fibre | Rate of the receptor (Hz) | Before (Hz) | `aff1` (Hz) | Change |
 |---|---|---|---|---|
-| Ia, 64.5 m/s | 20 | 17.2 | 18.2 | 5% |
-| Ia, 64.5 m/s | 50 | 35.6 | 40.0 | 11% |
-| Ia, 64.5 m/s | 100 | 55.2 | 66.6 | 17% |
-| II, 32.5 m/s | 50 | 32.1 | 40.0 | 20% |
+| Ia | 20 | 17.3 | 18.3 | +6% |
+| Ia | 50 | 35.5 | 39.9 | +12% |
+| Ia | 100 | 55.1 | 66.4 | +21% |
+| Ib | 50 | 35.4 | 39.9 | +13% |
+| II | 20 | 16.5 | 18.4 | +12% |
+| II | 50 | 32.1 | 40.0 | +25% |
+| II | 100 | 47.3 | 66.7 | +41% |
 
-In the network, against a prototype with the 5 ms alone (not in the engine):
+In the network, against the same engine with the fibre of before. Each cell is the mean change and, in parentheses, the smallest and
+the largest of the seeds, from 1 on. The seeds are few and the runs short, and a change with both signs is not told apart from zero:
 
-- in `clonus`, one seed, the prototype gives 7% more Ia spikes; the clonus still dies out, and the final angle
-  is the same;
-- in `legacy-stretch-reflex`, seeds 1 to 4, it gives 12% more Ia spikes of the soleus from 300 to 700 ms, before the
-  stretch, and 4% more from 700 to 900 ms. The change of the spikes of the motoneurons in the stretch is not told
-  apart from the spread between seeds.
+| Scenario, window and seeds | Ia spikes of the soleus | Spikes of its motoneurons | Its mean force |
+|---|---|---|---|
+| `legacy-ia-feedback`, 0.3 to 1 s, 4 | +6.4% (+6.1 to +6.7) | +1.0% (−1.4 to +2.7) | −0.5% (−1.4 to +0.5) |
+| `clonus`, 0 to 1.2 s, 4 | +8.6% (+7.3 to +9.1) | +5.8% (+3.7 to +8.2) | +1.2% (+0.7 to +1.4) |
+| `legacy-position-task`, 0.3 to 1.2 s, 4 | −2.8% (−11.7 to +3.9) | +42% (+27 to +90) | +7.6% (+1.3 to +12.7) |
+| `legacy-postural-control`, 0.2 to 1 s, 4 | +5.1% (+4.3 to +6.3) | +4.5% (+1.9 to +7.8) | +3.0% (+1.2 to +5.6) |
+| `legacy-stretch-reflex`, before the stretch, 5 | +13% (+8 to +18) | +0.7% (−2.5 to +6.8) | −2.4% (−4.4 to −1.6) |
+| `legacy-stretch-reflex`, in the stretch, 5 | +3.3% (−1.7 to +5.3) | +4.6% (+0.5 to +8.1) | not measured |
 
-It was not measured in the ankle profile. The correction changes results and comes after the gate, so that
-version 2 of the profile and the predictions of the gate come from one engine.
+- **The start of the position task changes most.** Its motoneurons fire few spikes there (149 against 212 in the window), so the reflex
+  weighs much in it.
+- In `legacy-postural-control` the Ib fibres of the soleus fire 13% more and the group II 5.8% more, in every seed.
+- In `legacy-stretch-reflex` the force before the stretch falls in every seed, with more Ia spikes. The reason was not looked for.
+- The draws of the network come from one generator, one per fibre outside its silence, so with other silences every other
+  draw changes too, and one seed is not a paired comparison.
+- At their full duration, 28 of the 90 public scenarios change with `aff1`, all with a receptor that makes a fibre fire; `CHANGELOG.md`
+  lists them. The other 62 give the same results, bit for bit.
+
+The measures of sections 6, 22, 25, 28, 44 and 45 come from engines before this correction, and were not made again.
+
+`AfferentFiberTest` pins the rate at two positions of the electrode, the stimulus during a spike in transit and the collision.
 
 ## 6. The muscle spindle
 

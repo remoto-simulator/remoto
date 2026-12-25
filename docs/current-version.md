@@ -585,6 +585,15 @@ corrections made since, each with a suffix of its own in the engine version:
   reference: `MotoneuronAgainstNeuronTest` keeps the two within 0.1 ms in 1 s at the default step;
   measures in `MODEL-NOTES.md`, section 2.3. Every run with spinal neurons changes, and the
   references were regenerated.
+- **The receptor apart from the electrode in the afferent fibers (suffix `aff1`, issue #220):** the
+  original writes the spike of a receptor with the instant at which it will pass the point of the
+  stimulus, and counts the refractory period from there. So after each spike the fiber also waited for
+  the conduction time, even with no stimulus, and a stimulus given in the meantime was ignored. The
+  fiber now keeps the two instants: the refractory period of the receptor counts from its own spike,
+  the stimulus finds the axon refractory only after a spike has passed, and a spike of the stimulus and
+  one of the receptor that meet on the way annihilate, as in the motor axon. Only the runs in which a
+  spindle or a tendon organ makes a fiber fire change, and their references were regenerated.
+  `AfferentFiberTest` pins it; measures in `MODEL-NOTES.md`, section 5.
 - **A sample per step at a step above 0.05 ms (suffix `dec1`):** the series of the muscles, the
   tendons, the receptors and the joint are thinned to 20 kHz by the whole part of the ratio of the
   two frequencies, which is 0 when the step is above 0.05 ms, and each of them came out with its

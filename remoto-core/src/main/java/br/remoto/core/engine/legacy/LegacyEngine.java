@@ -227,6 +227,13 @@ public final class LegacyEngine implements SimulationEngine {
      *   conductance with a command of 300 spikes/s per axon, at any step. Against the same
      *   motoneuron in NEURON the difference at 0.05 ms went from 2 to 9 ms in 1 s to about 0.1 ms or less. It
      *   changes every run with spinal neurons.</li>
+     *   <li>{@code aff1}: the afferent fibre keeps the spike at the receptor apart from its passage at the
+     *   electrode ({@link br.remoto.core.model.neuron.AfferentFiber}, issue #220). The original kept one
+     *   instant for the two, so after each spike of the receptor the fibre waited for its refractory period
+     *   and also for the spike to travel to the electrode, and a stimulus given in the meantime was ignored.
+     *   Now only the refractory period counts, and that stimulus fires the axon and annihilates the spike on
+     *   its way, as in the motor axon. It changes the runs in which a spindle or a tendon organ makes a fibre
+     *   fire; the others keep their results.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -235,7 +242,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

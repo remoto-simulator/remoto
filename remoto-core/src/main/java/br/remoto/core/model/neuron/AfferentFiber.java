@@ -2,6 +2,7 @@ package br.remoto.core.model.neuron;
 
 import br.remoto.core.model.random.Draws;
 
+import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.function.DoubleSupplier;
 
@@ -11,13 +12,23 @@ import java.util.function.DoubleSupplier;
  * threshold, integrated in a gamma process of whole order, reaches the threshold drawn (algorithm of
  * Gabbiani and Cox, 2010). Each spike reaches the spinal cord after the conduction latency.
  *
+ * <p>The fibre has two points where a spike can start, the receptor and the point of the stimulus, and a
+ * latency between them (issue #220):
+ * <ul>
+ *   <li>a spike of the receptor passes the point of the stimulus after the latency. The refractory period
+ *   of the receptor counts from its own spike, so its rate does not depend on where the electrode is;</li>
+ *   <li>a spike of the stimulus goes to the spinal cord and also back to the receptor. If it meets a spike
+ *   of the receptor on the way, the two annihilate, as in the motor axon. If not, it reaches the receptor
+ *   after the latency and leaves it refractory; the integral of the rate stays as it was.</li>
+ * </ul>
+ * The original kept one instant for the two points, the passage at the electrode. So the receptor also
+ * waited for its spike to reach the electrode, and a stimulus given in the meantime was ignored.
+ *
  * <p>Faithful to the original ReMoto:
  * <ul>
  *   <li>each reset draws the thresholds of the three types (orders 25, 30 and 400), although the
  *   fibre uses only its own; the integral of the rate does not go back to zero at the reset;</li>
  *   <li>the rate gets, at each step, a Gaussian noise of mean 5 Hz and deviation 0.5 Hz;</li>
- *   <li>the spike by the receptor is written on the axon with the latency to the end plate added to
- *   the present time;</li>
  *   <li>after the first spike, the fibre II draws its threshold with the order of the Ia (25), not
  *   with its own (400).</li>
  * </ul>
@@ -90,7 +101,15 @@ public final class AfferentFiber {
     private double latencyStimulusSpinal;
     private double latencyStimulusEndPlate;
 
+    /** The last spike at the point of the stimulus: started there by the stimulus, or passing from the receptor. */
     private double tAxonSpike;
+    /** The last spike at the receptor: its own, or one of the stimulus that came back to it. */
+    private double tReceptorSpike;
+    /** Spikes of the receptor on the way to the point of the stimulus: when each one gets there. */
+    private final ArrayDeque<Double> toStimulus = new ArrayDeque<>();
+    /** Spikes of the stimulus on the way to the receptor: when each one gets there. */
+    private final ArrayDeque<Double> toReceptor = new ArrayDeque<>();
+
     private double nextSpike;
     private int indexSpike;
     private double[] axonSpikes = new double[16];
@@ -139,6 +158,9 @@ public final class AfferentFiber {
         axonSpikeCount = 0;
 
         tAxonSpike = -T_MAX;
+        tReceptorSpike = -T_MAX;
+        toStimulus.clear();
+        toReceptor.clear();
 
         nextSpike = -T_MAX;
         indexSpike = 0;
@@ -170,7 +192,7 @@ public final class AfferentFiber {
 
     /**
      * Makes the spikes of the axon at {@code t}: by the stimulus of the nerve and, outside the refractory
-     * period, by the rate of the receptor.
+     * period of the receptor, by its rate.
      *
      * @param stimulus the intensity of the electrical stimulus of the nerve at this step
      */
@@ -181,11 +203,17 @@ public final class AfferentFiber {
                 ? axonNode.step(stimulus)
                 : stimulus > axonThreshold && t - tAxonSpike > refractory;
         if (stimulated) {
-            tAxonSpike = t;
             addAxonSpike(t);
+            if (kind != Kind.OTHER) {
+                launch(toReceptor, toStimulus, t);
+            }
         }
 
-        if (kind != Kind.OTHER && t - tAxonSpike > settings.afferentAxonRefractoryPeriod()) {
+        while (arrived(toReceptor, t)) {
+            tReceptorSpike = toReceptor.removeFirst();
+        }
+
+        if (kind != Kind.OTHER && t - tReceptorSpike > refractory) {
             double rate = firingRate.getAsDouble();
 
             if (rate > recruitmentThreshold) {
@@ -194,7 +222,7 @@ public final class AfferentFiber {
                 yInt = yInt + (lambda * (settings.step() / 1000));
 
                 if (yInt >= thres) {
-                    tAxonSpike = t + latencyStimulusEndPlate;
+                    tReceptorSpike = t;
                     yInt = 0;
                     if (gammaOrder > 0) {
                         thres = Draws.gamma(1.0 / gammaOrder, gammaOrder);
@@ -204,10 +232,32 @@ public final class AfferentFiber {
                             default -> Draws.gamma(1 / GAMMA_ORDER_IB, GAMMA_ORDER_IB);
                         };
                     }
-                    addAxonSpike(tAxonSpike);
+                    launch(toStimulus, toReceptor, t);
                 }
             }
         }
+
+        while (arrived(toStimulus, t)) {
+            addAxonSpike(toStimulus.removeFirst());
+        }
+    }
+
+    /**
+     * A spike leaves one of the two points at {@code t} for the other one. If there is a spike coming the
+     * other way, they meet between the two points and neither goes on: of those on the way, it is the
+     * oldest, the first that this one finds.
+     */
+    private void launch(ArrayDeque<Double> way, ArrayDeque<Double> opposite, double t) {
+        if (opposite.isEmpty()) {
+            way.addLast(t + latencyStimulusEndPlate);
+        } else {
+            opposite.removeFirst();
+        }
+    }
+
+    /** Whether the first spike of {@code way} has arrived by {@code t}, with half a step for the rounding. */
+    private boolean arrived(ArrayDeque<Double> way, double t) {
+        return !way.isEmpty() && way.peekFirst() < t + settings.step() / 2;
     }
 
     /** A ordem do sorteio de {@code type} no reset: a escolhida, se for o tipo desta fibra. */
@@ -220,7 +270,9 @@ public final class AfferentFiber {
         return gammaOrder;
     }
 
+    /** A spike at the point of the stimulus at {@code t}, on its way to the spinal cord. */
     private void addAxonSpike(double t) {
+        tAxonSpike = t;
         if (axonSpikeCount == axonSpikes.length) {
             axonSpikes = Arrays.copyOf(axonSpikes, axonSpikeCount * 2);
         }

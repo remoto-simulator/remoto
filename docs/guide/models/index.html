@@ -903,6 +903,12 @@
           <p>Both receptors reach the circuit the same way: the afferent fiber fires as a gamma process whose rate
             follows the receptor, conducts with its own velocity, and lands on synapses of motoneurons and
             interneurons. The order of that gamma process was fixed in the original code and is editable here.</p>
+          <p id="receptor-and-electrode">The spike of a receptor takes some time to pass the point where the nerve is
+            stimulated. If a stimulus fires the axon meanwhile, the spike that goes back to the muscle meets the one that
+            comes, and both stop, as in the motor axon: the spinal cord gets the one of the stimulus. With no spike on the
+            way, the one of the stimulus gets to the receptor and leaves it refractory. The rate of a fiber does not
+            depend on where the electrode is (since engine <code>aff1</code>; before, the fiber also waited for its spike to
+            get there, and fired too slowly).</p>
           <p class="fine">A practical consequence of how the defaults are wired: with the critically damped muscle
             and the isometric ankle, the spindle is not integrated at all. If you want spindle output, the scenario
             needs a muscle model that provides length and velocity.</p>

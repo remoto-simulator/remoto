@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.12.0. Software version on `master`: `4.12.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1`.
 
 ### Results changed
 
@@ -38,6 +38,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - The rule `"sustained"` of the persistent calcium current turns it on and off where the soma crosses the threshold, and not at the end of the step.
   - The synapses receive their spikes in the order of arrival in every group. In the continuous membrane the synapses are what changes.
   - In the maximal contraction half the step now changes the force by less than 0.1%; it was 0.6 to 0.9%.
+- **The Ia, Ib and II fibres driven by the spindle or the tendon organ fire at a rate that no longer depends on where the
+  electrode is** (engine suffix `aff1`, issue #220; `MODEL-NOTES.md`, section 5). After each spike the fibre waited for its refractory
+  period and also for the spike to travel from the muscle to the electrode, as in the original program.
+  - A fibre alone fires faster: at 50 Hz of the receptor, 12% in the Ia, 13% in the Ib and 25% in the group II; at 20 Hz, 6% in the Ia.
+  - A stimulus given while a spike is on its way now fires the axon, and the two spikes that meet annihilate.
+  - Only the scenarios in which a receptor makes a fibre fire change, 28 of the 90 public ones: `ankle-perturbations`, `clonus`,
+    their two originals and `legacy-clonus-healthy-gain`; the six of `legacy-force-task`, the ten of `legacy-position-task` and
+    `position-task-ageing`; `legacy-full-model`, `legacy-ia-feedback`, `legacy-postural-control`, `legacy-spindle-ramp-stretch`,
+    `legacy-spindle-sinusoidal-stretch` and `legacy-stretch-reflex`. The other 62 are the same as with `evt1` alone, bit for bit.
+  - In `legacy-stretch-reflex` the soleus has 13% more Ia spikes before the stretch and its motoneurons fire 4.6% more in it (five
+    seeds). In `legacy-position-task` its motoneurons fire 42% more from 0.3 to 1.2 s, with 7.6% more force (four seeds).
 - **With a step above 0.05 ms, the force, the torque, the joint angle and the other series of the muscles, the tendons, the
   receptors and the joint have a sample per step** (engine suffix `dec1`). They came out with the first sample only, and the
   run ended with success: in `legacy-force-task` at 0.1 ms, 62 of its 108 series.
@@ -91,13 +102,6 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     per interval drawn, and is now an `IrregularlySampledSignal` in Neo and a `TimeSeries` with `timestamps` in NWB.
   - The runs, their CSV files and the EMG and stored signals in the exports were right. A file exported from a run with a finer
     step should be made again; no run has to be repeated.
-
-### Known limits
-
-- **The Ia, Ib and II fibres driven by the spindle or the tendon organ fire too slowly** (issue #220; `MODEL-NOTES.md`, section 5).
-  After each spike the fibre waits for its refractory period and also for the spike to travel from the muscle to the electrode, as
-  in the original program. Alone, an Ia fibre loses 5% of its rate at 20 Hz and 11% at 50 Hz, and a group II fibre 20% at 50 Hz.
-  It counts in the scenarios with an active spindle or tendon organ. The correction comes after the gate.
 
 ## 4.11.0 (2026-12-24, 5:29 PM UTC-03:00)
 

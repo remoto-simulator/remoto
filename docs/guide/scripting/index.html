@@ -173,7 +173,7 @@
 
 run = run_local("legacy-soleus-contraction", duration_ms=500)
 force = run.series("force-SOL")
-print(f"{force.values[force.times_ms &gt;= 250].mean():.1f} {force.unit}")   <span class="c"># 288.0 N</span></pre>
+print(f"{force.values[force.times_ms &gt;= 250].mean():.1f} {force.unit}")   <span class="c"># 248.6 N</span></pre>
         <div class="prose">
           <p class="mt-11">Section <a href="#python">8</a> has the rest of the package. Java comes this way on Linux and
             macOS (x86-64 and arm64) and on Windows (x86-64); on another machine, such as Windows on ARM, install Java
@@ -190,7 +190,7 @@ print(f"{force.values[force.times_ms &gt;= 250].mean():.1f} {force.unit}")   <sp
 <span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests     <span class="c"># builds remoto-cli/target/remoto-cli.jar</span>
 <span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar --version
 ReMoto 4.3.0-SNAPSHOT                               <span class="c"># the version of the code you built</span>
-Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1</pre>
+Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1</pre>
         <div class="prose">
           <p class="mt-11">The first line of <code>--version</code> is the version of the code you built (a
             <code>-SNAPSHOT</code> between two releases); the second is the <b>engine version</b>, which decides
@@ -564,26 +564,26 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
 ...
 [10/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4.0, seed = 21
 "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",seed,forca_media,forca_dp,forca_cv,motoneuronios
-3,17,338.344,17.1572,0.0507093,322
-3,18,330.242,9.82796,0.0297599,315
+3,17,288.059,10.1899,0.0353743,290
+3,18,276.235,8.13321,0.0294431,285
 ...
-4,21,64.8221,4.98386,0.0768852,127
+4,21,52.4834,3.50150,0.0667163,112
 /home/you/remoto/results/force-seeds/sweep.csv
 /home/you/remoto/results/force-seeds/sweep-summary.csv
 <span class="p">$</span> cat results/force-seeds/sweep-summary.csv
 "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",measure,n,mean,sd,se,ci95_low,ci95_high
-3,forca_media,5,340.098,9.90440,4.42938,327.800,352.395
-3,forca_dp,5,15.1490,6.71792,3.00434,6.80760,23.4904
-3,forca_cv,5,0.0443677,0.0187968,0.00840617,0.0210285,0.0677070
-3,motoneuronios,5,322.600,10.6442,4.76025,309.383,335.817
-4,forca_media,5,63.2058,5.73660,2.56549,56.0829,70.3288
-4,forca_dp,5,4.66807,1.19635,0.535024,3.18260,6.15353
-4,forca_cv,5,0.0730850,0.0137106,0.00613155,0.0560611,0.0901089
-4,motoneuronios,5,132.800,11.0091,4.92341,119.130,146.470</pre>
+3,forca_media,5,287.388,12.3010,5.50117,272.115,302.662
+3,forca_dp,5,11.3234,4.27243,1.91069,6.01843,16.6283
+3,forca_cv,5,0.0393236,0.0141543,0.00632999,0.0217487,0.0568985
+3,motoneuronios,5,292.400,9.01665,4.03237,281.204,303.596
+4,forca_media,5,51.5390,4.56092,2.03971,45.8759,57.2022
+4,forca_dp,5,3.22593,1.00209,0.448150,1.98166,4.47019
+4,forca_cv,5,0.0622456,0.0168240,0.00752392,0.0413559,0.0831354
+4,motoneuronios,5,113.800,10.0846,4.50999,101.278,126.322</pre>
         <div class="prose">
           <p class="mt-11">Here the mean force of the soleus in the window of the protocol, the second half of the
-            second, is 340.1&nbsp;N when the mean interval of the tract is 3&nbsp;ms (95&nbsp;% confidence interval
-            327.8 to 352.4&nbsp;N, five seeds) and 63.2&nbsp;N at 4&nbsp;ms (56.1 to 70.3&nbsp;N).</p>
+            second, is 287.4&nbsp;N when the mean interval of the tract is 3&nbsp;ms (95&nbsp;% confidence interval
+            272.1 to 302.7&nbsp;N, five seeds) and 51.5&nbsp;N at 4&nbsp;ms (45.9 to 57.2&nbsp;N).</p>
           <p>Repetition <i>i</i>, from 0 to N&minus;1, runs with the seed of the scenario (or that of
             <code>--seed</code>) plus <i>i</i>: here 17 to 21. The first repetition is therefore the run without
             <code>--seeds</code>, and the same command gives the same files. The runs go one after another, so N seeds
@@ -603,7 +603,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             in closed loop.</p>
           <p><b>How many seeds.</b> In the stretch-reflex scenario (<code>legacy-isometric-contraction-four-muscles</code>, its
             first 5&nbsp;s, step 0.05&nbsp;ms, ten seeds, engine
-            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1</code>), the standard deviation of the
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1</code>), the standard deviation of the
             mean force of the soleus between seeds is 4.8&nbsp;% of the mean. The standard error of the mean of 1, 5, 10,
             20 and 30 seeds is then 4.8, 2.2, 1.5, 1.1 and 0.9&nbsp;%, and telling apart two conditions 5&nbsp;% apart
             (two-sided t test at 5&nbsp;%, power of 80&nbsp;%) takes 16 seeds per condition. Another measure or scenario
@@ -628,9 +628,9 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
 [2/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 5, durationMs = 80, seed = 5
 [3/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
 "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed,engineVersion,f,n
-4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1,0.198802,29
-5,80,5,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1,0.0583793,10
-4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1,0.198802,29
+4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1,0.159673,24
+5,80,5,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1,0.0470469,10
+4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1,0.159673,24
 /home/you/remoto/results/design/sweep.csv</pre>
         <div class="prose">
           <p class="mt-11">The <b>header</b> names each column with the address that <code>--param</code> takes: a
@@ -674,7 +674,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             6.3&nbsp;s, Java start included. Conditions: three rounds, each piece timed with no other Java running, an
             AMD Ryzen 5 7500X3D (6 cores, 12 logical processors) under Windows 11, Java 25.0.5, 12 engine threads (the
             default, one per logical processor), engine
-            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1</code>. The rows
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1</code>. The rows
             run one after another, unless <code>--parallel</code> runs them side by side.</p>
         </div>
         <h3 class="mt-14" id="sweep-parallel">Several runs at once: <code>--parallel</code></h3>
@@ -698,9 +698,9 @@ até 4 simulações ao mesmo tempo, com 3 threads cada
 ...
 [10/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4.0, seed = 21
 "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",seed,forca_media,forca_dp,forca_cv,motoneuronios
-3,17,338.344,17.1572,0.0507093,322
+3,17,288.059,10.1899,0.0353743,290
 ...
-4,21,64.8221,4.98386,0.0768852,127
+4,21,52.4834,3.50150,0.0667163,112
 /home/you/remoto/results/force-parallel/sweep.csv
 /home/you/remoto/results/force-parallel/sweep-summary.csv
 <span class="p">$</span> cmp results/force-seeds/sweep-summary.csv results/force-parallel/sweep-summary.csv &amp;&amp; echo same
@@ -1001,9 +1001,9 @@ for seed in (1, 2, 3):
     active = sum(1 for t in mns.trains if len(t) &gt; 0)
     print(seed, f"{force.values[late].mean():.2f} {force.unit}", f"{active} of {len(mns.trains)} MNs")
 
-<span class="c"># 1 297.78 N 316 of 900 MNs
-# 2 280.00 N 314 of 900 MNs
-# 3 269.20 N 306 of 900 MNs</span></pre>
+<span class="c"># 1 242.50 N 287 of 900 MNs
+# 2 233.64 N 283 of 900 MNs
+# 3 221.64 N 274 of 900 MNs</span></pre>
         <div class="prose">
           <p class="mt-11"><code>Run</code> opens a finished result: the folder of <code>remoto run</code> or the .zip of
             <b>Export (ZIP)</b> on the site. <code>run.provenance()</code> gives the seed, the engine version, the hash
@@ -1020,7 +1020,7 @@ for seed in (1, 2, 3):
 run_id: 01M95PTYT27A3RY61785ZCF5W4
 scenario_name: Soleus contraction
 seed: 1
-engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1
+engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1
 ...
 spikes (5): spikes-SOL (disparos-SOL), spikes-soma-SOL (disparos-soma-SOL), spikes-SOL-Ia (disparos-SOL-Ia), ...
 series (31): force-SOL (forca-SOL), emg-SOL, emg-raw-SOL (emg-bruto-SOL), ...
@@ -1438,22 +1438,22 @@ Subject.load("S01")                              <span class="c"># the same subj
 rows = sweep_local("legacy-soleus-contraction", "seed", [1, 2, 3],
                    {"units": "units(spikes-SOL,300,1000)", "rate": "rate(spikes-SOL,300,1000)"},
                    duration_ms=1000)
-rows[0]                                    <span class="c"># {'seed': 1.0, 'units': 331.0, 'rate': 12.9565}</span>
+rows[0]                                    <span class="c"># {'seed': 1.0, 'units': 296.0, 'rate': 12.5578}</span>
 
 rows = sweep_local("legacy-soleus-contraction",
                    "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN", [3, 4],
                    {"force": "mean(force-SOL,500,1000)"}, duration_ms=1000, seeds=5)
-rows[0]["seed"], rows[0]["force"]          <span class="c"># (17, 338.344): ten rows, five seeds of each value</span>
-rows.summary[0]["force"]                   <span class="c"># {'n': 5, 'mean': 340.098, 'sd': 9.9044, 'se': 4.42938,</span>
-                                           <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span>
+rows[0]["seed"], rows[0]["force"]          <span class="c"># (17, 288.059): ten rows, five seeds of each value</span>
+rows.summary[0]["force"]                   <span class="c"># {'n': 5, 'mean': 287.388, 'sd': 12.301, 'se': 5.50117,</span>
+                                           <span class="c">#  'ci95_low': 272.115, 'ci95_high': 302.662}</span>
 
 tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
 rows = sweep_local("legacy-soleus-contraction",
                    measures={"force": "mean(force-SOL)", "spikes": "count(spikes-SOL)"},
                    design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
 rows[1]                                    <span class="c"># {tract: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
-                                           <span class="c">#  'engineVersion': 'remoto-legacy-2b5-...-rate1',</span>
-                                           <span class="c">#  'force': 0.0583793, 'spikes': 10.0}</span></pre>
+                                           <span class="c">#  'engineVersion': 'remoto-legacy-2b5-...-aff1',</span>
+                                           <span class="c">#  'force': 0.0470469, 'spikes': 10.0}</span></pre>
         <h3 class="mt-14">Which parameter moves which measure</h3>
         <div class="prose">
           <p><code>pyremoto.sensitivity</code> makes the rows of a <code>design=</code> for a global sensitivity

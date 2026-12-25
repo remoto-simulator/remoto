@@ -99,7 +99,7 @@ from pyremoto import sweep_local
 rows = sweep_local("legacy-soleus-contraction", "seed", [1, 2, 3],
                    {"units": "units(spikes-SOL,300,1000)", "rate": "rate(spikes-SOL,300,1000)"},
                    duration_ms=1000)
-rows[0]                                    # {'seed': 1.0, 'units': 331.0, 'rate': 12.9565}
+rows[0]                                    # {'seed': 1.0, 'units': 296.0, 'rate': 12.5578}
 ```
 
 Each row is a dict with the parameter and each measure under its name. A measure that does not
@@ -117,8 +117,8 @@ tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
 rows = sweep_local("legacy-soleus-contraction",
                    measures={"force": "mean(force-SOL)", "spikes": "count(spikes-SOL)"},
                    design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
-rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersion': 'remoto-legacy-2b5-...-rate1',
-                      #  'force': 0.0583793, 'spikes': 10.0}
+rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersion': 'remoto-legacy-2b5-...-aff1',
+                      #  'force': 0.0470469, 'spikes': 10.0}
 ```
 
 ## Sensitivity of the measures to the parameters
