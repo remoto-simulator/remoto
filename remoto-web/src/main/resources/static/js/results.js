@@ -840,6 +840,128 @@
     return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => f(x).toString(16).padStart(2, '0')).join('');
   }
 
+  // ---- legend and reading ------------------------------------------------------------------
+
+  // The legend of uPlot looked like a control that it was not (asked by the user, 25/12/2026): the
+  // hollow square beside the name was the colour of the curve, and read as a check box; the "--"
+  // after it was the place of the value under the cursor, which never came in the charts of mode 2,
+  // where each curve has its own x; and a click took the only curve away, with the axes. Now the
+  // sample is the stroke of the curve, the values under the cursor are written with their units, and
+  // the check boxes are real ones, only where there are two curves or more to hide and show.
+  const REACH = 24;   // how near the pointer must be to a point of a scatter to read it, in px
+
+  function quantity(label) {
+    const m = /^(.*\S)\s*\[([^\]]+)\]\s*$/.exec(label || '');
+    return m ? { name: m[1], unit: ` ${m[2]}` } : { name: label || '', unit: '' };
+  }
+
+  const fixedFormats = new Map();
+  function fixed(value, digits) {
+    if (!fixedFormats.has(digits)) {
+      fixedFormats.set(digits, new Intl.NumberFormat(LANG, { minimumFractionDigits: digits, maximumFractionDigits: digits }));
+    }
+    // + 0: a small negative rounded to zero is written "0,00", not "-0,00"
+    return fixedFormats.get(digits).format(Number(value.toFixed(digits)) + 0);
+  }
+
+  // the decimals of a reading: a thousandth of the axis in view, about a pixel, so a zoom gives more
+  function decimals(u, scale) {
+    const { min, max } = u.scales[scale];
+    return max > min ? Math.min(12, Math.max(0, Math.ceil(-Math.log10((max - min) / 1000)))) : 2;
+  }
+
+  // The point of a curve that the cursor reads. Where x only grows (a signal, a histogram), the
+  // nearest in x, and none beyond the ends of the curve; in a scatter or a plane (torque against
+  // angle), the nearest on the screen, and only with the pointer in this chart: the cursor that
+  // comes from another subplot has an instant, not a height.
+  function pointUnder(u, c) {
+    const { left, top } = u.cursor;
+    const n = c.x.length;
+    if (!n || left == null || left < 0) return null;
+    const { min, max } = u.scales.x;
+    const perPx = (max - min) / u.over.clientWidth;
+    let found = null;
+    if (c.ordered) {
+      const at = u.posToVal(left, 'x');
+      let lo = 0;
+      let hi = n - 1;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (c.x[mid] < at) lo = mid; else hi = mid;
+      }
+      found = at - c.x[lo] <= c.x[hi] - at ? lo : hi;
+      const slack = Math.max(8 * perPx, c.kind === 'bars' && n > 1 ? (c.x[1] - c.x[0]) / 2 : 0);
+      if (at < c.x[0] - slack || at > c.x[n - 1] + slack) return null;
+    } else {
+      if (!u.cursor.event) return null;
+      const y = u.scales.y;
+      const perPy = (y.max - y.min) / u.over.clientHeight;
+      let best = REACH * REACH;
+      for (let i = 0; i < n; i++) {
+        const dx = (c.x[i] - min) / perPx - left;
+        const dy = (y.max - c.y[i]) / perPy - top;
+        const d = dx * dx + dy * dy;
+        if (d <= best) { best = d; found = i; }
+      }
+    }
+    return found != null && Number.isFinite(c.y[found]) ? found : null;
+  }
+
+  // the curve as it is drawn, not a box: its stroke with its dash, a point, or a bar
+  function sample(c) {
+    const svg = (tag, attrs) => {
+      const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+      return e;
+    };
+    const box = svg('svg', { class: 'amostra-curva', width: 28, height: 10, 'aria-hidden': 'true' });
+    box.append(c.kind === 'points' ? svg('circle', { cx: 14, cy: 5, r: 3, fill: c.color })
+      : c.kind === 'bars' ? svg('rect', { x: 8, y: 0.5, width: 12, height: 9, fill: `${c.color}99`, stroke: c.color })
+        : svg('line', { x1: 0, y1: 5, x2: 28, y2: 5, stroke: c.color, 'stroke-width': 2, 'stroke-dasharray': c.dash && c.dash.join(' ') }));
+    return box;
+  }
+
+  // curves: those of the chart, by the index of their series; toggle(index, on) hides or shows one
+  function legendOf(curves, xLabel, yLabel, toggle) {
+    const several = curves.length > 1;
+    const hint = T('r.reading.hint');
+    const line = el('p', { class: 'leitura-grafico', text: hint });
+    const [qx, qy] = [quantity(xLabel), quantity(yLabel)];
+    const items = curves.map((c) => {
+      const box = several ? el('input', { type: 'checkbox', checked: true, onchange: () => toggle(c.index, box.checked) }) : null;
+      const value = several ? el('span', { class: 'valor-curva' }) : null;
+      const name = el(several ? 'label' : 'span', { class: 'nome-curva' }, box, sample(c), el('span', { text: c.label }));
+      return { c, box, value, node: el('span', { class: 'curva-legenda' }, name, value) };
+    });
+    // against one x (time, a frequency) the instant is written once, below; each point of a scatter has its own
+    const oneX = curves.every((c) => c.ordered);
+    return {
+      node: el('div', { class: 'legenda-grafico' }, el('div', { class: 'curvas-legenda' }, ...items.map((i) => i.node)), line),
+      read(u) {
+        const at = (c) => (u.series[c.index].show ? u.cursor.idxs[c.index] : null);
+        const x = (c) => `${fixed(c.x[at(c)], c.wholeX ? 0 : decimals(u, 'x'))}${qx.unit}`;
+        const y = (c, i) => `${fixed(c.y[i], c.wholeY ? 0 : decimals(u, 'y'))}${qy.unit}`;
+        const lead = curves.find((c) => at(c) != null);
+        line.textContent = !lead ? hint
+          : !several ? `${qx.name}: ${x(lead)} · ${qy.name}: ${y(lead, at(lead))}`
+            : oneX ? `${qx.name}: ${x(lead)}` : hint;
+        for (const { c, value } of items) {
+          if (!value) continue;
+          // the lines of the statistics have one value, the same in every x
+          value.textContent = !lead || !u.series[c.index].show ? '' : c.constant ? y(c, 0)
+            : at(c) == null ? '—' : oneX ? y(c, at(c)) : `${x(c)} · ${y(c, at(c))}`;
+        }
+      },
+      mark(u) {
+        for (const { c, box, node } of items) {
+          const on = u.series[c.index].show;
+          if (box) box.checked = on;
+          node.classList.toggle('escondida', !on);
+        }
+      },
+    };
+  }
+
   function render(slot, v, presetTitle) {
     if (slot.chart) { slot.chart.destroy(); slot.chart = null; }
     slot.body.replaceChildren();
@@ -864,6 +986,7 @@
     const height = size(v, 'chartHeight', 300);
     const series = [{}];
     const data = [null];
+    const curves = [];
     let k = 0;
     for (const view of views) {
       const points = view.kind === 'pontos';
@@ -886,6 +1009,11 @@
           points: points && !isStat ? { show: false, size: 3, fill: c, stroke: c } : { show: false },
         });
         data.push([s.x, s.y]);
+        const { label, stroke, dash } = series[series.length - 1];
+        curves.push({ index: series.length - 1, label, color: stroke, dash, x: s.x, y: s.y, constant: isStat,
+          kind: isStat ? 'line' : points ? 'points' : bars ? 'bars' : 'line',
+          ordered: isStat || (!points && s.x.every((x, i) => i === 0 || x >= s.x[i - 1])),
+          wholeX: s.x.every(Number.isInteger), wholeY: !isStat && s.y.every(Number.isInteger) });
         // the lines of the statistics are grey: they take no colour from the next curve
         if (!isStat) k++;
       }
@@ -938,17 +1066,25 @@
       scales,
       axes: [Object.assign({ label: xLabel }, axis), Object.assign({ label: yLabel }, axis)],
       series,
+      legend: { show: false },   // ours, below (legendOf)
+      cursor: { dataIdx: (u, i) => (curves[i - 1].constant ? null : pointUnder(u, curves[i - 1])) },
+      hooks: { setCursor: [(u) => legend.read(u)], setSeries: [(u) => legend.mark(u)] },
     };
+    const legend = legendOf(curves, xLabel, yLabel, (i, on) => slot.chart.setSeries(i, { show: on }));
     if (slot.timeAxis) {
       // the same width for the y axis of every subplot against time: with the width of their own
       // numbers the plot areas began a few pixels apart, and one instant was not on one vertical
       opts.axes[1].size = Math.round(size(v, 'fontSize', 12) * 6.5);
-      opts.cursor = { sync: { key: SYNC_KEY, scales: ['x', null] } };
-      opts.hooks = { setScale: [(u, key) => { if (key === 'x') followZoom(slot, u); }] };
+      opts.cursor.sync = { key: SYNC_KEY, scales: ['x', null] };
+      opts.hooks.setScale = [(u, key) => { if (key === 'x') followZoom(slot, u); }];
     }
     slot.chart = new uPlot(opts, data, slot.body);
+    // a tap reads the values too: uPlot follows only the movement of a mouse, which a finger may not send
+    const chart = slot.chart;
+    chart.over.addEventListener('click', (e) => chart.setCursor({ left: e.offsetX, top: e.offsetY }, true, true));
+    slot.body.append(legend.node);
     // for the PNG, where the legend of the page is not
-    slot.legend = views.some((x) => x.run) ? series.slice(1).map((x) => ({ label: x.label, color: x.stroke, dash: x.dash })) : null;
+    slot.legend = views.some((x) => x.run) ? curves : null;
     if (slot.words) slot.body.append(el('p', { class: 'opcoes-impressas', text: slot.words }));
     const second = first.run && views.find((x) => x.run && x.run !== first.run);
     const measured = [first, second].filter((x) => x && x.stats);
@@ -1080,7 +1216,7 @@
     const legend = [];
     let left = size;
     let line = 0;
-    for (const entry of slot.legend || []) {
+    for (const entry of (slot.legend || []).filter((c) => slot.chart.series[c.index].show)) {
       const width = 3 * size + g.measureText(entry.label).width + 2 * size;
       if (left > size && left + width > out.width) { left = size; line++; }
       legend.push({ ...entry, x: left, line });
@@ -1138,7 +1274,13 @@
     if (!state) return;
     if (DARK_SCREEN) {
       const v = values();
-      for (const s of state.subplots) if (s.chart) render(s, v, s.title);
+      for (const s of state.subplots) {
+        if (!s.chart) continue;
+        // a curve hidden on the screen stays hidden on the sheet
+        const hidden = s.chart.series.flatMap((x, i) => (i > 0 && !x.show ? [i] : []));
+        render(s, v, s.title);
+        for (const i of hidden) s.chart.setSeries(i, { show: false });
+      }
     }
     syncAxes();
   }

@@ -1024,6 +1024,22 @@ kbd {
 .acoes-resultado { flex-wrap: wrap; }
 .aviso-resultado { color: var(--suave); font-size: .9rem; min-height: 1.2em; margin: 6px 0; }
 .subgraficos { display: flex; flex-direction: column; gap: 12px; }
+/* the legend under a chart, and the values under the cursor (legendOf, results.js): the line of the
+   reading keeps its height, and the value of a curve its width, so nothing moves with the mouse */
+.legenda-grafico { text-align: center; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.curvas-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; }
+.curva-legenda { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; max-width: 100%; }
+.nome-curva { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+label.nome-curva { cursor: pointer; min-height: 28px; }
+.nome-curva input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--primaria); }
+.amostra-curva { flex: none; }
+.valor-curva { min-width: 6em; text-align: left; }
+.curva-legenda.escondida :is(.amostra-curva, .nome-curva > span) { opacity: .5; }
+.leitura-grafico { color: var(--suave); min-height: 1lh; margin: 2px 0 0; }
+@media (max-width: 600px) {
+  .curvas-legenda { justify-content: flex-start; }
+  .leitura-grafico { min-height: 2lh; }
+}
 .estatisticas { width: auto; margin: 4px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .estatisticas th, .estatisticas td { padding-right: 24px; }
 .estatisticas tbody th { font-weight: 400; color: var(--suave); }
@@ -1178,8 +1194,8 @@ kbd {
 .imprimindo #detalhe .grafico.atual { outline: 0; }
 .imprimindo .opcoes-impressas { display: block; }
 .imprimindo .aviso-resultado:empty { display: none; }
-/* the value under the mouse has no place on paper, and the rows closer keep one chart to one page */
-.imprimindo .u-legend .u-value, .imprimindo .u-legend .u-label::after { display: none; }
+/* the value under the mouse and the boxes have no place on paper, and the rows closer keep one chart to one page */
+.imprimindo :is(.leitura-grafico, .valor-curva, .nome-curva input, .curva-legenda.escondida) { display: none; }
 .imprimindo .estatisticas :is(th, td) { padding-top: 3px; padding-bottom: 3px; }
 .imprimindo .proveniencia { padding-top: 10px; border-top: 1px solid var(--borda); }
 @media print {

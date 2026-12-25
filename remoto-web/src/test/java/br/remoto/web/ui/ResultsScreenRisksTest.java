@@ -65,7 +65,7 @@ class ResultsScreenRisksTest {
         String results = read("results.js");
         assertThat(results)
                 .as("the cursor moves in every subplot against time")
-                .contains("opts.cursor = { sync: { key: SYNC_KEY, scales: ['x', null] } };")
+                .contains("opts.cursor.sync = { key: SYNC_KEY, scales: ['x', null] };")
                 .as("a zoom in one is the zoom of all")
                 .contains("if (key === 'x') followZoom(slot, u);")
                 .as("they share the range of time, the union of their data")
@@ -112,6 +112,28 @@ class ResultsScreenRisksTest {
                 .contains("display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; min-width: 0;")
                 .contains(".opcoes-resultado .campo-resultado { min-width: 0; max-width: 100%; }")
                 .contains(".opcoes-resultado select { max-width: 100%; }");
+    }
+
+    /**
+     * Asked by the user (25/12/2026): the legend of a chart looked like a check box and was not one,
+     * its value under the cursor never came, and a click on it took the only curve away. A failure
+     * means the legend of uPlot is back, a chart of one curve has a box to clear, or the values are
+     * no longer read where the cursor is.
+     */
+    @Test
+    void theLegendReadsTheCurveAndHasBoxesOnlyForSeveral() throws IOException {
+        assertThat(read("results.js"))
+                .as("the legend of the page, not the one of uPlot").contains("legend: { show: false },")
+                .as("a box only where there is another curve to look at").contains("const several = curves.length > 1;")
+                .contains("const box = several ? el('input', { type: 'checkbox', checked: true,")
+                .as("the point under the cursor, in charts where each curve has its own x")
+                .contains("cursor: { dataIdx: (u, i) => (curves[i - 1].constant ? null : pointUnder(u, curves[i - 1])) },")
+                .contains("setCursor: [(u) => legend.read(u)]")
+                .as("a curve hidden on the page is not in the legend of the PNG")
+                .contains("(slot.legend || []).filter((c) => slot.chart.series[c.index].show)");
+        assertThat(Files.readString(STATIC.resolveSibling("css").resolve("app.css"), StandardCharsets.UTF_8))
+                .as("on paper, the name and the stroke of each curve, without the boxes and the reading")
+                .contains(".imprimindo :is(.leitura-grafico, .valor-curva, .nome-curva input, .curva-legenda.escondida) { display: none; }");
     }
 
     /**

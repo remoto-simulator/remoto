@@ -79,10 +79,24 @@ public final class ResultLabels {
         }
         List<ResultViews.Series> series = v.series() == null ? null : v.series().stream()
                 .map(s -> s.label() == null || s.label().startsWith("Mean") ? s
-                        : new ResultViews.Series(l.translate(s.label()), s.x(), s.y()))
+                        : new ResultViews.Series(seriesName(l, s.label()), s.x(), s.y()))
                 .toList();
         return new ResultViews.View(l.translate(v.title()), l.translate(v.xLabel()), l.translate(v.yLabel()),
                 v.kind(), series, v.stats(), v.table(), v.totalPoints(), v.message(), v.numbers());
+    }
+
+    /**
+     * The name of a series: "All MNs (SOL) at Terminal" has the point of the spikes after the neurons,
+     * without the dash of the title, and was left in English in the legend. The CSV keeps the name.
+     */
+    private static String seriesName(Labels l, String english) {
+        for (String point : List.of("at Terminal", "at Soma", "at Stimulus Point")) {
+            if (english.endsWith(" " + point)) {
+                String who = english.substring(0, english.length() - point.length() - 1);
+                return l.translate(who) + " " + l.translate(point);
+            }
+        }
+        return l.translate(english);
     }
 
     /** One label in the language of this request (tests, and anything outside the two records). */

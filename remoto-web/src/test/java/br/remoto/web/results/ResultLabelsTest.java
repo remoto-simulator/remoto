@@ -61,14 +61,15 @@ class ResultLabelsTest {
         double[] none = {};
         var view = new ResultViews.View("EMG - All MUs (SOL)", "Time [ms]", "EMG [mV]", "linha",
                 List.of(new ResultViews.Series("All MUs (SOL)", none, none),
-                        new ResultViews.Series("Mean", none, none), new ResultViews.Series("Mean + SD", none, none)),
+                        new ResultViews.Series("Mean", none, none), new ResultViews.Series("Mean + SD", none, none),
+                        new ResultViews.Series("All MNs (SOL) at Terminal", none, none)),
                 null, null, 0, null);
         LocaleContextHolder.setLocale(Locale.forLanguageTag("pt-BR"));
         try {
             var pt = ResultLabels.localize(view);
             assertThat(pt.title()).isEqualTo("EMG - Todas as UMs (SOL)");
             assertThat(pt.series()).extracting(ResultViews.Series::label).as("the legend")
-                    .containsExactly("Todas as UMs (SOL)", "Mean", "Mean + SD");
+                    .containsExactly("Todas as UMs (SOL)", "Mean", "Mean + SD", "Todos os MNs (SOL) no terminal");
         } finally {
             LocaleContextHolder.resetLocaleContext();
         }

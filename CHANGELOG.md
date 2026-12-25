@@ -100,6 +100,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **Two simulations on the same axes, and the results on paper.** In the *Results* tab, *Compare with* draws another
   simulation of the same duration with the same options, and the statistics have a column for each. *Print* shows the
   sheet before printing it: the charts, the options they were drawn with and where the result came from.
+- **The values under the cursor, in the charts of the results.** Below each chart, the time and the value where the
+  mouse is, with their units. The legend shows the stroke of each curve instead of a hollow square that looked like a
+  check box, and has real check boxes, to hide and show, only where there are two curves or more: a click on the name
+  used to take the only curve away, with the axes.
 - **The force that resists the compression of the fibers in the Hill muscle, as an option of the scenario** (issue
   #209; `MODEL-NOTES.md`, section 7): `hillCompression`, by muscle, with a strength, a rate and a length. It is in
   the source of the active force (Cheng, Brown and Loeb, 2000), under 0.70 of the optimal length, and the original
