@@ -103,7 +103,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The values under the cursor, in the charts of the results.** Below each chart, the time and the value where the
   mouse is, with their units. The legend shows the stroke of each curve instead of a hollow square that looked like a
   check box, and has real check boxes, to hide and show, only where there are two curves or more: a click on the name
-  used to take the only curve away, with the axes.
+  used to take the only curve away, with the axes. In the charts against time a drag zooms into the time only: it
+  zoomed into the height too, and a drag a little off the horizontal left the curve out of view.
 - **The force that resists the compression of the fibers in the Hill muscle, as an option of the scenario** (issue
   #209; `MODEL-NOTES.md`, section 7): `hillCompression`, by muscle, with a strength, a rate and a length. It is in
   the source of the active force (Cheng, Brown and Loeb, 2000), under 0.70 of the optimal length, and the original

@@ -85,9 +85,11 @@ interneuron.
 
 ### Reading, zooming and downloading
 
+- **Values under the cursor:** move the mouse over a graphic, or tap it, and the values are written below
+  it, with their units. With two curves or more, each has a check box that hides and shows it.
 - **Zoom:** drag the mouse over a stretch of the graphic to enlarge it; a double click goes back to the
-  whole view. With several subplots, they share the time axis and the cursor: zooming into one zooms into
-  all.
+  whole view. Against time, only the time is enlarged; in the other graphics, the box you draw. With
+  several subplots, they share the time axis and the cursor: zooming into one zooms into all.
 - **Preview:** for a long series, the screen draws a reduced preview, as a min/max envelope that keeps the
   peaks, and says how many points it shows of how many there are. The CSV always has every point.
 - **Download CSV** takes the numbers of the graphic on the screen, with the options chosen (for example,

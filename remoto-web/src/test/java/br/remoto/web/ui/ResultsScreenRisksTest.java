@@ -66,6 +66,8 @@ class ResultsScreenRisksTest {
         assertThat(results)
                 .as("the cursor moves in every subplot against time")
                 .contains("opts.cursor.sync = { key: SYNC_KEY, scales: ['x', null] };")
+                .as("the zoom is of the time only: a slanted drag took the curve out of view (asked by the user, 25/12/2026)")
+                .contains("opts.cursor.drag = { x: true, y: false, dist: 5 };")
                 .as("a zoom in one is the zoom of all")
                 .contains("if (key === 'x') followZoom(slot, u);")
                 .as("they share the range of time, the union of their data")

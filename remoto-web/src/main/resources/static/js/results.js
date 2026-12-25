@@ -1076,6 +1076,10 @@
       // numbers the plot areas began a few pixels apart, and one instant was not on one vertical
       opts.axes[1].size = Math.round(size(v, 'fontSize', 12) * 6.5);
       opts.cursor.sync = { key: SYNC_KEY, scales: ['x', null] };
+      // the zoom is of the time only (asked by the user, 25/12/2026): with the height too, a drag a
+      // little off the horizontal left the curve out of view. The other charts keep the box. Under
+      // 5 px it is a click that shook, not a zoom into half a millisecond
+      opts.cursor.drag = { x: true, y: false, dist: 5 };
       opts.hooks.setScale = [(u, key) => { if (key === 'x') followZoom(slot, u); }];
     }
     slot.chart = new uPlot(opts, data, slot.body);

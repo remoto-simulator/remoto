@@ -83,9 +83,11 @@ são o primeiro e o do meio de cada tipo de motoneurônio e o primeiro de cada t
 
 ### Ler, aproximar e baixar
 
+- **Valores sob o cursor:** passe o mouse sobre um gráfico, ou toque nele, e os valores aparecem embaixo,
+  com as unidades. Com duas curvas ou mais, cada uma tem uma caixa que a esconde e mostra.
 - **Aproximar:** arraste o mouse sobre um trecho do gráfico para ampliá-lo; um duplo clique volta à
-  visão inteira. Com vários subgráficos, eles dividem o eixo do tempo e o cursor: aproximar um aproxima
-  todos.
+  visão inteira. Contra o tempo, só o tempo é ampliado; nos demais, a caixa que você desenhar. Com
+  vários subgráficos, eles dividem o eixo do tempo e o cursor: aproximar um aproxima todos.
 - **Prévia:** numa série longa, a tela desenha uma prévia reduzida, como envelope de mínimo e máximo que
   preserva os picos, e avisa quantos pontos mostra de quantos existem. O CSV tem sempre todos os pontos.
 - **Baixar CSV** leva os números do gráfico que está na tela, com as opções escolhidas (por exemplo, o EMG
