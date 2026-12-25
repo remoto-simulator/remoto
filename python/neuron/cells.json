@@ -1,0 +1,263 @@
+{
+  "scenario" : "maximal-contraction-triceps",
+  "nucleus" : "SOL",
+  "cells" : [ {
+    "unit" : 1,
+    "calcium" : "none",
+    "threshold" : 12.14213748431006,
+    "capacitanceSoma" : 0.18869190875623693,
+    "capacitanceDend" : 7.195456689892258,
+    "gLeakSoma" : 0.16407992065759733,
+    "gLeakDend" : 0.5014255533025964,
+    "gCoupling" : 0.697448966605781,
+    "sodium" : {
+      "gmax" : 5.660757262687108,
+      "e" : 120.0,
+      "pulse" : 0.6,
+      "alphaM" : 22.0,
+      "betaM" : 13.0,
+      "alphaH" : 0.5,
+      "betaH" : 4.0
+    },
+    "fastPotassium" : {
+      "gmax" : 0.7547676350249477,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.1
+    },
+    "slowPotassium" : {
+      "gmax" : 19.246574693136168,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.025
+    },
+    "dendriticExcitation" : {
+      "gmax" : "NaN",
+      "e" : 70.0,
+      "pulse" : 0.2,
+      "alphaTmax" : 0.5,
+      "beta" : 2.5
+    }
+  }, {
+    "unit" : 825,
+    "calcium" : "none",
+    "threshold" : 17.830785608105803,
+    "capacitanceSoma" : 0.22670766592299987,
+    "capacitanceDend" : 16.945193117869422,
+    "gLeakSoma" : 0.22647656738485208,
+    "gLeakDend" : 1.9173639597635417,
+    "gCoupling" : 1.5908311586065393,
+    "sodium" : {
+      "gmax" : 6.801229977689997,
+      "e" : 120.0,
+      "pulse" : 0.6,
+      "alphaM" : 22.0,
+      "betaM" : 13.0,
+      "alphaH" : 0.5,
+      "betaH" : 4.0
+    },
+    "fastPotassium" : {
+      "gmax" : 0.7125098071865711,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.1
+    },
+    "slowPotassium" : {
+      "gmax" : 34.0686101637553,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.04362244897959184
+    },
+    "dendriticExcitation" : {
+      "gmax" : "NaN",
+      "e" : 70.0,
+      "pulse" : 0.2,
+      "alphaTmax" : 0.5,
+      "beta" : 2.5
+    }
+  }, {
+    "unit" : 900,
+    "calcium" : "none",
+    "threshold" : 20.907800585900905,
+    "capacitanceSoma" : 0.3976078202199582,
+    "capacitanceDend" : 30.73938455794737,
+    "gLeakSoma" : 0.6117043387999357,
+    "gLeakDend" : 5.080890009578078,
+    "gCoupling" : 1.802147548556284,
+    "sodium" : {
+      "gmax" : 11.928234606598746,
+      "e" : 120.0,
+      "pulse" : 0.6,
+      "alphaM" : 22.0,
+      "betaM" : 13.0,
+      "alphaH" : 0.5,
+      "betaH" : 4.0
+    },
+    "fastPotassium" : {
+      "gmax" : 0.1988039101099791,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.1
+    },
+    "slowPotassium" : {
+      "gmax" : 19.085175370557995,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.05
+    },
+    "dendriticExcitation" : {
+      "gmax" : "NaN",
+      "e" : 70.0,
+      "pulse" : 0.2,
+      "alphaTmax" : 0.5,
+      "beta" : 2.5
+    }
+  }, {
+    "unit" : 1,
+    "calcium" : "sustained",
+    "threshold" : 12.14213748431006,
+    "capacitanceSoma" : 0.18869190875623693,
+    "capacitanceDend" : 7.195456689892258,
+    "gLeakSoma" : 0.16407992065759733,
+    "gLeakDend" : 0.5014255533025964,
+    "gCoupling" : 0.697448966605781,
+    "sodium" : {
+      "gmax" : 5.660757262687108,
+      "e" : 120.0,
+      "pulse" : 0.6,
+      "alphaM" : 22.0,
+      "betaM" : 13.0,
+      "alphaH" : 0.5,
+      "betaH" : 4.0
+    },
+    "fastPotassium" : {
+      "gmax" : 0.7547676350249477,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.1
+    },
+    "slowPotassium" : {
+      "gmax" : 19.246574693136168,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.025
+    },
+    "thresholdCa" : 7.1301581604833,
+    "persistentCalcium" : {
+      "gmax" : 0.27342735421590586,
+      "e" : 140.0,
+      "pulse" : 0.6,
+      "alpha" : 0.008,
+      "beta" : 0.014
+    },
+    "dendriticExcitation" : {
+      "gmax" : "NaN",
+      "e" : 70.0,
+      "pulse" : 0.2,
+      "alphaTmax" : 0.5,
+      "beta" : 2.5
+    }
+  }, {
+    "unit" : 825,
+    "calcium" : "sustained",
+    "threshold" : 17.830785608105803,
+    "capacitanceSoma" : 0.22670766592299987,
+    "capacitanceDend" : 16.945193117869422,
+    "gLeakSoma" : 0.22647656738485208,
+    "gLeakDend" : 1.9173639597635417,
+    "gCoupling" : 1.5908311586065393,
+    "sodium" : {
+      "gmax" : 6.801229977689997,
+      "e" : 120.0,
+      "pulse" : 0.6,
+      "alphaM" : 22.0,
+      "betaM" : 13.0,
+      "alphaH" : 0.5,
+      "betaH" : 4.0
+    },
+    "fastPotassium" : {
+      "gmax" : 0.7125098071865711,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.1
+    },
+    "slowPotassium" : {
+      "gmax" : 34.0686101637553,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.04362244897959184
+    },
+    "thresholdCa" : 13.409809059253726,
+    "persistentCalcium" : {
+      "gmax" : 0.38351467689218754,
+      "e" : 140.0,
+      "pulse" : 0.6,
+      "alpha" : 0.008,
+      "beta" : 0.016969387755102042
+    },
+    "dendriticExcitation" : {
+      "gmax" : "NaN",
+      "e" : 70.0,
+      "pulse" : 0.2,
+      "alphaTmax" : 0.5,
+      "beta" : 2.5
+    }
+  }, {
+    "unit" : 900,
+    "calcium" : "sustained",
+    "threshold" : 20.907800585900905,
+    "capacitanceSoma" : 0.3976078202199582,
+    "capacitanceDend" : 30.73938455794737,
+    "gLeakSoma" : 0.6117043387999357,
+    "gLeakDend" : 5.080890009578078,
+    "gCoupling" : 1.802147548556284,
+    "sodium" : {
+      "gmax" : 11.928234606598746,
+      "e" : 120.0,
+      "pulse" : 0.6,
+      "alphaM" : 22.0,
+      "betaM" : 13.0,
+      "alphaH" : 0.5,
+      "betaH" : 4.0
+    },
+    "fastPotassium" : {
+      "gmax" : 0.1988039101099791,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.1
+    },
+    "slowPotassium" : {
+      "gmax" : 19.085175370557995,
+      "e" : -10.0,
+      "pulse" : 0.6,
+      "alpha" : 1.5,
+      "beta" : 0.05
+    },
+    "thresholdCa" : 17.141578888393312,
+    "persistentCalcium" : {
+      "gmax" : 0.3688726146953684,
+      "e" : 140.0,
+      "pulse" : 0.6,
+      "alpha" : 0.008,
+      "beta" : 0.02
+    },
+    "dendriticExcitation" : {
+      "gmax" : "NaN",
+      "e" : 70.0,
+      "pulse" : 0.2,
+      "alphaTmax" : 0.5,
+      "beta" : 2.5
+    }
+  } ]
+}
