@@ -22,8 +22,9 @@ notes, so a section cited here and not found here is in the
   all, at any duration (section 3).
 - Two synaptic events in the same step used to lose charge. Counting both raised the force of the
   scenario measured by about 17% (section 8).
-- With a fast command the pulses of the synapses held each other open, and the conductance came out up to 11% too high. Without
-  that, the force of the triceps in the maximal contraction is 3 to 6% lower (section 8.2).
+- With a fast command the pulses of the synapses held each other open, and the conductance came out too high (11% at 300 spikes/s per axon). Without
+  that, the force of the triceps in the maximal contraction is 3 to 6% lower, and that of the soleus in a submaximal one, 15 to 18%
+  lower (section 8.2).
 
 **What it changes for who uses the model**
 
@@ -1070,7 +1071,8 @@ muscles; and the charge a volley loses in each motoneuron, since what was measur
 
 ### 8.2 A pulse that held the others (engine `evt1`)
 
-**With a fast command the synapses gave more conductance than the sum of their pulses, up to 11%.** Each spike opens its synapse for a
+**With a fast command the synapses gave more conductance than the sum of their pulses: 11% more at 300 spikes/s per axon, with 120
+axons on a motoneuron.** Each spike opens its synapse for a
 pulse (0.2 ms in the excitatory ones), and a spike that arrives during that pulse makes it last longer. The synapses in a pulse wait
 in a queue for their end, and only the first one is looked at. In the original (`MultSynapticConductance`, the same in the deposits of 2014 and
 2015) the synapse whose pulse was extended kept its place, so the ones that had started after it stayed open until it ended.
@@ -1084,11 +1086,29 @@ in Poisson processes, those of a motoneuron in the ankle scenarios (400 axons, 3
 |---|---|---|---|---|---|---|---|---|
 | mean conductance before, against `evt1` | +0.0% | +0.2% | +0.5% | +0.8% | +2.1% | +4.0% | +7.3% | +11.1% |
 
+With 30 axons, those of a motoneuron in `legacy-soleus-contraction` (100 axons, 30% of connection), the excess is 0.2% at 100 spikes/s,
+0.8% at 200, 1.3% at 250 and 2.4% at 333 (four trains of 2 s).
+
 - **It is not an error of the step.** Before the correction, a quarter of the step gave the same excess, so `remoto converge` could
   not see it. The new conductance is that of the synapses taken one by one (`SynapseGroupTest`).
 - **In the maximal contraction the force falls.** In `maximal-contraction-triceps`, with the tract at 300 spikes/s, seed 1, from 0.5 to
   1.5 s, the soleus goes from 1715 to 1657 N (−3.4%), the medial gastrocnemius from 664 to 627 N (−5.6%) and the lateral from 308
   to 291 N (−5.3%), with 5 to 8% fewer spikes. This is all of `evt1`, and not this correction alone.
+- **In a submaximal contraction it can fall much more, because there the force is steep in the command.** In `legacy-soleus-contraction`
+  (mean force from 0.5 to 1 s, seeds 17 to 21) the fall is all of this correction: with only the old queue put back in `evt1`, the force
+  returns to the old one.
+
+  | mean interval of each axon | before | `evt1` | `evt1` with the old queue |
+  |---|---|---|---|
+  | 3 ms | 340.1 N | 287.4 N (−15.5%) | 341.1 N |
+  | 4 ms | 63.2 N | 51.5 N (−18.5%) | 64.0 N |
+
+  From 4 to 3 ms the mean conductance grows 31% and the force becomes 5.6 times larger, so an excess of 1 to 2% of conductance weighs
+  this much. A command calibrated to a force with an earlier version has to be calibrated again.
+- **NEURON gives the spikes of the corrected engine.** The trains of section 2.3 are regular, and no axon fires twice within a pulse.
+  With 30 axons in Poisson processes of 3 ms on average, for 1 s, in 12 cases (the units 1, 825 and 900 of the soleus, without and with the
+  sustained calcium current), `evt1` at 0.05 ms fires as many spikes as NEURON in all, each within 0.03 ms. The engine before fired one
+  more in 8 of the 12, at 0.05 and at 0.0125 ms.
 - **A single volley, as that of the H reflex at rest, does not change:** no axon fires twice within the pulse.
 - With a gamma process of high order an axon hardly ever fires twice in 0.2 ms, and the excess is smaller; it was not measured.
 
