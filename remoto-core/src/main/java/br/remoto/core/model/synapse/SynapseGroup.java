@@ -159,6 +159,13 @@ public final class SynapseGroup {
 
     /** The two sums at {@code t}, by the closed-form solution since the last event (Lytton, 1996). */
     private void sumsAt(double t) {
+        if (t == t0) {
+            // both exponentials are 1: the same bits, without computing them for each spike of a fast command,
+            // where many arrive at the same instant
+            sumOn = non * rInf + (ron - non * rInf);
+            sumOff = roff;
+            return;
+        }
         sumOn = non * rInf + (ron - non * rInf) * StrictMath.exp(-(t - t0) / tauOn);
         sumOff = roff * StrictMath.exp(-(t - t0) / tauOff);
     }

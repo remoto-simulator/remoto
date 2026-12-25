@@ -24,9 +24,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   (engine suffix `evt1`, issue #219; `MODEL-NOTES.md`, sections 2.3 and 8.2). The comparison with the NEURON simulator led to three errors.
   Every run with spinal neurons changes, and has to be repeated to be compared with new ones.
   - **With a fast command the synapses gave up to 11% too much conductance.** Two spikes of an axon within the pulse of its synapse held open the
-    others that had started after it, as in the original. The excess is under 1% up to 100 spikes/s per axon and 11% at 300, at any step.
-    In `maximal-contraction-triceps` (seed 1, 0.5 to 1.5 s) the force falls 3.4% in the soleus, 5.6% in the medial gastrocnemius and 5.3%
-    in the lateral, with all of `evt1`.
+    others that had started after it, as in the original. So the runs of earlier versions with a strong command have too much force. The
+    excess of conductance is under 1% up to 100 spikes/s per axon and 11% at 300, at any step (120 axons in Poisson processes on a
+    motoneuron, 2 s). In `maximal-contraction-triceps`, with the same command (seed 1, 0.5 to 1.5 s), the force falls 3.4% in the soleus,
+    5.6% in the medial gastrocnemius and 5.3% in the lateral, with all of `evt1`.
   - With the pulse membrane, three units of the soleus now fire the same spikes as in NEURON at the default step, each within 0.1 ms in 1 s. Before,
     they fired up to 0.9% faster, and the spikes were up to 9 ms away.
   - In part of the FR units of the ankle profile the potential alternated from step to step after each spike, and the afterhyperpolarization of the unit 825
