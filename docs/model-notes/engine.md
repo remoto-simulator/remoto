@@ -130,7 +130,8 @@ factory of the engine with each membrane and `gammaCa` 0.3 and 0.05, and charact
 `MotoneuronCharacterization` at 0.1, 0.05, 0.025, 0.0125 and 0.00625 ms. The currents of the f–I
 points are multiples of the rheobase found at the finest step, the same at every step. The continuous
 membrane was measured with engine `ap1`, and the pulse one again with `evt1` (issue #219, 2026-12-25), with each
-rule of its calcium current; `MotoneuronStepSurveyTest` writes the whole table with `-Dremoto.step.survey=FILE`.
+rule of its calcium current. Every measure starts from the membrane at rest, as new. `MotoneuronStepSurveyTest`
+writes the whole table with `-Dremoto.step.survey=FILE`.
 
 Error of the default step, 0.05 ms, against 0.00625 ms (range over the three units and the two
 levels):
@@ -961,7 +962,9 @@ three muscles by 0.06 to 0.08% and the number of spikes by less than 0.1%. Befor
 
 **What is left.** The dendrite still advances before the soma, as in the original, so what a synapse does to the dendrite reaches the soma
 half a step early: the 0.024 ms of the synaptic trains, the same in every spike, which halves with the step. With
-the calcium current the differences also fall in proportion to the step, and not with its square. The rule `"original"` of the calcium current, the default, still
+the calcium current the differences also fall in proportion to the step, and not with its square. The rule `"sustained"` compares
+the soma with the threshold only at the two ends of the step: a soma that crosses it twice within one step does not open or close the current,
+and the effect of that was not measured. The rule `"original"` of the calcium current, the default, still
 inverts the gate at each step or two, and still depends on the step. The continuous membrane keeps its own integration (section
 43), with the synapses corrected.
 
