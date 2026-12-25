@@ -23,8 +23,8 @@ notes, so a section cited here and not found here is in the
 - Two synaptic events in the same step used to lose charge. Counting both raised the force of the
   scenario measured by about 17% (section 8).
 - With a fast command the pulses of the synapses held each other open, and the conductance came out too high (11% at 300 spikes/s per axon). Without
-  that, the force of the triceps in the maximal contraction is 3 to 6% lower, and that of the soleus in a submaximal one, 15 to 18%
-  lower (section 8.2).
+  that, the force of the triceps in the maximal contraction is 3 to 6% lower. In a submaximal one the fall depends on the rate of each axon:
+  15 to 18% in the soleus at 333 and 250 spikes/s, and under 2% at the ankle at 45 to 60 (section 8.2).
 
 **What it changes for who uses the model**
 
@@ -1094,9 +1094,9 @@ With 30 axons, those of a motoneuron in `legacy-soleus-contraction` (100 axons, 
 - **In the maximal contraction the force falls.** In `maximal-contraction-triceps`, with the tract at 300 spikes/s, seed 1, from 0.5 to
   1.5 s, the soleus goes from 1715 to 1657 N (−3.4%), the medial gastrocnemius from 664 to 627 N (−5.6%) and the lateral from 308
   to 291 N (−5.3%), with 5 to 8% fewer spikes. This is all of `evt1`, and not this correction alone.
-- **In a submaximal contraction it can fall much more, because there the force is steep in the command.** In `legacy-soleus-contraction`
-  (mean force from 0.5 to 1 s, seeds 17 to 21) the fall is all of this correction: with only the old queue put back in `evt1`, the force
-  returns to the old one.
+- **With a fast command and only part of the motoneurons recruited it falls much more, because there the force is steep in the command.** In
+  `legacy-soleus-contraction` each axon fires 250 to 333 times a second (mean force from 0.5 to 1 s, seeds 17 to 21). The fall is all of this
+  correction: with only the old queue put back in `evt1`, the force returns to the old one.
 
   | mean interval of each axon | before | `evt1` | `evt1` with the old queue |
   |---|---|---|---|
@@ -1104,7 +1104,10 @@ With 30 axons, those of a motoneuron in `legacy-soleus-contraction` (100 axons, 
   | 4 ms | 63.2 N | 51.5 N (−18.5%) | 64.0 N |
 
   From 4 to 3 ms the mean conductance grows 31% and the force becomes 5.6 times larger, so an excess of 1 to 2% of conductance weighs
-  this much. A command calibrated to a force with an earlier version has to be calibrated again.
+  this much. A fast command calibrated to a force with an earlier version has to be calibrated again.
+- **With a slow command it hardly falls.** In the ankle profile the submaximal commands of the triceps are of 45 and 60 spikes/s per axon,
+  where the excess is about 0.2%. With the same command, the total torque falls 1.6% at 45 spikes/s and 0.3% at 60, and that of the TA in two
+  triangular ramps, 0.2 and 0.3% (seed 1, all of `evt1`).
 - **NEURON gives the spikes of the corrected engine.** The trains of section 2.3 are regular, and no axon fires twice within a pulse.
   With 30 axons in Poisson processes of 3 ms on average, for 1 s, in 12 cases (the units 1, 825 and 900 of the soleus, without and with the
   sustained calcium current), `evt1` at 0.05 ms fires as many spikes as NEURON in all, each within 0.03 ms. The engine before fired one

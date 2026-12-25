@@ -27,9 +27,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     others that had started after it, as in the original. So the runs of earlier versions with a strong command have too much force. The
     excess of conductance is under 1% up to 100 spikes/s per axon and 11% at 300, at any step (120 axons in Poisson processes on a
     motoneuron, 2 s). In `maximal-contraction-triceps`, with the same command (seed 1, 0.5 to 1.5 s), the force falls 3.4% in the soleus,
-    5.6% in the medial gastrocnemius and 5.3% in the lateral, with all of `evt1`. In a submaximal contraction it can fall more: in
-    `legacy-soleus-contraction` (seeds 17 to 21, 0.5 to 1 s) it goes from 340 to 287 N (−15.5%) with a mean interval of 3 ms and from
-    63 to 52 N (−18.5%) with 4 ms. A command calibrated to a force has to be calibrated again.
+    5.6% in the medial gastrocnemius and 5.3% in the lateral, with all of `evt1`. In a submaximal contraction the fall depends on the
+    rate of each axon. In `legacy-soleus-contraction` (seeds 17 to 21, 0.5 to 1 s) the force goes from 340 to 287 N (−15.5%) at 333 spikes/s and
+    from 63 to 52 N (−18.5%) at 250. In the ankle profile, at 45 and 60 spikes/s, the torque falls 1.6 and 0.3% (seed 1). A fast command
+    calibrated to a force has to be calibrated again.
   - With the pulse membrane, three units of the soleus now fire the same spikes as in NEURON at the default step, each within 0.1 ms in 1 s. Before,
     they fired up to 0.9% faster, and the spikes were up to 9 ms away.
   - In part of the FR units of the ankle profile the potential alternated from step to step after each spike, and the afterhyperpolarization of the unit 825
