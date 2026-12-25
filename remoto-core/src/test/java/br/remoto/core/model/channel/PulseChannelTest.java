@@ -34,9 +34,42 @@ class PulseChannelTest {
         assertThat(k.value(10.3)).isCloseTo(GMAX * Math.pow(n, 4), within(1e-12));
         assertThat(k.current(10.3, -70)).isCloseTo(GMAX * Math.pow(n, 4) * (E + 70), within(1e-12));
 
-        // o pulso terminou: a comporta cai a partir do último valor calculado, n(10.3)
-        k.value(10.7);
-        assertThat(k.value(11.7)).isCloseTo(GMAX * Math.pow(n * Math.exp(-BETA * 1.0), 4), within(1e-12));
+        // the pulse ends at 10.6, whatever the instants asked for, and the gate falls from what it was there
+        double end = 1 - Math.exp(-ALPHA * PULSE);
+        assertThat(k.value(10.7)).isCloseTo(GMAX * Math.pow(end * Math.exp(-BETA * 0.1), 4), within(1e-12));
+        assertThat(k.value(11.7)).isCloseTo(GMAX * Math.pow(end * Math.exp(-BETA * 1.1), 4), within(1e-12));
+    }
+
+    @Test
+    void theConductanceDoesNotDependOnTheInstantsAskedFor() {
+        // two spikes within a step of 0.05 ms, known only at its end, as the soma gives them (issue #219)
+        GatedChannel coarse = GatedChannel.slowPotassium(GMAX, E, PULSE, 1.5, 0.05);
+        GatedChannel fine = GatedChannel.slowPotassium(GMAX, E, PULSE, 1.5, 0.05);
+        for (GatedChannel k : new GatedChannel[] {coarse, fine}) {
+            double step = k == coarse ? 0.05 : 0.001;
+            double last = 0;
+            for (double spike : new double[] {1.013, 6.037}) {
+                while (last < spike) {
+                    last += step;
+                    k.value(last);
+                }
+                k.start(spike);
+            }
+        }
+        for (double t = 6.1; t < 40; t += 0.7) {
+            assertThat(coarse.value(t)).as("at %s ms", t).isCloseTo(fine.value(t), within(1e-12));
+        }
+    }
+
+    @Test
+    void theSustainedCurrentOpensAndClosesAtTheInstantsGiven() {
+        GatedChannel ca = GatedChannel.calcium(GMAX, 140, PULSE, 0.008, 0.014);
+        ca.value(10);
+        assertThat(ca.hold(9.98, true)).isTrue();
+        assertThat(ca.value(30)).isCloseTo(GMAX * (1 - Math.exp(-0.008 * 20.02)), within(1e-12));
+        assertThat(ca.hold(29.99, false)).isFalse();
+        assertThat(ca.value(50)).isCloseTo(
+                GMAX * (1 - Math.exp(-0.008 * 20.01)) * Math.exp(-0.014 * 20.01), within(1e-12));
     }
 
     @Test

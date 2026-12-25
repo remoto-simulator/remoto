@@ -16,10 +16,19 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.12.0. Software version on `master`: `4.12.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1`.
 
 ### Results changed
 
+- **The pulses of the channels and of the synapses start and end at their own instants, and the soma no longer oscillates after a spike**
+  (engine suffix `evt1`, issue #219; `MODEL-NOTES.md`, section 2.3). The comparison with the NEURON simulator showed both errors, which came from
+  the step. Every run with spinal neurons changes, and has to be repeated to be compared with new ones.
+  - With the pulse membrane, three units of the soleus now fire the same spikes as in NEURON at the default step, each within 0.1 ms in 1 s. Before,
+    they fired up to 0.9% faster, and the spikes were up to 9 ms away.
+  - In part of the FR units of the ankle profile the potential alternated from step to step after each spike, and the afterhyperpolarization of the unit 825
+    came out 23% too deep. An implicit method of the same order replaces the Runge-Kutta in the pulse membrane, and is stable at any step.
+  - The rule `"sustained"` of the persistent calcium current turns it on and off where the soma crosses the threshold, and not at the end of the step.
+  - The synapses receive their spikes in the order of arrival in every group. In the continuous membrane this and the instants of the pulses are what changes.
 - **With a step above 0.05 ms, the force, the torque, the joint angle and the other series of the muscles, the tendons, the
   receptors and the joint have a sample per step** (engine suffix `dec1`). They came out with the first sample only, and the
   run ended with success: in `legacy-force-task` at 0.1 ms, 62 of its 108 series.
@@ -31,11 +40,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 ### Added
 
 - **The motoneuron with the pulse membrane as a cell of the NEURON simulator, and the comparison of the two** (issue #218;
-  `python/neuron`; `MODEL-NOTES.md`, section 2.3). The rheobase and the input resistance are the same, and the spikes come closer
-  as the step of ReMoto falls. What is left comes from the step. At 0.05 ms three units of the soleus under constant current fire
-  up to 0.9% faster than in NEURON, because the pulses of the channels end late, on the grid. In the ankle profile, part of the
-  FR units is past the stability limit of the integration for some steps after a spike: the afterhyperpolarization of the unit 825 comes
-  out 23% deeper, and its rate no farther off than that of the others. That is issue #219, and no result changes here.
+  `python/neuron`; `MODEL-NOTES.md`, section 2.3). The rheobase and the input resistance are the same. What
+  differed came from the step of ReMoto, and is corrected in this release (engine suffix `evt1`, above).
   - A test compares ReMoto with the stored output of NEURON, which does not have to be installed.
 
 ### Changed

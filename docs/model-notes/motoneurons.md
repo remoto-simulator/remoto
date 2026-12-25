@@ -1147,7 +1147,7 @@ every version of the three files.
 **What ReMoto changed.**
 
 - *The integration.* The gates advance as with the method `cnexp` of the two mechanisms. The potentials
-  advance by 4th-order Runge-Kutta, as in the pulse membrane, with the gates frozen in the step, the
+  advance by 4th-order Runge-Kutta, as in the original pulse membrane, with the gates frozen in the step, the
   dendrite first and then the soma, and are kept between −16 and 120 mV.
 - *The cell.* The two compartments, their capacitances, their leaks and the conductance between them are
   those of the pulse membrane, from the geometry of the scenario. The leaks of the two mechanisms are not

@@ -1,7 +1,7 @@
 # The motoneuron of ReMoto in the NEURON simulator
 
 One motoneuron of ReMoto, the one of Cisi and Kohn (2008, [10.1007/s10827-008-0092-8](https://doi.org/10.1007/s10827-008-0092-8)),
-written again as a cell of [NEURON](https://www.neuronsimulator.org/), and the comparison of the two (issue #218). The result is in
+written again as a cell of [NEURON](https://www.neuronsimulator.org/), and the comparison of the two (issues #218 and #219). The result is in
 section 2.3 of [`docs/model-notes/engine.md`](../../docs/model-notes/engine.md).
 
 It is the motoneuron alone: no pool, no afferents, no muscle, no nerve. ReMoto does not use NEURON, and this folder is
@@ -62,6 +62,6 @@ from the new rheobases.
   integration while the soma is above the threshold, so what it does depends on the step, and there is no equation to write.
 - **The membrane with continuous kinetics,** whose equations come from mechanisms of MyoGen that already run in NEURON (section 43 of the
   model notes).
-- **The limits of the potential,** −16 and 120 mV in ReMoto. They are not reached, except in the FR unit at the default step of ReMoto (section 2.3).
+- **The limits of the potential,** −16 and 120 mV in ReMoto. They are not reached.
 
 The mechanisms were written for ReMoto, from the articles and from its Java code. They have the MIT license of the repository.

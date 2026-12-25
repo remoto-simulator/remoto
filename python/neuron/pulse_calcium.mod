@@ -59,12 +59,19 @@ DERIVATIVE gate {
 }
 
 NET_RECEIVE (w) {
+    : one WATCH at a time, set again at each crossing: with the two of them active from the start, NEURON missed
+    : the ends of openings shorter than about 1 ms (issue #219)
     if (flag == 1) {
-        WATCH (vsoma > thr) 2
-        WATCH (vsoma < thr) 3
+        if (vsoma > thr) {
+            net_send(0, 2)
+        } else {
+            WATCH (vsoma > thr) 2
+        }
     } else if (flag == 2) {
         on = 1
+        WATCH (vsoma < thr) 3
     } else if (flag == 3) {
         on = 0
+        WATCH (vsoma > thr) 2
     }
 }

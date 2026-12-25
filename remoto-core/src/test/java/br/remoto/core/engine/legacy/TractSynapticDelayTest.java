@@ -34,8 +34,7 @@ import static org.assertj.core.api.Assertions.within;
  * the setting is read per tract and stays in the settings only when it is on; out of its range it is
  * refused; built, the same synapses are drawn with the same conductances, and only the delays of the
  * tract change, inside their interval; and a group whose delays were drawn takes the spikes in the
- * order of their arrival, where the original took them in the order they were fired (since
- * {@code sqo2}, issue #172, a group with two delays keeps one queue per delay, with the same result here).
+ * order of their arrival, where the original took them in the order they were fired.
  */
 class TractSynapticDelayTest {
 
@@ -108,23 +107,17 @@ class TractSynapticDelayTest {
     @Test
     void aGroupWithDrawnDelaysTakesTheSpikesInTheOrderOfTheirArrival() {
         // the spike fired at 1 ms through 0.3 ms starts when it arrives, at 1.3 ms, and not with the one
-        // fired at 0 ms through 5 ms: in the queue by arrival of the drawn delays, and since sqo2 (issue
-        // #172) in the queue per delay of any group with two delays
-        assertThat(conductanceAt(1.25, true)).isZero();
-        assertThat(conductanceAt(1.5, true)).isPositive();
-        assertThat(conductanceAt(1.5, false)).isEqualTo(conductanceAt(1.5, true));
-        assertThat(conductanceAt(5.2, true)).isEqualTo(conductanceAt(5.2, false));
+        // fired at 0 ms through 5 ms
+        assertThat(conductanceAt(1.25)).isZero();
+        assertThat(conductanceAt(1.5)).isPositive();
     }
 
     // ----------------------------------------------------------------- support
 
-    private static double conductanceAt(double t, boolean byArrival) {
+    private static double conductanceAt(double t) {
         SynapseGroup group = new SynapseGroup(70, 0.2, 1, 0.5, 2.5, false);
         Synapse slow = group.add("slow", 0.6, 5.0, SynapticDynamics.NONE);
         Synapse fast = group.add("fast", 0.6, 0.3, SynapticDynamics.NONE);
-        if (byArrival) {
-            group.orderByArrival();
-        }
         group.receiveSpike(0.0, slow);
         group.receiveSpike(1.0, fast);
         double g = 0;

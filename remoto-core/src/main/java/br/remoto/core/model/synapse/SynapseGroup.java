@@ -1,15 +1,10 @@
 package br.remoto.core.model.synapse;
 
-import java.util.AbstractQueue;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
-import java.util.Queue;
 
 /**
  * The synapses of one kind (excitatory or inhibitory) on one compartment of a neuron, summed by the
@@ -21,31 +16,18 @@ import java.util.Queue;
  * sums, that of the synapses in a pulse (Ron) and that of the others (Roff), each with a closed-form
  * solution since the last event.
  *
- * <p>The arithmetic follows the {@code MultSynapticConductance} of the original ReMoto, operation by
- * operation, with two corrections of the engine: since {@code syn1} the decay is the closed-form
- * solution, and since {@code syn2} events of the same step add up instead of overwriting each other.
- * The result is therefore no longer the original's bit for bit; see
+ * <p>The arithmetic is that of the {@code MultSynapticConductance} of the original ReMoto, with corrections of
+ * the engine: since {@code syn1} the decay is the closed-form solution, since {@code syn2} events of the same
+ * step add up instead of overwriting each other, and since {@code evt1} (issue #219) each pulse starts and ends
+ * at its own instant. In the original it did so at the first evaluation that found it due, up to half a step
+ * later. The result is therefore no longer the original's bit for bit; see
  * {@link br.remoto.core.engine.legacy.LegacyEngine#VERSION}.
  *
- * <p>The spikes received wait in the order they were fired, and only the first one is looked at, as in
- * the original and in the Fortran (projectFR): right while every synapse of the group has the same delay.
- * In a group with delays of different types of synapse (0.3 ms of a tract and 5 ms of a group II
- * interneuron on the same dendrite) a spike through the short delay waited there for one fired before it
- * through the long one, and started with it. Since {@code sqo2} (issue #172) such a group keeps one queue
- * per delay instead, each in the order the spikes were fired, and starts the head that arrives first: a
- * spike waits only for those fired before it through its own delay. A group with one delay keeps the one
- * queue of the original, spike for spike. A single queue ordered by arrival would not be the same:
- * interneurons fire at instants interpolated within the step, and their spikes are delivered in the order
- * of the neurons, so it would reorder the sums of a group even with one delay.
- *
- * <p>A group whose synapses have delays drawn one by one (those of a tract, issue #166) is told so by
- * {@link #orderByArrival()}, and its spikes wait in a queue ordered by the instant of arrival, those of
- * the same instant in the order they were fired.
+ * <p>The spikes received wait in the order of their arrival, those of the same instant in the order they were
+ * fired. In the original they waited in the order of the firing and only the first one was looked at, so that one
+ * through a short delay could wait for another fired before it through a long one (issue #172).
  */
 public final class SynapseGroup {
-
-    /** Tolerance for comparing the instants of events with the simulation time (ms). */
-    private static final double T_TOLERANCE = 0.001;
 
     private final double e;
     private final double pulseDuration;
@@ -57,9 +39,8 @@ public final class SynapseGroup {
     private boolean active;
     private final Map<String, Synapse> synapses = new HashMap<>();
     private final ArrayDeque<Synapse> pulsing = new ArrayDeque<>();
-    private Queue<Received> received = new ArrayDeque<>();
+    private final PriorityQueue<Received> received = new PriorityQueue<>(ARRIVAL);
     private long fired;
-    private double firstDelay;
     private int spikesReceived;
     private double gMaxTot;
 
@@ -70,8 +51,7 @@ public final class SynapseGroup {
     private double roff;
     private double t0;
 
-    // the value at the last instant asked for, kept only when that call neither started nor ended
-    // a pulse: stages k2 and k3 of the Runge-Kutta ask for the same instant twice in a row
+    // the value at the last instant asked for: the end of a step is the start of the next one
     private double cachedT = Double.NaN;
     private double cachedValue;
 
@@ -109,41 +89,10 @@ public final class SynapseGroup {
      * @param gmax maximal conductance (µS)
      */
     public Synapse add(String key, double gmax, double delay, SynapticDynamics dynamics) {
-        // a second delay: one queue per delay from here on (issue #172)
-        if (received instanceof ArrayDeque && !synapses.isEmpty() && delay != firstDelay) {
-            Queue<Received> perDelay = new DelayQueues();
-            perDelay.addAll(received);
-            received = perDelay;
-        }
-        if (synapses.isEmpty()) {
-            firstDelay = delay;
-        }
         gMaxTot += gmax;
         Synapse s = new Synapse(gmax, delay, dynamics);
         synapses.put(key, s);
         return s;
-    }
-
-    /**
-     * The spikes received start in the order of their arrival and not in that of their firing, for a
-     * group with delays drawn one by one (issue #166). Called while the synapses are built, before any
-     * spike.
-     */
-    public void orderByArrival() {
-        if (!(received instanceof PriorityQueue)) {
-            Queue<Received> byArrival = new PriorityQueue<>(ARRIVAL);
-            byArrival.addAll(received);
-            received = byArrival;
-        }
-    }
-
-    /**
-     * Whether a spike received can start before one fired earlier through another delay: true in a
-     * group with more than one delay (issue #172) and in one ordered by arrival ({@link #orderByArrival()});
-     * false in the single queue of the original, that of a group with one delay.
-     */
-    public boolean ordersByArrival() {
-        return !(received instanceof ArrayDeque);
     }
 
     /** The synapses of the group, one per presynaptic neuron. */
@@ -172,7 +121,10 @@ public final class SynapseGroup {
         return value(t) * (e - v);
     }
 
-    /** Conductance (µS) at the instant {@code t}, after starting and ending the pulses that are due. */
+    /**
+     * Conductance (µS) at the instant {@code t}, after starting and ending the pulses due until then, each at its
+     * own instant and in the order of the instants.
+     */
     public double value(double t) {
         if (!active) {
             return 0;
@@ -181,44 +133,41 @@ public final class SynapseGroup {
             return cachedValue;
         }
 
-        boolean changed = false;
+        while (true) {
+            Received spike = received.peek();
+            Synapse ending = pulsing.peekFirst();
+            double arrival = spike == null ? Double.POSITIVE_INFINITY : spike.time();
+            double finish = ending == null ? Double.POSITIVE_INFINITY : ending.endOfPulse;
+            if (StrictMath.min(arrival, finish) > t) {
+                break;
+            }
+            if (arrival <= finish) {
+                received.poll();
+                // one that arrives before an event already dealt with, through a delay shorter than the step
+                start(StrictMath.max(arrival, t0), spike.synapse());
+            } else {
+                pulsing.pollFirst();
+                stop(finish, ending);
+            }
+        }
+        sumsAt(t);
 
-        // closed-form solution since the last event (Lytton, 1996)
+        cachedT = t;
+        cachedValue = gMaxTot * (sumOn + sumOff);
+        return cachedValue;
+    }
+
+    /** The two sums at {@code t}, by the closed-form solution since the last event (Lytton, 1996). */
+    private void sumsAt(double t) {
         sumOn = non * rInf + (ron - non * rInf) * StrictMath.exp(-(t - t0) / tauOn);
         sumOff = roff * StrictMath.exp(-(t - t0) / tauOff);
+    }
 
-        while (!received.isEmpty()) {
-            Received spike = received.peek();
-            if (t > spike.time() - T_TOLERANCE) {
-                start(t, spike.synapse());
-                changed = true;
-                received.poll();
-            } else {
-                break;
-            }
-        }
-
-        while (!pulsing.isEmpty()) {
-            Synapse g = pulsing.peekFirst();
-            if (t > g.endOfPulse - T_TOLERANCE) {
-                stop(t, g);
-                changed = true;
-                pulsing.pollFirst();
-                g.on = false;
-            } else {
-                break;
-            }
-        }
-
-        double value = gMaxTot * (sumOn + sumOff);
-
-        if (changed) {
-            cachedT = Double.NaN;
-        } else {
-            cachedT = t;
-            cachedValue = value;
-        }
-        return value;
+    /** The sums as they are now are the start of the solution from {@code t} on. */
+    private void restart(double t) {
+        ron = sumOn;
+        roff = sumOff;
+        t0 = t;
     }
 
     /** The last conductance computed (µS). */
@@ -227,6 +176,11 @@ public final class SynapseGroup {
             return 0;
         }
         return gMaxTot * (sumOn + sumOff);
+    }
+
+    /** The reversal potential (mV). */
+    public double reversal() {
+        return e;
     }
 
     /** The sum of the maximal conductances of the synapses of the group (µS). */
@@ -305,141 +259,39 @@ public final class SynapseGroup {
             g.lastGmax = gMax;
         }
 
-        // a spike during the pulse only extends the pulse
-        if (!g.on) {
+        if (g.on) {
+            // a spike during the pulse only makes it last longer: a whole duration from here
+            pulsing.remove(g);
+            g.ri = rInf + (g.ri - rInf) * StrictMath.exp(-(t - g.t) / tauOn);
+        } else {
             // presynaptic inhibition (issue #92): the release of the whole pulse, read at its start
             if (g.presynaptic != null) {
-                g.pulseFactor = g.presynaptic.factor(t);
-                synContrib *= g.pulseFactor;
+                synContrib *= g.presynaptic.factor(t);
             }
-            double ri = g.ri * StrictMath.exp(-(t - g.t - pulseDuration) / tauOff);
+            g.ri = g.ri * StrictMath.exp(-(t - g.t - pulseDuration) / tauOff);
+            g.contribution = synContrib;
 
-            g.ri = ri;
-            g.t = t;
-            sumOn = sumOn + ri * synContrib;
-            sumOff = sumOff - ri * synContrib;
-            ron = sumOn;
-            roff = sumOff;
+            sumsAt(t);
+            sumOn += g.ri * synContrib;
+            sumOff -= g.ri * synContrib;
+            restart(t);
             non += synContrib;
-
-            t0 = t;
-
-            pulsing.addLast(g);
             g.on = true;
         }
-
+        g.t = t;
         g.endOfPulse = t + pulseDuration;
+        pulsing.addLast(g);
     }
 
-    /**
-     * One queue per delay, each in the order the spikes were fired; the next spike is the head that
-     * arrives first, those of the same instant in the order they were fired (issue #172). With a single
-     * delay it is the one queue of the original.
-     */
-    private static final class DelayQueues extends AbstractQueue<Received> {
-
-        private double[] delays = new double[0];
-        private final List<ArrayDeque<Received>> queues = new ArrayList<>();
-        private int size;
-
-        @Override
-        public boolean offer(Received spike) {
-            double delay = spike.synapse().delay;
-            int i = 0;
-            while (i < delays.length && delays[i] != delay) {
-                i++;
-            }
-            if (i == delays.length) {
-                delays = java.util.Arrays.copyOf(delays, i + 1);
-                delays[i] = delay;
-                queues.add(new ArrayDeque<>());
-            }
-            queues.get(i).addLast(spike);
-            size++;
-            return true;
-        }
-
-        /** The queue whose head arrives first, or null when all are empty. */
-        private ArrayDeque<Received> first() {
-            ArrayDeque<Received> first = null;
-            for (ArrayDeque<Received> q : queues) {
-                if (!q.isEmpty() && (first == null || ARRIVAL.compare(q.peekFirst(), first.peekFirst()) < 0)) {
-                    first = q;
-                }
-            }
-            return first;
-        }
-
-        @Override
-        public Received peek() {
-            ArrayDeque<Received> q = first();
-            return q == null ? null : q.peekFirst();
-        }
-
-        @Override
-        public Received poll() {
-            ArrayDeque<Received> q = first();
-            if (q == null) {
-                return null;
-            }
-            size--;
-            return q.pollFirst();
-        }
-
-        @Override
-        public int size() {
-            return size;
-        }
-
-        @Override
-        public void clear() {
-            for (ArrayDeque<Received> q : queues) {
-                q.clear();
-            }
-            size = 0;
-        }
-
-        @Override
-        public Iterator<Received> iterator() {
-            List<Received> all = new ArrayList<>(size);
-            for (ArrayDeque<Received> q : queues) {
-                all.addAll(q);
-            }
-            return all.iterator();
-        }
-    }
-
-    /** Ends the pulse of a synapse: its fraction moves from Ron to Roff. */
+    /** Ends the pulse of a synapse: what its start put in Ron, with the fraction it has now, moves to Roff. */
     private void stop(double t, Synapse g) {
-        double synContrib;
+        g.ri = rInf + (g.ri - rInf) * expFinish;
+        g.on = false;
 
-        if (g.dynamics.kind() == SynapticDynamics.Kind.NONE) {
-            synContrib = g.gmax / gMaxTot;
-        } else {
-            double gMax = g.gmax;
-            if (g.lastSpike > 0) {
-                gMax = g.lastGmax;
-            }
-            synContrib = gMax / gMaxTot;
-            // the fast component of the last start (issue #163), so the pulse takes out what it put in
-            if (g.dynamics.fast()) {
-                synContrib *= g.lastFast;
-            }
-        }
-
-        if (g.presynaptic != null) {
-            synContrib *= g.pulseFactor;
-        }
-
-        double ri = rInf + (g.ri - rInf) * expFinish;
-
-        g.ri = ri;
-
-        t0 = t;
-        sumOn = sumOn - ri * synContrib;
-        sumOff = sumOff + ri * synContrib;
-        ron = sumOn;
-        roff = sumOff;
-        non -= synContrib;
+        sumsAt(t);
+        sumOn -= g.ri * g.contribution;
+        sumOff += g.ri * g.contribution;
+        restart(t);
+        non -= g.contribution;
     }
 }

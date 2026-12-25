@@ -5,7 +5,7 @@ import java.util.function.DoubleUnaryOperator;
 /**
  * Interneurônio de um compartimento (célula de Renshaw, interneurônios Ia, Ib e do grupo II): soma
  * com os canais de pulso de sódio e potássio e as sinapses, que no original ficam nos grupos
- * "dendríticos" do neurônio, integrado por Runge-Kutta de 4ª ordem.
+ * "dendríticos" do neurônio, integrado por {@link SpinalMembrane#advance}.
  */
 public final class InterneuronMembrane extends SpinalMembrane {
 
@@ -23,11 +23,7 @@ public final class InterneuronMembrane extends SpinalMembrane {
      */
     public boolean stepSoma(double t) {
         double vsBefore = vs;
-        double k1 = dVsDt(t, saturate(vs));
-        double k2 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k1));
-        double k3 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k2));
-        double k4 = dVsDt(t + settings.step(), saturate(vs + settings.step() * k3));
-        vs = saturate(vs + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
+        advanceSoma(t);
 
         // A assimetria antiga entre esta comparação (t > último + refratário) e a do motoneurônio
         // (t − último > refratário) desapareceu junto com a grade: as duas passam a comparar o
@@ -44,22 +40,11 @@ public final class InterneuronMembrane extends SpinalMembrane {
         return true;
     }
 
-    private double dVsDt(double t, double v) {
-        double iIonic = 0;
-        double iSynaptic = 0;
-        double iLeak = gLeakSoma * (E0 - v);
-
-        iIonic += na.current(t, v);
-        iIonic += kf.current(t, v);
-        iIonic += ks.current(t, v);
-
-        iSynaptic += dendExcit.current(t, v);
-        iSynaptic += dendInhib.current(t, v);
-
-        double iInjected = injected(injection, t);
-
-        // a ordem da soma é a do original, diferente da do motoneurônio
-        return (iIonic + iLeak + iSynaptic + iInjected) / capacitanceSoma;
+    @Override
+    void addInputs(double t, Inputs at) {
+        at.add(dendExcit, t);
+        at.add(dendInhib, t);
+        at.add(injected(injection, t));
     }
 
     /** Corrente injetada; null = nenhuma. */

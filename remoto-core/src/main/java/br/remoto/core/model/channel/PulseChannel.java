@@ -34,17 +34,19 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         return value(t) * (e - v);
     }
 
-    /** Conductance (µS) at the time {@code t}; the pulse ends by itself after its duration. */
+    /** The reversal potential (mV). */
+    public final double reversal() {
+        return e;
+    }
+
+    /**
+     * Conductance (µS) at the time {@code t}. The pulse ends by itself, at the end of its duration and not at
+     * the evaluation that finds it over: that one comes up to half a step later, and each spike would pass the
+     * delay on to the next (issue #219).
+     */
     public final double value(double t) {
-        boolean rising = false;
-        if (inPulse) {
-            if (!held && t - t0 > pulseDuration) {
-                changeState(t);
-            } else {
-                rising = true;
-            }
-        }
-        double computed = conductance(t, rising);
+        endPulse(t);
+        double computed = conductance(t, inPulse);
         if (Double.isNaN(computed)) {
             // The original put the last computed value in its place and went on. That makes the only
             // point of the model that detects a numerical divergence also the one that hides it: the
@@ -59,21 +61,33 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         return value;
     }
 
-    /** Um disparo: começa o pulso. */
+    /** A spike at {@code t}, which can be before the last evaluation: the pulse starts there. */
     public final void start(double t) {
+        endPulse(t);
+        moveGates(t);
+        changeState(t);
+    }
+
+    /**
+     * Opens the channel if it is closed and closes it if it is open, with the gates as the last evaluation left
+     * them: the persistent calcium current of the original, which does this at each step or two while the soma is
+     * above its threshold.
+     */
+    public final void invert(double t) {
         changeState(t);
     }
 
     /**
      * Keeps the channel open while {@code open} and closed otherwise, whatever the duration of its
      * pulse: the gates rise from where they are when it opens, and decay when it closes. A call that
-     * does not change the state does nothing, unlike {@link #start}, which inverts it.
+     * does not change the state does nothing, unlike {@link #invert}.
      *
      * @return whether the channel opened in this call
      */
     public final boolean hold(double t, boolean open) {
         boolean opens = open && !inPulse;
         if (open != inPulse) {
+            moveGates(t);
             changeState(t);
         }
         held = open;
@@ -90,6 +104,19 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         inPulse = false;
         held = false;
         resetGates();
+    }
+
+    private void endPulse(double t) {
+        if (inPulse && !held && t - t0 > pulseDuration) {
+            double end = t0 + pulseDuration;
+            moveGates(end);
+            changeState(end);
+        }
+    }
+
+    /** Leaves in the gates their values at {@code t}, or at the last change of state when that came after. */
+    private void moveGates(double t) {
+        conductance(StrictMath.max(t, t0), inPulse);
     }
 
     private void changeState(double t) {

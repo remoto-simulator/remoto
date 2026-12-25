@@ -146,8 +146,8 @@
             state of the membrane, which is what produces plateau potentials and self-sustained firing.</p>
           <p id="neuron-cell">The motoneuron with the pulse membrane also exists as a cell of the
             <a href="#ref-hines-1997">NEURON</a> simulator, written to check this one: with the same values the two give the
-            same rheobase and the same input resistance, and their spikes come closer as the step of ReMoto falls. At the
-            default step, three units of the soleus under constant current fire up to 0.9% faster in ReMoto. It is one
+            same rheobase, the same input resistance and, in three units of the soleus, the same spikes, each within
+            0.1&nbsp;ms in one second at the default step (since engine <code>evt1</code>). It is one
             motoneuron, without the pool, the afferents or the muscle, and ReMoto does not use NEURON. The files and the
             commands are in <a href="https://github.com/remoto-simulator/remoto/tree/master/python/neuron" target="_blank"
               rel="noopener"><code>python/neuron</code></a>, and the comparison is in the model notes, section 2.3.</p>

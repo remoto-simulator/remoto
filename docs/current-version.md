@@ -571,6 +571,16 @@ corrections made since, each with a suffix of its own in the engine version:
   `legacy-postural-control` and `legacy-position-task-ia-ib`, and their references were regenerated.
   `CragoTendonOrganTest` pins it against the solution of the equation; measures in
   `MODEL-NOTES.md`, section 44.
+- **Pulses at their own instants, and a stable step (suffix `evt1`, issue #219):** the pulses of the
+  channels and of the synapses ended, and those of the synapses also started, at the first evaluation
+  that found them due, up to half a step late, which is what the original does. They now do so at their
+  own instants, and the sustained calcium current turns on and off where the soma crosses its threshold.
+  The two compartments of the pulse membrane, and the interneurons, advance by an implicit method of
+  fourth order (Lobatto IIIC) in place of the Runge-Kutta, which was unstable at 0.05 ms after each
+  spike in part of the FR units of the ankle profile. The same motoneuron in NEURON was the
+  reference: `MotoneuronAgainstNeuronTest` keeps the two within 0.1 ms in 1 s at the default step;
+  measures in `MODEL-NOTES.md`, section 2.3. Every run with spinal neurons changes, and the
+  references were regenerated.
 - **A sample per step at a step above 0.05 ms (suffix `dec1`):** the series of the muscles, the
   tendons, the receptors and the joint are thinned to 20 kHz by the whole part of the ratio of the
   two frequencies, which is 0 when the step is above 0.05 ms, and each of them came out with its
@@ -585,7 +595,8 @@ corrections made since, each with a suffix of its own in the engine version:
   spike. Only `legacy-full-model` and `legacy-postural-control` have groups with two delays (the
   group II interneurons on the motoneurons), and their references were regenerated: in the second
   the body falls 17 to 36 ms later, and in the first the changes stay within the spread of the
-  seeds. `SynapseQueuePerDelayTest` pins it; measures in `MODEL-NOTES.md`, section 21.5.
+  seeds. Since `evt1` every group takes its spikes in the order of their arrival. Measures in
+  `MODEL-NOTES.md`, section 21.5.
 - **The engine version is the contract.** It is written into every run's manifest and into the
   provenance of every exported CSV, and the whole point of the suffixes is that a number means
   something only next to the engine that produced it. A change in engine behavior and the suffix

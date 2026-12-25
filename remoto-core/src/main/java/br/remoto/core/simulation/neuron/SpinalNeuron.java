@@ -15,7 +15,7 @@ import br.remoto.core.simulation.util.SignalLog;
 
 /**
  * A spinal neuron of the original model. Its membrane (potentials, channels, synapses and the
- * Runge-Kutta integration) lives in br.remoto.core.model.neuron; this class keeps the identity of
+ * integration) lives in br.remoto.core.model.neuron; this class keeps the identity of
  * the neuron, its spike trains, the injected current and the signals stored for display.
  */
 public abstract class SpinalNeuron extends Neuron
@@ -108,7 +108,7 @@ public abstract class SpinalNeuron extends Neuron
 
 	/**
 	 * The injection the membrane calls. For a neuron that stores its signals, the value of the
-	 * first call of each step (the first Runge-Kutta stage, at the step time) also goes to the
+	 * first call of each step (the one at the step time) also goes to the
 	 * signal store; the current is evaluated exactly as many times as without the record.
 	 */
 	protected java.util.function.DoubleUnaryOperator injection()

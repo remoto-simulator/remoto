@@ -216,6 +216,15 @@ public final class LegacyEngine implements SimulationEngine {
      *   ratio of frequencies, which is 0 at those steps, and kept only the first sample of each. It
      *   changes what is written, not the simulation, and nothing at 0.05 ms or less: no reference
      *   changed.</li>
+     *   <li>{@code evt1}: the pulses of the channels and of the synapses start and end at their own instants, and
+     *   the sustained calcium current turns on and off where the soma crosses its threshold (issue #219). The
+     *   original did each of these at the first evaluation that found it due, up to half a step later. In place of
+     *   the Runge-Kutta, an implicit method of the same order moves the two compartments of the pulse membrane
+     *   ({@link br.remoto.core.model.neuron.SpinalMembrane}): with the parameters of the ankle profile the
+     *   Runge-Kutta was unstable at 0.05 ms after each spike of the FR units. The spikes a synapse receives start
+     *   in the order of their arrival in every group, which replaces the queues of {@code sqo2}. Against the same
+     *   motoneuron in NEURON the difference at 0.05 ms went from 2 to 9 ms in 1 s to about 0.1 ms or less. It
+     *   changes every run with spinal neurons.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -224,7 +233,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

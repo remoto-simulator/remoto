@@ -19,10 +19,10 @@ public final class Synapse {
     // the fast component of the depression (issue #163): its factor at the last spike
     double lastFast;
 
-    // presynaptic inhibition of the terminal (issue #92): null without it; the factor read when the
-    // current pulse started, which its end removes with it
+    // presynaptic inhibition of the terminal (issue #92): null without it
     PresynapticInhibition presynaptic;
-    double pulseFactor;
+    // the part of the group in the current pulse, set at its start and taken out at its end
+    double contribution;
 
     Synapse(double gmax, double delay, SynapticDynamics dynamics) {
         this.gmax = gmax;
@@ -39,7 +39,7 @@ public final class Synapse {
         lastGmax = gmax;
         lastFast = 1;
         on = false;
-        pulseFactor = 1;
+        contribution = 0;
     }
 
     /** Condutância máxima (µS). */

@@ -9,9 +9,8 @@ import java.util.function.DoubleUnaryOperator;
  * e potássio e as sinapses somáticas, e o dendrito, com a corrente persistente de cálcio (PIC) e
  * as sinapses dendríticas, ligados por uma condutância de acoplamento.
  *
- * <p>A cada passo o dendrito é integrado primeiro, com o potencial do soma do passo anterior, e
- * depois o soma, com o dendrito já atualizado: dois Runge-Kutta de 4ª ordem em sequência, como no
- * original.
+ * <p>At each step the dendrite goes first, with the potential that the soma had, and then the soma, with the
+ * dendrite already moved, as in the original; each one by {@link SpinalMembrane#advance}.
  */
 public final class MotoneuronMembrane extends SpinalMembrane implements MotoneuronMembraneModel {
 
@@ -19,6 +18,8 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
     private static final double PIC_INTERVAL = 0.05;
 
     private double vd;
+    /** The potential of the soma at the start of the last step. */
+    private double vsBefore;
     private double capacitanceDend;
     private double gLeakDend;
     private double gCoupling;
@@ -41,6 +42,7 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
         super.reset();
         tDendritePIC = NEVER;
         vd = 0;
+        vsBefore = 0;
         if (ca != null) {
             ca.reset();
         }
@@ -48,11 +50,10 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
 
     /** Integra o dendrito por um passo, a partir de {@code t}. */
     public void stepDendrite(double t) {
-        double k1 = dVdDt(t, saturate(vd));
-        double k2 = dVdDt(t + settings.stepByTwo(), saturate(vd + settings.stepByTwo() * k1));
-        double k3 = dVdDt(t + settings.stepByTwo(), saturate(vd + settings.stepByTwo() * k2));
-        double k4 = dVdDt(t + settings.step(), saturate(vd + settings.step() * k3));
-        vd = saturate(vd + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
+        readDendrite(t, start);
+        readDendrite(t + settings.stepByTwo(), middle);
+        readDendrite(t + settings.step(), end);
+        vd = advance(vd, settings.step() / capacitanceDend, start, middle, end);
     }
 
     /**
@@ -62,12 +63,8 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
      *         e chama {@link #fireSoma(double)}
      */
     public boolean stepSoma(double t) {
-        double vsBefore = vs;
-        double k1 = dVsDt(t, saturate(vs));
-        double k2 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k1));
-        double k3 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k2));
-        double k4 = dVsDt(t + settings.step(), saturate(vs + settings.step() * k3));
-        vs = saturate(vs + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
+        vsBefore = vs;
+        advanceSoma(t);
 
         if (!(vs > threshold)) {
             return false;
@@ -87,15 +84,19 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
      *
      * <p>As in the original, each call with the soma above the threshold, more than
      * {@link #PIC_INTERVAL} after the last one, <em>inverts</em> the channel
-     * ({@link PulseChannel#start}): above the threshold the current goes on and off, once per step
+     * ({@link PulseChannel#invert}): above the threshold the current goes on and off, once per step
      * or two. With {@link #setCalciumSustained} it stays on while the soma is above the threshold and
-     * decays below it (issue #186). There the change of state is at the end of the step, where the
-     * potential of the soma and the gate of the channel already are.
+     * decays below it (issue #186). There the change of state is at the crossing of the threshold, interpolated
+     * within the step as that of the spike.
      */
     public void checkPersistentInwardCurrent(double t) {
         if (settings.gammaCa() * persistentModulation > 0) {
             if (calciumSustained) {
-                if (ca.hold(t + settings.step(), vs > thresholdCa)) {
+                boolean above = vs > thresholdCa;
+                double crossing = above == (vsBefore > thresholdCa)
+                        ? t + settings.step()
+                        : t + settings.step() * (thresholdCa - vsBefore) / (vs - vsBefore);
+                if (ca.hold(crossing, above)) {
                     tDendritePIC = t;
                 }
                 return;
@@ -108,7 +109,7 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
 
     public void startPersistentInwardCurrent(double t) {
         tDendritePIC = t;
-        ca.start(t);
+        ca.invert(t);
     }
 
     /**
@@ -119,43 +120,26 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
         this.calciumSustained = sustained;
     }
 
-    private double dVdDt(double t, double v) {
-        double iIonic = 0;
-        double iSynaptic = 0;
-
+    private void readDendrite(double t, Inputs at) {
+        at.clear();
         // with the modulation at 1, gamma is the very double of γCa
         double gamma = settings.gammaCa() * persistentModulation;
         if (gamma > 0) {
-            iIonic += ca.current(t, v) * gamma;
+            at.add(gamma * ca.value(t), ca.reversal());
         }
-
-        iSynaptic += dendExcit.current(t, v);
-        iSynaptic += dendInhib.current(t, v);
-
-        double iSoma = gCoupling * (vs - v);
-        double iLeak = gLeakDend * (E0 - v);
-        double iInjected = injected(dendriteInjection, t);
-
-        // correntes em nA, capacitância em nF
-        return (iIonic + iSynaptic + iSoma + iLeak + iInjected) / capacitanceDend;
+        at.add(dendExcit, t);
+        at.add(dendInhib, t);
+        at.add(gCoupling, vs);
+        at.add(gLeakDend, E0);
+        at.add(injected(dendriteInjection, t));
     }
 
-    private double dVsDt(double t, double v) {
-        double iIonic = 0;
-        double iSynaptic = 0;
-
-        iIonic += na.current(t, v);
-        iIonic += kf.current(t, v);
-        iIonic += ks.current(t, v);
-
-        iSynaptic += somaExcit.current(t, v);
-        iSynaptic += somaInhib.current(t, v);
-
-        double iDendrite = gCoupling * (vd - v);
-        double iLeak = gLeakSoma * (E0 - v);
-        double iInjected = injected(somaInjection, t);
-
-        return (iIonic + iSynaptic + iDendrite + iLeak + iInjected) / capacitanceSoma;
+    @Override
+    void addInputs(double t, Inputs at) {
+        at.add(somaExcit, t);
+        at.add(somaInhib, t);
+        at.add(gCoupling, vd);
+        at.add(injected(somaInjection, t));
     }
 
     /** Corrente injetada no soma e no dendrito; null = nenhuma. */

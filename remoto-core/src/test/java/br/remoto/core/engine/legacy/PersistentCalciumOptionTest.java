@@ -85,7 +85,7 @@ class PersistentCalciumOptionTest {
         double t = 0;
         for (int i = 0; i < 8000; i++) {
             t = i * STEP_MS;
-            inverted.start(t);
+            inverted.invert(t);
             inverted.value(t + STEP_MS);
             assertThat(held.hold(t, true)).as("it opens once").isEqualTo(i == 0);
             held.value(t + STEP_MS);

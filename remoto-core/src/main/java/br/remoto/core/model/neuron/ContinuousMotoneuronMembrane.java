@@ -32,7 +32,7 @@ import java.util.function.DoubleUnaryOperator;
  *
  * <p><b>Integration.</b> The gates advance by exponential Euler, the exact solution of x' = (x∞ − x)/τ
  * with v frozen in the step, which is what the method {@code cnexp} of the two mechanisms does. The
- * potentials advance by 4th-order Runge-Kutta, as in the pulse model, with the gates frozen inside the
+ * potentials advance by 4th-order Runge-Kutta, as in the original ReMoto, with the gates frozen inside the
  * step. The dendrite is integrated first, with the potential of the soma of the step before, and then the
  * soma, with the dendrite already updated.
  *

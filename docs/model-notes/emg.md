@@ -768,8 +768,9 @@ Java. The Fortran is therefore no numerical reference for the choice.
 **The fix.** A group with more than one delay keeps one queue per delay, each in the order the spikes
 were fired, and starts the head that arrives first, so a spike waits only for those fired before it
 through its own delay. A group with one delay keeps the one queue of the original, spike for spike
-(`SynapseQueuePerDelayTest`). It came first as an option of the scenario, `synapseQueueOrder`
-(`sqo1`, never released), to measure it.
+(its test, `SynapseQueuePerDelayTest`, is in the history). It came first as an option of the scenario,
+`synapseQueueOrder` (`sqo1`, never released), to measure it. Since engine `evt1` (issue #219, section 2.3) each pulse
+starts at its own instant, every group takes its spikes in the order of their arrival, and there is one queue again.
 - **A single queue by arrival is not the same.** It was tried first, as the groups of section 21.4
   have it. Interneurons fire at instants interpolated within the step, and their spikes are
   delivered in the order of the neurons, so a later spike can stand first in the queue. Ordered by

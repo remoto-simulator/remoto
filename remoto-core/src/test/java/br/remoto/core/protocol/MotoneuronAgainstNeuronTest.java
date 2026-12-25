@@ -23,16 +23,10 @@ import static org.assertj.core.api.Assertions.within;
  */
 class MotoneuronAgainstNeuronTest {
 
-    /**
-     * The bounds are those of this step, with some slack. ReMoto ends the pulses of its channels at the first
-     * evaluation after their duration, and that alone moves the spikes by up to 2.1 ms in 1 s here and by 4 to
-     * 9 ms at 0.05 ms, which this test does not accept.
-     */
-    private static final double STEP = 0.0125;
-    private static final double TRAIN_MS = 2.5;
-    /** With the synaptic input a peak that grazes a threshold can move the spikes after it: only the first ones count. */
-    private static final int SYNAPTIC_SPIKES = 8;
-    private static final double SYNAPTIC_MS = 0.3;
+    /** The step of the scenarios. Until issue #219 the spikes were up to 9 ms away with it, in 1 s. */
+    private static final double STEP = 0.05;
+    /** The largest difference is of 0.08 ms with the constant currents. */
+    private static final double SPIKE_MS = 0.1;
 
     @TestFactory
     List<DynamicTest> theSameMotoneuronInTheTwoSimulators() throws Exception {
@@ -67,7 +61,7 @@ class MotoneuronAgainstNeuronTest {
         cell.ahp(ahp);
         for (String q : List.of("ahpAmplitude", "ahpDuration")) {
             double there = expected.get(q).asDouble();
-            assertThat((double) ahp.get(q)).as(q).isCloseTo(there, within(there * 5e-3));
+            assertThat((double) ahp.get(q)).as(q).isCloseTo(there, within(there * 1e-3));
         }
 
         double duration = protocol.get("trainMs").asDouble();
@@ -75,17 +69,17 @@ class MotoneuronAgainstNeuronTest {
         for (int k = 0; k < currents.size(); k++) {
             double current = currents.get(k).asDouble();
             List<Double> spikes = cell.run(current, Double.POSITIVE_INFINITY, duration, 0).spikes();
-            near(spikes, expected.get("trains").get(k), Integer.MAX_VALUE, TRAIN_MS, current + " nA");
+            near(spikes, expected.get("trains").get(k), current + " nA");
         }
         List<Double> spikes = cell.run(0, 0, duration, input.get("synapticGmax").asDouble()).spikes();
-        near(spikes, expected.get("synaptic"), SYNAPTIC_SPIKES, SYNAPTIC_MS, "synaptic input");
+        near(spikes, expected.get("synaptic"), "synaptic input");
     }
 
-    private static void near(List<Double> spikes, JsonNode expected, int first, double ms, String what) {
+    private static void near(List<Double> spikes, JsonNode expected, String what) {
         assertThat(spikes).as("spikes, %s", what).hasSize(expected.size()).isNotEmpty();
-        for (int i = 0; i < Math.min(first, spikes.size()); i++) {
+        for (int i = 0; i < spikes.size(); i++) {
             assertThat(spikes.get(i)).as("spike %d, %s", i + 1, what)
-                    .isCloseTo(expected.get(i).asDouble(), within(ms));
+                    .isCloseTo(expected.get(i).asDouble(), within(SPIKE_MS));
         }
     }
 }

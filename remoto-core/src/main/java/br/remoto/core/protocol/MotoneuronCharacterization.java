@@ -198,7 +198,8 @@ public final class MotoneuronCharacterization {
     /**
      * A AHP de um disparo isolado, provocado por um pulso curto de corrente: a amplitude é o
      * quanto o soma passa abaixo do repouso depois do disparo, e a duração é o tempo do disparo
-     * até o potencial voltar a {@code 10%} dessa amplitude.
+     * até o potencial voltar a {@code 10%} dessa amplitude. The persistent calcium current takes part, as in
+     * the other measures.
      *
      * @return {@code {amplitude (mV), duração (ms)}}, ou NaN quando o pulso não provoca disparo
      */
@@ -219,12 +220,13 @@ public final class MotoneuronCharacterization {
                     spike = tSpike;
                 }
             }
+            m.checkPersistentInwardCurrent(t);
             if (!Double.isNaN(spike) && t > spike) {
                 if (m.vs() < minV) {
                     minV = m.vs();
                     back = Double.NaN;
                 } else if (Double.isNaN(back) && minV < 0 && m.vs() >= 0.1 * minV) {
-                    back = t;
+                    back = t + stepMs;      // the potential is that of the end of the step
                 }
             }
         }

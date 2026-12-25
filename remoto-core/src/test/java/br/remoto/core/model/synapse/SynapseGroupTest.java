@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 /**
- * A synapse of the original model, driven the way the neuron drives it: four calls per
- * integration step (the Runge-Kutta stages at t, t + h/2, t + h/2 and t + h).
+ * A synapse of the original model, driven the way the neuron drives it: at the start, the middle and the end
+ * of each integration step.
  *
  * <p>The kinetic scheme is Destexhe et al. (1994) with the aggregation of Lytton (1996): during
  * the transmitter pulse the bound fraction rises towards r∞ with time constant τon, and after it
@@ -44,10 +44,77 @@ class SynapseGroupTest {
             } else {
                 expected = gMax * rEnd * Math.exp(-(t - SPIKE_AT - PULSE) / tauOff);
             }
-            // one step of slack: the model starts and stops the pulse on the step grid
-            double slack = gMax * STEP / tauOn;
-            assertThat(g[n]).as("g(t = %.2f ms)", t).isCloseTo(expected, within(slack));
+            assertThat(g[n]).as("g(t = %.2f ms)", t).isCloseTo(expected, within(1e-12));
         }
+    }
+
+    @Test
+    void theConductanceDoesNotDependOnTheInstantsAskedFor() {
+        // issue #219: arrivals and ends of pulses off the grid, one of them during a pulse
+        SynapticDynamics depressing = new SynapticDynamics(SynapticDynamics.Kind.DEPRESSING, 100, 20);
+        double[] spikes = {5.013, 5.391, 5.427, 9.202, 9.733};
+        SynapseGroup coarse = twoSynapses(depressing, spikes);
+        SynapseGroup fine = twoSynapses(depressing, spikes);
+        for (double t = 0; t < 12; t += 0.001) {
+            fine.value(t);
+        }
+        for (double t = 0; t < 12; t += STEP) {
+            coarse.value(t);
+        }
+        for (double t = 12; t < 30; t += 0.9) {
+            assertThat(coarse.value(t)).as("at %s ms", t).isPositive().isCloseTo(fine.value(t), within(1e-14));
+        }
+    }
+
+    @Test
+    void aSpikeDuringThePulseMakesItLastAWholeDurationMore() {
+        SynapseGroup group = new SynapseGroup(70, PULSE, TMAX, ALPHA, BETA, true);
+        Synapse one = group.add("one", 0.01, 0, SynapticDynamics.NONE);
+        Synapse other = group.add("other", 0.01, 0, SynapticDynamics.NONE);
+        group.receiveSpike(5.0, one);
+        group.receiveSpike(5.3, other);
+        group.receiveSpike(5.6, one);
+
+        // the pulse of the first goes to 6.6 ms, and does not hold that of the second, which ends at 6.3
+        double rInf = ALPHA * TMAX / (ALPHA * TMAX + BETA);
+        double tauOn = 1.0 / (ALPHA * TMAX + BETA);
+        double first = rInf * (1 - Math.exp(-1.6 / tauOn)) * Math.exp(-BETA * 3.4);
+        double second = rInf * (1 - Math.exp(-1.0 / tauOn)) * Math.exp(-BETA * 3.7);
+        assertThat(group.value(10)).isCloseTo(0.01 * (first + second), within(1e-14));
+    }
+
+    @Test
+    void theSpikesStartInTheOrderOfTheirArrival() {
+        // through 5 ms and through 0.3 ms: the second does not wait for the first (issue #172)
+        SynapseGroup delays = new SynapseGroup(70, 0.2, 1, 0.5, 2.5, false);
+        Synapse slow = delays.add("slow", 0.6, 5.0, SynapticDynamics.NONE);
+        Synapse fast = delays.add("fast", 0.6, 0.3, SynapticDynamics.NONE);
+        delays.receiveSpike(0.0, slow);
+        delays.receiveSpike(1.0, fast);
+        assertThat(delays.value(1.29)).isZero();
+        double peak = delays.value(1.5);
+        assertThat(peak).isPositive();
+        assertThat(delays.value(4.99)).isLessThan(0.01 * peak);
+        assertThat(delays.value(5.2)).isCloseTo(peak, within(0.01 * peak));
+
+        // and through one delay the order in which the neurons of a step deliver them does not matter
+        SynapseGroup forward = twoSynapses(SynapticDynamics.NONE, 1.01, 1.03, 1.04);
+        SynapseGroup backward = twoSynapses(SynapticDynamics.NONE, 1.04, 1.03, 1.01);
+        assertThat(backward.value(1.02)).isPositive();
+        forward.value(1.02);
+        for (double t = 1.05; t < 5; t += 0.3) {
+            assertThat(backward.value(t)).isCloseTo(forward.value(t), within(1e-14));
+        }
+    }
+
+    /** Spikes given in turns to two synapses of the same conductance and no delay. */
+    private static SynapseGroup twoSynapses(SynapticDynamics dynamics, double... spikes) {
+        SynapseGroup group = new SynapseGroup(70, PULSE, TMAX, ALPHA, BETA, true);
+        Synapse[] synapses = {group.add("a", 0.01, 0, dynamics), group.add("b", 0.01, 0, dynamics)};
+        for (int i = 0; i < spikes.length; i++) {
+            group.receiveSpike(spikes[i], synapses[i % 2]);
+        }
+        return group;
     }
 
     @Test
@@ -145,7 +212,6 @@ class SynapseGroupTest {
         for (int n = 0; n < steps; n++) {
             double t = n * STEP;
             g[n] = group.value(t);
-            group.value(t + STEP / 2);
             group.value(t + STEP / 2);
             group.value(t + STEP);
         }

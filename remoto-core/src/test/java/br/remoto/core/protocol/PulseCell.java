@@ -129,7 +129,6 @@ final class PulseCell {
         m.reset();
         m.setInjection(t -> t <= untilMs ? current : 0, null);
         if (synapticGmax > 0) {
-            m.dendExcit().orderByArrival();
             for (int k = 0; k < synapses.size(); k++) {
                 for (JsonNode instant : protocol.get("synapticInstants").get(k)) {
                     m.dendExcit().receiveSpike(instant.asDouble(), synapses.get(k));

@@ -812,10 +812,6 @@ public class SynapsesFactory
 	private static Synapse addSynapse(SynapseGroup group, ConductanceVO g, double weight, String cd, Configuration conf,
 			double extraDelay)
 	{
-		// the delays of a tract drawn one by one (issue #166); a group with two delays of its types keeps
-		// one queue per delay by itself (issue #172)
-		if( extraDelay != 0 )
-			group.orderByArrival();
 		return group.add(cd, (g.getGmax() * weight) / 1000.0, g.getDelay() + extraDelay, dynamics(g.getDynamics(), conf));
 	}
 

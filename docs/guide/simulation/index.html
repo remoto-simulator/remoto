@@ -207,7 +207,7 @@
           <p class="lead">Both compartments of a motoneuron are integrated on every tick: the dendrite first, with the
             soma potential from the previous step, and then the soma, with the dendrite already updated.</p>
           <p>Each compartment sums its ionic, synaptic, leak, coupling and injected currents, advances the potential by
-            a fourth-order Runge-Kutta step and clamps it to a physiological range. When the soma crosses threshold
+            one step of a fourth-order method and clamps it to a physiological range. When the soma crosses threshold
             after its refractory period, the neuron registers a spike, the channels respond, the spike enters the axon
             and the time is handed to the synapses. In the continuous channel formulation, gating variables advance on
             every step; both channel models and interneurons are detailed in
