@@ -173,7 +173,11 @@
           <p>Um núcleo não é uniforme. Dentro dele todo parâmetro é <b>graduado do primeiro neurônio ao último</b>, e
             o núcleo se divide em tipos &mdash; S, FR e FF &mdash;, cada um com sua faixa. As células pequenas, de
             alta resistência e limiar baixo, entram primeiro, e as grandes por último: é o princípio do tamanho, que
-            não está imposto em lugar nenhum do código e sai do gradiente.</p>
+            não está imposto em lugar nenhum do código e sai do gradiente. Os limiares em tensão das tabelas
+            originais, 12,35 a 20,9&nbsp;mV acima do repouso, são os de motoneurônios do gato (Gustafsson e Pinter,
+            1984, doi:10.1113/jphysiol.1984.sp015511), postos por <a
+              href="https://doi.org/10.1152/jn.00073.2013">Watanabe et al. (2013)</a>. Com eles, a corrente de que um
+            motoneurônio precisa fica acima da que o artigo de 2008 dá (notas do modelo, seção 43.1).</p>
           <p>Os <b>interneurônios</b> têm só o compartimento somático, com os mesmos canais e período refratário
             próprio. São quatro tipos no modelo, cada um com seu papel no circuito (<a href="../../../pt/#model">esquema do
               circuito na página do projeto</a>): <b>células de Renshaw</b> (excitadas pelos motoneurônios e

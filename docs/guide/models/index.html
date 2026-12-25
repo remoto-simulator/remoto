@@ -176,7 +176,11 @@
           <p>A pool is not uniform. Within a nucleus every parameter is <b>graded from the first neuron to the
               last</b>, and the pool is divided into types &mdash; S, FR and FF &mdash; each with its own range. The
             small, high-resistance, low-threshold cells come in first and the large ones last, which is the size
-            principle: it is not imposed anywhere in the code, it falls out of the gradient.</p>
+            principle: it is not imposed anywhere in the code, it falls out of the gradient. The voltage thresholds of
+            the original tables, 12.35 to 20.9&nbsp;mV above rest, are those of motoneurons of the cat (Gustafsson and
+            Pinter, 1984, doi:10.1113/jphysiol.1984.sp015511), put in by <a
+              href="https://doi.org/10.1152/jn.00073.2013">Watanabe et al. (2013)</a>. With them, the current a
+            motoneuron needs is above the one the article of 2008 gives (model notes, section 43.1).</p>
           <p><b>Interneurons</b> have the somatic compartment only, with the same channels and their own refractory
             period. There are four kinds in the model, each with its role in the spinal circuit (<a
               href="../../#model">circuit diagram on the project page</a>): <b>Renshaw cells</b> (excited by the

@@ -393,6 +393,7 @@ changes. A new section takes the next number, in the file of its theme.
   - <a name="424-the-provisional-decisions"></a>[42.4 The provisional decisions](docs/model-notes/calibration-and-person.md#424-the-provisional-decisions)
   - <a name="425-the-dated-notes"></a>[42.5 The dated notes](docs/model-notes/calibration-and-person.md#425-the-dated-notes)
 - <a name="43-where-the-continuous-membrane-comes-from-issue-191"></a>[43. Where the continuous membrane comes from (issue #191)](docs/model-notes/motoneurons.md#43-where-the-continuous-membrane-comes-from-issue-191)
+  - <a name="431-where-the-thresholds-of-the-spike-come-from"></a>[43.1 Where the thresholds of the spike come from](docs/model-notes/motoneurons.md#431-where-the-thresholds-of-the-spike-come-from)
 - <a name="44-the-golgi-tendon-organ-a-filter-in-seconds"></a>[44. The Golgi tendon organ: a filter in seconds](docs/model-notes/afferents-and-reflexes.md#44-the-golgi-tendon-organ-a-filter-in-seconds)
 - <a name="45-reciprocal-recurrent-and-ib-inhibition-of-the-soleus-at-rest-issue-201"></a>[45. Reciprocal, recurrent and Ib inhibition of the soleus at rest (issue #201)](docs/model-notes/afferents-and-reflexes.md#45-reciprocal-recurrent-and-ib-inhibition-of-the-soleus-at-rest-issue-201)
   - <a name="451-the-reciprocal-inhibition-all-or-none-and-too-strong"></a>[45.1 The reciprocal inhibition: all or none, and too strong](docs/model-notes/afferents-and-reflexes.md#451-the-reciprocal-inhibition-all-or-none-and-too-strong)

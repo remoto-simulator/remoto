@@ -26,6 +26,8 @@ notes, so a section cited here and not found here is in the
   scenario has it yet (section 17.2).
 - The equations of the continuous membrane come from the MyoGen simulator, and the source of their
   constants is not known (section 43).
+- The thresholds of the spike come from motoneurons of the cat, and put the rheobase at 1.6 to 1.8 times that of
+  2008 (section 43.1).
 
 **What it changes for who uses the model**
 
@@ -1166,3 +1168,53 @@ The block also has a range for the activation of the fast sodium (`mact`, 13 to 
   of the three files. It was not recorded either.
 
 No equation, constant, result or default changes with this section.
+
+### 43.1 Where the thresholds of the spike come from
+
+**The thresholds of the soma in the original tables, 12.35 to 20.9 mV above rest, come from those measured in the
+cat by Gustafsson and Pinter (1984, J Physiol 357:453, doi:10.1113/jphysiol.1984.sp015511).** Watanabe
+(2012, dissertation, section 4.3.4 and table 4.7, doi:10.11606/D.3.2012.tde-30032012-123747) put them in, and
+Watanabe et al. (2013, table 1, doi:10.1152/jn.00073.2013) published them. Read on 25/12/2026: the
+article of 1984 and the parts of the other two on the thresholds.
+
+| Type | Depolarization at threshold in the cat, mean ± SD (motoneurons) | Threshold in the tables, first to last unit |
+|---|---|---|
+| S | 14.4 ± 3.7 mV (46) | 12.35 to 16.45 mV |
+| FR | 18.5 ± 3.5 mV (38) | 16.45 to 19.30 mV |
+| FF | 20.1 ± 2.4 mV (44) | 19.30 to 20.90 mV |
+
+The four numbers follow from the three means: 16.45 and 19.30 are the midpoints between neighbors, and 12.35
+and 20.90 are as far from the mean of their type as the limit on its other side. The two texts name the source;
+the arithmetic was found here.
+
+**What they replaced.** Cisi and Kohn (2008) gave the rheobase of each type, and the threshold was the
+rheobase times the input resistance. The dissertation reports that the units were then not recruited in the
+order of their size, and that the thresholds did not look like those of the cat.
+
+**What it costs: the rheobase is above that of the article of 2008.** From the geometry of the soleus in
+`legacy-soleus-contraction`:
+
+| Type | Rheobase of the model: range (mean) | Table 2 of 2008: range (middle) |
+|---|---|---|
+| S | 5.6 to 13.8 nA (9.2) | 3.5 to 6.5 nA (5.0) |
+| FR | 13.8 to 27.6 nA (20.0) | 6.5 to 17.5 nA (12.0) |
+| FF | 27.6 to 40.6 nA (33.5) | 17.5 to 25.1 nA (21.3) |
+
+The article of 1984 has two reasons for a gap of this kind:
+
+- *The membrane is not linear below the threshold.* In the cat, the depolarization at threshold is larger than the
+  rheobase times the input resistance, by 4.7, 3.4 and 2.1 mV on average in the groups that correspond to S, FR and FF, that
+  is, 1.48, 1.23 and 1.12 times. They attribute it to a rectification. The pulse membrane has none: it is linear until the spike.
+- *The input resistances are of another sample.* Their rheobases agree with those of Fleshman et al. (1981), they say, but
+  their input resistances are higher. ReMoto takes the threshold from them, and keeps the input resistances that the article
+  of 2008 matched to other measurements (1.6, 0.9 and 0.6 MΩ, its table 5).
+
+By these means the first reason gives 1.48, 1.23 and 1.12 of the ratio of 1.84, 1.67 and 1.57, and the rest, 1.2 to
+1.4, is the difference between the samples. No run tested it: a rectification in the soma was not tried.
+
+**Where they are.** 81 of the 90 public scenarios have these thresholds in the four pools. The other nine, of the
+identification and force studies, start the S units of the soleus lower, at 10.5 mV.
+
+**What it changes for who uses the model.** Give an injected current as a multiple of the rheobase of the
+unit, and not in nA taken from an experiment. The spike of the continuous membrane does not read these thresholds since
+the engine `ap1`. No equation, constant, result or default changes with this section.
