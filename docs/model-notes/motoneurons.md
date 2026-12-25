@@ -63,21 +63,23 @@ its rate when unit 600 is derecruited, each rate the mean over the 500 ms around
 | 0.25 | 0.17 | 7.00 | 7.13 |
 | 0.5 | 2.55 | 5.34 | 4.94 |
 | 0.75 | 11.20 | 4.38 | 2.55 |
-| 1 | 15.30 | 3.80 | 0.83 |
+| 1 | not read | 3.80 | 0.83 |
 
 - **Until 4.11.0 this table was measured without the persistent sodium.** The current was 1e8 times
   smaller than its density asks for (engine `nap1`, `PersistentSodiumTest`), so the factor scaled the
   calcium alone. The ΔF was then −0.21, 0.40, 0.44, 6.89 and 12.74 spikes/s, and the unit left at 3.58
   and 1.80 nA with the factor at 0.75 and 1.
+- **From about 0.9 on, this ramp does not give a ΔF.** With the factor at 1 the unit leaves at 0.83 nA, 138 ms
+  before the ramp ends, and the 500 ms of the mean rate go past the end. The control unit leaves in the same
+  quarter of a second. At 1.5 there is no derecruitment to measure: the unit fires into the last 25 ms, with
+  0.15 nA left. The hysteresis of the current still reads at 1: 3.80 nA in, 0.83 nA out.
 - **Up to 0.25 there is no hysteresis**: the unit leaves at the current that brought it in, and ΔF is
   within half a spike per second of zero. The persistent currents still lower the current that
   recruits it, from 8.98 to 7.00 nA: they add to the input before they hold the unit on.
 - **From 0.5 on, the unit leaves at a lower current than the one that recruited it**, and ΔF grows,
-  to 15.3 spikes/s at 1.
-  - It does not grow evenly: at 0.7, 0.75, 0.8 and 0.9 it is 9.9, 11.2, 9.9 and 13.7.
-  - It depends on the step: at 0.025 ms it is 4.7, 9.3 and 14.4 at 0.5, 0.75 and 1.
-  - At 1.5 there is no derecruitment to measure on this ramp: the unit fires into its last 25 ms, with
-    0.15 nA left.
+  to 11.2 spikes/s at 0.75.
+  - It does not grow evenly: at 0.7, 0.75 and 0.8 it is 9.9, 11.2 and 9.9.
+  - It depends on the step: at 0.025 ms it is 4.7 and 9.3 at 0.5 and 0.75.
 - The control unit is recruited 0.61 s before the test unit at 0 and 0.26 s before at 1, and it has
   the same factor. The analyses in people ask for a longer gap, so that the current of the control
   unit is already fully on when the test unit comes in; here part of what ΔF measures may be the
@@ -103,7 +105,7 @@ or more in the window, and the force is the mean of `forca-SOL` over the last se
   keeps 307 firing after the command is withdrawn, which is what the description of the scenario
   reports; at 1.5 it keeps almost all of them, at twice the rate, and the force of the soleus stays
   near 2.8 kN with the command withdrawn.
-- **The isolated units already have hysteresis at 0.75** (ΔF 6.9 spikes/s above), and the pool still
+- **The isolated units already have hysteresis at 0.75** (ΔF 11.2 spikes/s above), and the pool still
   derecruits: hysteresis on a slow ramp is not yet firing at zero input. In the pool the input is
   not a current in the soma but the 100 Poisson axons of the command, through synapses.
 - **ΔF measured in the pool is not a good reading here.** On the first cycle, with unit 1 as the
