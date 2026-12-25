@@ -85,4 +85,24 @@
       </dependency>
     </dependencies>
   </dependencyManagement>
+
+  <profiles>
+    <!--
+      Only inside Eclipse and the editors that use its Java support (VS Code, Antigravity): m2e sets
+      m2e.version, and Maven does not. When it opens the project, the editor empties its output
+      folder and builds it again. In target/ that took the classes and the templates from under a
+      running "spring-boot:run"; with a folder of its own it does not touch what Maven built.
+    -->
+    <profile>
+      <id>ide</id>
+      <activation>
+        <property>
+          <name>m2e.version</name>
+        </property>
+      </activation>
+      <build>
+        <directory>${project.basedir}/target-ide</directory>
+      </build>
+    </profile>
+  </profiles>
 </project>

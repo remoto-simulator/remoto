@@ -46,6 +46,8 @@ scripts/start.sh        # Linux, macOS, Git Bash (Windows: scripts\start.cmd or 
 
 Never run a Maven build while a JAR from this repository is running; it overwrites the JAR underneath it.
 
+Eclipse and the editors that use its Java support (VS Code, Antigravity) build into `target-ide/`, not `target/`, by the `ide` profile of the parent `pom.xml`, so opening the editor does not disturb a running server.
+
 ## 2. Core invariants
 
 Every contribution must preserve two invariants:

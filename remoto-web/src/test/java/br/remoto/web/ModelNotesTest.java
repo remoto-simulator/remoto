@@ -49,8 +49,8 @@ class ModelNotesTest {
     private static final Pattern NUMBER = Pattern.compile("\\d+(?:\\.\\d+)*");
 
     /** Folders of what is built or fetched, not written: nothing in them is a citation of this repository. */
-    private static final Set<String> SKIPPED = Set.of(".git", ".idea", ".vscode", ".claude", "target", "node_modules",
-            "downloads", "__pycache__", ".pytest_cache", ".venv", "vendor", "runs", "data");
+    private static final Set<String> SKIPPED = Set.of(".git", ".idea", ".vscode", ".claude", "target", "target-ide",
+            "node_modules", "downloads", "__pycache__", ".pytest_cache", ".venv", "vendor", "runs", "data");
     private static final Set<String> TEXTS = Set.of("java", "md", "html", "mjs", "js", "py", "json", "properties",
             "yml", "sh", "ps1", "toml");
 
