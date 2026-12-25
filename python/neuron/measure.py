@@ -65,13 +65,15 @@ class Cell:
             for train in trains:
                 s = h.PulseSynapse(self.dend(0.5))
                 s.g, s.e, s.width, s.alphaT, s.beta = synaptic, ex["e"], ex["pulse"], ex["alphaTmax"], ex["beta"]
-                self.synapses.append((h.NetCon(None, s), train))
+                connection = h.NetCon(None, s)
+                connection.delay = 0
+                self.synapses.append((connection, train, s))     # a NetCon alone does not keep its target
         spikes = h.Vector()
         detector = h.NetCon(self.spike, None)
         detector.record(spikes)
         vs = h.Vector().record(self.soma(0.5)._ref_v, grid) if grid else None
         h.finitialize(0)
-        for connection, train in self.synapses:
+        for connection, train, _ in self.synapses:
             for instant in train:
                 connection.event(instant)
         h.continuerun(duration)

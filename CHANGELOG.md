@@ -28,6 +28,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     the series above and for what was computed from them: without a window, `mean(torque)` in `remoto sweep` gave the value of
     the first sample, and with a window after it, no value.
 
+### Added
+
+- **The motoneuron with the pulse membrane as a cell of the NEURON simulator, and the comparison of the two** (issue #218;
+  `python/neuron`; `MODEL-NOTES.md`, section 2.3). The rheobase and the input resistance are the same, and the spikes come closer
+  as the step of ReMoto falls. What is left comes from the step. At 0.05 ms three units of the soleus under constant current fire
+  up to 0.9% faster than in NEURON, because the pulses of the channels end late, on the grid. In the ankle profile, part of the
+  FR units is past the stability limit of the integration for some steps after a spike: the afterhyperpolarization of the unit 825 comes
+  out 23% deeper, and its rate no farther off than that of the others. That is issue #219, and no result changes here.
+  - A test compares ReMoto with the stored output of NEURON, which does not have to be installed.
+
 ### Changed
 
 - **No passive spring of the joint is added to the ankle, and the notes say why the reflex goes with a stiff fibre** (issue #214;

@@ -15,6 +15,9 @@ notes, so a section cited here and not found here is in the
   lowers that force by 1.3%, and its standard deviation between seeds is 3.5% (sections 2 and 2.2).
 - The continuous membrane of the motoneuron needs a lower command than the pulse one in the same
   ankle task, and gives the same torque with higher rates (section 2.1).
+- The same motoneuron in the NEURON simulator has the same rheobase and input resistance. At the default step
+  ReMoto fires up to 0.9% faster under constant current, and in part of the FR units of the ankle profile the potential
+  is wrong for some steps after a spike (section 2.3).
 - The configurations of the old database are not the public scenarios: some of them do not fire at
   all, at any duration (section 3).
 - Two synaptic events in the same step used to lose charge. Counting both raised the force of the
@@ -82,7 +85,8 @@ with it.
 The membrane has local error O(h⁴), and with a membrane τ in milliseconds the ODE error is orders of
 magnitude smaller than the effects below. **Lowering the step "to integrate better" attacks the
 wrong cause.** ReMoto is a hybrid system — continuous equations plus discrete threshold events — and
-the step sensitivity comes from event detection pinned to the grid, not from the integrator. Three
+the step sensitivity comes from event detection pinned to the grid, not from the integrator (with one
+exception, found later: the stability of the FR units of the ankle profile, section 2.3). Three
 channels:
 
 | channel | what it is | order |
@@ -133,6 +137,9 @@ levels):
 | rate at 1.1 to 3 times the rheobase | −6.0 to +4.6% | −0.41 to +0.49% |
 | amplitude of the afterhyperpolarisation | −2.7 to −1.6% | −1.8 to +2.3% |
 | duration of the afterhyperpolarisation | −0.34 to +0.20% | −0.01 to +0.16% |
+
+In the pulse membrane the two rows of the afterhyperpolarisation are without the calcium current of the dendrite, whatever
+the `gammaCa`: `MotoneuronCharacterization` leaves it out of that measure (seen on 2026-12-25, issue #218).
 
 - **The continuous membrane converges, with an apparent order near 2 in the rates** (1.2 to 2.2
   between the three finest steps in most points), and its error at the default step is under 0.5%.
@@ -889,6 +896,73 @@ mean. It treats the values as independent samples, not paired: the draws of a ru
 sequential generator, so the same seed at two values gives the same draws only when the change of
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
+
+### 2.3 The same motoneuron in the NEURON simulator
+
+One motoneuron with the pulse membrane was written again as a cell of NEURON 9.0.2 (Hines and Carnevale, 1997,
+doi:10.1162/neco.1997.9.6.1179), and measured on both sides in the same way (issue #218, 2026-12-25). The mechanisms, the
+values, the output of NEURON and the commands are in [`python/neuron`](../../python/neuron/README.md). The units are the
+1 (S), 825 (FR) and 900 (FF) of the soleus of `maximal-contraction-triceps`, alone: first without the calcium current
+of the dendrite, then with it by the rule `"sustained"` and `gammaCa` 0.3. The rule `"original"` depends on the step and
+cannot be written there. NEURON ran with a variable step (absolute tolerance 1e-10, 0.02 ms at most), at which its own spikes,
+under a constant current, are within 0.00002 ms of those of tighter settings.
+
+**The equations are the same.** The rheobase is the same to the 0.0002 nA of the search, the input resistance to 0.00001%, and
+what is left of the time constant (0.0142% at most) falls with the square of the step. The other differences below come from
+how ReMoto steps and not from what it computes, except one train whose cause was not looked for.
+
+| ReMoto, step | amplitude of the AHP, units 1, 825 and 900 | duration of the AHP | rate, 12 trains of constant current | largest difference of a spike in each train of 1 s |
+|---|---|---|---|---|
+| **without calcium** | | | | |
+| 0.05 ms | −0.45, **+23.1**, −1.6% | −0.58, **−5.7**, −0.84% | +0.48 to +0.91% | 4.4 to 8.6 ms |
+| 0.025 ms | −0.12, −0.29, −0.79% | −0.14, −0.28, −0.41% | +0.17 to +0.46% | 1.6 to 4.4 ms |
+| 0.0125 ms | −0.11, −0.09, −0.38% | −0.14, −0.09, −0.19% | +0.08 to +0.20% | 0.8 to 2.0 ms |
+| 0.00625 ms | −0.03, −0.09, −0.19% | −0.04, −0.10, −0.09% | +0.04 to +0.11% | 0.4 to 1.1 ms |
+| **with calcium** | | | | |
+| 0.05 ms | −0.45, **+23.1**, −1.6% | −0.57, **−5.7**, −0.82% | +0.25 to +0.88% | 2.4 to 8.5 ms |
+| 0.025 ms | −0.12, −0.29, −0.79% | −0.15, −0.29, −0.39% | +0.13 to +0.41% | 1.4 to 4.1 ms |
+| 0.0125 ms | −0.12, −0.09, −0.38% | −0.15, −0.08, −0.20% | +0.05 to +0.21% | 0.4 to 2.1 ms |
+| 0.00625 ms | −0.03, −0.09, −0.19% | −0.04, −0.09, −0.09% | +0.03 to +0.11% | 0.3 to 1.1 ms |
+
+The trains are at about 1.1, 1.5, 2 and 3 times the rheobase, and the rate is that after 200 ms. The number of spikes is
+the same in every train at the two finest steps; at 0.05 ms five of the 24 trains have one more in ReMoto.
+
+- **The late spikes come from the end of the pulse.** A pulse of 0.6 ms ends in ReMoto at the first evaluation after its
+  duration, up to half a step late, and the gates decay from the value of the evaluation before. Each spike carries that error to
+  the next. In a copy of the integration of ReMoto in Python, whose spikes are those of the Java in two of the six trains tried
+  and within 0.44 ms in the others, ending the pulse at its instant and nothing else brings the largest difference from NEURON, in the trains at 1.5 times the rheobase and 0.05 ms, from 4.7,
+  6.9 and 6.2 ms to 0.012, 0.009 and 0.013 ms.
+- **At 0.05 ms the soma of the unit 825 is past the stability limit of the Runge-Kutta.** After an action potential the slow
+  and the fast potassium together make the soma so fast that the step times its rate passes 2.785: 3.07 in this unit after the
+  first spike, by the conductances at the end of the pulse. The potential then alternates from step to step: after one spike it goes
+  to −10.6 mV instead of −8.6, the +23% of the table, and in a train it touches the −16 mV at which ReMoto holds it. It lasts some
+  steps after a spike, and the rates of the unit are no farther from NEURON than
+  those of the other two. By the same formula, of the 77 public scenarios with this membrane, six have units past the limit from the first
+  spike, all with the ankle profile: `ankle-perturbations`, `clonus`, `coherence-triceps-30-mvc`, `coherence-triceps-30-mvc-noise`,
+  `maximal-contraction-triceps` and `trapezoid-triceps`. They are 365 of the 900 of the soleus, 275 of the 600 of the medial
+  gastrocnemius and 120 of the 260 of the lateral. In the other 71 there is none, and in the legacy ones the largest value is 0.87.
+- **With a synaptic input (100 axons with regular trains) a peak that grazes a threshold can move the spikes after it, at any
+  step.** In the unit 825 without calcium the 14th spike is 3.8 ms apart at every step, and the
+  next ones up to 7.8: there the potential of NEURON turns 0.004 mV below the threshold, and with 0.05% more synaptic
+  conductance it fires where ReMoto does. With calcium the same happens at the threshold of the calcium current: in the unit
+  825, a peak at 0.0003 mV of it at 76 ms comes before a difference of 0.13 ms that does not fall. In the unit 900 with
+  calcium one spike is 179 ms early at 0.05 ms and one is missing at 0.025, and at the two finest steps all are within 0.01 ms; the
+  cause of that one was not looked for.
+
+**The tolerances were written before the comparison** (`protocol.json`; commit `946d1d22`), and some were not met. Met: the input
+resistance and the time constant within 0.1% at every step, the rheobase within 0.2% and the AHP within 1% at the finest
+step, the same number of spikes in every train at that step, and, under constant current, the rate within 1% at 0.05 ms and
+the fall of the differences to a quarter between 0.05 and 0.00625 ms. Not met: the AHP within 3% at 0.05 ms (the unit 825,
+by the stability), the spikes within 0.5 ms at the finest step (18 of the 24 trains, up to 1.1 ms, by the end of the
+pulse), and three trains of the synaptic input whose differences do not fall to a quarter, one of them of 7.8 ms, with a fourth whose rate is 1.4% away at 0.05 ms (by
+the peaks that graze). The first two are issue #219: the engine was not changed here.
+
+`MotoneuronAgainstNeuronTest` compares ReMoto with the output of NEURON kept in the repository, at 0.0125 ms, without NEURON.
+
+**Time.** One second of one motoneuron under constant current took 53 to 58 ms in ReMoto at 0.05 ms, and 270 ms in NEURON with its
+fixed step of 0.05 ms; for less error, 370 to 420 ms in ReMoto at 0.00625 ms (0.4 to 0.8 ms in the spikes) and 120 to 185 ms in NEURON
+with a variable step and a tolerance of 1e-6 (0.1 ms; units 1 and 825). It is one cell on one notebook, with Java on Windows and NEURON on Linux inside
+it, and with other simulations running on the machine at the time: the ratios are rough, and say nothing about a network.
 
 ## 3. The public scenarios and the old database configurations
 

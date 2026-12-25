@@ -96,7 +96,7 @@ final class PulseCell {
         return -(n * stt - st * st) / (n * sty - st * sy);
     }
 
-    private void ahp(Map<String, Object> q) {
+    void ahp(Map<String, Object> q) {
         Run r = run(protocol.get("ahpCurrent").asDouble(), protocol.get("ahpPulseMs").asDouble(),
                 protocol.get("ahpWindowMs").asDouble(), 0);
         q.put("ahpSpikes", r.spikes());

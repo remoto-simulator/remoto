@@ -269,6 +269,7 @@ changes. A new section takes the next number, in the file of its theme.
 - <a name="2-the-integration-step"></a>[2. The integration step](docs/model-notes/engine.md#2-the-integration-step)
   - <a name="21-the-two-membranes-of-the-motoneuron-step-by-step"></a>[2.1 The two membranes of the motoneuron, step by step](docs/model-notes/engine.md#21-the-two-membranes-of-the-motoneuron-step-by-step)
   - <a name="22-one-run-is-a-sample-the-spread-between-seeds"></a>[2.2 One run is a sample: the spread between seeds](docs/model-notes/engine.md#22-one-run-is-a-sample-the-spread-between-seeds)
+  - <a name="23-the-same-motoneuron-in-the-neuron-simulator"></a>[2.3 The same motoneuron in the NEURON simulator](docs/model-notes/engine.md#23-the-same-motoneuron-in-the-neuron-simulator)
 - <a name="3-the-public-scenarios-and-the-old-database-configurations"></a>[3. The public scenarios and the old database configurations](docs/model-notes/engine.md#3-the-public-scenarios-and-the-old-database-configurations)
 - <a name="4-the-gamma-process-of-the-descending-command"></a>[4. The gamma process of the descending command](docs/model-notes/descending-command.md#4-the-gamma-process-of-the-descending-command)
 - <a name="5-the-afferents"></a>[5. The afferents](docs/model-notes/afferents-and-reflexes.md#5-the-afferents)

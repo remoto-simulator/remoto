@@ -142,6 +142,13 @@
             comportas vêm do simulador <a href="#ref-simpetru-2026">MyoGen</a>. A diferença prática: na
             primeira, a corrente persistente de entrada é um evento; na segunda é um estado da membrana, que é o que
             produz platôs de despolarização e disparo autossustentado.</p>
+          <p id="neuron-cell">O motoneurônio com a membrana de pulsos também existe como uma célula do simulador
+            <a href="#ref-hines-1997">NEURON</a>, escrita para conferir esta: com os mesmos valores, os dois dão a mesma
+            reobase e a mesma resistência de entrada, e os disparos se aproximam quando o passo do ReMoto diminui. No passo
+            padrão, três unidades do sóleo sob corrente constante disparam até 0,9% mais rápido no ReMoto. É um motoneurônio
+            só, sem o núcleo, os aferentes e o músculo, e o ReMoto não usa o NEURON. Os arquivos e os comandos estão em
+            <a href="https://github.com/remoto-simulator/remoto/tree/master/python/neuron" target="_blank"
+              rel="noopener"><code>python/neuron</code></a>, e a comparação está nas notas do modelo, seção 2.3.</p>
           <p id="persistent-calcium">Na membrana de pulsos, o cenário também escolhe como é esse evento (a
             <i>Corrente persistente de cálcio</i> da tela <i>Motoneurônios</i>, <code>persistentCalcium</code>, nova no
             ReMoto 4.10). No original, a corrente começa num limiar das tabelas, de 2,5 a 8,5&nbsp;mV acima do repouso,
@@ -1232,6 +1239,9 @@
           </li>
           <li id="ref-getz-1998"><a class="t" href="https://doi.org/10.1016/S0006-3495(98)77738-0" target="_blank" rel="noopener">Phase transition in force during ramp stretches of skeletal muscle</a>
             <span>Getz, E. B., Cooke, R. &amp; Lehman, S. L. <em>Biophysical Journal</em>, 75, 2971&ndash;2983, 1998.</span>
+          </li>
+          <li id="ref-hines-1997"><a class="t" href="https://doi.org/10.1162/neco.1997.9.6.1179" target="_blank" rel="noopener">The NEURON simulation environment</a>
+            <span>Hines, M. L.; Carnevale, N. T. <em>Neural Computation</em>, 9(6), 1179&ndash;1209, 1997.</span>
           </li>
           <li id="ref-howells-2012"><a class="t" href="https://doi.org/10.1113/jphysiol.2011.225573" target="_blank" rel="noopener">The voltage dependence of <i>I</i><sub>h</sub> in human myelinated axons</a>
             <span>Howells, J.; Trevillion, L.; Bostock, H.; Burke, D. <em>The Journal of Physiology</em>, 590(7), 1625&ndash;1640, 2012.</span>

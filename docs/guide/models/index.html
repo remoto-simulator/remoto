@@ -144,6 +144,13 @@
             equations of its gates come from the <a href="#ref-simpetru-2026">MyoGen</a> simulator. The
             practical difference: in the first, the persistent inward current is an event; in the second it is a
             state of the membrane, which is what produces plateau potentials and self-sustained firing.</p>
+          <p id="neuron-cell">The motoneuron with the pulse membrane also exists as a cell of the
+            <a href="#ref-hines-1997">NEURON</a> simulator, written to check this one: with the same values the two give the
+            same rheobase and the same input resistance, and their spikes come closer as the step of ReMoto falls. At the
+            default step, three units of the soleus under constant current fire up to 0.9% faster in ReMoto. It is one
+            motoneuron, without the pool, the afferents or the muscle, and ReMoto does not use NEURON. The files and the
+            commands are in <a href="https://github.com/remoto-simulator/remoto/tree/master/python/neuron" target="_blank"
+              rel="noopener"><code>python/neuron</code></a>, and the comparison is in the model notes, section 2.3.</p>
           <p id="persistent-calcium">In the pulse membrane the scenario also chooses how that event goes (the
             <i>Persistent calcium current</i> of the <i>Motoneurons</i> screen, <code>persistentCalcium</code>, new in
             ReMoto 4.10). In the original, the current starts at a threshold of the tables, 2.5 to 8.5&nbsp;mV above
@@ -1237,6 +1244,9 @@
           </li>
           <li id="ref-getz-1998"><a class="t" href="https://doi.org/10.1016/S0006-3495(98)77738-0" target="_blank" rel="noopener">Phase transition in force during ramp stretches of skeletal muscle</a>
             <span>Getz, E. B., Cooke, R. &amp; Lehman, S. L. <em>Biophysical Journal</em>, 75, 2971&ndash;2983, 1998.</span>
+          </li>
+          <li id="ref-hines-1997"><a class="t" href="https://doi.org/10.1162/neco.1997.9.6.1179" target="_blank" rel="noopener">The NEURON simulation environment</a>
+            <span>Hines, M. L.; Carnevale, N. T. <em>Neural Computation</em>, 9(6), 1179&ndash;1209, 1997.</span>
           </li>
           <li id="ref-howells-2012"><a class="t" href="https://doi.org/10.1113/jphysiol.2011.225573" target="_blank" rel="noopener">The voltage dependence of <i>I</i><sub>h</sub> in human myelinated axons</a>
             <span>Howells, J.; Trevillion, L.; Bostock, H.; Burke, D. <em>The Journal of Physiology</em>, 590(7), 1625&ndash;1640, 2012.</span>
