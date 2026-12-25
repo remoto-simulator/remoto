@@ -11,9 +11,11 @@ ankle and the duration. No value of people is here, and none is needed to run it
 from __future__ import annotations
 
 import importlib.util
+import json
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from types import ModuleType
 from typing import Sequence
 
 import numpy as np
@@ -32,7 +34,8 @@ STEP_FACTORS = (1.0, 0.5)
 MAX_STEPS = 2_000_000
 
 #: The scenario of each measure in the calibrated model (section 42.2) and in the comparator (section 42.5,
-#: 2026-12-24). The calibrated scenario of 12 is the one of the comparator with the profile of the ankle.
+#: 2026-12-24). The first one gives its task, and the values of the calibration come from the profile
+#: (:func:`_with_profile`).
 SCENARIOS = {
     1: ("trapezoid-triceps", "legacy-trapezoid-triceps"),
     2: ("delta-f-ta", "legacy-delta-f-ta"),
@@ -45,9 +48,14 @@ SCENARIOS = {
     9: ("h-reflex-m-wave", "legacy-h-reflex-m-wave"),
     10: ("h-reflex-depression", "legacy-h-reflex-m-wave"),
     11: ("h-reflex-m-wave", "legacy-h-reflex-m-wave"),
-    12: ("legacy-stretch-reflex + profile", "legacy-stretch-reflex"),
+    12: ("legacy-stretch-reflex", "legacy-stretch-reflex"),
 }
-PROFILE = "ankle"
+#: The profile of the calibrated model, and the version of it that the gate tests (issue #202).
+PROFILE, PROFILE_VERSION = "ankle", 2
+#: What a calibrated scenario keeps of its own: the settings and the tables of its task. So are the rows of the
+#: tracts and of the noise, their synapses, and which neurons are on.
+TASK_SETTINGS = ("tractSeries", "tractStd")
+TASK_TABLES = ("CONFIGURATION", "DESCENDING_COMMANDS", "NERVE")
 
 TRICEPS, TIBIALIS = ("SOL", "MG", "LG"), ("TA",)
 #: The tracts that can drive each group: one for the three muscles, or one for each of them.
@@ -120,14 +128,16 @@ PAIRS, PAIR_PERIOD, PAIR_INTERVAL = 4, 15000.0, 100.0
 
 
 def scenario_name(model: str, measure: int) -> str:
-    return SCENARIOS[measure][MODELS.index(model)]
+    """The scenario a measure starts from, as it is said to people."""
+    return SCENARIOS[measure][MODELS.index(model)] + (" + profile" if model == CALIBRATED else "")
 
 
 def base(model: str, measure: int, step_factor: float = 1.0, seed: int = 1) -> Scenario:
-    """The scenario of a measure as the repository has it, at one step and one seed."""
-    name = scenario_name(model, measure)
-    if name.endswith("+ profile"):
-        found = Scenario.from_json(_with_profile(name.split(" ")[0]))
+    """The scenario of a measure at one step and one seed: in the comparator as the repository has it, and in the
+    calibrated model with the profile."""
+    name = SCENARIOS[measure][MODELS.index(model)]
+    if model == CALIBRATED:
+        found = Scenario.from_json(_with_profile(name))
     else:
         found = Scenario.load(REPO / "scenarios" / f"{name}.json")
     if "subjectSeed" in found.settings:
@@ -143,14 +153,47 @@ def model_of(scenario: Scenario) -> dict | None:
 
 
 @lru_cache
-def _with_profile(name: str) -> str:
-    """The text of a scenario with the profile of the ankle, by the script that writes the calibrated ones."""
+def builder() -> ModuleType:
+    """The script that writes the calibrated scenarios."""
     spec = importlib.util.spec_from_file_location("calibrated_scenarios", REPO / "scripts" / "calibrated-scenarios.py")
     built = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(built)
-    diff = {"from": name, "profile": PROFILE, "name": f"{name} with the profile of the ankle",
-            "description": "Measure 12 of the gate.", "origin": {"source": "ReMoto 4"}, "tables": []}
-    return built.build_text(diff, "gate")
+    return built
+
+
+def diff_of(name: str) -> dict:
+    """The changes that make a calibrated scenario from its original; none in a scenario that is an original."""
+    path = builder().DIFFS / f"{name}{builder().SUFFIX}"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"from": name}
+
+
+def is_task(change: dict) -> bool:
+    """Whether a change of a table is of the task of a scenario, and not a value of the calibration."""
+    where = change["where"]
+    return (change["table"] in TASK_TABLES or set(change["set"]) == {"ACTIVE"}
+            or (change["table"] == "NEURON_TYPE" and where.get("CD_NUCLEUS") == "DT")
+            or (change["table"] == "CONDUCTANCE_TYPE"
+                and str(where.get("CD_CONDUCTANCE_TYPE", "")).startswith(("TR ", "Noise "))))
+
+
+@lru_cache
+def _with_profile(name: str) -> str:
+    """The text of a calibrated scenario as the gate tests it: the original, the task, and then the profile.
+
+    The file of ``scenarios/`` keeps the values it was published with, which are those of the calibration of its day.
+    Here none of them is used: of the changes that made it only those of the task are, and the profile comes last. So a
+    value that a version of the profile changes is that of the profile, and one that it gives up is that of the original."""
+    built, diff = builder(), diff_of(name)
+    task = {"from": diff["from"], "name": f"{name} with the profile of the ankle",
+            "description": "A scenario of the gate (section 42 of the model notes).", "origin": {"source": "ReMoto 4"},
+            "settings": {k: v for k, v in diff.get("settings", {}).items() if k in TASK_SETTINGS},
+            "tables": [change for change in diff.get("tables", []) if is_task(change)]}
+    if "durationMs" in diff:
+        task["durationMs"] = diff["durationMs"]
+    scenario, profile = json.loads(built.build_text(task, name)), built.profile(PROFILE)
+    built._apply(scenario["legacy"], profile, f"{name} profile {PROFILE}", counted=False)
+    scenario["origin"]["model"] = built.model(profile)
+    return built.dumps(scenario)
 
 
 def tracts(scenario: Scenario, muscles: Sequence[str]) -> list[str]:
@@ -167,6 +210,15 @@ def rest_rate(scenario: Scenario, tract: str) -> float:
     in one whose command is a series from the start, which has no rate at rest."""
     mean = scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)[0]["MEAN"]
     return 1000.0 / mean if mean else 0.0
+
+
+def triangle_from_zero(scenario: Scenario) -> bool:
+    """Whether the command of a triangle starts from zero and comes back to it, and not to the base of the scenario:
+    where the persistent calcium current lasts (``persistentCalcium`` ``"sustained"``).
+
+    There the base of these scenarios, which is below the threshold of a pool without the current, keeps units firing
+    before and after the triangle (sections 17 and 17.1 of the model notes)."""
+    return scenario.settings.get("persistentCalcium") == "sustained"
 
 
 def set_duration(scenario: Scenario, duration_ms: float) -> Scenario:
@@ -231,12 +283,15 @@ def scaled(points: Sequence[Sequence[float]], gain: float) -> list[list[float]]:
 
 
 def own_triangle(scenario: Scenario, muscles: Sequence[str]) -> list[list[float]]:
-    """The triangle that the scenario of the tibialis anterior already has."""
+    """The triangle that the scenario of the tibialis anterior already has. Where it has to start from zero, all of it
+    comes down by its base, as in section 17.2."""
     (tract,) = tracts(scenario, muscles)
     points = [list(p) for p in scenario.settings["tractSeries"][f"DT:{tract}"]]
     top = max(points, key=lambda p: p[1])
     if (points[0][0], top[0], points[-1][0]) != (0.0, TRIANGLE_PEAK, TRIANGLE_STOP):
         raise ValueError(f"{scenario.name}: the command is not the triangle of the protocol")
+    if triangle_from_zero(scenario):
+        return [[t, r - points[0][1]] for t, r in points]
     return points
 
 

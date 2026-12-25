@@ -153,9 +153,10 @@ class Experiment:
         rates: list[float] = []
         torques: list[float] = []
         contraction, scenario = self._posture(measure)
-        first = max(c.rest_rate(scenario, t) for t in c.tracts(scenario, contraction.muscles))
-        if contraction.kind != "triangle" or not first:
-            first = MAP_STEP_HZ
+        first = MAP_STEP_HZ
+        if contraction.kind == "triangle":
+            first = 0.0 if c.triangle_from_zero(scenario) else \
+                max(c.rest_rate(scenario, t) for t in c.tracts(scenario, contraction.muscles))
         while not torques or torques[-1] < 1.25 * goal:
             rate = first + MAP_STEP_HZ * len(rates)
             if rate > 1000.0:
@@ -404,8 +405,9 @@ def every_condition() -> Iterator[tuple[str, Scenario]]:
                 yield f"{name}-map", c.constant(ready(), contraction.muscles, 100.0, MAP_END)
                 if contraction.kind == "triangle":
                     scenario = ready()
+                    first = 0.0 if c.triangle_from_zero(scenario) else 40.0
                     points = c.own_triangle(scenario, contraction.muscles) if contraction.muscles == c.TIBIALIS else \
-                        c.triangle_of([40.0, 60.0, 80.0, 100.0], [0.0, 1.0, 2.0, 4.0], 3.0)
+                        c.triangle_of([first, 60.0, 80.0, 100.0], [0.0, 1.0, 2.0, 4.0], 3.0)
                     yield f"{name}-triangle", c.triangle(scenario, contraction.muscles, points, 1.1)
                 elif contraction.kind == "hold":
                     yield f"{name}-hold", c.hold(ready(), contraction, 100.0)

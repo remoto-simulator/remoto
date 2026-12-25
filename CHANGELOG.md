@@ -27,6 +27,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   much. The validity matrix has two new rows.
   - The stiffness, the reflex gain and the clonus of the ankle stay outside the validity of the model.
   - No result changes.
+- **The code of the gate builds its calibrated scenarios with the profile of the ankle** (`MODEL-NOTES.md`, section 42.5, note of
+  2026-12-25; `python/gate`): the original, the changes of the task, and then the profile. It waits for version 2 of the profile
+  and refuses any other. No published scenario changes, and no measure was run on ReMoto.
 
 ### Fixed
 

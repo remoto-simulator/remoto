@@ -76,13 +76,17 @@ def frozen(root: Path = c.REPO) -> dict[str, str]:
 
 
 def one_model() -> dict[str, Any]:
-    """The profile and the version that every calibrated scenario of the list was built with, which must be one."""
+    """The profile that every calibrated scenario of the list was built with: one, and of the version that is tested."""
     said = {c.scenario_name(c.CALIBRATED, m): c.model_of(c.base(c.CALIBRATED, m)) for m in c.MEASURES}
     if None in said.values() or len({json.dumps(v, sort_keys=True) for v in said.values()}) != 1:
         lines = "\n".join(f"  {name}: {model or 'names no profile'}" for name, model in sorted(said.items()))
         raise NotReady("the gate tests one frozen model, and the calibrated scenarios are not all built with one "
                        f"version of the profile:\n{lines}")
-    return next(iter(said.values()))
+    model = next(iter(said.values()))
+    if model["version"] != c.PROFILE_VERSION:
+        raise NotReady(f"the gate tests version {c.PROFILE_VERSION} of the profile, and {c.PROFILE} is version "
+                       f"{model['version']}")
+    return model
 
 
 def engine_of(jar: Path, java: str) -> str:

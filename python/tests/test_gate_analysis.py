@@ -64,7 +64,7 @@ def test_the_scenarios_and_the_course_are_those_of_the_notes():
     listed, dated = _notes("42.2"), _notes("42.5")
     for measure in c.MEASURES:
         calibrated, comparator = c.SCENARIOS[measure]
-        assert f"`{calibrated.split(' ')[0]}`" in listed and f"`{comparator}`" in dated
+        assert f"`{calibrated}`" in listed and f"`{comparator}`" in dated
     for measure, (_, count) in experiment.UNITS.items():
         part = re.search(rf"^- \*\*{measure}, .*?(?=^- \*\*\d+, )", listed, re.M | re.S)[0]
         assert f"K = {count}" in part
@@ -150,6 +150,72 @@ def test_the_lab_on_the_real_engine(engine, tmp_path):
     kept = Lab(tmp_path, offline=True)
     assert np.array_equal(kept.run(scenario, "one", series=["torque", "emg-raw-SOL"], muscles=["SOL"]).series("torque")[1],
                           record.series("torque")[1])
+
+
+def _published(name):
+    return json.loads((REPO / "scenarios" / f"{name}.json").read_text(encoding="utf-8"))["legacy"]
+
+
+def test_a_calibrated_scenario_is_its_task_with_the_profile():
+    """Two ways to one scenario: the original, its task and the profile, or the file of scenarios/ and the profile.
+
+    They are the same while the profile has every value of the calibration that those files have. A version of the
+    profile that gives one of them up fails here, and the difference is then written here with its reason."""
+    built, names = c.builder(), sorted({calibrated for calibrated, _ in c.SCENARIOS.values()})
+    assert len(names) == 7
+    for name in names:
+        other = _published(name)
+        built._apply(other, built.profile(c.PROFILE), name, counted=False)
+        assert json.loads(c._with_profile(name))["legacy"] == other, name
+    # what the profile changed in them: the recurrent discharge of the soleus was fit again with all of it (section 37.3)
+    assert _published("h-reflex-m-wave")["settings"]["recurrentDischarge"] == {"SOL": 0.023}
+    assert c.base(c.CALIBRATED, 9).settings["recurrentDischarge"] == {"SOL": 0.009, "TA": 0.002}
+
+
+@pytest.fixture
+def next_version(monkeypatch):
+    """A made-up version 2 of the profile: the calcium current that lasts, other twitches in the soleus, another depression,
+    and no weight of the tract by size, which version 1 has. Its numbers are of nobody."""
+    built = c.builder()
+    data = json.loads(json.dumps(built.profile(c.PROFILE)))
+    data["version"] = 2
+    data["settings"]["persistentCalcium"] = "sustained"
+    del data["settings"]["tractSizeWeight"]
+    for change in data["tables"]:
+        if change["table"] == "MOTORUNIT_TYPE" and change["where"]["CD_NUCLEUS"] == "SOL" and "TWITCH_TENSION1" in change["set"]:
+            change["set"] = {"TWITCH_TENSION1": 0.5, "TWITCH_TENSION2": 1.5}
+        if change["table"] == "SYNAPTIC_DYNAMICS":
+            change["set"] |= {"TAU": 1234, "VARIATION": 5}
+    monkeypatch.setattr(built, "profile", lambda name: data)
+    c._with_profile.cache_clear()
+    yield data
+    c._with_profile.cache_clear()
+
+
+def test_the_values_of_a_new_version_are_those_that_run(next_version):
+    assert predict.one_model()["version"] == 2
+    for measure in (1, 4):
+        scenario = c.base(c.CALIBRATED, measure)
+        twitches = {r["TWITCH_TENSION1"] for r in scenario.table("MOTORUNIT_TYPE").rows(CD_NUCLEUS="SOL")}
+        assert twitches == {0.5}, "the twitches of the published scenario are not those of the profile"
+        assert "tractSizeWeight" not in scenario.settings, "a value that the profile gave up came from the published scenario"
+    ia = [r for r in c.base(c.CALIBRATED, 10).table("SYNAPTIC_DYNAMICS").rows() if r["CD_CONDUCTANCE_TYPE"].startswith("AF Ia-MN")]
+    assert ia and {(r["DYNAMIC_TYPE"], r["TAU"], r["VARIATION"]) for r in ia} == {("D", 1234, 5)}
+    # and the comparator has nothing of it
+    assert "persistentCalcium" not in c.base(c.COMPARATOR, 1).settings
+
+
+def test_a_triangle_starts_from_zero_where_the_current_lasts(next_version, coarse, tmp_path):
+    published = _published("delta-f-ta")["settings"]["tractSeries"]["DT:CM_flex"]
+    points = c.own_triangle(c.base(c.CALIBRATED, 2), c.TIBIALIS)
+    assert points[0] == [0, 0] and points[1] == [1000, 0] and points[-2] == [21000, 0] and points[-1] == [22000, 0]
+    assert points == [[t, r - 62.5] for t, r in published]
+    assert c.own_triangle(c.base(c.COMPARATOR, 2), c.TIBIALIS)[0][1] == 62.5
+    # that of the triceps surae is made from the constant commands, from zero in one model and from 40 in the other
+    for model, rest in ((c.CALIBRATED, 0), (c.COMPARATOR, 40)):
+        found = experiment.Experiment(MadeUp(tmp_path / model), model).command(1)
+        assert (found["points"][0], found["points"][-1]) == ([0, rest], [22000, rest])
+        assert found["level_percent"] == pytest.approx(20, abs=1)
 
 
 def test_the_posture():
@@ -700,4 +766,7 @@ def test_the_calibrated_scenarios_must_be_of_one_model(monkeypatch):
         predict.one_model()
     monkeypatch.setattr(c, "base", base(lambda k: two if k != 6 else None))
     with pytest.raises(predict.NotReady, match="names no profile"):
+        predict.one_model()
+    monkeypatch.setattr(c, "base", base(lambda k: {"name": "ankle", "version": 1}))
+    with pytest.raises(predict.NotReady, match="tests version 2 of the profile, and ankle is version 1"):
         predict.one_model()

@@ -1525,3 +1525,24 @@ for the two models, and all of them are *provisional*. Where they differ from se
 - **Measure 12, the posture and the torque.** The 79° are 11° of dorsiflexion from the 90° between the leg and the foot.
   The 10% is of the torque of the ankle, with the passive one, from 4 to 6 s of a run with no turn. The EMG is read every
   0.5 ms with no filter, as in the recordings of the source.
+
+**2026-12-25, how the calibrated scenarios get the profile.** The note of 2026-12-24 asks for calibrated scenarios
+built with the version of the profile that is tested, and this one says how. It was written before version 2 existed
+(issue #202). No measure of the list was run, and no reading comes from a result of the model on them. All of it is
+*provisional*.
+
+- **The code of the analysis builds them, and the published scenarios stay as they are.** Each one is the original of
+  the scenario of section 42.2, then the changes of its task, and then the profile. The task is the command with its slow
+  input and its noise, the stimulus, the duration, and which neurons are on. The other changes of a published scenario are the
+  calibration of its day, and are not used. So a value that version 2 changes is that of version 2, and one that it gives
+  up is that of the original.
+- **What it changes with version 1,** the only one there is on this day: it gives the published scenarios with the profile
+  over them, value by value. Of the values that the published ones had calibrated, one is another: the recurrent discharge
+  of the soleus in 7 to 11, 0.009 and not 0.023 (section 37.3).
+- **The version.** The code runs with version 2 of the profile and refuses any other.
+- **Measures 1 to 3, the base of the triangle.** With the persistent calcium current that lasts (`persistentCalcium`
+  `"sustained"`, section 17.2), if version 2 has it, the command starts from zero and comes back to it. At the base of these
+  scenarios that current keeps units firing before and after the triangle, and the paired units cannot be read (sections
+  17 and 17.1, on data already used). The triangle of `delta-f-ta` comes down by its base, 62.5 spikes/s, as in section
+  17.2, and that of measure 1 is made from constant commands that start from zero, in the place of the 40 spikes/s of the
+  note of 2026-12-24. The comparator does not have this current, and keeps the base of its scenarios.

@@ -44,8 +44,8 @@ group, the distances in interquartile ranges, and in how many measures the calib
 
 `plan` counts about 8,200 simulated seconds, with half a step counted twice: some 14 hours with five runs together on a
 desktop computer of 2024. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
-changes or without a tag, a folder with the runs of another version, and calibrated scenarios that were not all built with
-the same version of the profile. The runs that the model itself stops, and the levels that it does not reach, are kept with the
+changes or without a tag, a folder with the runs of another version, and any version of the profile but the one that the
+gate tests, version 2. The runs that the model itself stops, and the levels that it does not reach, are kept with the
 reason, as values that the model does not give; any other failure is an error, to be mended before going on. In measure 12
 the search of the command needs the five seeds, so a run of it that the model stops takes the value from all of them. A
 calculation that fails does not hold the file: its value is missing with the reason "defect of the analysis", and `write`
@@ -53,12 +53,12 @@ says it.
 
 ## What the protocol left open, and what this code does
 
-These readings are in the last dated note of section 42.5 (2026-12-24), as provisional: the authors can change them, there
-and here, until the tag. None of them comes from a result of the model.
+These readings are in the last two dated notes of section 42.5 (2026-12-24 and 2026-12-25), as provisional: the authors can
+change them, there and here, until the tag. None of them comes from a result of the model.
 
 | Measure | What is open | What the code does |
 |---|---|---|
-| all | the scenarios of the list have to be built with one version of the profile | it refuses to run until they are. Today only the scenario of 12 names the profile |
+| all | the scenarios of the list have to be built with one version of the profile | it builds them: the original, the changes of the task (the command, the stimulus, the duration, which neurons are on), and then the profile. The files of `scenarios/` do not change. It refuses any version but 2 |
 | all | how many seeds may give no value | the median needs 3 of the 5; with fewer, the model gives no value |
 | 1 to 6, 12 | the level "to within 1% of the maximal torque" | in seed 1 first, and then in the mean of the five seeds |
 | 1 to 6, 12 | "the same command" at half the step | the maximal torque and the command are found at the step of the scenario, and used at both |
@@ -66,6 +66,7 @@ and here, until the tag. None of them comes from a result of the model.
 | 1 | which units count, and where their controls come from. The K largest units that fire of a whole pool come in last and almost together, so none of them has a control that starts 1 s before: there would be no value in any model that recruits by size | the 12 largest units that have a ΔF, each with its controls among all the units that fire |
 | 1 | the numbers of the support vector regression | those of Beauchamp et al. (2022, [doi:10.1088/1741-2552/ac4594](https://doi.org/10.1088/1741-2552/ac4594)): kernel of 1.6 s, regularization 370, margin of 1/11 of the interquartile range, the five rates at each end with five times the weight |
 | 1 | the command of the triangle | made as that of `delta-f-ta` (section 17): the torque of constant commands every 20 spikes/s, so that the torque and not the command is a triangle, from the 40 spikes/s of the scenario |
+| 1 to 3 | the base of the triangle with a persistent calcium current that lasts, if version 2 of the profile has it | zero, before and after. At the base of the scenario that current keeps units firing (sections 17 and 17.1). The comparator keeps its base |
 | 1 to 3 | the level of a triangle | the largest mean torque over 500 ms |
 | 1 to 5 | when a unit fires | 10 spikes in the triangle, the least that the regression takes; 3 intervals in the 6 s of the hold |
 | 1 to 5 | whom the K largest units stand for. In a whole pool that recruits by size they are the last to come in, near the level of the contraction, and a recording has units from all of the range below it | what the rule says, except in 1. The result with every unit that fires is beside it, and does not count |
