@@ -2116,15 +2116,16 @@ steady one, and loses the excess in two parts, with the poles at 2 and at 0.2.
 2 and 0.2 per millisecond, and so did ReMoto up to release 4.10.0. The steady rate was right, but the rate
 got there about 20 ms after a step of force: in practice it was the static curve.
 
-**The unit in the sources.** The equation comes with no unit of time in Elias et al. (2014). Two others give
-it:
+**The unit in the sources.** Lin and Crago (2002, equations 1 to 3) have the same curve, the same constants and
+the same filter, which they take from Houk and Simon (1967). Neither they nor Elias et al. (2014) print its unit
+of time. Two others give it:
 - Williams and Constandinou (2014, Front Neurosci, PMC4069835) print the coefficients of the same filter
   for a step of 1 ms. They come out of the equation with the time in seconds
   (`CragoTendonOrganTest`): with the step in ms the first would be 1.40, and they print 1.70.
 - Houk and Simon (1967, J Neurophysiol 30:1466) measured the response of tendon organs of the soleus of the
   cat to a step of force. The two slow terms of their mean response decay at 2.17 and 0.22 1/s, next to the
   2 and 0.2 of the filter. These numbers were read in a secondary source, the page "Proprioception" of
-  Wikipedia: neither that article nor the one of Lin and Crago could be opened.
+  Wikipedia: the article itself could not be opened.
 
 **The fix (engine suffix `gto1`).** The filter takes the step in seconds. There is no option: it is an error
 of units, and the equation is the same.
@@ -2132,7 +2133,7 @@ of units, and the equation is the same.
   filter of second order, whose coefficients at a step of 0.05 ms add up to about 10⁻⁹ and would leave the
   steady rate to their last digits.
 - *The rate is never negative.* When the force falls, the filter goes below zero for seconds; the fibres
-  get zero. They did not fire below zero before either.
+  get zero, as in Lin and Crago (2002, equation 3). They did not fire below zero before either.
 - *The start.* The organ starts at rest, with no force. A run that starts with tension in the tendon gives it
   a step, and the rate is above the steady one for the first seconds: by 33% at 0.5 s, 19% at 1 s, 5% at 5 s
   and 2% at 10 s. A measure of the steady Ib rate, or of what the Ib synapses do in a contraction held,
