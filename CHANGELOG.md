@@ -47,6 +47,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The notes say where the thresholds of the spike come from** (`MODEL-NOTES.md`, section 43.1, and the page of the models). The 12.35
   to 20.9 mV of the original tables are those of motoneurons of the cat (Gustafsson and Pinter, 1984), put in by Watanabe et al.
   (2013). With them the rheobase is 1.6 to 1.8 times that of the article of 2008. No result changes.
+- **The notes say how to choose the units when a firing rate is compared with people** (`MODEL-NOTES.md`, section 15): by the criterion of
+  the study, which can reverse a result (Watanabe, Batichotti and Duarte, 2026). No result changes.
 - **The list of publications has the theses, two more papers of the group and three studies that used the simulator or its models**
   (Kuck et al., 2017; Nakajima et al., 2017; Batista-Ferreira et al., 2022).
 

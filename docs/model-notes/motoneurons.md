@@ -26,14 +26,14 @@ notes, so a section cited here and not found here is in the
   scenario has it yet (section 17.2).
 - The equations of the continuous membrane come from the MyoGen simulator, and the source of their
   constants is not known (section 43).
-- The thresholds of the spike come from motoneurons of the cat, and put the rheobase at 1.6 to 1.8 times that of
-  2008 (section 43.1).
+- The spike thresholds come from the cat; the rheobase is 1.6 to 1.8 times that of 2008 (section 43.1).
 
 **What it changes for who uses the model**
 
 - Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. To have the
   current, use `persistentCalcium` `"sustained"`, `gammaCa` 0.30 and a command that starts from 0.
 - For the rate coding of the triceps surae, start from A22 and not from A12.
+- Compare rates with people only over units chosen by their criterion (section 15).
 - A recruitment threshold in % of the maximum depends on what the maximum is: see section 46, in
   [Muscle and torque](muscle-and-torque.md).
 
@@ -195,6 +195,22 @@ people) and 0.66 to 0.89 in the triceps surae (against 0.34 to 0.86). Apart from
 anterior at 10% (one subject) and the lateral gastrocnemius (0.84 and 0.86 against 0.80 and 0.82),
 the people lie between all the units of ReMoto and its K largest: the sample alone could account
 for most of the gap. Which units a decomposition finds was not modelled here.
+
+**A comparison of rates needs the units chosen by the same criterion.** Studies of decomposed units keep those whose rate
+lies in a range and whose intervals are regular. Watanabe, Batichotti and Duarte (2026, J Electromyogr Kinesiol 91:103219,
+doi:10.1016/j.jelekin.2026.103219) show in a simulation, of 250 motor units at 20% MVC, that this choice can
+reverse a result. It is another model, not ReMoto. With diabetic neuropathy:
+
+| Units | Change of the mean rate with the neuropathy (spikes/s) |
+|---|---|
+| all that fire | +1.03 |
+| all that meet the criterion: 5 to 15 spikes/s, CoV of the intervals up to 0.3 | −0.50 |
+| 10 drawn from those, as in a study with high-density EMG | −0.48 |
+
+The criterion does it, and not the size of the sample. So, to compare a rate of ReMoto with that of people, take from
+ReMoto only the units that meet the criterion of that study. Section 26.3 does it. This section and section 46.4 do not: they
+leave out the pauses, and take every unit with a threshold or those with the thresholds of the people. How much the
+criterion would change their rates was not measured.
 
 **At the same thresholds, the rates of the people differ between muscles, and those of ReMoto do
 not.** To compare the rate coding without depending on the sample, the table takes, on each side,
