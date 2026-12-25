@@ -909,7 +909,7 @@ under a constant current, are within 0.00002 ms of those of tighter settings.
 
 **The equations are the same.** The rheobase is the same to the 0.0002 nA of the search, the input resistance to 0.00001%, and
 what is left of the time constant (0.0142% at most) falls with the square of the step. The other differences below come from
-how ReMoto steps and not from what it computes, except one train whose cause was not looked for.
+how ReMoto steps and not from what it computes, except one spike whose cause was not looked for.
 
 | ReMoto, step | amplitude of the AHP, units 1, 825 and 900 | duration of the AHP | rate, 12 trains of constant current | largest difference of a spike in each train of 1 s |
 |---|---|---|---|---|
@@ -945,9 +945,10 @@ the same in every train at the two finest steps; at 0.05 ms five of the 24 train
   step.** In the unit 825 without calcium the 14th spike is 3.8 ms apart at every step, and the
   next ones up to 7.8: there the potential of NEURON turns 0.004 mV below the threshold, and with 0.05% more synaptic
   conductance it fires where ReMoto does. With calcium the same happens at the threshold of the calcium current: in the unit
-  825, a peak at 0.0003 mV of it at 76 ms comes before a difference of 0.13 ms that does not fall. In the unit 900 with
-  calcium one spike is 179 ms early at 0.05 ms and one is missing at 0.025, and at the two finest steps all are within 0.01 ms; the
-  cause of that one was not looked for.
+  825, a peak at 0.0003 mV of it at 76 ms comes before a difference of 0.13 ms that does not fall. In the unit 1 without
+  calcium the last spike is 8.9 ms early at 0.05 ms, where NEURON stops 0.02 mV below the threshold. In the unit 900 with calcium one is
+  179 ms early at 0.05 ms, where NEURON stops 0.004 mV below it. In that unit one spike is missing at 0.025 ms, which was not
+  examined; at the two finest steps all are within 0.01 ms.
 
 **The tolerances were written before the comparison** (`protocol.json`; commit `946d1d22`), and some were not met. Met: the input
 resistance and the time constant within 0.1% at every step, the rheobase within 0.2% and the AHP within 1% at the finest
