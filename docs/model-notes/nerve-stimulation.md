@@ -190,13 +190,28 @@ compared with.
 
 The article does not give the form of the sigmoid it fits. The comparison below uses, for each leg,
 the Hill curve `D = Dmax f^n / (f^n + S50^n)` through those numbers, with `n = ln 9 / ln(f90 / S50)`
-(3.4 and 2.7), and takes the mean of the two legs. The thesis that described the model (Cisi, 2007,
-its Table 25) gives the trains of Floeter and Kohn (1997): 10 pulses at 1 Hz, with an H reflex of
-19% and of 50% of Mmax at the first pulse. At the plateau, reached after five or six pulses, it was
-5% and 22% of Mmax: a depression of 74% and 56%. The thesis simulated those trains with 1500 ms and
-11% and found 20.1 → 4.0% and 49.6 → 26.4% of Mmax. The two measures differ: the plateau against the
-first pulse, and the median of pulses 2 to 10 against the first. When the plateau comes by the fifth
-pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
+(3.4 and 2.7), and takes the mean of the two legs.
+
+Floeter and Kohn (1997) gave trains of 10 pulses of 1 ms at 1 Hz, at least 1 min apart, to 8 people sitting at
+rest, at two intensities. The plateau is the mean of pulses 6 to 10. An H reflex of 20% of Mmax at the first
+pulse came down to 5%, and one of about 50% (or Hmax, in those who did not reach 50%) to 22%: a depression of 75%
+and 56%, as the text gives them. In their Figure 2, read here to about 0.3% of Mmax:
+
+| Pulse | 1 | 2 | 3 | 4 | 5 to 10 |
+|---|---:|---:|---:|---:|---:|
+| smaller reflex, % of Mmax | 18.8 | 7.0 | 5.2 | 4.5 | 4.5 |
+| % of the first | 100 | 37 | 28 | 24 | 24 |
+| larger reflex, % of Mmax | 42.2 | 25.9 | 21.1 | 19.9 | 19.9 |
+| % of the first | 100 | 61 | 50 | 47 | 47 |
+
+Most of the fall is there at the second pulse, and the plateau comes at the fourth. Until 2026-12-25 this section
+had these trains only through the thesis that described the model (Cisi, 2007, its Table 25), which gives 19 → 5%
+and 50 → 22% of Mmax, 74 and 56%, with the plateau after five or six pulses. The 74% is still in the description of
+the clone B13. The thesis simulated those trains with 1500 ms and 11% and found 20.1 → 4.0% and 49.6 → 26.4% of
+Mmax.
+
+The two measures differ: the plateau against the first pulse, and the median of pulses 2 to 10 against the first.
+When the plateau comes by the fifth pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 
 **The depression of a synapse in the engine.** In `SYNAPTIC_DYNAMICS` each synapse is "N" (none),
 "D" (depression) or "F" (facilitation) (`SynapseGroup`). With "D", each spike after the first starts
@@ -246,7 +261,7 @@ first.
   other.
 - **1500 ms and 11%** give none up to 0.3 Hz, where the conductance is back to 98.7% or more of its
   full value after the 3.3 s or more between pulses. They give 16% at 0.5 Hz and 48% at 1 Hz, 8 and 9
-  points below the Hill curve, and below the 74% of Floeter and Kohn at the same H reflex of 20% of
+  points below the Hill curve, and below the 75% of Floeter and Kohn at the same H reflex of 20% of
   Mmax. They are 4 points below the curve at 2 Hz. At 5 Hz the depression is 95%, 25 points above it,
   and the reflex of the tenth pulse is 0.02 mV. Over the seven frequencies they are the nearest of the
   three to the curve (rms 11 points).
@@ -326,7 +341,7 @@ article finds no difference among 1, 2 and 5 Hz.
   train starts from rest at 5 ms.
 - **Floeter and Kohn do not follow.** With the same pair, at 1 Hz, the plateau of pulses 6 to 10 is
   17.7% below the first pulse when that reflex is 17 to 23% of Mmax (5.42 mA), and 12.4% below it
-  when the reflex is 49 to 53% of Mmax (8.0 mA), against 74% and 56%. The short cut gives 18.0 and
+  when the reflex is 49 to 53% of Mmax (8.0 mA), against 75% and 56%. The short cut gives 18.0 and
   12.6%. The 1500 ms and 11% of the thesis give 38 and 25% on this base (short cut), against the
   80% and 47% the thesis simulated with its own model.
 
