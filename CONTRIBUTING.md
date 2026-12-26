@@ -77,7 +77,7 @@ Additional rules from [CONSTITUTION.md](CONSTITUTION.md):
 - **English, imperative or declarative subject line** that a reader can understand without opening the diff (e.g., `Core: guard leaky-charge threshold against zero tau`).
 - **Explain why in the body, not what** — the diff already shows what changed. Record alternatives, reasoning and measurements when relevant.
 - **One concern per commit:** keep behaviour changes, translations and golden-master regenerations in separate commits.
-- If a commit changes simulation results, bump the engine version in the same commit and add a line to [CHANGELOG.md](CHANGELOG.md).
+- If a commit changes simulation results, bump the engine version in the same commit and add a line to [CHANGELOG.md](CHANGELOG.md). Then compare the change with the equations of the guide (`docs/guide/equations/`, in both languages) and write the new version on the two pages: `EquationsPageTest` fails until they have it.
 - Commits produced with assistance from Claude end with `Co-Authored-By: ...` as noted in [CONSTITUTION.md](CONSTITUTION.md#6-commits).
 
 ## 4. Pull request conventions

@@ -1,5 +1,6 @@
 package br.remoto.web.editor;
 
+import br.remoto.core.engine.legacy.LegacyEngine;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.engine.legacy.LegacySettings;
 import br.remoto.core.scenario.Scenario;
@@ -43,6 +44,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * writes the cells after the symbol again. A new field needs a row, {@code <tr id="..."><td>symbol</td></tr>},
  * in the block of its equation, in both languages.
+ *
+ * <p>No test reads an equation from the engine. Instead the page says which version of the engine its
+ * equations were checked against, and a new version fails here until someone checks them again.
  */
 class EquationsPageTest {
 
@@ -67,6 +71,17 @@ class EquationsPageTest {
                 .as("the parameters of the page and those of the editor").isEqualTo(new TreeSet<>(code.keySet()));
         code.forEach((id, row) -> assertThat(rows.get(id)).as("the row %s, which this test writes again (see the class)", id)
                 .isEqualTo(cells(row)));
+    }
+
+    /** The option that writes the tables leaves this version alone: it stands for a reading of the equations. */
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pt"})
+    void theEquationsWereCheckedAgainstThisEngine(String language) throws IOException {
+        Matcher checked = Pattern.compile("<code id=\"engine-version\">([^<]+)</code>").matcher(page(language));
+        assertThat(checked.find()).as("the page says the engine of its equations").isTrue();
+        assertThat(checked.group(1)).as("the engine has changed: compare what changed with the equations of "
+                + "guide/equations/, in both languages, correct them, and only then write the new version on the two pages")
+                .isEqualTo(LegacyEngine.VERSION);
     }
 
     /** The table is of one scenario: a field that only another one has must have its row too. */
