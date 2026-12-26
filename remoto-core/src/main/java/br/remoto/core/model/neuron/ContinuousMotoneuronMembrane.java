@@ -384,12 +384,16 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         betaP = P_BETA_A * vtrap(v - P_BETA_V, P_BETA_K, rising * P_BETA_E);
         betaH = H_BETA_A / (H_BETA_E / rising + 1);
         alphaH = H_ALPHA_A * StrictMath.exp((H_ALPHA_V - v) / H_ALPHA_TAU);
-        alphaN = N_ALPHA_A * vtrap(N_ALPHA_V - v, N_ALPHA_K, StrictMath.exp((N_ALPHA_V - v) / N_ALPHA_K));
+        alphaN = N_ALPHA_A * vtrap(N_ALPHA_V - v, N_ALPHA_K);
         betaN = N_BETA_A * StrictMath.exp((N_BETA_V - v) / N_BETA_TAU);
     }
 
     private double lInf(double v) {
         return 1 / (StrictMath.exp(-((v - vTraubDend) - L_HALF)) + 1);
+    }
+
+    static double vtrap(double x, double y) {
+        return vtrap(x, y, StrictMath.exp(x / y));
     }
 
     /** x / (exp(x/y) - 1), whose exponential is {@code exp}, with the 0 kept out of the denominator as in napp.mod. */
