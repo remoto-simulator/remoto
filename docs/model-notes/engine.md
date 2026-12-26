@@ -261,6 +261,9 @@ seeds at 0.05 ms. The mean force of the soleus:
 The weekly workflow (`full-duration.yml`, issue #46) checks the two categorical claims on the 8 s of
 the scenario at the default step.
 
+*From here to the end of this section the numbers of the continuous membrane are of engines until 4.11.0, without the persistent sodium. The
+last part has the nine scenarios with the engine of 4.12.0, and says which two conclusions changed.*
+
 **The two membranes in the ankle tasks: the continuous one needs a lower command** (issue #81). The
 six ReMoto_AIDP scenarios have the pulse membrane and the descending command of ReMoto_AIDP. With
 `legacy.settings.cdMotoneuronModel` set to `mnModelContinuous` and nothing else changed, the same
@@ -763,6 +766,97 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   rows that compare a rate or the variability of the force leave the people; the one that compares
   the spectrum of the EMG at a given torque does not. That the rate is the common cause is a
   hypothesis, not tested.
+
+**The nine scenarios with this membrane, with the engine of 4.12.0** (`nap1` and `jst1`, issues #221 and #223, 2026-12-26). With the
+persistent sodium the motoneurons fire more under the same command. With the command of the pulse membrane, at seed 1,
+`legacy-force-task-continuous` gives −93.51 N·m, 15.3% more than the pulse one, and the foot of `legacy-position-task-continuous` goes to
+−1.99° instead of −0.15°. So the command of each scenario was found again, by the rule it had: the mean torque or angle of the same scenario
+with pulses at seed 1.
+
+| scenarios | command, pulse (spikes/s) | continuous, until 4.11.0 | continuous, now | mean at seed 1, continuous / pulse |
+|---|---|---|---|---|
+| force task, S0, S1 and S2 | 250 | 180.5 | 150.959 | −81.02 / −81.08 N·m in S0 (4 to 10 s) |
+| position task, S0 and S1 | 72.46 | 61.391 | 51.99 | −0.154 / −0.152° in S0 (4 to 10 s) |
+| position task, S2 | 131.58 | 96.66 | 81.173 | −0.157 / −0.162° (4 to 10 s) |
+| triceps surae at 5% (A25) | 74.863 | 67.386 | 59.766 | −7.660 / −7.669 N·m (2 to 12 s) |
+| 10% (A26) | 86.43 | 75.219 | 66.678 | −17.820 / −17.819 N·m (2 to 12 s) |
+| 20% (A27) | 103.807 | 86.354 | 76.276 | −36.539 / −36.556 N·m (2 to 12 s) |
+
+Then seeds 1 to 5 of the nine and of the same nine with pulses, at 0.05 ms, engine `…-dec1-evt1-aff1-nap1-jst1`, with the measures and the
+windows of the tables above. The force task:
+
+| condition | torque (N·m) | SD of the torque (N·m) | CV of the torque | rate, SOL / MG / LG (spikes/s) | CV of the ISI, SOL | units reaching the muscle, SOL / MG / LG |
+|---|---|---|---|---|---|---|
+| S0, pulse | −80.77 ± 0.24 | 0.153 ± 0.030 | 0.189 ± 0.037% | 29.8 / 28.8 / 28.7 | 0.044 | 821 / 359 / 155 |
+| S0, continuous | −80.66 ± 0.29 | 0.213 ± 0.029 | 0.264 ± 0.037% | 43.3 / 41.1 / 40.3 | 0.071 | 820 / 356 / 154 |
+| S1, pulse | −80.80 ± 0.20 | 0.135 ± 0.028 | 0.168 ± 0.035% | 29.8 / 28.8 / 28.7 | 0.044 | 821 / 360 / 154 |
+| S1, continuous | −80.63 ± 0.34 | 0.208 ± 0.026 | 0.259 ± 0.032% | 43.3 / 41.1 / 40.3 | 0.071 | 820 / 356 / 153 |
+| S2, pulse | −38.92 ± 0.20 | 0.116 ± 0.016 | 0.297 ± 0.042% | 24.6 / – / – | 0.056 | 236 / 0 / 0 |
+| S2, continuous | −38.91 ± 0.24 | 0.136 ± 0.009 | 0.348 ± 0.023% | 31.8 / – / – | 0.094 | 235 / 0 / 0 |
+
+The position task:
+
+| condition | command (spikes/s) | mean angle | SD of the angle | CV of the ISI, SOL | rate, SOL (spikes/s) | SOL units reaching the muscle |
+|---|---|---|---|---|---|---|
+| S0, pulse | 72.46 | −0.110 ± 0.056° | 0.066 ± 0.010° | 0.187 | 9.8 ± 0.4 | 261 ± 10 |
+| S0, continuous | 51.99 | −0.136 ± 0.063° | 0.153 ± 0.015° | 0.653 | 6.2 ± 0.5 | 291 ± 13 |
+| S1, pulse | 72.46 | −0.180 ± 0.052° | 0.099 ± 0.013° | 0.219 | 9.8 ± 0.4 | 275 ± 8 |
+| S1, continuous | 51.99 | −0.275 ± 0.042° | 0.262 ± 0.017° | 0.774 | 7.0 ± 0.2 | 316 ± 10 |
+| S2, pulse | 131.58 | −0.067 ± 0.099° | 0.135 ± 0.025° | 0.433 | 4.2 ± 0.9 | 75 ± 11 |
+| S2, continuous | 81.173 | −0.073 ± 0.111° | 0.292 ± 0.030° | 0.618 | 3.6 ± 0.8 | 95 ± 12 |
+
+The ratio of each subject to S0 within each membrane, paired by seed, with the 95% interval of Student's t (4 degrees of freedom), and the
+ratio of the two ratios:
+
+| | pulse | continuous | continuous / pulse |
+|---|---|---|---|
+| mean torque, S1 / S0 | 1.000 (0.999 to 1.001) | 1.000 (0.999 to 1.001) | 0.999 (0.997 to 1.001) |
+| mean torque, S2 / S0 | 0.482 (0.480 to 0.484) | 0.482 (0.481 to 0.484) | 1.001 (0.999 to 1.003) |
+| SD of the torque, S1 / S0 | 0.89 (0.73 to 1.06) | 0.98 (0.90 to 1.07) | 1.13 (0.81 to 1.45) |
+| SD of the torque, S2 / S0 | 0.77 (0.66 to 0.87) | 0.64 (0.56 to 0.72) | 0.84 (0.78 to 0.90) |
+| SD of the angle, S1 / S0 | 1.51 (1.28 to 1.73) | 1.73 (1.58 to 1.87) | 1.16 (0.93 to 1.40) |
+| SD of the angle, S2 / S0 | 2.03 (1.79 to 2.27) | 1.93 (1.61 to 2.26) | 0.95 (0.87 to 1.03) |
+
+- **Two conclusions of the runs without the sodium change.**
+  - **In the force task the torque now varies more with the continuous membrane**: its standard deviation is 1.41 times that of the pulse one
+    in S0 (1.20 to 1.62), 1.59 in S1 (1.13 to 2.05) and 1.18 in S2 (1.03 to 1.34). In S0 it was 0.99 (0.73 to 1.26). Between the two
+    measures the pulse membrane changed too (`evt1`), and which change does it was not measured.
+  - **S1 goes lower with the continuous membrane than with the pulse one**, by 0.094° (0.074 to 0.115), where it was 0.034° with zero in the
+    interval. Part of it is already in S0, 0.025° (−0.002 to 0.052), because the command was fitted at one seed. Without that part, the
+    demyelination of S1 lowers the foot by 0.069° more in the continuous membrane (0.037 to 0.102). In S2 the same contrast is −0.019°
+    (−0.106 to 0.067). S1 keeps the command of S0, the choice of issue #119.
+- **The rest stays.**
+  - The effect of each subject on the mean torque is the same in the two membranes, within 0.1%, and so is that of S1 and S2 on the
+    standard deviation of the angle, within the intervals. In S2 the standard deviation of the torque falls more with the continuous
+    membrane, which the runs without the sodium did not settle (0.88, 0.75 to 1.01).
+  - In the position task the membrane alone multiplies the standard deviation of the angle by 2.33 in S0 (1.95 to 2.70), 2.67 in S1 (2.37 to
+    2.97) and 2.2 in S2 (1.84 to 2.57), against 1.87, 2.04 and 1.82 without the sodium.
+  - The same torque comes from faster units, 1.45 times in the soleus of the force task, and in the position task the soleus fires more slowly
+    and more irregularly than with pulses.
+  - There is no depolarisation block. In the six motoneurons of the soleus that store their signals the soma stays between 25 and 50 mV
+    for at most 2.0% of the window and 0.2 ms at a time.
+  - In S2 no unit of the gastrocnemii reaches the muscle in the force task, with either membrane: 353 to 364 of the 600 units
+    of the medial and 152 to 155 of the 260 of the lateral fire at the soma, all of them among the first 390 and 169, which the block takes.
+- **The triceps surae at 5, 10 and 20% keeps its row of the validity matrix.** The median frequency of the EMG (Hz) by the processing of
+  section 21, mean ± standard deviation over the five seeds:
+
+  | muscle | level | people | pulse | continuous |
+  |---|---|---|---|---|
+  | SO | 5% | 121.4 ± 18.6 | 128.4 ± 10.6 | 132.5 ± 6.4 |
+  | SO | 10% | 120.3 ± 21.2 | 121.8 ± 3.1 | 128.2 ± 6.9 |
+  | SO | 20% | 130.3 ± 23.0 | 121.9 ± 3.9 | 125.6 ± 8.6 |
+  | MG | 5% | 122.9 ± 20.9 | 133.5 ± 6.2 | 141.0 ± 13.0 |
+  | MG | 10% | 124.9 ± 20.4 | 150.1 ± 6.8 | 149.4 ± 8.4 |
+  | MG | 20% | 135.7 ± 28.0 | 152.2 ± 7.4 | 152.0 ± 6.9 |
+  | LG | 5% | 133.5 ± 23.0 | 149.4 ± 13.2 | 147.1 ± 12.6 |
+  | LG | 10% | 136.1 ± 25.9 | 140.1 ± 9.5 | 137.8 ± 7.1 |
+  | LG | 20% | 141.1 ± 35.5 | 142.9 ± 9.0 | 142.5 ± 6.6 |
+
+  As before, the medial gastrocnemius at 10% is the only one beyond one deviation of the people. The torque is −7.72, −17.53 and −35.49 N·m,
+  against −7.71, −17.35 and −35.69 with pulses, and the median rate of the active units of the soleus 11.5 to 13.5, 16.4 to 17.4 and
+  20.9 to 21.5 spikes/s over the seeds, against 9.7 to 10.4, 12.4 to 12.9 and 15.4 to 15.7.
+- **What was not run again:** the step of 0.025 ms in these nine, and the clones that did not become a public scenario (A14, A15, A19, A22 and
+  the reflexes). Their numbers above are of a membrane without the persistent sodium.
 
 ### 2.2 One run is a sample: the spread between seeds
 

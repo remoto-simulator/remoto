@@ -65,6 +65,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     - the three `legacy-force-task` with the membrane: 180.5 → 150.959;
     - `legacy-position-task-continuous` and `legacy-position-task-demyelinated-continuous`: 61.391 → 51.99;
     - `legacy-position-task-conduction-block-continuous`: 96.66 → 81.173.
+  - Two conclusions about these scenarios change, over five seeds. In the force task the standard deviation of the torque is now 1.4 times that
+    of the pulse membrane, and no longer the same. In the position task of S1 the foot stays 0.09° lower than with the pulse membrane.
   - In `legacy-bistability`, whose command did not change, 494 of the 900 motoneurons of the soleus go on firing after the command is withdrawn, and
     not 310, and the mean force of the last second is 924 N, and not 347 (seed 17, this release against 4.11.0).
 - **The spikes of the membrane with continuous kinetics no longer drift with the step** (engine suffix `jst1`, issue #223;
