@@ -230,6 +230,15 @@ node scripts/search-index.mjs
    Commit as `Start X.(Y+1).0-SNAPSHOT` and push. A `master` that still says `X.Y.Z` after the
    release would claim to be the release.
 
+9. **Only for a release that ends in .0: update the sources of the Gemini notebook** that the footer of
+   the site links to. The script does not do it: the notebook has no API, and its sources are changed in
+   the browser, by its owner. They are the files as they are in the tag, and `CHANGELOG.md` with the
+   DOI: `CHANGELOG.md`, `MODEL-NOTES.md`, the files of `docs/model-notes/`, `README.md`, the page of the
+   current version, the README of pyremoto, the manual in the two languages, the plan of the project
+   and the address of the site. Add the new ones, check that they were read, and only then remove those
+   of the release before: a notebook with both answers with numbers that no longer hold. A source removed
+   there cannot be recovered.
+
 ## Releases so far
 
 | release | DOI on Zenodo |
