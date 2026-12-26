@@ -30,7 +30,7 @@
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],
-        "rows" : [ [ 24, "DT", "CM_ext", "constant", "rate", 0, 12000.0, 75.219, 0, 0, 0 ], [ 24, "DT", "CM_flex", "none", "ISI", 0, 0, 0, 0, 0, 0 ], [ 24, "DT", "RBE_ext", "none", "ISI", 0, 0, 0, 0, 0, 0 ], [ 24, "DT", "RBE_flex", "none", "ISI", 0, 0, 0, 0, 0, 0 ], [ 24, "DT", "RBI_ext", "none", "ISI", 0, 0, 0, 0, 0, 0 ], [ 24, "DT", "RBI_flex", "none", "ISI", 0, 0, 0, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "DT", "CM_ext", "constant", "rate", 0, 12000.0, 66.678, 0, 0, 0 ], [ 24, "DT", "CM_flex", "none", "ISI", 0, 0, 0, 0, 0, 0 ], [ 24, "DT", "RBE_ext", "none", "ISI", 0, 0, 0, 0, 0, 0 ], [ 24, "DT", "RBE_flex", "none", "ISI", 0, 0, 0, 0, 0, 0 ], [ 24, "DT", "RBI_ext", "none", "ISI", 0, 0, 0, 0, 0, 0 ], [ 24, "DT", "RBI_flex", "none", "ISI", 0, 0, 0, 0, 0, 0 ] ]
       },
       "HILL_TYPE_MUSCULOTENDON_PARAMETERS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_MUSCLE", "OPTIMAL_LENGTH", "VISCOSITY_COEFICIENT", "ELASTIC_COEF_PARALLEL", "C_T", "K_T", "LR_T", "PENNATION_ANGLE", "SLACK_TENDON_LENGTH", "MAXIMUM_MUSCLE_FORCE", "MUSCLE_MASS", "INDEX" ],

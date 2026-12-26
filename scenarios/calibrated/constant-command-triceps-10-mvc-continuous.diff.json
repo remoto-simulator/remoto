@@ -37,11 +37,11 @@
         "MOD_TYPE": "rate",
         "TINI": 0,
         "TFIN": 12000.0,
-        "AMP": 75.219,
+        "AMP": 66.678,
         "WIDTH": 0
       },
       "rows": 1,
-      "why": "the rate that gives the continuous membrane the mean torque of constant-command-triceps-10-mvc (86.43 spikes/s with pulses, the calibration of MODEL-NOTES.md sections 15 and 21) over 2 to 12 s in seed 1: -17.85 against -17.84 N·m, by bisection (issue #143, MODEL-NOTES.md section 2.1)"
+      "why": "the rate that gives the continuous membrane the mean torque of constant-command-triceps-10-mvc (86.43 spikes/s with pulses, the calibration of MODEL-NOTES.md sections 15 and 21) over 2 to 12 s in seed 1: -17.820 against -17.819 N·m, by a search (issues #143 and #223, MODEL-NOTES.md section 2.1)"
     },
     {
       "table": "NEURON_TYPE",
