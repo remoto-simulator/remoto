@@ -315,6 +315,8 @@
               <tbody>
               <tr th:each="r : ${sec.rows}">
                 <th scope="row"><th:block th:text="${r.label}">parâmetro</th:block>
+                  <a th:if="${sec.equation(r) != null}" class="equacao" th:href="|#{equations.guide.url}#${sec.equation(r)}|"
+                     target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a>
                   <small class="faixa" th:if="${!#lists.isEmpty(r.cells) and r.cells[0].range() != null}"
                          th:text="${r.cells[0].range().text()}">faixa</small></th>
                 <td th:each="c : ${r.cells}" th:colspan="${c.span}">

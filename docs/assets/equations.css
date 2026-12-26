@@ -1,0 +1,43 @@
+/* The page of the equations and parameters (guide/equations/): the formulas, in MathML, and the tables of
+   the parameters. The colours, the type and the shapes are those of site.css. */
+
+math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; }
+.eq-body > p, .eq-body > ul { max-width: 43rem; }
+.eq-body > h3 { margin-top: 2rem; }
+
+/* a formula wider than a phone moves on its own, and not the page */
+.eq { max-width: 43rem; margin: 1.1rem 0 1.3rem; padding: .7rem 1rem; overflow-x: auto;
+  background: var(--sheet); border-left: 3px solid var(--blue); }
+.eq math { display: block math; width: max-content; margin: .45rem 0; font-size: 1.12rem; }
+.eq mtd { text-align: left; padding: .2em .5em .2em 0; }
+
+.eq-src { font-size: .92rem; color: var(--ink-2); }
+
+.eq-table { font-size: .9rem; }
+.eq-table tbody th { white-space: normal; }
+.eq-table td:nth-child(4), .eq-table td:nth-child(6) { min-width: 7.5rem; }
+.eq-table code { font-size: .82em; overflow-wrap: anywhere; }
+.eq-table tr:target > * { background: #f3e6b8; }
+.eq-table tr { scroll-margin-top: 5rem; }
+.eq-const { width: auto; margin-bottom: 1.4rem; }
+
+/* on a phone each parameter is a block, with the name of the column before each value: no column stays
+   out of sight, and the row keeps its place for the links of the editor */
+@media (max-width: 700px) {
+  .eq-body .eq-const { min-width: 0; }
+  .eq-body .eq-table { min-width: 0; }
+  .eq-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .eq-table, .eq-table tbody, .eq-table tr, .eq-table td, .eq-table tbody th { display: block; }
+  .eq-table tr { padding: .7rem 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 10rem; }
+  .eq-table td, .eq-table tbody th { padding: .1rem 0; border: 0; min-width: 0; }
+  .eq-table tbody tr:last-child > * { border: 0; }
+  .eq-table td:nth-child(n+3)::before { color: var(--ink-2); }
+  .eq-table td:nth-child(3)::before { content: "Unit: "; }
+  .eq-table td:nth-child(4)::before { content: "Value: "; }
+  .eq-table td:nth-child(5)::before { content: "Key: "; }
+  .eq-table td:nth-child(6)::before { content: "Counts with: "; }
+  :lang(pt) .eq-table td:nth-child(3)::before { content: "Unidade: "; }
+  :lang(pt) .eq-table td:nth-child(4)::before { content: "Valor: "; }
+  :lang(pt) .eq-table td:nth-child(5)::before { content: "Chave: "; }
+  :lang(pt) .eq-table td:nth-child(6)::before { content: "Conta com: "; }
+}
