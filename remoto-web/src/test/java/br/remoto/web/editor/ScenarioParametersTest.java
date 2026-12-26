@@ -219,6 +219,39 @@ class ScenarioParametersTest {
         assertThat(before).as("Ib and II are as they were").contains(soleus.substring(soleus.indexOf("Ib ")));
     }
 
+    /** A row of the three types of afferent fiber does not say that Ib and II have no effect when only Ia has none. */
+    @Test
+    void aRowSaysWhichOfItsTypesHaveNoEffect() {
+        Scenario drawn = edited("sensory", Map.of("pool", "SOL"), "velocityGaussian", "50 4 40 60").after();
+        assertThat(velocity(drawn, "SOL").idle()).isNotNull();
+        assertThat(velocity(drawn, "SOL").idleIn()).isEqualTo("Ia");
+        assertThat(velocity(drawn, "MG").idle()).isNull();
+        assertThat(velocity(drawn, "MG").idleIn()).isNull();
+    }
+
+    private Parameter velocity(Scenario scenario, String pool) {
+        return ScenarioParameters.of(scenario, json).screens().stream().filter(s -> s.id().equals("sensory"))
+                .flatMap(s -> s.blocks().stream()).filter(b -> b.key().startsWith("sensory/" + pool + "/"))
+                .flatMap(b -> b.parameters().stream()).filter(p -> p.key().equals("axonVelocity1"))
+                .findFirst().orElseThrow();
+    }
+
+    /** A choice whose stored value is not among its options is shown as a dash, which would hide the value. */
+    @Test
+    void noPublicScenarioHasASignalThatTheEditorDoesNotKnow() throws IOException {
+        try (Stream<Path> list = Files.list(SCENARIOS)) {
+            for (Path file : list.filter(f -> f.toString().endsWith(".json")).sorted().toList()) {
+                LegacyEditor editor = editor(json.read(file, Scenario.class));
+                for (String screen : List.of("stimulation", "input", "injectedCurrent", "joint")) {
+                    assertThat(editor.view(screen, Map.of()).sections()).as("%s, %s", file, screen)
+                            .flatExtracting(ScreenView.Section::rows).flatExtracting(ScreenView.Row::cells)
+                            .filteredOn(c -> ScenarioParameters.accessor(c).equals("cdSignal"))
+                            .extracting(ScreenView.Cell::selected).doesNotContain(Field.KEEP);
+                }
+            }
+        }
+    }
+
     private String summary(Scenario scenario, String key) {
         return ScenarioParameters.of(scenario, json).summary().stream().flatMap(t -> t.lines().stream())
                 .filter(l -> l.key().equals(key)).findFirst().orElseThrow().value();

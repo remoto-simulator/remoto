@@ -62,8 +62,10 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
      * @param value the value with a decimal point; one for each type of unit when they differ
      *              ("S 44 – 51, FR 51 – 52, FF 52 – 53")
      * @param idle  why the engine does not read it in this scenario, or {@code null} when it counts
+     * @param idleIn the types of unit that {@code idle} is of ("Ia"), when it is not of all in the row
      */
-    public record Parameter(String key, String item, String name, String unit, String value, String idle) {
+    public record Parameter(String key, String item, String name, String unit, String value, String idle,
+                            String idleIn) {
     }
 
     /** "Soma threshold [mV]": the unit is what is between the brackets at the end. */
@@ -89,7 +91,7 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
                 if (item.id().equals("start")) {
                     // the page of the scenario has the seed, beside its name, and not a screen
                     blocks.add(new Block("start/seed", null, List.of(), false, List.of(new Parameter("seed", "",
-                            Messages.msg("parameters.seed"), "", Long.toString(scenario.seed()), null))));
+                            Messages.msg("parameters.seed"), "", Long.toString(scenario.seed()), null, null))));
                 }
                 screens.add(new Screen(item.id(), group.title(), item.title(), blocks));
             }
@@ -148,7 +150,7 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
             } else if (section.layout() == ScreenView.Layout.MATRIX) {
                 String key = accessor(row.cells().get(0));
                 parameters.add(parameter(key, "", row.label(), values(section.headers(), row.cells()),
-                        row.cells().get(0).idle()));
+                        idle(row.cells()), idleIn(section.headers(), row.cells())));
             } else {
                 // the pools of the list of cells are only in the titles of its groups. In the other
                 // lists the group is a value of the item (the compartment of a synapse), already there
@@ -160,19 +162,37 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
                     // a list with the single column "Value" has the name of the parameter in the row
                     boolean named = row.cells().size() == 1 && accessor(cell).equals("value");
                     parameters.add(parameter(item + "/" + accessor(cell), named ? "" : item,
-                            named ? row.label() : section.headers().get(c), text(cell), cell.idle()));
+                            named ? row.label() : section.headers().get(c), text(cell), cell.idle(), null));
                 }
             }
         }
         return parameters;
     }
 
-    private static Parameter parameter(String key, String item, String label, String value, String idle) {
+    private static Parameter parameter(String key, String item, String label, String value, String idle,
+                                       String idleIn) {
         // the asterisk of the old site called a note at the foot of the screen, which is not here
         String name = label.replaceFirst("^\\* ", "").replace("* [", " [");
         Matcher unit = UNIT.matcher(name);
-        return unit.matches() ? new Parameter(key, item, unit.group(1), unit.group(2), value, idle)
-                : new Parameter(key, item, name, "", value, idle);
+        return unit.matches() ? new Parameter(key, item, unit.group(1), unit.group(2), value, idle, idleIn)
+                : new Parameter(key, item, name, "", value, idle, idleIn);
+    }
+
+    /** Why a row does not count, by its first cell that does not. */
+    private static String idle(List<ScreenView.Cell> cells) {
+        return cells.stream().map(ScreenView.Cell::idle).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** The types of a row that do not count, when the others do: only the Ia fibers may have the Gaussian. */
+    private static String idleIn(List<String> types, List<ScreenView.Cell> cells) {
+        int each = cells.size() / types.size();
+        List<String> idle = new ArrayList<>();
+        for (int i = 0; i < types.size(); i++) {
+            if (cells.get(i * each).idle() != null) {
+                idle.add(types.get(i));
+            }
+        }
+        return idle.isEmpty() || idle.size() == types.size() ? null : String.join(", ", idle);
     }
 
     /** The values of a row, one for each type of unit, or one alone when they are the same. */

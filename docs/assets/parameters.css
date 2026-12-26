@@ -30,8 +30,9 @@
 .pm-place { display: block; }
 .pm-w { font-size: .9rem; color: var(--ink-2); min-width: 9rem; }
 .pm-idle { color: var(--ink-3); }
-.pm-idle small { margin-left: .5rem; font-size: .8rem; white-space: nowrap; }
-.pm-idle sup { line-height: 0; margin-left: .1rem; }
+.pm-idle small, .pm-part small { margin-left: .5rem; font-size: .8rem; white-space: nowrap; }
+.pm-part small { color: var(--ink-3); font-weight: 400; }
+.pm-idle sup, .pm-part sup { line-height: 0; margin-left: .1rem; }
 /* a row that differs, when the others are in sight too: the edge and the weight, not the colour alone */
 .pm-table tr.pm-d .pm-v { font-weight: 600; }
 .pm-table tr.pm-d > :first-child { box-shadow: -.5rem 0 0 var(--paper), -.7rem 0 0 var(--amber); }

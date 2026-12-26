@@ -25,7 +25,7 @@
     count: '{n} parâmetros', differ: '{d} de {n} parâmetros mudam', equal: 'nenhum dos {n} parâmetros muda',
     screen: '{n} parâmetros', screenDiffer: '{d} mudam', oneDiffers: '1 muda', noneDiffers: 'nenhum muda',
     noMain: 'Nenhum dos principais parâmetros muda. O que muda está na lista abaixo.',
-    places: 'em {n} lugares', none: 'não há', off: 'desligado neste cenário', offIn: 'desligado em {s}', idle: 'sem efeito',
+    places: 'em {n} lugares', none: 'não há', off: 'desligado neste cenário', offIn: 'desligado em {s}', idle: 'sem efeito', idleIn: 'sem efeito em {s}',
     points: '{n} pontos', whole: 'cenário inteiro', version: 'Valores do ReMoto {v}.', link: 'parâmetros', changes: 'muda',
     file: 'parametros', columns: ['tela', 'onde', 'bloco', 'item', 'parâmetro', 'unidade'], note: 'observação'
   } : {
@@ -37,7 +37,7 @@
     count: '{n} parameters', differ: '{d} of {n} parameters differ', equal: 'none of the {n} parameters differs',
     screen: '{n} parameters', screenDiffer: '{d} differ', oneDiffers: '1 differs', noneDiffers: 'none differs',
     noMain: 'None of the main parameters differs. What differs is in the list below.',
-    places: 'in {n} places', none: 'not there', off: 'off in this scenario', offIn: 'off in {s}', idle: 'no effect',
+    places: 'in {n} places', none: 'not there', off: 'off in this scenario', offIn: 'off in {s}', idle: 'no effect', idleIn: 'no effect in {s}',
     points: '{n} points', whole: 'whole scenario', version: 'Values of ReMoto {v}.', link: 'parameters', changes: 'differs',
     file: 'parameters', columns: ['screen', 'where', 'block', 'item', 'parameter', 'unit'], note: 'note'
   };
@@ -149,11 +149,12 @@
     }
     return place;
   }
-  function valueCell(text, notes) {
+  /** "types" are those that the note is of, when the others of the same value count. */
+  function valueCell(text, notes, types) {
     var td = put(el('td', 'pm-v'), text);
     if (notes) {
-      td.classList.add('pm-idle');
-      td.appendChild(el('small', '', T.idle, el('sup', '', String(notes))));
+      td.classList.add(types ? 'pm-part' : 'pm-idle');
+      td.appendChild(el('small', '', types ? say(T.idleIn, { s: types }) : T.idle, el('sup', '', String(notes))));
     }
     return td;
   }
@@ -248,11 +249,12 @@
           block.parameters.forEach(function (p) {
             var key = block.key + '/' + p.key;
             if (!found[key]) {
-              found[key] = { block: block, p: p, off: [], values: data.map(function () { return null; }), idle: [] };
+              found[key] = { block: block, p: p, off: [], values: data.map(function () { return null; }), idle: [], idleIn: [] };
               order.push(found[key]);
             }
             found[key].values[k] = p.value;
             found[key].idle[k] = p.idle;
+            found[key].idleIn[k] = p.idleIn;
             if (block.off) found[key].off.push(k);
           });
         });
@@ -280,7 +282,7 @@
     };
   }
   function cells(tr, r, notes) {
-    row(r.values).forEach(function (v, k) { tr.appendChild(valueCell(v, notes.number(r.idle[k]))); });
+    row(r.values).forEach(function (v, k) { tr.appendChild(valueCell(v, notes.number(r.idle[k]), r.idleIn[k])); });
     return tr;
   }
 
@@ -319,7 +321,7 @@
     var found = {};
     screen.rows.forEach(function (r) {
       if (!r.changes) return;
-      var key = JSON.stringify([r.p.name, r.p.unit, r.values, r.idle]);
+      var key = JSON.stringify([r.block.title, r.p.name, r.p.unit, r.values, r.idle, r.idleIn]);
       if (!found[key]) same.push(found[key] = { r: r, places: [] });
       var where = [r.block.place.join(' · '), r.p.item].filter(Boolean).join(': ') || T.whole;
       if (found[key].places.indexOf(where) < 0) found[key].places.push(where);
@@ -350,7 +352,7 @@
     screens.forEach(function (s) {
       s.rows.forEach(function (r) {
         if (only && !r.changes) return;
-        var note = r.idle.map(function (n, k) { return n ? scenarios[k] + ': ' + n : ''; }).filter(Boolean).join(' | ');
+        var note = r.idle.map(function (n, k) { return n ? scenarios[k] + ': ' + (r.idleIn[k] ? r.idleIn[k] + ': ' : '') + n : ''; }).filter(Boolean).join(' | ');
         lines.push([s.title, r.block.place.join(' · '), r.block.title || '', r.p.item, r.p.name, r.p.unit]
           .concat(r.values.map(function (v) { return v === null ? T.none : written(v, true).replace(/−/g, '-'); }), [note]));
       });
