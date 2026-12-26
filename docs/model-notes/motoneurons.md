@@ -889,8 +889,8 @@ spike of each unit.
 | pulse, 0.75 | tables | −0.98 to 0.70 | −3.4 to 3.5 | 0 |
 | pulse, 1 | tables | −2.53 to 2.69 | −2.7 to 5.8 | 2 |
 | pulse, 2 | tables | | | 5 |
-| continuous, 0, the persistent sodium times 0 to 2 | tables | −0.12 to 0.17 | −0.5 to 1.4 | 0 |
-| continuous, 0.3 | tables | 0.54 to 1.89 | 1.9 to 12.4 | 3 |
+| continuous, 0, the persistent sodium times 0 to 2 | tables | −0.15 to 0.20 | −0.5 to 1.2 | 0 |
+| continuous, 0.3 | tables | 0.60 to 1.90 | 2.1 to 12.4 | 3 |
 | pulse, 1 | ×0.5 | 2.04 to 5.43 | 5.8 to 9.3 | 0 |
 | pulse, 0.5 | ×0.75 | 0.56 to 2.36 | 2.2 to 3.6 | 0 |
 | pulse, 1 | ×0.75 | 0.92 to 3.24 | 3.2 to 4.3 | 0 |
@@ -905,7 +905,7 @@ spike of each unit.
   `persistentModulation`. It lowers the rheobase, by 17 to 18% when doubled. With the calcium current
   it adds to the hysteresis: with `gammaCa` 0.3, three of the five units keep firing after the ramp,
   against two without it. The two rows of the continuous kinetics were measured again with engine
-  `nap1`; until 4.11.0 the current was 1e8 times too small, and the rows were those of a membrane without it.
+  `jst1`; until 4.11.0 the current was 1e8 times too small, and the rows were those of a membrane without it.
 - **The hypothesis of section 17 about the control unit is not what takes ΔF away.** The same pairs,
   with the control unit built with `gammaCa` 0, give a ΔF that differs from the one with the
   current by a median of 0.12 spikes/s (within 0.5 in 159 of the 181 pairs where both are
