@@ -18,7 +18,8 @@
     var saved = localStorage.getItem('remoto.lang');
     var want = saved || (navigator.languages && navigator.languages[0]) || navigator.language || HERE;
     want = /^pt\b/i.test(want) || want === 'pt' ? 'pt' : 'en';
-    // with the anchor: a link to a section opens the same section in the other language
-    if (want !== HERE) location.replace(OTHER + location.hash);
+    // with the query and the anchor: a link to a section, or to what was chosen in a page (the filter of
+    // the validity map, the scenarios compared), opens the same thing in the other language
+    if (want !== HERE) location.replace(OTHER + location.search + location.hash);
   } catch (e) { }
 })();
