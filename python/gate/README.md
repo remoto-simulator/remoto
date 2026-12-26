@@ -42,8 +42,10 @@ python python/gate/compare.py ../gate-runs/predictions.json --deposited https://
 It writes `comparison.json` and `comparison.md`: the value of each model in each measure, the hits, the verdict of each
 group, the distances in interquartile ranges, and in how many measures the calibrated model is closer.
 
-`plan` counts about 11,000 simulated seconds, with half a step counted twice: some 18 hours with five runs together on a
-desktop computer of 2024. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
+`plan` counts about 11,000 simulated seconds, with half a step counted twice: up to some 31 hours with five runs together on a
+desktop computer of 2024. More than half is the search of the maximum of the comparator, slower for the rates of its tract, up to
+2000 spikes/s, and shorter when the pool fires whole before that. Every run is kept as it ends, so that a run that is stopped goes
+on from there, with any number of jobs. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
 changes or without a tag, a folder with the runs of another version, and any version of the profile but the one that the
 gate tests, version 2. The runs that the model itself stops, and the levels that it does not reach, are kept with the
 reason, as values that the model does not give; any other failure is an error, to be mended before going on. In measure 12

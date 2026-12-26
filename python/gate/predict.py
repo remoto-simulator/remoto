@@ -38,6 +38,8 @@ CODE = ("python/gate/*.py", "python/src/pyremoto/**/*.py", "scripts/calibrated-s
 #: The seconds of clock of one simulated second at a step of 0.05 ms, with five runs together on a desktop
 #: processor of 2024.
 PACE = 30.0
+#: The same in the search of the maximum of the comparator, where the tract goes up to 2000 spikes/s.
+SEARCH_PACE = {"triceps surae": 160.0, "tibialis anterior": 40.0}
 
 
 class NotReady(RuntimeError):
@@ -135,21 +137,25 @@ def check(jar: Path, java: str) -> int:
     return wrong
 
 
-def cost() -> list[tuple[str, float]]:
-    """The simulated seconds of each part, for the two models, in steps of 0.05 ms: half a step counts twice."""
+def cost() -> list[tuple[str, float, float]]:
+    """The simulated seconds of each part, for the two models, in steps of 0.05 ms, where half a step counts twice, and
+    the seconds of clock of each."""
     each = len(c.MODELS) * len(c.SEEDS) * sum(1.0 / f for f in c.STEP_FACTORS)
     full = {k: v for k, v in c.CONTRACTIONS.items() if k != 5}
     search = sum(v.end_ms for v in full.values()) / 1000.0
     curves = experiment.CURRENT_BLOCK * 3 * c.PULSE_END / 1000.0
     pair = c.pairs(c.base(c.CALIBRATED, 10), 1.0).duration_ms / 1000.0
-    return [("maximal contractions, about 30 runs each in the calibrated model and up to 220 in the comparator", len(full) * (30 + 220) * 2.5),
+    of = {"triceps surae": c.TRICEPS, "tibialis anterior": c.TIBIALIS}
+    return [("maximal contractions of the calibrated model, about 30 runs each", len(full) * 30 * 2.5, PACE),
+            *((f"maximal contractions of the comparator, {name}, up to 220 runs each",
+               sum(v.muscles == of[name] for v in full.values()) * 220 * 2.5, pace) for name, pace in SEARCH_PACE.items()),
             ("commands: constant ones, and about 2 trials in seed 1 and 1 more in five",
-             len(c.MODELS) * (len(full) * 8 * 2.5 + search * (2 + 5))),
-            ("contractions measured", each * search - len(c.MODELS) * search * len(c.SEEDS)),
-            ("currents, about 120 for each curve", each * 3 * curves),
-            ("twitches", each * c.TWITCH_END / 1000.0),
-            ("pairs of reflexes", each * pair),
-            ("stretches", each * c.STRETCH_END / 1000.0)]
+             len(c.MODELS) * (len(full) * 8 * 2.5 + search * (2 + 5)), PACE),
+            ("contractions measured", each * search - len(c.MODELS) * search * len(c.SEEDS), PACE),
+            ("currents, about 120 for each curve", each * 3 * curves, PACE),
+            ("twitches", each * c.TWITCH_END / 1000.0, PACE),
+            ("pairs of reflexes", each * pair, PACE),
+            ("stretches", each * c.STRETCH_END / 1000.0, PACE)]
 
 
 def plan(jobs: int) -> None:
@@ -159,11 +165,10 @@ def plan(jobs: int) -> None:
         print(f"{measure:2}  {c.scenario_name(c.CALIBRATED, measure)}, against {c.scenario_name(c.COMPARATOR, measure)}{said}")
     parts = cost()
     print()
-    for name, seconds in parts:
-        print(f"{seconds:7.0f} s  {name}")
-    total = sum(s for _, s in parts)
-    print(f"{total:7.0f} s  in all: about {total * PACE / 3600 / jobs:.0f} h with {jobs} runs together, at {PACE:g} s of clock "
-          "for each simulated second")
+    for name, seconds, pace in parts:
+        print(f"{seconds:7.0f} s  {name}: {seconds * pace / 3600 / jobs:.1f} h")
+    total, clock = sum(s for _, s, _ in parts), sum(s * pace for _, s, pace in parts)
+    print(f"{total:7.0f} s  in all: up to some {clock / 3600 / jobs:.0f} h with {jobs} runs together")
     try:
         print(f"\nmodel: {one_model()}")
     except NotReady as why:

@@ -15,15 +15,16 @@ import os
 import tempfile
 import threading
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
 import numpy as np
 
 from pyremoto import Run, RunFailed, Scenario, maximal_contraction, run_local, sweep_local
-from pyremoto.maximal import STEP_HZ
+from pyremoto.maximal import STEP_HZ, Contraction, contraction_at
 from pyremoto.sweep import MODEL_STOPPED
 
 
@@ -136,9 +137,9 @@ class Lab:
         of the grid fires whole it is the contraction at the last one, and ``whole_pool`` is False."""
         def make() -> dict[str, Any]:
             self._say(f"{label}: the maximal contraction of {', '.join(muscles)}")
-            return self._maximal(scenario, list(muscles), list(tracts), list(seeds))
+            return self._maximal(scenario, list(muscles), list(tracts), list(seeds), label)
 
-        return self.kept("maximal", label, [scenario.data, list(muscles), list(tracts), list(seeds)], make)
+        return self.kept("maximal", label, [scenario.data, list(muscles), list(tracts), list(seeds)], make, slot=False)
 
     def kept(self, kind: str, label: str, key: list[Any], make: Callable[[], Any], *, slot: bool = True) -> Any:
         """A result in JSON, from the folder or from ``make``, found by all that decides it (``key``). That the model
@@ -177,24 +178,37 @@ class Lab:
                 raise NoValue(f"the model stopped the run at {v:g} of {column}")
         return [{"value": float(v), **{name: float(row[name]) for name in measures}} for v, row in zip(values, rows)]
 
-    def _maximal(self, scenario: Scenario, muscles: list[str], tracts: list[str], seeds: list[int]) -> dict[str, Any]:
-        def search(from_hz: float, to_hz: float, seeds: Sequence[int] = seeds):
+    def _maximal(self, scenario: Scenario, muscles: list[str], tracts: list[str], seeds: list[int],
+                 label: str) -> dict[str, Any]:
+        tract = tracts[0] if len(tracts) == 1 else tracts
+
+        def one(rate: float, seed: int) -> tuple[Contraction, str]:
+            # each run of the search takes a slot and stays in the folder: a search that is stopped goes on from there
+            def make() -> dict[str, Any]:
+                self._say(f"{label}: {rate:g} spikes/s, seed {seed}")
+                with _stopped_by_the_model():
+                    found, engine = contraction_at(scenario, muscles, tract, rate, seed, self.jar, self.java)
+                return {"contraction": asdict(found), "engine": engine}
+
+            kept = self.kept("contractions", f"{label}-{rate:g}-s{seed}", [scenario.data, muscles, tracts, rate, seed], make)
+            return Contraction(**kept["contraction"]), kept["engine"]
+
+        def search(from_hz: float, to_hz: float):
             with warnings.catch_warnings():
                 # the warning of a pool already whole at the first rate, which the second search answers
                 warnings.simplefilter("ignore")
-                return maximal_contraction(scenario, muscles, tract=tracts[0] if len(tracts) == 1 else tracts,
-                                           seeds=seeds, from_hz=from_hz, to_hz=to_hz, jar=self.jar, java=self.java)
+                return maximal_contraction(scenario, muscles, tract=tract, seeds=seeds, from_hz=from_hz, to_hz=to_hz,
+                                           parallel=self.jobs, make=one)
 
-        with _stopped_by_the_model():
-            found = search(100.0, LAST_HZ)
-            if found.command_hz == 100.0:
-                found = search(STEP_HZ, 100.0)
-            whole = found.command_hz is not None
-            at = found.at_command
-            if not whole:
-                # the search may have made the last command with the first seed alone
-                last = {r.seed: r for r in found.runs if r.rate_hz == LAST_HZ}
-                at = [last.get(seed) or search(LAST_HZ, LAST_HZ, [seed]).runs[0] for seed in seeds]
+        found = search(100.0, LAST_HZ)
+        if found.command_hz == 100.0:
+            found = search(STEP_HZ, 100.0)
+        whole = found.command_hz is not None
+        at = found.at_command
+        if not whole:
+            # the search may have made the last command with the first seed alone
+            with ThreadPoolExecutor(max_workers=len(seeds)) as pool:
+                at = [r for r, _ in pool.map(lambda seed: one(LAST_HZ, seed), seeds)]
         return {"command_hz": found.command_hz if whole else LAST_HZ, "whole_pool": whole,
                 "active_share": float(np.mean([r.share for r in at])), "torque": float(np.mean([r.torque for r in at])),
                 "torque_of_each_seed": [r.torque for r in at], "rates_hz_of_each_seed": [r.rates for r in at],

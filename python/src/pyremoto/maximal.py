@@ -32,10 +32,10 @@ from __future__ import annotations
 import math
 import tempfile
 import warnings
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Iterable, Sequence
+from typing import Callable, Iterable, Iterator, Sequence
 
 import numpy as np
 
@@ -190,11 +190,21 @@ def measure_contraction(run: Run, muscles: Sequence[str], rate_hz: float = math.
                        {m: _mean(run, f"force-{m}", from_ms, to_ms) for m in muscles}, active, rates)
 
 
+def contraction_at(scenario: Scenario, muscles: Sequence[str], tract: str | Sequence[str], rate_hz: float, seed: int,
+                   jar: str | Path | None = None, java: str | Path | None = None) -> tuple[Contraction, str]:
+    """One run of the search, at a constant command, and the version of the engine. The scenario is not changed."""
+    with tempfile.TemporaryDirectory(prefix="remoto-maximal-") as folder:
+        ready = set_constant_command(scenario.copy(), tract, rate_hz, TO_MS)
+        with run_local(ready, Path(folder) / "run", seed=seed, threads=1, jar=jar, java=java) as run:
+            return measure_contraction(run, muscles, rate_hz), run.engine_version
+
+
 def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str], *, tract: str | Sequence[str],
                         seeds: Sequence[int] = SEEDS, step_hz: float = STEP_HZ, from_hz: float = 100.0,
                         to_hz: float = 1000.0, parallel: int = 1, jar: str | Path | None = None,
                         java: str | Path | None = None,
-                        progress: Callable[[Contraction], None] | None = None) -> MaximalContraction:
+                        progress: Callable[[Contraction], None] | None = None,
+                        make: Callable[[float, int], tuple[Contraction, str]] | None = None) -> MaximalContraction:
     """Finds the maximal contraction of ``muscles`` in a scenario: see the definition above.
 
     ``tract`` is the descending tract that drives them (``"CM_ext"`` for the triceps surae, ``"CM_flex"``
@@ -207,6 +217,7 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
 
     ``parallel`` is the number of simulations at the same time, one thread each: the
     command and the torque are the same in any number. ``progress`` is called with each run as it ends. The scenario is not changed.
+    ``make`` gives the run of a rate and a seed in the place of :func:`contraction_at`, for a caller that keeps the runs.
     """
     muscles = [muscles] if isinstance(muscles, str) else list(muscles)
     if not muscles:
@@ -217,44 +228,47 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
         raise ValueError(f"the grid needs a positive step and 0 < from_hz <= to_hz: {from_hz}, {to_hz}, {step_hz}")
     base = scenario if isinstance(scenario, Scenario) else Scenario.load(scenario_file(scenario))
     grid = [from_hz + i * step_hz for i in range(int((to_hz - from_hz) / step_hz + 1e-9) + 1)]
+    make = make or (lambda rate, seed: contraction_at(base, muscles, tract, rate, seed, jar, java))
+    asked: dict[tuple[float, int], Future] = {}
     done: dict[tuple[float, int], Contraction] = {}
     version = ""
 
-    def one(point: tuple[float, int]) -> tuple[Contraction, str]:
-        rate, seed = point
-        with tempfile.TemporaryDirectory(prefix="remoto-maximal-") as folder:
-            ready = set_constant_command(base.copy(), tract, rate, TO_MS)
-            with run_local(ready, Path(folder) / "run", seed=seed, threads=1, jar=jar, java=java) as run:
-                return measure_contraction(run, muscles, rate), run.engine_version
-
     with ThreadPoolExecutor(max_workers=max(1, parallel)) as pool:
-        def measure(points: list[tuple[float, int]]) -> None:
+        def measure(points: list[tuple[float, int]]) -> Iterator[Contraction]:
+            # in the order of the points: a run made ahead that fails is an error only if the search gets to it
             nonlocal version
-            for found, engine in pool.map(one, [p for p in points if p not in done]):
-                done[found.rate_hz, found.seed] = found
-                version = engine
-                if progress is not None:
-                    progress(found)
+            for point in points:
+                if point not in asked:
+                    asked[point] = pool.submit(make, *point)
+            for point in points:
+                if point not in done:
+                    done[point], version = asked[point].result()
+                    if progress is not None:
+                        progress(done[point])
+                yield done[point]
 
-        strides = list(range(_COARSE - 1, len(grid), _COARSE))
-        if not strides or strides[-1] != len(grid) - 1:
-            strides.append(len(grid) - 1)
-        start, width = len(grid), max(1, parallel)
-        for at in range(0, len(strides), width):
-            measure([(grid[i], seeds[0]) for i in strides[at:at + width]])
-            near = next((k for k in range(at, min(at + width, len(strides)))
-                         if done[grid[strides[k]], seeds[0]].share >= _NEAR), None)
-            if near is not None:
-                start = strides[near - 1] + 1 if near > 0 else 0
-                break
-        command = None
-        for at in range(start, len(grid), _COARSE):
-            rates = grid[at:at + _COARSE]
-            measure([(rate, seed) for rate in rates for seed in seeds])
-            command = next((rate for rate in rates
-                            if 2 * sum(done[rate, seed].whole for seed in seeds) > len(seeds)), None)
-            if command is not None:
-                break
+        try:
+            strides = list(range(_COARSE - 1, len(grid), _COARSE))
+            if not strides or strides[-1] != len(grid) - 1:
+                strides.append(len(grid) - 1)
+            start, width = len(grid), max(1, parallel)
+            for at in range(0, len(strides), width):
+                ahead = measure([(grid[i], seeds[0]) for i in strides[at:at + width]])
+                near = next((k for k, found in enumerate(ahead, at) if found.share >= _NEAR), None)
+                if near is not None:
+                    start = strides[near - 1] + 1 if near > 0 else 0
+                    break
+            command = None
+            for at in range(start, len(grid), _COARSE):
+                rates = grid[at:at + _COARSE]
+                list(measure([(rate, seed) for rate in rates for seed in seeds]))
+                command = next((rate for rate in rates
+                                if 2 * sum(done[rate, seed].whole for seed in seeds) > len(seeds)), None)
+                if command is not None:
+                    break
+        finally:
+            # what was asked ahead and did not start is not needed
+            pool.shutdown(wait=False, cancel_futures=True)
     if command == grid[0]:
         warnings.warn(f"every motoneuron of {muscles} is already active at {command:g} spikes/s, the first rate of "
                       "the grid: start lower (from_hz), since the maximal contraction is at the lowest rate that does it",

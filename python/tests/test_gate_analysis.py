@@ -32,7 +32,7 @@ from lab import Lab, NoValue, Pending, Record  # noqa: E402
 
 from pyremoto import Scenario  # noqa: E402
 from pyremoto.execute import _find_jar, _find_java  # noqa: E402
-from pyremoto.maximal import Contraction, MaximalContraction  # noqa: E402
+from pyremoto.maximal import Contraction  # noqa: E402
 
 NOTES = REPO / "docs" / "model-notes" / "calibration-and-person.md"
 
@@ -422,7 +422,7 @@ class MadeUp(Lab):
 
     calls = 0
 
-    def _maximal(self, scenario, muscles, tracts, seeds):
+    def _maximal(self, scenario, muscles, *_):
         MadeUp.calls += 1
         sign = 1.0 if muscles == ["TA"] else -1.0
         return {"command_hz": 500.0, "whole_pool": True, "torque": sign * 100.0, "engine": "made up"}
@@ -587,46 +587,67 @@ def test_what_the_model_does_not_give_and_what_failed(coarse, tmp_path):
         experiment.Experiment(MadeUp(tmp_path / "b", offline=True), c.CALIBRATED).value(6, 1.0, 1)
 
 
-def _contractions(whole_from: float, active_below: float):
-    """In the place of ``maximal_contraction``: a pool of 100 units, whole from a rate up, and its runs."""
+def _pool(monkeypatch, whole_from: float, active_below: float = 0.5, fails=lambda rate, seed: None):
+    """In the place of the simulation of a constant command: a pool of 100 units, whole from a rate up. It gives the
+    list of what is asked of it."""
     asked = []
 
-    def found(scenario, muscles, *, tract, seeds, from_hz, to_hz, jar, java):
-        def run(rate, seed):
-            n = 100 if rate >= whole_from else int(100 * active_below)
-            return Contraction(rate, seed, -0.1 * rate - seed, {"SOL": 1.0}, {"SOL": {"S": (n, 100)}}, {"SOL": {"S": 10.0}})
+    def contraction_at(scenario, muscles, tract, rate, seed, jar, java):
+        asked.append((rate, seed))
+        error = fails(rate, seed)
+        if error is not None:
+            raise error
+        n = 100 if rate >= whole_from else int(100 * active_below)
+        return Contraction(rate, seed, -0.1 * rate - seed, {"SOL": 1.0}, {"SOL": {"S": (n, 100)}}, {"SOL": {"S": 10.0}}), "made up"
 
-        asked.append((from_hz, to_hz, tuple(seeds)))
-        grid = np.arange(from_hz, to_hz + 1, 25.0)
-        whole = next((float(r) for r in grid if r >= whole_from), None)
-        # the real search makes the last command with every seed only if the first one is near the whole pool there
-        at = whole if whole is not None else float(grid[-1])
-        every = whole is not None or active_below >= 0.95
-        return MaximalContraction(muscles, tract, whole, [run(at, s) for s in (seeds if every else seeds[:1])], "made up")
+    monkeypatch.setattr(lab, "contraction_at", contraction_at)
+    return asked
 
-    return found, asked
+
+def _maximum(folder, jobs: int = 4):
+    return Lab(folder, jobs=jobs).maximal(c.base(c.COMPARATOR, 1), "maximum", ["SOL"], ["CM_ext"], [1, 2, 3, 4, 5])
 
 
 @pytest.mark.parametrize("active_below", [0.96, 0.5])
 def test_a_pool_that_never_fires_whole_has_the_torque_of_the_last_command(tmp_path, monkeypatch, active_below):
-    ask = (None, ["SOL"], ["CM_ext"], [1, 2, 3, 4, 5])
-    engine, asked = _contractions(math.inf, active_below)
-    monkeypatch.setattr(lab, "maximal_contraction", engine)
-    found = Lab(tmp_path)._maximal(*ask)
+    asked = _pool(monkeypatch, math.inf, active_below)
+    found = _maximum(tmp_path)
     assert found["command_hz"] == lab.LAST_HZ == 2000.0 and found["whole_pool"] is False
     assert found["torque_of_each_seed"] == [-201.0, -202.0, -203.0, -204.0, -205.0] and found["torque"] == -203.0
     assert found["active_share"] == pytest.approx(active_below)
     # no run is made twice
-    assert asked[1:] == ([] if active_below == 0.96 else [(2000.0, 2000.0, (s,)) for s in (2, 3, 4, 5)])
+    assert len(asked) == len(set(asked))
 
 
-@pytest.mark.parametrize("whole_from, asks", [(1075.0, 1), (1610.0, 1), (60.0, 2)])
-def test_a_pool_that_fires_whole_keeps_the_lowest_command(tmp_path, monkeypatch, whole_from, asks):
-    engine, asked = _contractions(whole_from, 0.5)
-    monkeypatch.setattr(lab, "maximal_contraction", engine)
-    found = Lab(tmp_path)._maximal(None, ["SOL"], ["CM_ext"], [1, 2, 3, 4, 5])
+@pytest.mark.parametrize("whole_from", [1075.0, 1610.0, 60.0])
+def test_a_pool_that_fires_whole_keeps_the_lowest_command(tmp_path, monkeypatch, whole_from):
+    asked = _pool(monkeypatch, whole_from)
+    found = _maximum(tmp_path)
     assert found["command_hz"] == 25.0 * math.ceil(whole_from / 25.0) and found["whole_pool"] and found["active_share"] == 1.0
-    assert len(asked) == asks
+    assert len(asked) == len(set(asked))
+
+
+def test_a_search_that_is_stopped_goes_on_from_the_runs_it_made(tmp_path, monkeypatch):
+    whole = _maximum(tmp_path / "whole") if _pool(monkeypatch, 1075.0) == [] else None
+    before = _pool(monkeypatch, 1075.0, fails=lambda rate, seed: OSError("stopped") if (rate, seed) == (1050.0, 3) else None)
+    with pytest.raises(OSError, match="stopped"):
+        _maximum(tmp_path / "stopped")
+    after = _pool(monkeypatch, 1075.0)
+    assert _maximum(tmp_path / "stopped", jobs=2) == whole
+    assert (1050.0, 3) in after and set(before) & set(after) == {(1050.0, 3)}
+
+
+def test_a_maximum_is_the_same_with_any_number_of_runs_together(tmp_path, monkeypatch):
+    # the model stops above the maximum, where the search only looks when it makes runs ahead
+    stops = lambda rate, seed: lab.RunFailed(f"remoto run exited with {lab.MODEL_STOPPED}: too short") if rate > 600 else None
+    _pool(monkeypatch, 500.0, fails=stops)
+    found = [_maximum(tmp_path / str(jobs), jobs) for jobs in (1, 2, 5, 9)]
+    assert found[0]["command_hz"] == 500.0 and all(f == found[0] for f in found)
+    # and when it gets there, there is no value
+    _pool(monkeypatch, 900.0, fails=stops)
+    for jobs in (1, 5):
+        with pytest.raises(NoValue, match="too short"):
+            _maximum(tmp_path / f"no-{jobs}", jobs)
 
 
 def test_a_calculation_that_fails_does_not_hold_the_others(coarse, filled, monkeypatch):

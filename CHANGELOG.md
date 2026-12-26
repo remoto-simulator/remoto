@@ -172,6 +172,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `legacy-fatigue-mg`, which uses it, the screen showed a dash.
 - **A link to a page of the site keeps what was chosen in it when the page opens in the other language** (issue #225), such as the
   filter of the validity matrix.
+- **`maximal_contraction` of `pyremoto` with more than one simulation at a time** could end with an error where one at a time gives the
+  maximum: it also makes runs at commands above that one, and a run that the model stopped there ended the search. Its results are the same.
+  With the new argument `make`, a program can keep the runs of a search and go on from them.
 - **The exports of `pyremoto` to Neo and NWB took the integration step as the sampling interval of every series**, and the
   engine keeps the force, the torque, the joint angle and the other series of the muscles and the joint at about 20 kHz. With a
   step below 0.05 ms those series came out with a time axis too short, and no warning: half as long at 0.025 ms, a tenth in

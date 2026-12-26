@@ -73,6 +73,22 @@ def test_the_command_does_not_depend_on_how_many_run_at_once(pool):
     assert {f.torque for f in found} == {60}
 
 
+def test_a_run_made_ahead_that_fails_is_not_an_error(pool):
+    def make(rate, seed):
+        if rate > 500:
+            raise RuntimeError(f"no run at {rate:g}")
+        return contraction(rate, seed, 350 if rate >= pool_from else 0), "fake"
+
+    pool_from = 400
+    for n in (1, 10):
+        assert maximal_contraction("maximal-contraction-ta", "TA", tract="CM_flex", parallel=n, make=make).command_hz == 400
+    # the search gets to this one
+    pool_from = 700
+    for n in (1, 10):
+        with pytest.raises(RuntimeError, match="no run at 575"):
+            maximal_contraction("maximal-contraction-ta", "TA", tract="CM_flex", parallel=n, make=make)
+
+
 def test_a_pool_whole_from_the_start_of_the_grid_is_warned_about(pool):
     with pytest.warns(UserWarning, match="500 spikes/s, the first rate of the grid: start lower"):
         assert maximal_contraction("maximal-contraction-ta", "TA", tract="CM_flex", from_hz=500).command_hz == 500
