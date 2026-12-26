@@ -8,7 +8,8 @@
     "**open**: the comparison was made, but what it shows depends on something the model does not represent;": "**open**: a comparação foi feita, mas o que ela mostra depende de algo que o modelo não representa;",
     "**absent**: the model has no mechanism for the measure;": "**absent**: o modelo não tem mecanismo para a medida;",
     "**not checked**: open data exist and an issue names them, but no comparison has been made.": "**not checked**: existem dados abertos e uma issue os nomeia, mas nenhuma comparação foi feita.",
-    "\"As published\" is the public scenario unchanged; a row of a variant names what was changed.": "\"As published\" (como publicado) é o cenário público sem mudança; a linha de uma variante diz o que foi mudado."
+    "\"As published\" is the public scenario unchanged; a row of a variant names what was changed.": "\"As published\" (como publicado) é o cenário público sem mudança; a linha de uma variante diz o que foi mudado.",
+    "The results \"with the continuous membrane\" are of engines before `nap1`, in which that membrane had no persistent sodium (section 2.1), unless the row names a later engine.": "Os resultados \"with the continuous membrane\" (com a membrana contínua) são de motores anteriores ao `nap1`, nos quais essa membrana não tinha sódio persistente (seção 2.1), a não ser que a linha cite um motor mais novo."
   },
   "references": {
     "Data: [": "Dados: [",
