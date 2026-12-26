@@ -1,0 +1,421 @@
+{
+  "name": "ReMoto ankle model",
+  "version": 1,
+  "status": "under test",
+  "gate": {
+    "motor pool": null,
+    "nerve": null,
+    "H reflex": null,
+    "stretch reflex": null
+  },
+  "description": "The values the calibration of issue #152 measured against people for the four muscles of the ankle (SOL, MG, LG and TA), in any task, gathered from the calibrated clones (issue #170). The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario.",
+  "settings": {
+    "muapModel": {
+      "SOL": "fortran",
+      "MG": "fortran",
+      "LG": "fortran",
+      "TA": "fortran"
+    },
+    "axonVelocityDistribution": {
+      "SOL": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "MG": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "LG": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "TA": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "SOL:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "MG:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "LG:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "TA:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      }
+    },
+    "recurrentDischarge": {
+      "SOL": 0.009,
+      "TA": 0.002
+    },
+    "nerveStimulus": {
+      "PTN": {
+        "thresholdModel": "charge",
+        "tauSensory": 1.0
+      }
+    },
+    "tractSizeWeight": {
+      "SOL": 1.75,
+      "MG": 1.75,
+      "LG": 1.75,
+      "TA": 1.75
+    }
+  },
+  "why": {
+    "muapModel": "B11 (h-reflex-m-wave-published-ia): the MUAP curves of the Fortran ReMoto, as in the ReMoto_AIDP scenarios (issue #82)",
+    "axonVelocityDistribution": "B11 (h-reflex-m-wave-published-ia): the Gaussian velocities of the ReMoto_AIDP scenarios, part of the condition of the CMAP of issue #82",
+    "recurrentDischarge": "the two values are chosen with this profile (see chosen). B11 (h-reflex-m-wave-published-ia) has 0.023 for the soleus: the probability of the recurrent discharge of the soleus at which, in this clone, the persistence of the F wave from 20 µV is that of Fisher (1978): 0.84 in 180 stimuli, against 0.86 and 0.83 (issue #139; 0.03 in the scenario of section 20, with the default MUAP)",
+    "nerveStimulus": "B12 (h-reflex-m-wave): the threshold by charge on the posterior tibial nerve (issue #98, MODEL-NOTES.md section 14), with the time constant of the sensory axons at 1.0 ms in place of 0.65 and that of the motor axons at its default of 0.45 ms: the set of issue #148 (section 14.2), which puts the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) inside the quartiles of their 12 people",
+    "tractSizeWeight": "A19 (maximal-contraction-ta) and A22 (trapezoid-triceps): the exponent the authors chose for the tibialis anterior in issue #159 (MODEL-NOTES.md section 23.7), and for the three muscles of the triceps surae in issue #164: the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units of each nucleus, so the three nuclei fire whole with the S units near the rates of the tibialis anterior of issue #159; the same in maximal-contraction-triceps-high-tension"
+  },
+  "tables": [
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "AMP_EMG1": 0.01,
+        "AMP_EMG2": 0.61,
+        "DUR_EMG1": 1.2,
+        "DUR_EMG2": 1.1
+      },
+      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "AMP_EMG1": 0.61,
+        "AMP_EMG2": 0.81,
+        "DUR_EMG1": 1.1,
+        "DUR_EMG2": 1.0
+      },
+      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "AMP_EMG1": 0.81,
+        "AMP_EMG2": 1.0,
+        "DUR_EMG1": 1.0,
+        "DUR_EMG2": 0.9
+      },
+      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MISCELLANEOUS",
+      "where": {
+        "PROPERTY": [
+          "thicknessSOL",
+          "thicknessMG",
+          "thicknessLG",
+          "thicknessTA"
+        ]
+      },
+      "set": {
+        "VALUE": 18.4
+      },
+      "why": "B11 (h-reflex-m-wave-published-ia): the thickness of the subcutaneous tissue of the ReMoto_AIDP scenarios, 18.4 mm (issue #82)"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NEURON_TYPE": "Ia",
+        "CD_NERVE": "PTN"
+      },
+      "set": {
+        "AXON_THRESHOLD1": 6.3,
+        "AXON_THRESHOLD2": 3.15
+      },
+      "why": "B12 (h-reflex-m-wave): the thresholds of the Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (18 and 9 mA at 1 ms): the set of issue #148 (MODEL-NOTES.md section 14.2)"
+    },
+    {
+      "table": "CONDUCTANCE_TYPE",
+      "where": {
+        "CD_CONDUCTANCE_TYPE": [
+          "AF Ia-MN S",
+          "AF Ia-MN FR",
+          "AF Ia-MN FF"
+        ],
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ]
+      },
+      "set": {
+        "GMAX": 330
+      },
+      "why": "B12 (h-reflex-m-wave): the Ia synapses on the motoneurons of the triceps surae at 0.55 times their conductance (600): the set of issue #148 (MODEL-NOTES.md section 14.2)"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NEURON_TYPE": "Ia",
+        "CD_NUCLEUS": "TA"
+      },
+      "set": {
+        "AXON_THRESHOLD1": 6.3,
+        "AXON_THRESHOLD2": 3.15
+      },
+      "why": "B14 (posterior-root-reflexes): the thresholds of the Ia afferents of the tibialis anterior at those of the Ia afferents of the posterior tibial nerve, 0.35 times the 18 and 9 mA of configuration 24 at 1 ms (issue #110); whether they are on is the protocol of each scenario"
+    },
+    {
+      "table": "SYNAPTIC_DYNAMICS",
+      "where": {
+        "CD_CONDUCTANCE_TYPE": [
+          "AF Ia-MN S",
+          "AF Ia-MN FR",
+          "AF Ia-MN FF"
+        ]
+      },
+      "set": {
+        "DYNAMIC_TYPE": "D",
+        "TAU": 4500,
+        "VARIATION": 1.7
+      },
+      "why": "B13 (h-reflex-depression): the depression of the Ia synapses on the motoneurons (\"D\" in place of \"N\"), with the pair of TAU and VARIATION fitted to the H reflex against the rate of the pulses of the 21 people of Ceñal Cisneros et al. (2026), from the Hill curve rebuilt from their Table 1 and Results, on the base of h-reflex-m-wave. The fit took the 29.5% of their table as the depression, and it is what is left of the reflex, so the pair gives less than half the depression of those people from 1 Hz (issue #188); the people to follow and one pair of the engine are the choice of the authors (issue #151, MODEL-NOTES.md section 14.1). The rows of the scenario store 1500 ms and 11%, which give 40% at 1 Hz on this base"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.008,
+        "TWITCH_TENSION2": 0.9025
+      },
+      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.9025,
+        "TWITCH_TENSION2": 1.0087
+      },
+      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "TWITCH_TENSION1": 1.0087,
+        "TWITCH_TENSION2": 1.1414
+      },
+      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "SOL",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.0238,
+        "TWITCH_TENSION2": 1.5053
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "SOL",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "TWITCH_TENSION1": 1.5053,
+        "TWITCH_TENSION2": 1.9807
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "SOL",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "TWITCH_TENSION1": 1.9807,
+        "TWITCH_TENSION2": 2.3768
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "MG",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.0068,
+        "TWITCH_TENSION2": 0.7682
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "MG",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.7682,
+        "TWITCH_TENSION2": 0.8585
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "MG",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.8585,
+        "TWITCH_TENSION2": 0.9715
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "LG",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.0073,
+        "TWITCH_TENSION2": 0.8225
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "LG",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.8225,
+        "TWITCH_TENSION2": 0.9192
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "LG",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.9192,
+        "TWITCH_TENSION2": 1.0402
+      },
+      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MARKOV_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MARKOV_TYPE": "gKQ-S"
+      },
+      "set": {
+        "GMAX": 102
+      },
+      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the S units of the three nuclei of the triceps surae, 6 times that of configuration 24 (17); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)"
+    },
+    {
+      "table": "MARKOV_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MARKOV_TYPE": "gKQ-FR"
+      },
+      "set": {
+        "GMAX": 225.0
+      },
+      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FR units of the three nuclei of the triceps surae, 6 times that of configuration 24 (37.5); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)"
+    },
+    {
+      "table": "MARKOV_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MARKOV_TYPE": "gKQ-FF"
+      },
+      "set": {
+        "GMAX": 48
+      },
+      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FF units of the three nuclei of the triceps surae, 6 times that of configuration 24 (8); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)"
+    }
+  ],
+  "chosen": {
+    "recurrentDischarge": {
+      "TA": "the choice of the authors in issue #170: 0.002, the probability at which the persistence of the F wave of the tibialis anterior from 20 µV is that of Fisher (1978), 0.33 against 0.32 and 0.33, the source of the value of the soleus (MODEL-NOTES.md sections 20 and 37.3)",
+      "SOL": "re-fit with every value of this profile, by the rule of the authors in issue #170 (a value fit to a single row is fit again with the whole profile): 0.009, the probability at which the persistence of the F wave of the soleus from 20 µV is that of Fisher (1978), 0.86 in 180 stimuli against 0.86 and 0.83; with the Ia afferents of B12 the reflex leaves 248 somas to invade, against 67 or 68 in B11, and the 0.023 of B11 gives 0.99 (MODEL-NOTES.md sections 20 and 37.3)"
+    }
+  }
+}

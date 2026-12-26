@@ -4,7 +4,8 @@
 //   node scripts/model-page.mjs [--version X.Y.Z] [--check]
 //
 // Nothing of the model is typed here. Its name, version, status and values, each with its source, are
-// those of scenarios/calibrated/profiles/ankle.profile.json; the scenarios that use it are the
+// those of scenarios/calibrated/profiles/ankle-1.profile.json, version 1, which the public scenarios use
+// until issue #194 makes those of version 2 (ankle.profile.json); the scenarios that use it are the
 // lists of changes that name the profile; and the rows about it are read from the page of the validity
 // matrix, so scripts/validity-page.mjs runs first at a release. The names of the values in the two
 // languages are in scripts/model-page-words.json: a value without a name stops this script. The
@@ -25,7 +26,8 @@ import { matrixRows, rowsWritten } from './validity-rows.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DOCS = join(ROOT, 'docs');
-const PROFILE = 'scenarios/calibrated/profiles/ankle.profile.json';
+const PROFILE_NAME = 'ankle-1';
+const PROFILE = `scenarios/calibrated/profiles/${PROFILE_NAME}.profile.json`;
 const CALIBRATED = 'scenarios/calibrated';
 const args = process.argv.slice(2);
 const version = args.includes('--version') ? args[args.indexOf('--version') + 1] : '';
@@ -92,7 +94,7 @@ for (const key of named) if (!values.has(key)) fail(`${PROFILE} no longer has "$
 
 const scenarios = readdirSync(join(ROOT, CALIBRATED)).filter((name) => name.endsWith('.diff.json')).sort()
   .map((name) => ({ id: name.slice(0, -'.diff.json'.length), ...JSON.parse(read(`${CALIBRATED}/${name}`)) }))
-  .filter((diff) => diff.profile === 'ankle');
+  .filter((diff) => diff.profile === PROFILE_NAME);
 if (!scenarios.length) fail('no scenario uses the profile');
 
 /** The title of a scenario in the guide, in the language of the page: "A41 · Maximal contraction...". */
@@ -109,7 +111,7 @@ function rowsOf(lang) {
   if (!all.length || all.length !== rowsWritten(html)) fail('the rows of the page of the matrix are not read back');
   const mine = all.filter((row) => {
     const scenario = row.fields[0][1]; // the first field is the scenario
-    return scenario.includes('&quot;profile&quot;: &quot;ankle&quot;')
+    return scenario.includes(`&quot;profile&quot;: &quot;${PROFILE_NAME}&quot;`)
       || scenarios.some(({ id }) => scenario.includes(`<code>${id}</code>`));
   });
   return mine.length ? mine : fail('the matrix has no row about the model');
@@ -144,7 +146,7 @@ const TEXT = {
     scenariosLead: (n) => `${count(n, 'public scenario uses', 'public scenarios use')} version ${model.version}, and each changes what its task asks for. `
       + 'The other calibrated scenarios have sets of parameters of their own.',
     compared: 'has a row in the matrix', notCompared: 'not yet compared with people', from: 'Written from', changes: 'its changes',
-    use: `<p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "ankle"</code>, and run `
+    use: `<p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "${PROFILE_NAME}"</code>, and run `
       + `<code>scripts/calibrated-scenarios.py</code> (${out(sectionUrl('37'), 'section 37')} of the model notes). The command then has to be adjusted: `
       + 'the same command gives another torque.</p>\n          <p>Any change of a value makes a new version. In a publication, give the version of the model and '
       + `that of ReMoto: <q>${esc(model.name)}, version ${model.version} (${esc(model.status)}), ReMoto ${version || 'X.Y.Z'}</q>.</p>`,
@@ -180,7 +182,7 @@ const TEXT = {
     scenariosLead: (n) => `${count(n, 'cenário público usa', 'cenários públicos usam')} a versão ${model.version}, e cada um muda o que a sua tarefa pede. `
       + 'Os outros cenários calibrados têm conjuntos próprios de parâmetros.',
     compared: 'tem linha na matriz', notCompared: 'ainda não comparado com pessoas', from: 'Escrito a partir de', changes: 'as mudanças dele',
-    use: `<p>Para pôr o modelo em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "ankle"</code>, e rode `
+    use: `<p>Para pôr o modelo em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "${PROFILE_NAME}"</code>, e rode `
       + `<code>scripts/calibrated-scenarios.py</code> (${out(sectionUrl('37'), 'seção 37')} das notas do modelo). Depois é preciso ajustar o comando: `
       + 'o mesmo comando dá outro torque.</p>\n          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do modelo e '
       + `a do ReMoto: <q lang="en">${esc(model.name)}, version ${model.version} (${esc(model.status)}), ReMoto ${version || 'X.Y.Z'}</q>.</p>`,

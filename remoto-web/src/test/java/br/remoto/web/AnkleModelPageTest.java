@@ -28,7 +28,7 @@ class AnkleModelPageTest {
     private static final String EN = "guide/ankle-model/index.html";
     private static final String PT = "guide/pt/ankle-model/index.html";
     private static final Map<?, ?> PROFILE = new JsonCodec()
-            .read(ROOT.resolve("scenarios/calibrated/profiles/ankle.profile.json"), Map.class);
+            .read(ROOT.resolve("scenarios/calibrated/profiles/ankle-1.profile.json"), Map.class);
 
     /** The page in the repository is that of the profile as it is: who changes a value builds it again. */
     @Test

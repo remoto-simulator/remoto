@@ -390,7 +390,8 @@ of section 7 of CONTRIBUTING):
   the peak, against 1.20.
 - **The medial gastrocnemius gets no factor here**: its excess comes from its preset points (above).
   Whether the clones draw the positions is left to the batch of issue #152.
-- **No clone now.** The clone of A11 goes into the new batch of calibrated clones of issue #152,
+- **No clone then; version 2 of the profile of the ankle has it** (issue #202, section 37.9). The clone of A11 was
+  to go into the batch of calibrated clones of issue #152,
   with any correction of the maximal force from section 23.6, so that it is measured once. The test
   that pins the value comes with it. No default of the model and no public scenario changed.
 

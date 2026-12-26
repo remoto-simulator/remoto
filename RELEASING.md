@@ -136,7 +136,7 @@ the matrix as it is now, `node scripts/validity-page.mjs` writes it with its lin
 
 Right after it, the script builds the page of the ankle model (`docs/guide/ankle-model/` and
 `docs/guide/pt/ankle-model/`): `node scripts/model-page.mjs` writes it from
-`scenarios/calibrated/profiles/ankle.profile.json` and from the rows of the page of the matrix. After a change of
+`scenarios/calibrated/profiles/ankle-1.profile.json`, the version the public scenarios use, and from the rows of the page of the matrix. After a change of
 the profile, run it by hand and commit the two pages.
 
 The release script also builds the index of the unified search of the site, after that page, and puts it in

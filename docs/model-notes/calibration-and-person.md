@@ -16,9 +16,9 @@ notes, so a section cited here and not found here is in the
   level that a smaller maximum asks for, and through the slow input of the command. The loss alone
   changes nothing at a low level, and with `gammaCa` 0 the neuromodulation changes nothing (section
   35).
-- The values the calibration measured one at a time are gathered in one profile of the ankle. With all
-  of them together most of the comparisons with people hold, and some are lost (sections 37.1 to
-  37.3).
+- The values the calibration measured one at a time were gathered in version 1 of a profile of the
+  ankle (sections 37.1 to 37.3). Version 2 is chosen as a whole: five of its values hold most of the
+  comparisons with people (section 37.9).
 - The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
   of 2027-03-26 (section 42).
 
@@ -29,7 +29,8 @@ notes, so a section cited here and not found here is in the
 - A new study of the ankle can start from the profile (`"profile": "ankle"` in a diff of
   `scenarios/calibrated/`) or from a public clone that has it: E18, E19 (section 37.6) or A41
   (section 23.10).
-- Section 37.1 says which values the profile leaves out, and why.
+- `"ankle"` is version 2 of the profile. To repeat a result of version 1, use `"ankle-1"`. Section 37.9 says
+  what changed, and section 37.1 which values the profile leaves out.
 - Until the gate, do not compare ReMoto with a source of the list or of the reserves of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject
@@ -400,10 +401,11 @@ them. Each value goes into one of three classes:
   or of a variant of the subject (the ageing of section 35). It stays in the diff of each clone;
 - **out:** left out by a decision recorded in its section.
 
-The profile is `scenarios/calibrated/profiles/ankle.profile.json`. Each of its values is copied from
+This section and those up to 37.8 are about version 1 of the profile, which is now
+`scenarios/calibrated/profiles/ankle-1.profile.json`; version 2 is in section 37.9. Each of its values is copied from
 the diff of the clone it comes from, with the source of that change in front of its own, but for
 those the authors chose with the profile, which its `chosen` names (section 37.3). A diff
-names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies the profile to the
+names it with `"profile": "ankle-1"`, and `scripts/calibrated-scenarios.py` applies the profile to the
 original before the changes of the diff, so where both give a value the diff wins: the 0.3 ms of
 the roots of B14 over the 1.0 ms of the nerve. The 19 clones of issue #152 are as published; eleven
 clones of theme A (section 37.4), nine of theme B (section 37.5), ten of theme E (section 37.6), four
@@ -450,7 +452,7 @@ reinnervation and `persistentModulation`), a variant of the subject and not of t
 | the short-range stiffness of the Hill muscle (`srs1`), the spindle with no mass (`spm1`) | options of the muscle and the spindle that no clone uses | 25.1, 25.5 |
 | the queue per delay in the groups of synapses (`synapseQueueOrder` "arrival", `sqo1`) | an option that no clone uses; whether it becomes the default is left to the authors | 21.5 |
 | the group II afferents on | the M2 of the gastrocnemii above every subject | 25.4 |
-| the `DUR_EMG` of the TA × 1.2 or × 1.4 | measured in section 21 and not chosen; it goes with the option above | 21, 21.3 |
+| the `DUR_EMG` of the TA × 1.4 | left out by mistake: issue #149 had chosen it for the clone of the TA; version 2 has it | 21.1, 37.9 |
 
 Not in the profile because nothing measured it: the threshold by charge on the common peroneal
 nerve outside the roots of B14.
@@ -905,6 +907,149 @@ in the same gamma process, as in D5 and D8.
 - **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40, B18 to B26, E11 to
   E20 and D5 to D8. Their references are in `public-scenarios.properties` (40 ms) and
   `full-duration-scenarios.properties` (their whole duration).
+
+### 37.9 Version 2 (issue #202)
+
+Version 1 gathered values found one at a time. Version 2 is chosen as a whole, after the corrections of the engine
+of releases 4.11.0 and 4.12.0. It is the file `ankle.profile.json`, `"profile": "ankle"` in a diff. Version 1 is as it
+was, value for value, in `ankle-1.profile.json`, `"profile": "ankle-1"`: the three public scenarios made with it, E18,
+E19 and A41, name it and do not change, and it is the one to repeat a result of sections 37.1 to 37.8, 23 or 45.
+
+**What changed from version 1:**
+
+| value | version 1 | version 2 | why | class |
+|---|---|---|---|---|
+| `spindleChain` | off | `"source"` | the chain fibre of its own article (section 6.1) | from another model |
+| `persistentCalcium` and `gammaCa` | the original rule, and the `gammaCa` of the scenario (0 in the original ones) | `"sustained"`, 0.30, with a command that starts from 0 | the rule of the article of the current; at 0.30 the rates stay with people and part of the ΔF is there (section 17.2) | the rule from another model, the size tuned here |
+| the depression of the Ia synapses, `TAU` and `VARIATION` | 4500 ms, 1.7% | 2500 ms, 7.5% | version 1 was fitted to a table read the wrong way round (section 14.1) | tuned here |
+| the maximal force of the SOL, MG and LG, and their twitch tensions | 3586, 1306 and 606 N (61 N/cm²) | 2233.9, 813.6 and 377.5 N (38 N/cm²) | the maximal torque of people (sections 23.10 and 46.5) | tuned here |
+| `DUR_EMG` of the TA | that of the soleus | 1.4 times it | the MUAP of the TA of people has 1.42 times the time constant of that of the triceps surae (section 21.1); chosen in issue #149 and left out of version 1 by mistake | tuned here |
+| `IN IaIn-MN` of the soleus | 500 nS, that of the scenario | 10 nS | at 500 one volley silences the H reflex (section 45.1) | tuned here |
+
+The other values are those of version 1. From another model: the MUAP and the thickness of the tissue (ReMoto_AIDP and
+the Fortran ReMoto), the conduction velocities and the force of the TA. Tuned here: the recurrent discharge, the
+thresholds of the Ia afferents and the `tauSensory` of the nerve, their synapses at 330 nS, the `gKQ` of the triceps
+surae and the weight of the tract by size. **No value was measured in people and taken as it is.** The file has the class of
+each one, in `class`.
+
+**The rule for a conflict**, written before the runs: when two measures ask for different values, the one with more rows of
+the matrix in *reproduces* wins; with a tie, the value that has a source, and then that of version 1. A row that is
+lost stays in the matrix as *does not reproduce*, with the value that causes it. It was needed once: the depression that gives
+the H reflex at the rates of the pulses ends the clonus after a few volleys (section 37.6), and the depression stays.
+
+**Sensitivity: which values each group of measures depends on.** Each tuned value went to the two ends of a range that these notes
+sustain, one at a time, with seeds 1 to 3. An effect counts when the paired difference between the ends is at least a quarter
+of the distance between the quartiles of people, or the fixed step in the table where a source gives a single number, with
+the same sign in the three seeds. Under 0.4 of that in every measure, the value has no effect in its range. The measures are of
+sources already used, and none is reserved for the gate (section 42.2). The runs are of the engine
+`…-cmp1`, before `dec1`, `evt1` and `aff1` (issues #219 and #220). The base ran again on the engine of the release, and no measure
+of it moved by as much as the step that counts.
+
+| group | measure | step that counts | the base | values it depends on: range, and the measure at the two ends |
+|---|---|---:|---:|---|
+| motor pool | mean rate of the SOL at 10% MVC (spikes/s) | 1.0 | 7.42 | `gammaCa` 0.20 to 0.45: 6.66 to 8.21. The `gKQ` × 4 to × 8 is just under the step: 8.02 to 7.04 |
+| motor pool | ΔF of the TA (spikes/s) | 0.40 | 3.10 | none of the two that reach it (`gammaCa`, the weight of the tract by size) |
+| nerve | persistence of the F wave of the SOL | 0.10 | 0.85 | its recurrent discharge, 0.0077 to 0.023: 0.80 to 0.98; the Ia synapses, 300 to 360 nS: 0.90 to 0.71 |
+| nerve | persistence of the F wave of the TA | 0.10 | 0.33 | its recurrent discharge, 0 to 0.0085: 0 to 0.86 |
+| nerve | maximal M wave of the SOL (mV) | 2.3 | 14.9 | none |
+| H reflex | Hmax/Mmax | 0.05 | 0.514 | the Ia synapses, 300 to 360 nS: 0.41 to 0.64 |
+| H reflex | fall of the H reflex at 1 Hz (%) | 10 | 45.9 | the depression, `VARIATION` 5.5 to 9%: 36.4 to 50.6 |
+| stretch reflex | reflex gain G (N·m·s/rad) | 3.0 | −1.61 | none |
+| stretch reflex | intrinsic stiffness K (N·m/rad) | 7.6 | 20.2 | none |
+| stretch reflex | clonus | lasts or not | it dies | none: it dies at both ends of the four values that reach it |
+
+- **Five values hold the comparisons:** the two recurrent discharges, the Ia synapses of the triceps surae, their depression and `gammaCa`.
+- **The two values of the F wave of the soleus do not add up.** With seeds 1 to 5, from 300 to 360 nS the persistence falls from 0.87 to
+  0.64 with a recurrent discharge of 0.0077, and from 0.99 to 0.96 with 0.023. With the larger one almost every stimulus already
+  has a unit in the F wave.
+- **No effect in their range:** the weight of the tract by size (1.5 to 2.0), the thresholds of the Ia afferents (0.325 to 0.40 of
+  the original), the `tauSensory` of the nerve (0.8 to 1.35 ms) and, on the stretch reflex, the specific tension of the triceps surae (38 to
+  47 N/cm²), which the maximal torque sets.
+- **No effect in the range is not a reason to drop the value,** since the defaults of the engine are far from those ranges. With the
+  original thresholds of the Ia afferents the H reflex almost goes: Hmax/Mmax is 0.05 to 0.16 for pulses up to 1000 µs, and the M wave comes
+  first. With `tauSensory` 0.65 ms the chronaxie of the H reflex is 719 to 725 µs, below the quartiles of people (815 to 1274 µs), and its
+  threshold over that of the M wave leaves them from 50 to 300 µs (seeds 1 to 3). Both stay. Without the weight of the tract by size
+  no command up to 2000 spikes/s brings every motoneuron of the TA to fire: there is no maximal contraction, and with it goes every level in
+  % MVC. It stays too.
+- **No value of the profile mends the stretch reflex.** G and K stay far from people at both ends of every one, as in the search of
+  issue #188, and the loop of the stretch reflex is declared outside the validity of the model (section 25.7).
+
+**The rows of the matrix with version 2.** The scenarios of the table are those of the rows, with version 2 in place of the values they had
+and the command found again for each level, in % of the maximal contraction of version 2. They are not public scenarios: the
+published ones do not change. Seeds 1 to 5 (1 to 3 for the posterior root, the trains and the F waves),
+step 0.05 ms, engine of commit `14f6e25d`.
+
+| measure | version 2 | people: median (quartiles) | before | with version 2 |
+|---|---|---|---|---|
+| threshold of the H reflex over that of the M wave, 50 to 2000 µs | 0.69–0.72 down to 0.37–0.38 | 0.80 down to 0.39 | reproduces | reproduces: inside the quartiles at the 40 widths and seeds |
+| chronaxies of the M wave and of the H reflex (µs) | 512–520 and 1020–1028 | 575 (471–635) and 1116 (815–1274) | reproduces | reproduces |
+| Hmax/Mmax, 50 to 2000 µs | 0.48 to 0.58 | 0.47 to 0.54 at the eight widths | reproduces | reproduces: inside the quartiles at the 40 |
+| M wave at Hmax (% of Mmax) | 0.4 to 23 | 7 to 22 | inside at 13 of 24 | inside the quartiles at 22 of 40 |
+| fall of the H reflex at 0.1, 0.2, 0.3125 and 0.5 Hz (%) | 1, 5, 14, 27 | 0, 2, 8, 24 (the curve of section 14.1) | reproduces to 0.3125 Hz | within 7 points |
+| the same at 1, 2 and 5 Hz | 48 (47–49), 66 (60–70), 82 (80–83) | 57, 68, 70 | does not reproduce: 21, 28 and 32 | **reproduces at 2 Hz**; 9 points short at 1 Hz, 11 over at 5 Hz |
+| the same at 1 Hz, pulses 6 to 10, with a first reflex of 19 and 50% of Mmax | 49 (43–55) and 32 (27–36) | 75 and 56 | does not reproduce: 18 and 12 | does not reproduce, closer |
+| F wave of the SOL: persistence and amplitude (µV) | 0.83 to 0.85; 170 to 174 | 0.86 and 0.83; 370 ± 169 and 350 ± 120 | reproduces; does not reproduce | the same |
+| the same, TA, on the EMG minus that of the stimulus without the discharge | 0.33; 98 to 102 | 0.32 and 0.33; 143 ± 98 and 165 ± 60 | reproduces | reproduces: the longer MUAP does not change it |
+| maximal M wave of the soleus (mV) | 11.8 to 16.0 | quartiles 7.6 to 16.9 | reproduces | reproduces |
+| maximal M wave of the TA, from the baseline to its negative peak (mV), and over that of the soleus | 5.0 to 5.5; 0.43 to 0.59 | 4.8 ± 0.3 (mean ± SE); 0.43 | reproduces in seed 1 | the same: the longer MUAP moves it by 1%, and seeds 2 and 3, not in the row, were at 0.51 and 0.58 before it |
+| posterior root reflex: maximum over Mmax | 0.52 to 0.54 | 0.64 (0.52–0.74) | reproduces, at the first quartile | the same |
+| its chronaxie (µs), and threshold at 50 µs over that at 1000 | 344–345; 6.29–6.30 | 320 (279–354); 6.19 (5.48–6.76) | reproduces | reproduces |
+| its recruitment, I90/I10 | 1.22 to 1.26 | 1.20 at 50 µs, 1.41 at 1000 | up to 200 µs only | the same |
+| its second reflex over the first, SOL, at 25, 50, 200 and 400 ms | 0.10–0.12, 0.01, 0.73–0.77, 0.74–0.80 | 0.01 (to 0.06), 0.02 (0.01–0.13), 0.64 (0.47–0.84), 0.52 (0.35–0.73) | does not reproduce | **inside the quartiles at 50 and 200 ms**; above them at 25 and, by a little, at 400 |
+| the same, TA | 0.14–0.19, 0.62–0.65, 0.76–0.91, 0.75–0.91 | 0.15 (0.07–0.17), 0.18 (0.09–0.24), 0.60 (0.44–0.81), 0.45 (0.35–0.68) | does not reproduce | does not reproduce |
+| reciprocal inhibition: reflex over the test at 2, 3, 4 and 5 ms | 0.82 (0.80–0.88), 0.88, 0.92, 0.94 | 0.85, 0.85, 0.88, 0.89 | does not reproduce | **reproduces** |
+| recurrent and Ib inhibition | 0 to 4 units fire again; 1.00 of the test | 6 to 87% of the first; 0.89 of the test | does not reproduce | does not reproduce |
+| median frequency of the EMG of the TA at 5, 10 and 20% MVC (Hz) | 106 (99–114), 112 (105–119), 116 (110–119) | 96.5 ± 15.2, 97.6 ± 18.0, 99.8 ± 19.6 | does not reproduce | **reproduces**, within one SD |
+| maximal torque of the TA at −15° (N·m) | 24.4 (24.1–24.8) | 17.4 to 29.9 | reproduces | reproduces |
+| ΔF of the TA at 20% MVC (spikes/s) | 3.01 (3.00–3.10) | 4.23 (3.36–4.98) | does not reproduce | does not reproduce: below the first quartile, from −0.03 without the persistent current |
+| coherence of the TA at 20% MVC, groups of 12 units, 1–5 and 15–30 Hz | 0.46 (0.42–0.49) and 0.22 (0.20–0.24) | 0.62 (0.44–0.69) and 0.32 (0.13–0.38) | reproduces | reproduces, inside the quartiles, lower than before (0.56 and 0.34) |
+| maximal torque of the triceps surae at 0° and 20° (N·m) | 109.9 (109.6–110.2) and 93.2 (93.0–93.5) | 89 to 114 and 120 to 154, estimated | reproduces; does not reproduce | the same |
+| force of the soleus in that contraction (N) | 1685 (1682–1691) | 1783 ± 118 | reproduces | reproduces |
+| rate of the S units of the SOL in it (spikes/s) | 18.2 | 19.9 ± 7.3 | reproduces | reproduces |
+| rate of the units of the TA in its maximal contraction (spikes/s): S, FR, FF | 35.9, 30.0, 35.2 | 28.1 ± 5.8; at most 33.2 ± 14.7 in a ramp | reproduces | the same |
+| rate at recruitment at 10, 30 and 50% MVC, SOL (spikes/s) | 6.0, 6.5, 6.7 | 6.0 (5.1–6.0), 7.2 (6.7–7.9), 8.3 (5.0–8.6)* | reproduces, but at 10% | inside at 10% (level with the fastest person) and 50%; **0.2 below every person at 30%** |
+| the same, GM | 6.0, 6.5, 6.8 | 6.0 (5.7–7.5), 7.7 (6.4–9.0), 9.3 (7.0–10.0)* | reproduces | inside at 10 and 30%; **0.2 below every person at 50%** |
+| plateau rate, SOL (spikes/s) | 7.4, 8.0, 8.7 | 6.9 (5.6–8.6), 7.6 (7.2–9.6), 9.9 (7.9–10.0)* | above every person | **reproduces at the three levels** |
+| slope of the rate against the force, SOL (Hz per % MVC) | 0.47, 0.25, 0.19 | 0.46 (0.13–0.68), 0.28 (0.19–0.38), 0.21 (0.15–0.45)* | above every person at 10 and 30% | **reproduces at the three levels** |
+| the same, GM | 0.44, 0.23, 0.19 | 0.59 (0.45–0.88), 0.35 (0.26–0.45), 0.33 (0.22–0.34)* | reproduces | **0.01 to 0.03 below every person at the three levels** |
+| SD of the force at 10 and 30% MVC (% MVC), constant command | 0.03 and 0.09 | 0.15 (0.14–0.17) and 0.37 (0.30–0.42) | does not reproduce | does not reproduce |
+| median frequency of the EMG at 5, 10 and 20% MVC, SOL (Hz) | 135, 131, 129 | 121.4 ± 18.6, 120.3 ± 21.2, 130.3 ± 23.0 | reproduces | reproduces, within one SD |
+| the same, LG | 139, 145, 149 | 133.5 ± 23.0, 136.1 ± 25.9, 141.1 ± 35.5 | reproduces | reproduces |
+| the same, MG | 157, 154, 150 | 122.9 ± 20.9, 124.9 ± 20.4, 135.7 ± 28.0 | reproduces at 20% only | the same |
+| coherence from 1 to 5 Hz at 30% MVC, command of A28: within SOL, GM and GL | 0.26, 0.35, 0.24 | 0.31 (0.08–0.41), 0.60 (0.24–0.80), 0.29 (0.15–0.55)* | reproduces | reproduces, lower than before (0.37, 0.55, 0.36) |
+| the same, between SOL–GM, SOL–GL and GM–GL | 0.120, 0.117, 0.124 | 0.18, 0.15, 0.20; the lowest 0.104, 0.115, 0.138* | reproduces | inside in the two pairs of the SOL; **GM–GL below every person** |
+| SD of the force, the same runs (% MVC) | 0.22 | 0.37 (0.21–1.00)* | reproduces, above the third quartile (0.54) | reproduces, below the first |
+| the command of A42: coherence within SOL, GM and GL, and between GM and GL | 0.15, 0.25, 0.15; 0.125 | as above | the ten measures reproduce | **the GL at the lowest person, GM–GL below every person** |
+| the same runs: variation of the intervals, SD of the force (% MVC), rate of the SOL (spikes/s) | 0.115–0.118, 0.48, 9.8 | 0.11 to 0.17, 0.37 (0.21–1.00)*, 7.8 (to 10.3) | the rate above every person | **reproduces, the rate too** |
+
+In the lines with *, the numbers in parentheses are the lowest and the highest person, not the quartiles.
+
+**What is lost, and the value that causes it.** Every line that leaves people is of the triceps surae, and by little: the rate at
+recruitment of the SOL at 30% MVC and of the GM at 50%, the slope of the GM at the three levels, and the coherence between the
+GM and the GL with the commands of A28 and A42. The cause is the persistent calcium current, `gammaCa` 0.30. The same runs without it (seed 1,
+the maximal contraction and the commands found again) give:
+
+| measure, seed 1 | version 2 | version 2 with `gammaCa` 0 | people: lowest to highest |
+|---|---:|---:|---|
+| rate at recruitment of the GM at 50% (spikes/s) | 6.8 | 9.0 | 7.0–10.0 |
+| slope of the GM at 30 and 50% (Hz per % MVC) | 0.22, 0.19 | 0.39, 0.27 | 0.26–0.45, 0.22–0.34 |
+| coherence between GM and GL, commands of A28 and A42 | 0.17, 0.15 | 0.22, 0.21 | from 0.138 |
+| rate at recruitment of the SOL at 30% (spikes/s) | 6.5 | 8.2 | 6.7–7.9 |
+| the same at 50% | 6.7 | 8.8 | 5.0–8.6 |
+| plateau rate of the SOL at 30 and 50% (spikes/s) | 8.1, 9.0 | 10.8, 11.2 | 7.2–9.6, 7.9–10.0 |
+| slope of the SOL at 30% (Hz per % MVC) | 0.23 | 0.39 | 0.19–0.38 |
+| rate of the SOL with the command of A42 (spikes/s) | 9.8 | 11.4 | to 10.3 |
+
+- **The current stays at 0.30, by the rule above.** At 30 and 50% MVC it takes out the first three lines of the table, and
+  brings in the last four. The rate at recruitment of the SOL at 30% is outside with it, below people, and without it, above them.
+- **Why the coherence falls.** The current gives part of the excitation that the tract gave, so the same torque asks for two thirds of the
+  command of A28, and its slow input, a fraction of the rate, falls with it. The depth of that input was chosen for the pool without
+  the current (sections 38 and 41). It belongs to the task and not to the profile, and it was not chosen again.
+- The coherence of the TA is that of all the units that fire. The rule of section 26.2 for the units to keep adds 0.03 to each band in A29
+  as published (seed 1). Without the current the band from 15 to 30 Hz is 0.32 in seed 1, against 0.20 with it.
+- In seed 1 the coherence between the GM and the GL is inside the range of people; the medians of the five seeds, in the table above, are below it.
+- **Half the step.** At 0.025 ms (seed 1) no line of the trapezoids and of the coherence changes side: the rates move by at most 0.04 spikes/s, the
+  slopes by 0.01 and the coherences by 0.03. The ΔF of the TA is 3.08 spikes/s at the two steps.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 

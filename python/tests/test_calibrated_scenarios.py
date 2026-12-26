@@ -121,8 +121,33 @@ def test_a_change_that_matches_other_rows_than_it_says_is_refused(tmp_path):
 PROFILES = sorted(calibrated.PROFILES.glob(f"*{calibrated.PROFILE_SUFFIX}"))
 
 
-def test_there_is_the_profile_of_the_ankle():
-    assert [p.name for p in PROFILES] == ["ankle.profile.json"]
+def test_there_are_the_two_versions_of_the_profile_of_the_ankle():
+    # the last version has the name alone, which the gate reads; version 1 stays for the scenarios that use it
+    assert [p.name for p in PROFILES] == ["ankle-1.profile.json", "ankle.profile.json"]
+    assert [calibrated.profile(n)["version"] for n in ("ankle-1", "ankle")] == [1, 2]
+
+
+def test_every_value_of_version_2_has_a_class():
+    data = calibrated.profile("ankle")
+    assert sorted(data["class"]) == sorted(data["settings"])
+    for change in data["tables"]:
+        assert change.get("class") in calibrated.CLASSES, f"{change['table']} {change['where']}"
+
+
+def test_a_class_that_does_not_exist_is_refused(tmp_path, monkeypatch):
+    data = json.loads((calibrated.PROFILES / "ankle.profile.json").read_text(encoding="utf-8"))
+    data["class"]["muapModel"] = "guessed"
+    (tmp_path / "x.profile.json").write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(calibrated, "PROFILES", tmp_path)
+    with pytest.raises(KeyError, match="unknown class 'guessed'"):
+        calibrated.profile("x")
+
+
+def test_no_public_scenario_takes_version_2_yet():
+    # the scenarios of version 1 are as they were published; those of version 2 come with issue #194
+    named = {d.name: json.loads(d.read_text(encoding="utf-8")).get("profile") for d in DIFFS}
+    assert {n: p for n, p in named.items() if p} == {
+        f"{n}.diff.json": "ankle-1" for n in ("ankle-perturbations", "clonus", "maximal-contraction-triceps")}
 
 
 @pytest.mark.parametrize("profile", PROFILES, ids=lambda p: p.name)
@@ -135,12 +160,12 @@ def test_every_value_of_a_profile_says_where_it_comes_from(profile):
     assert sorted(data.get("why", {})) == sorted(data.get("settings", {})), f"{profile.name}: a setting without its source"
 
 
-def test_every_value_of_the_ankle_profile_is_that_of_a_calibrated_clone():
+def test_every_value_of_version_1_is_that_of_a_calibrated_clone():
     # the profile gathers the values of the clones (issue #170): each of its changes is one of a
     # diff, with the same where and set (the Ia afferents of the TA without their ACTIVE, which is
     # the protocol of scenario B14), and each of its settings is merged from the diffs, but for those
     # the authors chose with the profile, which say so
-    data = calibrated.profile("ankle")
+    data = calibrated.profile("ankle-1")
     changes = [c for d in DIFFS for c in json.loads(d.read_text(encoding="utf-8")).get("tables", [])]
     for change in data["tables"]:
         found = [c for c in changes if c["table"] == change["table"] and c["where"] == change["where"]
@@ -158,7 +183,8 @@ def test_every_value_of_the_ankle_profile_is_that_of_a_calibrated_clone():
 
 # The values of each version of each model (issue #189). A change of a value is a new version: raise
 # "version" in the profile and add its digest here; the digest of a version never changes.
-VERSIONS = {"ankle": {1: "2644b09a1b080ca6d751faf3e99f37b6c68bc119aa110f1f332e1115121abe8f"}}
+VERSIONS = {"ankle-1": {1: "2644b09a1b080ca6d751faf3e99f37b6c68bc119aa110f1f332e1115121abe8f"},
+            "ankle": {2: "a82dbd8046a1bed109ab09079ee9f3d660d302f21b7ca3992a81588628aa5098"}}
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda p: p.name)

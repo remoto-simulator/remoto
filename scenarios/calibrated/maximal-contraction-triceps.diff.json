@@ -3,7 +3,7 @@
   "origin": {"name": "recruitment-triceps-maximal-torque-calibrated", "source": "ReMoto 4"},
   "name": "Maximal contraction of the triceps surae at the torque of people (calibrated)",
   "description": "A calibrated clone of legacy-trapezoid-triceps with the maximal contraction of maximal-contraction-triceps-high-tension (the tract in a Poisson process at a constant 300 spikes/s for 2.5 s), the calibrated profile of the ankle (issue #170) and the forces of the triceps surae brought to the torque of people (issue #176). The maximal force of each muscle takes a specific tension of 38 N/cm² in place of the 61 N/cm² of Arnold et al. (2010), with their cross-sectional areas: 2233.9, 813.6 and 377.5 N in the soleus and the medial and lateral gastrocnemius with the Hill muscle. The SOCDS muscle, that of the scenario, has no pennation, so its twitch tensions sum those forces times the cosine of the pennation (0.880, 0.985 and 0.978). At 0° the torque is 112.9 to 113.2 N·m, and 99.1 to 99.2 N·m with the Hill muscle (seeds 1 to 3), both inside the 89 to 114 N·m estimated for the triceps surae alone in the 14 men of Stafilidis and Sickinger (2019). The 38 N/cm² were chosen for that torque, so it is a calibration and not a validation. They lie inside the interquartile range of the measurements in people (20 to 43 N/cm², Persad et al., 2024), but above those in the plantar flexors (median 10.4). All 1760 motoneurons fire, the median S unit at 19 Hz, as the 19.9 ± 7.3 Hz of the soleus of people (Kallio et al., 2013). The choices are provisional. Everything else is legacy-trapezoid-triceps.",
-  "profile": "ankle",
+  "profile": "ankle-1",
   "durationMs": 2500.0,
   "tables": [
     {

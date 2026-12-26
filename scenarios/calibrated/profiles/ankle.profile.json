@@ -1,6 +1,6 @@
 {
   "name": "ReMoto ankle model",
-  "version": 1,
+  "version": 2,
   "status": "under test",
   "gate": {
     "motor pool": null,
@@ -8,7 +8,7 @@
     "H reflex": null,
     "stretch reflex": null
   },
-  "description": "The values the calibration of issue #152 measured against people for the four muscles of the ankle (SOL, MG, LG and TA), in any task, gathered from the calibrated clones (issue #170). The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario.",
+  "description": "One set of values for the four muscles of the ankle (SOL, MG, LG and TA), in any task, chosen together after the corrections of the engine (issue #202). Each value has its source (why) and its class: measured in people, from another model, or tuned here against people. The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario; with the persistent calcium current a command starts from 0. Version 1 is ankle-1.",
   "settings": {
     "muapModel": {
       "SOL": "fortran",
@@ -81,14 +81,27 @@
       "MG": 1.75,
       "LG": 1.75,
       "TA": 1.75
-    }
+    },
+    "spindleChain": "source",
+    "persistentCalcium": "sustained"
   },
   "why": {
     "muapModel": "B11 (h-reflex-m-wave-published-ia): the MUAP curves of the Fortran ReMoto, as in the ReMoto_AIDP scenarios (issue #82)",
     "axonVelocityDistribution": "B11 (h-reflex-m-wave-published-ia): the Gaussian velocities of the ReMoto_AIDP scenarios, part of the condition of the CMAP of issue #82",
-    "recurrentDischarge": "the two values are chosen with this profile (see chosen). B11 (h-reflex-m-wave-published-ia) has 0.023 for the soleus: the probability of the recurrent discharge of the soleus at which, in this clone, the persistence of the F wave from 20 µV is that of Fisher (1978): 0.84 in 180 stimuli, against 0.86 and 0.83 (issue #139; 0.03 in the scenario of section 20, with the default MUAP)",
+    "recurrentDischarge": "the two values are chosen with the profile (see chosen)",
     "nerveStimulus": "B12 (h-reflex-m-wave): the threshold by charge on the posterior tibial nerve (issue #98, MODEL-NOTES.md section 14), with the time constant of the sensory axons at 1.0 ms in place of 0.65 and that of the motor axons at its default of 0.45 ms: the set of issue #148 (section 14.2), which puts the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) inside the quartiles of their 12 people",
-    "tractSizeWeight": "A19 (maximal-contraction-ta) and A22 (trapezoid-triceps): the exponent the authors chose for the tibialis anterior in issue #159 (MODEL-NOTES.md section 23.7), and for the three muscles of the triceps surae in issue #164: the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units of each nucleus, so the three nuclei fire whole with the S units near the rates of the tibialis anterior of issue #159; the same in maximal-contraction-triceps-high-tension"
+    "tractSizeWeight": "A19 (maximal-contraction-ta) and A22 (trapezoid-triceps): the exponent the authors chose for the tibialis anterior in issue #159 (MODEL-NOTES.md section 23.7), and for the three muscles of the triceps surae in issue #164: the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units of each nucleus, so the three nuclei fire whole with the S units near the rates of the tibialis anterior of issue #159; the same in maximal-contraction-triceps-high-tension",
+    "spindleChain": "the chain fibre of the spindle takes the gains and the fusimotor drive of its source, Mileusnic et al. (2006), in place of those of bag 2 (issue #197, MODEL-NOTES.md section 6.1)",
+    "persistentCalcium": "the persistent calcium current of the dendrite lasts as in the article it comes from, Elias, Chaud and Kohn (2012), and not one pulse (issue #186, MODEL-NOTES.md section 17.2); its size is gammaCa, in tables"
+  },
+  "class": {
+    "muapModel": "from another model",
+    "axonVelocityDistribution": "from another model",
+    "recurrentDischarge": "tuned here",
+    "nerveStimulus": "tuned here",
+    "tractSizeWeight": "tuned here",
+    "spindleChain": "from another model",
+    "persistentCalcium": "from another model"
   },
   "tables": [
     {
@@ -97,8 +110,7 @@
         "CD_NUCLEUS": [
           "SOL",
           "MG",
-          "LG",
-          "TA"
+          "LG"
         ],
         "CD_MOTORUNIT_TYPE": "S"
       },
@@ -108,7 +120,23 @@
         "DUR_EMG1": 1.2,
         "DUR_EMG2": 1.1
       },
-      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP",
+      "class": "from another model"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "AMP_EMG1": 0.01,
+        "AMP_EMG2": 0.61,
+        "DUR_EMG1": 1.68,
+        "DUR_EMG2": 1.54
+      },
+      "why": "the amplitudes of the ReMoto_AIDP scenarios, as in the triceps surae, and their durations times 1.4: the MUAP of the tibialis anterior of people has 1.42 times the time constant of that of the triceps surae (issue #149, MODEL-NOTES.md section 21.1)",
+      "class": "tuned here"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -116,8 +144,7 @@
         "CD_NUCLEUS": [
           "SOL",
           "MG",
-          "LG",
-          "TA"
+          "LG"
         ],
         "CD_MOTORUNIT_TYPE": "FR"
       },
@@ -127,7 +154,23 @@
         "DUR_EMG1": 1.1,
         "DUR_EMG2": 1.0
       },
-      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP",
+      "class": "from another model"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "AMP_EMG1": 0.61,
+        "AMP_EMG2": 0.81,
+        "DUR_EMG1": 1.54,
+        "DUR_EMG2": 1.4
+      },
+      "why": "the amplitudes of the ReMoto_AIDP scenarios, as in the triceps surae, and their durations times 1.4: the MUAP of the tibialis anterior of people has 1.42 times the time constant of that of the triceps surae (issue #149, MODEL-NOTES.md section 21.1)",
+      "class": "tuned here"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -135,8 +178,7 @@
         "CD_NUCLEUS": [
           "SOL",
           "MG",
-          "LG",
-          "TA"
+          "LG"
         ],
         "CD_MOTORUNIT_TYPE": "FF"
       },
@@ -146,7 +188,23 @@
         "DUR_EMG1": 1.0,
         "DUR_EMG2": 0.9
       },
-      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+      "why": "B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP",
+      "class": "from another model"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "AMP_EMG1": 0.81,
+        "AMP_EMG2": 1.0,
+        "DUR_EMG1": 1.4,
+        "DUR_EMG2": 1.26
+      },
+      "why": "the amplitudes of the ReMoto_AIDP scenarios, as in the triceps surae, and their durations times 1.4: the MUAP of the tibialis anterior of people has 1.42 times the time constant of that of the triceps surae (issue #149, MODEL-NOTES.md section 21.1)",
+      "class": "tuned here"
     },
     {
       "table": "MISCELLANEOUS",
@@ -161,7 +219,8 @@
       "set": {
         "VALUE": 18.4
       },
-      "why": "B11 (h-reflex-m-wave-published-ia): the thickness of the subcutaneous tissue of the ReMoto_AIDP scenarios, 18.4 mm (issue #82)"
+      "why": "B11 (h-reflex-m-wave-published-ia): the thickness of the subcutaneous tissue of the ReMoto_AIDP scenarios, 18.4 mm (issue #82)",
+      "class": "from another model"
     },
     {
       "table": "NEURON_TYPE",
@@ -173,7 +232,8 @@
         "AXON_THRESHOLD1": 6.3,
         "AXON_THRESHOLD2": 3.15
       },
-      "why": "B12 (h-reflex-m-wave): the thresholds of the Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (18 and 9 mA at 1 ms): the set of issue #148 (MODEL-NOTES.md section 14.2)"
+      "why": "B12 (h-reflex-m-wave): the thresholds of the Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (18 and 9 mA at 1 ms): the set of issue #148 (MODEL-NOTES.md section 14.2)",
+      "class": "tuned here"
     },
     {
       "table": "CONDUCTANCE_TYPE",
@@ -192,7 +252,8 @@
       "set": {
         "GMAX": 330
       },
-      "why": "B12 (h-reflex-m-wave): the Ia synapses on the motoneurons of the triceps surae at 0.55 times their conductance (600): the set of issue #148 (MODEL-NOTES.md section 14.2)"
+      "why": "B12 (h-reflex-m-wave): the Ia synapses on the motoneurons of the triceps surae at 0.55 times their conductance (600): the set of issue #148 (MODEL-NOTES.md section 14.2)",
+      "class": "tuned here"
     },
     {
       "table": "NEURON_TYPE",
@@ -204,7 +265,8 @@
         "AXON_THRESHOLD1": 6.3,
         "AXON_THRESHOLD2": 3.15
       },
-      "why": "B14 (posterior-root-reflexes): the thresholds of the Ia afferents of the tibialis anterior at those of the Ia afferents of the posterior tibial nerve, 0.35 times the 18 and 9 mA of configuration 24 at 1 ms (issue #110); whether they are on is the protocol of each scenario"
+      "why": "B14 (posterior-root-reflexes): the thresholds of the Ia afferents of the tibialis anterior at those of the Ia afferents of the posterior tibial nerve, 0.35 times the 18 and 9 mA of configuration 24 at 1 ms (issue #110); whether they are on is the protocol of each scenario",
+      "class": "tuned here"
     },
     {
       "table": "SYNAPTIC_DYNAMICS",
@@ -217,10 +279,11 @@
       },
       "set": {
         "DYNAMIC_TYPE": "D",
-        "TAU": 4500,
-        "VARIATION": 1.7
+        "TAU": 2500,
+        "VARIATION": 7.5
       },
-      "why": "B13 (h-reflex-depression): the depression of the Ia synapses on the motoneurons (\"D\" in place of \"N\"), with the pair of TAU and VARIATION fitted to the H reflex against the rate of the pulses of the 21 people of Ceñal Cisneros et al. (2026), from the Hill curve rebuilt from their Table 1 and Results, on the base of h-reflex-m-wave. The fit took the 29.5% of their table as the depression, and it is what is left of the reflex, so the pair gives less than half the depression of those people from 1 Hz (issue #188); the people to follow and one pair of the engine are the choice of the authors (issue #151, MODEL-NOTES.md section 14.1). The rows of the scenario store 1500 ms and 11%, which give 40% at 1 Hz on this base"
+      "why": "the depression of the Ia synapses on the motoneurons (\"D\" in place of \"N\"), fitted again to the H reflex against the rate of the pulses of the 21 people of Ceñal Cisneros et al. (2026), whose table gives what is left of the reflex and not what it loses (issue #188, MODEL-NOTES.md section 14.1). Version 1 had 4500 ms and 1.7%, fitted to the table read the wrong way round",
+      "class": "tuned here"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -232,7 +295,8 @@
         "TWITCH_TENSION1": 0.008,
         "TWITCH_TENSION2": 0.9025
       },
-      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
+      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change",
+      "class": "from another model"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -244,7 +308,8 @@
         "TWITCH_TENSION1": 0.9025,
         "TWITCH_TENSION2": 1.0087
       },
-      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
+      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change",
+      "class": "from another model"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -256,115 +321,8 @@
         "TWITCH_TENSION1": 1.0087,
         "TWITCH_TENSION2": 1.1414
       },
-      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "SOL",
-        "CD_MOTORUNIT_TYPE": "S"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.0238,
-        "TWITCH_TENSION2": 1.5053
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "SOL",
-        "CD_MOTORUNIT_TYPE": "FR"
-      },
-      "set": {
-        "TWITCH_TENSION1": 1.5053,
-        "TWITCH_TENSION2": 1.9807
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "SOL",
-        "CD_MOTORUNIT_TYPE": "FF"
-      },
-      "set": {
-        "TWITCH_TENSION1": 1.9807,
-        "TWITCH_TENSION2": 2.3768
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "MG",
-        "CD_MOTORUNIT_TYPE": "S"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.0068,
-        "TWITCH_TENSION2": 0.7682
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "MG",
-        "CD_MOTORUNIT_TYPE": "FR"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.7682,
-        "TWITCH_TENSION2": 0.8585
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "MG",
-        "CD_MOTORUNIT_TYPE": "FF"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.8585,
-        "TWITCH_TENSION2": 0.9715
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "LG",
-        "CD_MOTORUNIT_TYPE": "S"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.0073,
-        "TWITCH_TENSION2": 0.8225
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "LG",
-        "CD_MOTORUNIT_TYPE": "FR"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.8225,
-        "TWITCH_TENSION2": 0.9192
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "LG",
-        "CD_MOTORUNIT_TYPE": "FF"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.9192,
-        "TWITCH_TENSION2": 1.0402
-      },
-      "why": "A22 (trapezoid-triceps): the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change",
+      "class": "from another model"
     },
     {
       "table": "MARKOV_TYPE",
@@ -379,7 +337,8 @@
       "set": {
         "GMAX": 102
       },
-      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the S units of the three nuclei of the triceps surae, 6 times that of configuration 24 (17); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)"
+      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the S units of the three nuclei of the triceps surae, 6 times that of configuration 24 (17); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)",
+      "class": "tuned here"
     },
     {
       "table": "MARKOV_TYPE",
@@ -394,7 +353,8 @@
       "set": {
         "GMAX": 225.0
       },
-      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FR units of the three nuclei of the triceps surae, 6 times that of configuration 24 (37.5); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)"
+      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FR units of the three nuclei of the triceps surae, 6 times that of configuration 24 (37.5); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)",
+      "class": "tuned here"
     },
     {
       "table": "MARKOV_TYPE",
@@ -409,7 +369,185 @@
       "set": {
         "GMAX": 48
       },
-      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FF units of the three nuclei of the triceps surae, 6 times that of configuration 24 (8); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)"
+      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FF units of the three nuclei of the triceps surae, 6 times that of configuration 24 (8); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "SOL",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.013,
+        "TWITCH_TENSION2": 0.8257
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 3586·(38/61)·cos(28.3°)/4526.20, rounded to the 4 places of the columns of the original database: the maximal force of the soleus at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "SOL",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.8257,
+        "TWITCH_TENSION2": 1.0864
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 3586·(38/61)·cos(28.3°)/4526.20, rounded to the 4 places of the columns of the original database: the maximal force of the soleus at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "SOL",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "TWITCH_TENSION1": 1.0864,
+        "TWITCH_TENSION2": 1.3037
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 3586·(38/61)·cos(28.3°)/4526.20, rounded to the 4 places of the columns of the original database: the maximal force of the soleus at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "MG",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.0042,
+        "TWITCH_TENSION2": 0.4714
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 1306·(38/61)·cos(9.9°)/2890.27, rounded to the 4 places of the columns of the original database: the maximal force of the medial gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "MG",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.4714,
+        "TWITCH_TENSION2": 0.5269
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 1306·(38/61)·cos(9.9°)/2890.27, rounded to the 4 places of the columns of the original database: the maximal force of the medial gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "MG",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.5269,
+        "TWITCH_TENSION2": 0.5962
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 1306·(38/61)·cos(9.9°)/2890.27, rounded to the 4 places of the columns of the original database: the maximal force of the medial gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "LG",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.0044,
+        "TWITCH_TENSION2": 0.5012
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 606·(38/61)·cos(12.0°)/1252.55, rounded to the 4 places of the columns of the original database: the maximal force of the lateral gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "LG",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.5012,
+        "TWITCH_TENSION2": 0.5601
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 606·(38/61)·cos(12.0°)/1252.55, rounded to the 4 places of the columns of the original database: the maximal force of the lateral gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "LG",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.5601,
+        "TWITCH_TENSION2": 0.6338
+      },
+      "why": "A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 606·(38/61)·cos(12.0°)/1252.55, rounded to the 4 places of the columns of the original database: the maximal force of the lateral gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "HILL_TYPE_MUSCULOTENDON_PARAMETERS",
+      "where": {
+        "CD_MUSCLE": "SOL"
+      },
+      "set": {
+        "MAXIMUM_MUSCLE_FORCE": 2233.9
+      },
+      "why": "A41 (maximal-contraction-triceps): the 3586 N of the soleus in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue #176, MODEL-NOTES.md section 23.10); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "HILL_TYPE_MUSCULOTENDON_PARAMETERS",
+      "where": {
+        "CD_MUSCLE": "MG"
+      },
+      "set": {
+        "MAXIMUM_MUSCLE_FORCE": 813.6
+      },
+      "why": "A41 (maximal-contraction-triceps): the 1306 N of the medial gastrocnemius in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue #176, MODEL-NOTES.md section 23.10); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "HILL_TYPE_MUSCULOTENDON_PARAMETERS",
+      "where": {
+        "CD_MUSCLE": "LG"
+      },
+      "set": {
+        "MAXIMUM_MUSCLE_FORCE": 377.5
+      },
+      "why": "A41 (maximal-contraction-triceps): the 606 N of the lateral gastrocnemius in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue #176, MODEL-NOTES.md section 23.10); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.",
+      "class": "tuned here"
+    },
+    {
+      "table": "MISCELLANEOUS",
+      "where": {
+        "PROPERTY": "gammaCa"
+      },
+      "set": {
+        "VALUE": 0.3
+      },
+      "class": "tuned here",
+      "why": "the size of the persistent calcium current of the dendrite, at which the rates of the units stay with those of people and part of their ΔF is there (issue #186, MODEL-NOTES.md section 17.2)"
+    },
+    {
+      "table": "CONDUCTANCE_TYPE",
+      "where": {
+        "CD_NUCLEUS": "SOL",
+        "CD_CONDUCTANCE_TYPE": [
+          "IN IaIn-MN S",
+          "IN IaIn-MN FR",
+          "IN IaIn-MN FF"
+        ]
+      },
+      "set": {
+        "GMAX": 10
+      },
+      "class": "tuned here",
+      "why": "the synapses of the Ia inhibitory interneurons on the motoneurons of the soleus, at 10 nS in place of 500, which silences the H reflex: the size at which the reciprocal inhibition at rest is near that of people (issue #201, MODEL-NOTES.md section 45.1)"
     }
   ],
   "chosen": {

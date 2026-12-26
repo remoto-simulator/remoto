@@ -38,11 +38,14 @@ as a diff does, but its changes of tables carry no ``rows``: a profile meets sce
 rows, and changes every row that matches, none included. Its values are copied from the diffs of the
 clones, but for those in ``chosen`` (optional): ``{setting: {key: why}}``, each a value of
 ``settings`` that the authors chose with the profile, and not in a clone, with where it comes from.
+From version 2 of the ankle on (issue #202) each value also has a ``class``, one of CLASSES: in the
+change of a table, and for the settings in ``class``, ``{setting: class}``.
 
 A profile is a model with a version (issue #189): ``name``, ``version`` (a whole number, from 1) and
 ``status`` say which, and each clone that takes the profile gets them in ``origin.model``. **A change
 of any value asks for the next version**: python/tests/test_calibrated_scenarios.py keeps the digest
-of the values of each version. ``gate`` names the groups of measures of the gate (docs/model-notes/,
+of the values of each version. The last version of a model has its name, ``ankle``, and an older one that
+public scenarios still use is kept with its number, ``ankle-1``. ``gate`` names the groups of measures of the gate (docs/model-notes/,
 section 42) and the verdict of each, ``null`` until the gate runs. scripts/model-page.mjs builds the
 page of the model from this file.
 
@@ -62,6 +65,8 @@ DIFFS = SCENARIOS / "calibrated"
 SUFFIX = ".diff.json"
 PROFILES = DIFFS / "profiles"
 PROFILE_SUFFIX = ".profile.json"
+#: where a value of a profile can come from (issue #202)
+CLASSES = ("measured in people", "from another model", "tuned here")
 
 
 def _number(x) -> str:
@@ -178,7 +183,7 @@ def profile(name: str) -> dict:
     count of rows in its changes."""
     path = PROFILES / f"{name}{PROFILE_SUFFIX}"
     data = _read(path)
-    extra = set(data) - {"name", "version", "status", "gate", "description", "settings", "tables", "why", "chosen"}
+    extra = set(data) - {"name", "version", "status", "gate", "description", "settings", "tables", "why", "chosen", "class"}
     if extra:
         raise KeyError(f"{path.name}: unknown keys {sorted(extra)}")
     unnamed = [k for k in ("name", "version", "status") if not data.get(k)]
@@ -188,6 +193,10 @@ def profile(name: str) -> dict:
         missing = [k for k in values if k not in data.get("settings", {}).get(key, {})]
         if missing:
             raise KeyError(f"{path.name}: chosen {key} {missing[0]!r} is not in its settings")
+    classes = list(data.get("class", {}).values()) + [c["class"] for c in data.get("tables", []) if "class" in c]
+    unknown = [c for c in classes if c not in CLASSES]
+    if unknown:
+        raise KeyError(f"{path.name}: unknown class {unknown[0]!r}, not one of {CLASSES}")
     counted = [k for k, change in enumerate(data.get("tables", [])) if "rows" in change]
     if counted:
         raise KeyError(f"{path.name}: tables[{counted[0]}] has rows, which a profile does not count")

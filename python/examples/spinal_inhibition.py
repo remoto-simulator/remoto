@@ -1,8 +1,9 @@
 """Reciprocal, recurrent and Ib inhibition of the soleus at rest, one protocol of people for each (issue #201).
 
 Each circuit is measured as it was in people lying or sitting at rest, on ``legacy-h-reflex-conditioned``
-with the profile of the ankle (``scenarios/calibrated/profiles/ankle.profile.json``) and the neurons the
-protocol needs turned on. Nothing is fit here: the profile is used as it is.
+with the profile of the ankle (``scenarios/calibrated/profiles/``) and the neurons the protocol needs turned on.
+Nothing is fit here: the profile is used as it is. ``--profile`` chooses its version: ``ankle``, the last one, or
+``ankle-1``, that of the tables of section 45 of ``MODEL-NOTES.md``.
 
 - ``reciprocal``: a pulse of 1 ms on the common peroneal nerve at the motor threshold of the tibialis
   anterior, then the test reflex, at 0 to 10 ms (Crone et al., 1987; Hirabayashi et al., 2018).
@@ -57,14 +58,14 @@ RENSHAW = {"dense": (100, 100), "sparse": (4, 6)}  # to the motoneurons, from th
 REFLEX = {"m": "p2p(emg-SOL,42,60)", "h": "p2p(emg-SOL,60,85)", "units": "units(spikes-SOL,60,85)"}
 
 
-def ankle(name: str) -> Scenario:
+def ankle(name: str, profile: str) -> Scenario:
     """The scenario of the H reflex with the profile of the ankle, as a calibrated clone has it."""
     spec = importlib.util.spec_from_file_location("calibrated", ROOT / "scripts" / "calibrated-scenarios.py")
     calibrated = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(calibrated)
     return Scenario.from_json(calibrated.build_text(
         {"from": BASE, "origin": {"name": name, "source": "ReMoto 4"}, "name": name,
-         "description": __doc__.split("\n")[0], "profile": "ankle"}, name))
+         "description": __doc__.split("\n")[0], "profile": profile}, name))
 
 
 def turn_on(s: Scenario, nucleus: str, *types: str) -> None:
@@ -74,7 +75,7 @@ def turn_on(s: Scenario, nucleus: str, *types: str) -> None:
 
 
 def scenario(args) -> Scenario:
-    s = ankle(f"{args.circuit}-inhibition-at-rest")
+    s = ankle(f"{args.circuit}-inhibition-at-rest", args.profile)
     if args.circuit == "reciprocal":
         turn_on(s, "TA", *MOTOR)
     elif args.circuit == "recurrent" and args.renshaw != "off":
@@ -200,6 +201,7 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("circuit", choices=["reciprocal", "recurrent", "ib"])
     p.add_argument("--out", required=True)
+    p.add_argument("--profile", default="ankle", help="ankle (its last version) or ankle-1 (section 45)")
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     p.add_argument("--step-ms", type=float, default=0.05)
     p.add_argument("--jobs", type=int, default=2, help="seeds at the same time")

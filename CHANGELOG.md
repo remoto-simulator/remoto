@@ -66,6 +66,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **`scenarios/calibrated/profiles/ankle.profile.json` is now version 2 of the profile of the ankle; to repeat an earlier result, use
+  `ankle-1`** (issue #202; `MODEL-NOTES.md`, section 37.9). Version 2 is chosen as a whole. It takes the chain fibre and the persistent
+  calcium current of their articles, a maximal force of the triceps surae that gives the torque of people, the depression of the Ia
+  synapses fitted to the table read the right way round, a longer MUAP in the tibialis anterior and a weaker reciprocal inhibition. Each value
+  has its source and its class: measured in people, from another model, or tuned here.
+  - The notes say which values each group of measures depends on. Five hold most of the comparisons: the recurrent discharge of the
+    soleus and that of the tibialis anterior, the Ia synapses of the triceps surae, their depression, and `gammaCa`.
+  - The three public scenarios made with version 1 name `ankle-1` and give the same outputs, bit for bit.
+  - With it these come into the range of people: the plateau rate and the slope of the rate of the soleus, the median frequency of the EMG of the
+    tibialis anterior, the reciprocal inhibition, the second posterior root reflex of the soleus at 50 and 200 ms, and the fall of the H reflex at 2 Hz.
+  - These leave it, by little: the rate at recruitment of the soleus at 30% MVC and of the medial gastrocnemius at 50%, the slope of its rate, and
+    the coherence between the two gastrocnemii. The cause is the persistent calcium current. The reflex gain and the stiffness of the ankle are
+    as far from people as before.
 - **No passive spring of the joint is added to the ankle, and the notes say why the reflex goes with a stiff fibre** (issue #214;
   `MODEL-NOTES.md`, section 25.8). In a slow movement at rest ReMoto has 16.5 N·m/rad at 0°, inside the spread of 23 people
   (Riemann et al., 2001), and no source was found that separates the joint from the muscles. The curve is too flat: too stiff at −10° and

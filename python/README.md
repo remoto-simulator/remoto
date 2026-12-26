@@ -639,7 +639,7 @@ python python/examples/spinal_inhibition.py ib         --out results/inhibition
 ```
 
 Each writes a CSV with one line per run and a table of the means. With `--set` any number of the scenario changes, to find
-what a result depends on. Five seeds take 3 to 9 minutes on a notebook of 4 cores.
+what a result depends on. `--profile ankle-1` repeats the tables of section 45, which are of version 1 of the profile. Five seeds take 3 to 9 minutes on a notebook of 4 cores.
 
 ### The descending command against EEG and pyramidal tract neurons
 

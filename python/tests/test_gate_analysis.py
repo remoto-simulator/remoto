@@ -531,9 +531,11 @@ def test_the_whole_way_gives_every_value(filled):
     assert one(10).value == pytest.approx(0.3, abs=1e-3) and one(10).detail["current_ma"] == pytest.approx(4.25)
     assert one(11).value == pytest.approx(30.1, abs=0.2)
     assert one(12).value == pytest.approx(42, abs=1.1)
-    # the 18 largest of the 20 units have thresholds from 6.75 to 11%
-    assert one(3).value == pytest.approx(8.875, abs=0.05)
-    assert one(3).all_units == pytest.approx(8.625, abs=0.05)
+    # the 18 largest of the 20 units have thresholds from 0.5 to 4.75% over the base, which is 6.25% where the triangle
+    # starts from 62.5 spikes/s, as in the comparator, and zero in version 2, whose calcium current lasts
+    assert one(3).value == pytest.approx(2.625, abs=0.05)
+    assert one(3).all_units == pytest.approx(2.375, abs=0.05)
+    assert values[c.COMPARATOR, 3, 0.5, 2].value == pytest.approx(8.875, abs=0.05)
     # at 10% of the maximum every unit fires at 2 + 0.2 × 10 pps, with a slow input in the calibrated model alone
     assert values[c.COMPARATOR, 5, 1.0, 1].value == pytest.approx(4, abs=0.05)
     assert values[c.COMPARATOR, 4, 1.0, 1].value < 0.1 < one(4).value

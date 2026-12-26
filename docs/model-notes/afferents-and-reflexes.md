@@ -2270,7 +2270,7 @@ number of cells changed, here or in the profile. None of the three has the size 
   not agree on the time.
 
 **The protocol in the model.** `python/examples/spinal_inhibition.py`, one command for each circuit, on
-`legacy-h-reflex-conditioned` with the profile and the interneurons of the circuit on. Each seed is taken as
+`legacy-h-reflex-conditioned` with version 1 of the profile (`--profile ankle-1`) and the interneurons of the circuit on. Each seed is taken as
 a person, with its own motor threshold (an M wave of 0.1 mV) and its own test current (a reflex nearest to
 20% of the maximal M wave). Two things the model did not have:
 
@@ -2306,8 +2306,8 @@ seed of each protocol run again with `…-chn1-scp1` gave the same numbers.
 - **The strength of the interneurons is what makes it too large.** At 2 ms, seed 1, `IN IaIn-MN` on the
   soleus with 500, 200, 100, 50, 20 and 10 nS gives 0.00, 0.08, 0.21, 0.38, 0.63 and 0.83 of the test. With
   10 nS and five seeds the reflex is at 0.82 at 2 ms and 0.88 at 3, near the people, and it comes back a
-  little sooner than theirs. It is a candidate for version 2 of the profile, not a value of it: a pathway
-  that is still all or none has one size, and not the growth with the pulse.
+  little sooner than theirs. Version 2 of the profile has it (section 37.9). The pathway
+  is still all or none: it has one size, and not the growth with the pulse.
 
 ### 45.2 The recurrent inhibition: the second reflex does not come back, with or without the Renshaw cells
 
