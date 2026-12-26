@@ -88,32 +88,32 @@ its rate when unit 600 is derecruited, each rate the mean over the 500 ms around
 
 **On the scenario.** `legacy-bistability` as stored (seed 17, 8 s at 0.05 ms, `gammaCa` 0.3, the
 cyclic ramp of the descending command and its withdrawal at 4 s), with `"persistentModulation":
-{"SOL": f}` added and nothing else, run by `remoto run` with the jar built from this change (the
-same engine version), Java 25.0.2, 5 threads. Counted on the spikes of the soma of the 900
+{"SOL": f}` added and nothing else, run by `remoto run` with engine `jst1` (2026-12-26). Counted on the spikes of the soma of the 900
 motoneurons of the soleus (`disparos-soma-SOL`); the rate is the mean of the units with two spikes
 or more in the window, and the force is the mean of `forca-SOL` over the last second:
 
 | factor | firing at the first peak, 0.9 to 1.1 s | at the trough, 1.9 to 2.1 s | in the last second, 7 to 8 s | force, 7 to 8 s | last spike |
 |---|---|---|---|---|---|
-| 0.5 | 585, at 25.7 spikes/s | 0 | 0 | 0 N | 3.69 s |
-| 0.75 | 763, at 30.7 spikes/s | 1 | 0 | 0 N | 3.90 s |
-| 1 (as stored) | 811, at 38.0 spikes/s | 373, at 16.6 spikes/s | 307, at 15.4 spikes/s | 346.5 N | 8 s |
-| 1.5 | 825, at 52.0 spikes/s | 806, at 32.6 spikes/s | 804, at 31.6 spikes/s | 2842 N | 8 s |
+| 0.5 | 629, at 26.8 spikes/s | 0 | 0 | 0 N | 3.72 s |
+| 0.75 | 798, at 32.9 spikes/s | 56, at 6.7 spikes/s | 0 | 0 N | 3.97 s |
+| 1 (as stored) | 816, at 41.2 spikes/s | 551, at 19.7 spikes/s | 491, at 18.5 spikes/s | 924.3 N | 8 s |
+| 1.5 | 831, at 55.5 spikes/s | 814, at 37.7 spikes/s | 814, at 36.8 spikes/s | 2960 N | 8 s |
 
 - **The self-sustained discharge appears between 0.75 and 1**, at this `gammaCa`. At 0.75 the pool
-  recruits 763 units at the peak, keeps one at the trough and none after the second cycle; at 1 it
-  keeps 307 firing after the command is withdrawn, which is what the description of the scenario
+  recruits 798 units at the peak, keeps 56 around the trough and none after the second cycle; at 1 it
+  keeps 491 firing after the command is withdrawn, which is what the description of the scenario
   reports; at 1.5 it keeps almost all of them, at twice the rate, and the force of the soleus stays
-  near 2.8 kN with the command withdrawn.
+  near 3 kN with the command withdrawn.
+- **Until 4.11.0, without the persistent sodium, fewer units went on firing**: 307 at 1, at 15.4 spikes/s and with 346.5 N, and 804 at 1.5.
 - **The isolated units already have hysteresis at 0.75** (ΔF 8.7 spikes/s above), and the pool still
   derecruits: hysteresis on a slow ramp is not yet firing at zero input. In the pool the input is
   not a current in the soma but the 100 Poisson axons of the command, through synapses.
 - **ΔF measured in the pool is not a good reading here.** On the first cycle, with unit 1 as the
   control and every unit recruited at least 250 ms after it and derecruited at least 250 ms before
-  it and before 1.95 s as a test unit, the median ΔF is −0.41 spikes/s at 0.5 (149 pairs), −0.20 at
-  0.75 (212), 1.66 at 1 (193) and 0.93 at 1.5 (11). The ramp rises and falls in 1 s each, where the
+  it and before 1.95 s as a test unit, the median ΔF is −0.20 spikes/s at 0.5 (252 pairs), 0.35 at
+  0.75 (270), 3.31 at 1 (106; 3.31 to 4.31 over seeds 17 to 19) and 2.61 at 1.5 (12). In 4.11.0 the same calculation gives 1.39 at 1 (205 pairs). The ramp rises and falls in 1 s each, where the
   studies in people use ramps of several seconds, and the Poisson command makes the rate of the
-  control unit noisy. At 1.5 only 11 units derecruit before the trough; that these are the ones with
+  control unit noisy. At 1.5 only 12 units derecruit before the trough; that these are the ones with
   the least persistent current, and that this is why the median falls, is a hypothesis not tested.
 
 ## 15. Recruitment thresholds and rate coding in a trapezoidal contraction

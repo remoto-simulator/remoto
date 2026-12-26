@@ -240,6 +240,24 @@ seeds at 0.05 ms. The mean force of the soleus:
   seed 17: 811, 325, 310 and 346.5 N with 0.3, and 274, 0, 0 with the last spike at 3.42 s with
   0.05. The other steps and levels were not run again.
 
+- **With the persistent sodium (engine `jst1`, 2026-12-26) the two behaviours stay, and more units keep firing.** The same
+  scenario and the same windows. Seed 17:
+
+  | `gammaCa` | step (ms) | units at the first peak, at the trough, without command | last spike | mean force, 0 to 8 s | 6 to 8 s |
+  |---|---|---|---|---|---|
+  | 0.3 | 0.05 | 816, 496, 494 | end | 1682.7 N | 925.5 N |
+  | 0.3 | 0.025 | 815, 496, 493 | end | 1678.2 N | 924.6 N |
+  | 0.25 | 0.05 | 811, 201, 187 | end | 1091.1 N | 114.2 N |
+  | 0.2 | 0.05 | 789, 0, 0 | 3.89 s | 743.0 N | 0.002 N |
+  | 0.2 | 0.025 | 783, 0, 0 | 3.93 s | 730.3 N | 0.002 N |
+  | 0.05 | 0.05 | 364, 0, 0 | 3.57 s | 84.4 N | 0.0001 N |
+  | 0.05 | 0.025 | 355, 0, 0 | 3.54 s | 79.1 N | 0.0001 N |
+
+  - The pool goes from one behaviour to the other between 0.2 and 0.25.
+  - Halving the step moves the force with 0.3 by 0.27% over the whole run and by 0.09% without command. Seeds 17, 18 and 19 at 0.05 ms
+    spread over 0.45% (1682.7 to 1690.3 N) and 0.32% (922.5 to 925.5 N). With 0.05 it moves the force by 6.3%, and the seeds spread over 10%
+    (78.9 to 87.0 N). The step of 0.0125 ms was not run with this engine.
+
 The weekly workflow (`full-duration.yml`, issue #46) checks the two categorical claims on the 8 s of
 the scenario at the default step.
 
