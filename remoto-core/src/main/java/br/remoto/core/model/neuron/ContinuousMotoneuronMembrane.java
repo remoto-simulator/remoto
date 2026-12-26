@@ -92,7 +92,29 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     /** Half-activation of the gate L, above {@link #vTraubDend} (mV), as in caL.mod of MyoGen. */
     private static final double L_HALF = -30.0;
 
+    // What the rates that share a slope have in common: exp((V - v)/K) = exp(V/K) exp(-v/K)
+    private static final double M_ALPHA_E = StrictMath.exp(M_ALPHA_V / M_ALPHA_K);
+    private static final double P_ALPHA_E = StrictMath.exp(P_ALPHA_V / P_ALPHA_K);
+    private static final double M_BETA_E = StrictMath.exp(-M_BETA_V / M_BETA_K);
+    private static final double P_BETA_E = StrictMath.exp(-P_BETA_V / P_BETA_K);
+    private static final double H_BETA_E = StrictMath.exp(H_BETA_V / H_BETA_K);
+
+    /** Above this level over {@link #vTraubSoma} (mV), or this slope (mV/ms), the step is divided: an action potential. */
+    private static final double SUBSTEP_LEVEL = 20.0, SUBSTEP_SLOPE = 5.0;
+    /** How many parts a step has during an action potential. */
+    private static final int SUBSTEPS = 3;
+
+    // The place of each variable in the arrays of the integration
+    private static final int VS = 0, VD = 1, M = 2, H = 3, P = 4, N = 5, R = 6, L = 7, STATES = 8;
+
     private final MembraneSettings settings;
+
+    /** The variables at the start of the step and at the stage under evaluation. */
+    private final double[] y = new double[STATES], stage = new double[STATES];
+    /** The derivatives of the four stages. */
+    private final double[] k1 = new double[STATES], k2 = new double[STATES], k3 = new double[STATES], k4 = new double[STATES];
+    // The rates of the gates of the soma at the last potential given to rates()
+    private double alphaM, betaM, alphaH, betaH, alphaP, betaP, alphaN, betaN, alphaR;
 
     // Soma
     private double vs;
@@ -110,6 +132,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private double gKsBar;
     /** Half-activation of the opening rate of the slow potassium gate, above {@link #vTraubSoma} (mV). */
     private double rAlphaV = R_ALPHA_V;
+    private double rAlphaE = StrictMath.exp(R_ALPHA_V / R_ALPHA_K);
     private double eNa = 120.0;
     private double eK = -10.0;
     private double vTraubSoma = 0.0;
@@ -159,11 +182,12 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         armed = true;
         vs = 0;
         vd = 0;
-        m = steadyState(alphaM(0), betaM(0));
-        h = steadyState(alphaH(0), betaH(0));
-        p = steadyState(alphaP(0), betaP(0));
-        n = steadyState(alphaN(0), betaN(0));
-        r = steadyState(alphaR(0), rInact);
+        rates(0);
+        m = steadyState(alphaM, betaM);
+        h = steadyState(alphaH, betaH);
+        p = steadyState(alphaP, betaP);
+        n = steadyState(alphaN, betaN);
+        r = steadyState(alphaR, rInact);
         caL = lInf(0);
     }
 
@@ -181,43 +205,105 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         return somaSpikeTime;
     }
 
+    /**
+     * Does nothing: the dendrite advances in {@link #stepSoma(double)}, together with the soma. Each one depends on
+     * the other within the step, and to advance one first is an error that every action potential adds to the next.
+     */
     @Override
     public void stepDendrite(double t) {
-        caL = advanceGate(caL, lInf(vd), lTau);
-
-        double k1 = dVdDt(t, saturate(vd));
-        double k2 = dVdDt(t + settings.stepByTwo(), saturate(vd + settings.stepByTwo() * k1));
-        double k3 = dVdDt(t + settings.stepByTwo(), saturate(vd + settings.stepByTwo() * k2));
-        double k4 = dVdDt(t + settings.step(), saturate(vd + settings.step() * k3));
-        vd = saturate(vd + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
+        // both compartments advance in stepSoma
     }
 
     @Override
     public boolean stepSoma(double t) {
-        advanceSomaGates(vs);
+        double step = settings.step();
+        y[VS] = vs;
+        y[VD] = vd;
+        y[M] = m;
+        y[H] = h;
+        y[P] = p;
+        y[N] = n;
+        y[R] = r;
+        y[L] = caL;
+        derivatives(t, y, k1);
+        if (vs <= vTraubSoma + SUBSTEP_LEVEL && StrictMath.abs(k1[VS]) <= SUBSTEP_SLOPE) {
+            return advance(t, step, t + step);
+        }
+        boolean fired = false;
+        double from = t;
+        for (int i = 1; i <= SUBSTEPS; i++) {
+            double to = i == SUBSTEPS ? t + step : t + step * i / SUBSTEPS;
+            if (i > 1) {
+                derivatives(from, y, k1);
+            }
+            fired |= advance(from, step / SUBSTEPS, to);
+            from = to;
+        }
+        return fired;
+    }
 
-        double vsBefore = vs;
-        double k1 = dVsDt(t, saturate(vs));
-        double k2 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k1));
-        double k3 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k2));
-        double k4 = dVsDt(t + settings.step(), saturate(vs + settings.step() * k3));
-        vs = saturate(vs + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
+    /**
+     * Advances the two potentials and the six gates together by one step of 4th-order Runge-Kutta, from the derivatives
+     * already in {@link #k1}.
+     *
+     * @return whether the soma fired, at the instant left in {@link #somaSpikeTime}
+     */
+    private boolean advance(double t, double step, double end) {
+        double before = y[VS];
+        derivatives(t + step / 2, stage(step / 2, k1), k2);
+        derivatives(t + step / 2, stage(step / 2, k2), k3);
+        derivatives(end, stage(step, k3), k4);
+        for (int i = 0; i < STATES; i++) {
+            y[i] += step / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+        }
+        y[VS] = saturate(y[VS]);
+        y[VD] = saturate(y[VD]);
+        vs = y[VS];
+        vd = y[VD];
+        m = y[M];
+        h = y[H];
+        p = y[P];
+        n = y[N];
+        r = y[R];
+        caL = y[L];
 
         if (vs < vTraubSoma + REARM_LEVEL) {
             armed = true;
         }
         double level = vTraubSoma + SPIKE_LEVEL;
-        if (!(armed && vsBefore < level && vs >= level)) {
+        if (!(armed && before < level && vs >= level)) {
             return false;
         }
         armed = false;
         // the crossing, interpolated inside the step as in the pulse model
-        double instant = t + settings.step() * (level - vsBefore) / (vs - vsBefore);
+        double instant = t + step * (level - before) / (vs - before);
         if (instant < tSomaSpike + settings.motoneuronSomaRefractoryPeriod()) {
             return false;
         }
         somaSpikeTime = instant;
         return true;
+    }
+
+    private double[] stage(double dt, double[] k) {
+        for (int i = 0; i < STATES; i++) {
+            stage[i] = y[i] + dt * k[i];
+        }
+        return stage;
+    }
+
+    /** The derivatives of the eight variables {@code x} at the instant {@code t}. */
+    private void derivatives(double t, double[] x, double[] k) {
+        double soma = saturate(x[VS]);
+        double dend = saturate(x[VD]);
+        rates(soma);
+        k[VS] = dVsDt(t, soma, dend, x);
+        k[VD] = dVdDt(t, soma, dend, x[L]);
+        k[M] = alphaM * (1 - x[M]) - betaM * x[M];
+        k[H] = alphaH * (1 - x[H]) - betaH * x[H];
+        k[P] = alphaP * (1 - x[P]) - betaP * x[P];
+        k[N] = alphaN * (1 - x[N]) - betaN * x[N];
+        k[R] = alphaR * (1 - x[R]) - rInact * x[R];
+        k[L] = (lInf(dend) - x[L]) / lTau;
     }
 
     /** Não faz nada: a corrente persistente é contínua, não um evento. */
@@ -235,38 +321,13 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         tDendritePIC = t;
     }
 
-    private void advanceSomaGates(double v) {
-        m = advanceGateFromRates(m, alphaM(v), betaM(v));
-        h = advanceGateFromRates(h, alphaH(v), betaH(v));
-        p = advanceGateFromRates(p, alphaP(v), betaP(v));
-        n = advanceGateFromRates(n, alphaN(v), betaN(v));
-        r = advanceGateFromRates(r, alphaR(v), rInact);
-    }
-
-    /** Euler exponencial a partir de α e β: exato para v congelado no passo. */
-    private double advanceGateFromRates(double gate, double alpha, double beta) {
-        double sum = alpha + beta;
-        if (sum <= 0) {
-            return gate;
-        }
-        return advanceGate(gate, alpha / sum, 1 / sum);
-    }
-
-    /** Euler exponencial a partir de x∞ e τ. */
-    private double advanceGate(double gate, double inf, double tau) {
-        if (tau <= 0) {
-            return inf;
-        }
-        return inf + (gate - inf) * StrictMath.exp(-settings.step() / tau);
-    }
-
     private static double steadyState(double alpha, double beta) {
         double sum = alpha + beta;
         return sum <= 0 ? 0 : alpha / sum;
     }
 
-    private double dVdDt(double t, double v) {
-        double iIonic = gCaLBar * caL * settings.gammaCa() * persistentModulation * (eCaL - v);
+    private double dVdDt(double t, double soma, double v, double gate) {
+        double iIonic = gCaLBar * gate * settings.gammaCa() * persistentModulation * (eCaL - v);
 
         double iSynaptic = 0;
         if (dendExcit != null) {
@@ -276,18 +337,18 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
             iSynaptic += dendInhib.current(t, v);
         }
 
-        double iSoma = gCoupling * (vs - v);
+        double iSoma = gCoupling * (soma - v);
         double iLeak = gLeakDend * (E0 - v);
         double iInjected = injected(dendriteInjection, t);
 
         return (iIonic + iSynaptic + iSoma + iLeak + iInjected) / capacitanceDend;
     }
 
-    private double dVsDt(double t, double v) {
-        double gNa = gNaBar * m * m * m * h;
-        double gNap = gNapBar * persistentModulation * p * p * p;
-        double gKf = gKfBar * n * n * n * n;
-        double gKs = gKsBar * r * r;
+    private double dVsDt(double t, double v, double dend, double[] x) {
+        double gNa = gNaBar * x[M] * x[M] * x[M] * x[H];
+        double gNap = gNapBar * persistentModulation * x[P] * x[P] * x[P];
+        double gKf = gKfBar * x[N] * x[N] * x[N] * x[N];
+        double gKs = gKsBar * x[R] * x[R];
 
         double iIonic = (gNa + gNap) * (eNa - v) + (gKf + gKs) * (eK - v);
 
@@ -299,7 +360,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
             iSynaptic += somaInhib.current(t, v);
         }
 
-        double iDendrite = gCoupling * (vd - v);
+        double iDendrite = gCoupling * (dend - v);
         double iLeak = gLeakSoma * (E0 - v);
         double iInjected = injected(somaInjection, t);
 
@@ -308,52 +369,35 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
 
     // --- the rates, in the form of napp.mod and caL.mod of MyoGen ---------------------------
 
-    private double alphaM(double v) {
-        return M_ALPHA_A * vtrap(M_ALPHA_V - (v - vTraubSoma), M_ALPHA_K);
-    }
-
-    private double betaM(double v) {
-        return M_BETA_A * vtrap((v - vTraubSoma) - M_BETA_V, M_BETA_K);
-    }
-
-    private double alphaH(double v) {
-        return H_ALPHA_A * StrictMath.exp((H_ALPHA_V - (v - vTraubSoma)) / H_ALPHA_TAU);
-    }
-
-    private double betaH(double v) {
-        return H_BETA_A / (StrictMath.exp((H_BETA_V - (v - vTraubSoma)) / H_BETA_K) + 1);
-    }
-
-    private double alphaP(double v) {
-        return P_ALPHA_A * vtrap(P_ALPHA_V - (v - vTraubSoma), P_ALPHA_K);
-    }
-
-    private double betaP(double v) {
-        return P_BETA_A * vtrap((v - vTraubSoma) - P_BETA_V, P_BETA_K);
-    }
-
-    private double alphaN(double v) {
-        return N_ALPHA_A * vtrap(N_ALPHA_V - (v - vTraubSoma), N_ALPHA_K);
-    }
-
-    private double betaN(double v) {
-        return N_BETA_A * StrictMath.exp((N_BETA_V - (v - vTraubSoma)) / N_BETA_TAU);
-    }
-
-    private double alphaR(double v) {
-        return R_ALPHA_A / (StrictMath.exp((rAlphaV - (v - vTraubSoma)) / R_ALPHA_K) + 1);
+    /**
+     * The rates of the five gates of the soma at the potential {@code vSoma}. Three of them have the slope of 4 mV and three
+     * that of 5 mV, and each three share one exponential, which is what takes the time.
+     */
+    private void rates(double vSoma) {
+        double v = vSoma - vTraubSoma;
+        double falling = StrictMath.exp(-v / M_ALPHA_K);
+        double rising = StrictMath.exp(v / M_BETA_K);
+        alphaM = M_ALPHA_A * vtrap(M_ALPHA_V - v, M_ALPHA_K, falling * M_ALPHA_E);
+        alphaP = P_ALPHA_A * vtrap(P_ALPHA_V - v, P_ALPHA_K, falling * P_ALPHA_E);
+        alphaR = R_ALPHA_A / (falling * rAlphaE + 1);
+        betaM = M_BETA_A * vtrap(v - M_BETA_V, M_BETA_K, rising * M_BETA_E);
+        betaP = P_BETA_A * vtrap(v - P_BETA_V, P_BETA_K, rising * P_BETA_E);
+        betaH = H_BETA_A / (H_BETA_E / rising + 1);
+        alphaH = H_ALPHA_A * StrictMath.exp((H_ALPHA_V - v) / H_ALPHA_TAU);
+        alphaN = N_ALPHA_A * vtrap(N_ALPHA_V - v, N_ALPHA_K, StrictMath.exp((N_ALPHA_V - v) / N_ALPHA_K));
+        betaN = N_BETA_A * StrictMath.exp((N_BETA_V - v) / N_BETA_TAU);
     }
 
     private double lInf(double v) {
         return 1 / (StrictMath.exp(-((v - vTraubDend) - L_HALF)) + 1);
     }
 
-    /** Keeps the 0 out of the denominator of the rates, as the function of the same name of napp.mod. */
-    static double vtrap(double x, double y) {
-        if (Math.abs(x / y) < 1e-6) {
+    /** x / (exp(x/y) - 1), whose exponential is {@code exp}, with the 0 kept out of the denominator as in napp.mod. */
+    private static double vtrap(double x, double y, double exp) {
+        if (StrictMath.abs(x / y) < 1e-6) {
             return y * (1 - x / y / 2);
         }
-        return x / (StrictMath.exp(x / y) - 1);
+        return x / (exp - 1);
     }
 
     private static double saturate(double v) {
@@ -647,6 +691,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
 
     public void setSlowPotassiumActivation(double mV) {
         this.rAlphaV = mV;
+        this.rAlphaE = StrictMath.exp(mV / R_ALPHA_K);
     }
 
     /** Condutância máxima do cálcio tipo L no dendrito (µS). */
