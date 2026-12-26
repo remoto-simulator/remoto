@@ -1435,7 +1435,7 @@ public final class LegacyScreens {
     /** Uma "linha" só: a própria Configuration, como os formulários que usavam conf.get/set direto. */
     private static Part confPart(String title, List<Field> fields) {
         return new Part(title, Layout.MATRIX, (conf, sel) -> List.of(conf),
-                item -> EditorTexts.t("Value"), fields);
+                item -> EditorTexts.t("Value"), fields, null, null, true);
     }
 
     /**

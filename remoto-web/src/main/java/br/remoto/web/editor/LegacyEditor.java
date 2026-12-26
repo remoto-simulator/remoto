@@ -51,6 +51,23 @@ public final class LegacyEditor {
         return LegacyScreens.onlyInTheFile(screenId).map(s -> s.view(conf, Map.of()));
     }
 
+    /**
+     * Which synapses on a pool have cells at both ends in this scenario, item by item in the order of the
+     * list of the screen Synapses - connections with all cells.
+     */
+    List<Boolean> synapsesInPlace(String pool) {
+        java.util.Set<Object> inPlace = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        inPlace.addAll(LegacyScreens.synapseItems(conf, Map.of("pool", pool, "typePre", ReMoto.ACTIVE, "typePos",
+                ReMoto.ACTIVE)));
+        return LegacyScreens.synapseItems(conf, Map.of("pool", pool, "typePre", ReMoto.ALL, "typePos", ReMoto.ALL))
+                .stream().map(inPlace::contains).toList();
+    }
+
+    /** As {@link #apply(String, Map, Map)}, and gives why each value was refused, by the name of its field. */
+    Map<String, String> refusals(String screenId, Map<String, String> selection, Map<String, String> form) {
+        return screen(screenId).refusals(conf, selection, form);
+    }
+
     /** The types of a pool that the engine builds (ACTIVE, QUANTITY above zero). */
     public java.util.Set<String> presentTypes(String pool) {
         return LegacyScreens.presentTypes(conf, pool);

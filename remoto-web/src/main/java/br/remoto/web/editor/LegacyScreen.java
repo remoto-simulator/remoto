@@ -97,11 +97,20 @@ public final class LegacyScreen {
      *                     after them in the order of the fields; {@code null} for the order of the
      *                     fields. Only the screen changes: {@code fields} stays in the order of the
      *                     original Action, which is that of the form (and of the golden masters).
+     * @param ofScenario  the values are of the whole scenario, whatever the selectors of the screen
+     *                    choose: the model of the muscle is one for every muscle ({@link #shared})
      */
     public record Part(String title, ScreenView.Layout layout,
                        BiFunction<Configuration, Map<String, String>, List<?>> items,
                        Function<Object, String> itemLabel, List<Field> fields,
-                       Grouping grouping, List<String> firstColumns) {
+                       Grouping grouping, List<String> firstColumns, boolean ofScenario) {
+
+        public Part(String title, ScreenView.Layout layout,
+                    BiFunction<Configuration, Map<String, String>, List<?>> items,
+                    Function<Object, String> itemLabel, List<Field> fields,
+                    Grouping grouping, List<String> firstColumns) {
+            this(title, layout, items, itemLabel, fields, grouping, firstColumns, false);
+        }
 
         public Part(String title, ScreenView.Layout layout,
                     BiFunction<Configuration, Map<String, String>, List<?>> items,
@@ -116,13 +125,15 @@ public final class LegacyScreen {
          */
         public Part onlyWith(ModelChoice choice, String... values) {
             return new Part(title, layout, items, itemLabel,
-                    fields.stream().map(f -> f.onlyWith(choice, values)).toList(), grouping, firstColumns);
+                    fields.stream().map(f -> f.onlyWith(choice, values)).toList(), grouping, firstColumns,
+                    ofScenario);
         }
 
         /** This block, with an alternative to the last condition of every field ({@link Field#or}). */
         public Part or(ModelChoice choice, String... values) {
             return new Part(title, layout, items, itemLabel,
-                    fields.stream().map(f -> f.or(choice, values)).toList(), grouping, firstColumns);
+                    fields.stream().map(f -> f.or(choice, values)).toList(), grouping, firstColumns,
+                    ofScenario);
         }
 
         /**
@@ -130,7 +141,7 @@ public final class LegacyScreen {
          * a reader changes most come into view on a narrow screen without reordering the form.
          */
         public Part showingFirst(String... labels) {
-            return new Part(title, layout, items, itemLabel, fields, grouping, List.of(labels));
+            return new Part(title, layout, items, itemLabel, fields, grouping, List.of(labels), ofScenario);
         }
 
         /**
@@ -198,12 +209,19 @@ public final class LegacyScreen {
     }
 
     /**
-     * Whether a block of a screen with a selector of pools is of all of them: its title says so, and
-     * the screen of every pool shows and edits the same values.
+     * Whether a block of a screen with a selector of pools is of all of them: its title says so, or
+     * it has choices of the whole scenario (the membrane, the models of the muscle and of the EMG),
+     * and the screen of every pool shows and edits the same values.
      */
     boolean shared(int part) {
         String title = parts.get(part).title();
-        return title != null && (title.endsWith("(all pools)") || title.endsWith("(all muscles)"));
+        return !selectors.isEmpty() && parts.get(part).ofScenario()
+                || title != null && (title.endsWith("(all pools)") || title.endsWith("(all muscles)"));
+    }
+
+    /** The selectors of the screen, in their order. */
+    List<SelectorDef> selectors() {
+        return selectors;
     }
 
     /** Seleção efetiva: o que veio do pedido, se for uma opção válida, ou o padrão do Action original. */
@@ -305,8 +323,18 @@ public final class LegacyScreen {
      */
     public List<String> apply(Configuration conf, Map<String, String> requested, Map<String, String> form,
                               java.util.Set<String> refused) {
+        Map<String, String> why = refusals(conf, requested, form);
+        refused.addAll(why.keySet());
+        return new ArrayList<>(why.values());
+    }
+
+    /**
+     * As {@link #apply(Configuration, Map, Map)}, and gives why each value was refused by the name of
+     * its field, in the order of the form; empty when everything was applied.
+     */
+    Map<String, String> refusals(Configuration conf, Map<String, String> requested, Map<String, String> form) {
         Map<String, String> selection = selection(conf, requested);
-        List<String> errors = new ArrayList<>();
+        Map<String, String> errors = new LinkedHashMap<>();
         List<List<?>> allItems = new ArrayList<>();
         for (int p = 0; p < parts.size(); p++) {
             Part part = parts.get(p);
@@ -347,8 +375,7 @@ public final class LegacyScreen {
                             }
                             accessor.set(item, raw, field.kind());
                         } catch (IllegalArgumentException e) {
-                            refused.add(name);
-                            errors.add(part.labelOf(item) + " — " + EditorTexts.t(field.label())
+                            errors.put(name, part.labelOf(item) + " — " + EditorTexts.t(field.label())
                                     + ": " + e.getMessage());
                         }
                     }

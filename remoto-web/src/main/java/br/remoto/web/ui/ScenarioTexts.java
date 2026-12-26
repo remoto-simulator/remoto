@@ -43,8 +43,33 @@ public class ScenarioTexts {
     private final Map<String, Properties> byLanguage = new ConcurrentHashMap<>();
     private final PublicScenarioCatalog catalog;
 
+    /**
+     * The public scenarios as last read, without their configuration, and the
+     * {@link PublicScenarioCatalog#signature()} of that reading.
+     */
+    private volatile Read read;
+
+    private record Read(long signature, List<Scenario> scenarios) {
+    }
+
     public ScenarioTexts(PublicScenarioCatalog catalog) {
         this.catalog = catalog;
+    }
+
+    /**
+     * The public scenarios with their id, name and description, read again only when a file of theirs
+     * changes. Every screen of the editor asks for the name and the description to show, and read the
+     * whole folder for each: some two seconds of each page (issue #227).
+     */
+    private List<Scenario> titles() {
+        long signature = catalog.signature();
+        Read known = read;
+        if (known == null || known.signature() != signature) {
+            known = new Read(signature, catalog.list().stream().map(s -> new Scenario(s.id(), s.name(), s.description(),
+                    s.schemaVersion(), s.seed(), s.durationMs(), s.stepMs(), s.engine(), Map.of())).toList());
+            read = known;
+        }
+        return known.scenarios();
     }
 
     /** The texts of a scenario as the page shows them. */
@@ -187,7 +212,7 @@ public class ScenarioTexts {
      */
     public String ownName(String name) {
         if (name != null) {
-            for (Scenario p : catalog.list()) {
+            for (Scenario p : titles()) {
                 if (p.name() != null && PageController.isCopyName(p.name(), name)) {
                     return name(p) + withPresentTitle(name).substring(p.name().length());
                 }
@@ -203,7 +228,7 @@ public class ScenarioTexts {
      * #73, G61). Only what is shown changes.
      */
     public String ownDescription(Scenario own) {
-        return ownDescription(own, catalog.list());
+        return ownDescription(own, titles());
     }
 
     /** {@link #ownDescription(Scenario)}, with the public scenarios already read by the caller. */

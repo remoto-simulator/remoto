@@ -107,6 +107,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   to share, and is saved as CSV. The same table is at `GET /api/scenarios/public/{id}/parameters`.
   - It also shows what no screen of the editor has, and only the file of the scenario keeps: the foot and the external torque of the
     position task, which the three scenarios of clonus use, and the modulation of the stimulus of a nerve.
+- **The editor has a page with every parameter of a scenario and a single *Save*** (issue #227; *All parameters*, at the top of its menu).
+  The parameters are in twelve functional blocks, each with one box, even where two screens show the same value. A search finds them by name,
+  muscle or unit, and a list says what changes before the save. If one value is refused nothing is saved.
+  - The fields without effect in the scenario are hidden until asked for. In a copy of the full model, 2,904 of the 3,305 fields count.
+  - When the scenario was changed in another tab, nothing is written over it: the page shows the new values with one's own changes on them.
 - **The motoneuron with the pulse membrane as a cell of the NEURON simulator, and the comparison of the two** (issue #218;
   `python/neuron`; `MODEL-NOTES.md`, section 2.3). The rheobase and the input resistance are the same. What
   differed came from the step of ReMoto, and is corrected in this release (engine suffix `evt1`, above).

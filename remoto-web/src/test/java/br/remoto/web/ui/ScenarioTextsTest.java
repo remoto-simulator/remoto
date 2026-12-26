@@ -283,6 +283,27 @@ class ScenarioTextsTest {
         }
     }
 
+    /** The names of the public scenarios are kept between the pages: a file that changes has to be read again. */
+    @Test
+    void aPublicScenarioThatChangesIsReadAgain(@org.junit.jupiter.api.io.TempDir Path data) throws IOException {
+        Path folder = Files.createDirectories(data.resolve("public"));
+        Path file = folder.resolve("legacy-h-reflex-m-wave.json");
+        String json = Files.readString(SCENARIOS.resolve("legacy-h-reflex-m-wave.json"), StandardCharsets.UTF_8);
+        Files.writeString(file, json, StandardCharsets.UTF_8);
+        ScenarioTexts texts = new ScenarioTexts(new br.remoto.storage.scenario.PublicScenarioCatalog(
+                new br.remoto.storage.DataLayout(data, folder), new br.remoto.storage.JsonCodec()));
+        java.util.Locale before = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        try {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.forLanguageTag("pt-BR"));
+            assertThat(texts.ownName("H-reflex and M-wave curve")).isEqualTo("Curva do reflexo H e da onda M");
+            Files.writeString(file, json.replace("H-reflex and M-wave curve", "Another name"), StandardCharsets.UTF_8);
+            assertThat(texts.ownName("H-reflex and M-wave curve")).isEqualTo("H-reflex and M-wave curve");
+            assertThat(texts.ownName("Another name")).isEqualTo("Curva do reflexo H e da onda M");
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(before);
+        }
+    }
+
     private static br.remoto.storage.run.RunManifest run(String storedName) {
         return run("legacy-h-reflex-m-wave", storedName);
     }

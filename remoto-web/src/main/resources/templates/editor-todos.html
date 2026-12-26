@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html th:lang="#{lang.htmlTag}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The page with every parameter of the scenario, by functional block, with a single save (AllParameters,
+     issue #227). It has no form: /js/editor-todos.js sends only the values that changed, takes the answer
+     and, after a save, puts the page of the scenario just written in the place of #todos-valores. What it
+     says comes in the data- attributes of #todos, in the language of the page. -->
+<th:block th:fragment="pagina">
+  <h2 th:text="#{editor.all.title}">All parameters</h2>
+  <p class="intro-tela" th:text="#{editor.all.intro}">Every parameter of the scenario in one page.</p>
+  <noscript><p class="aviso" th:text="#{editor.all.noscript}">This page needs JavaScript.</p></noscript>
+
+  <div id="todos"
+       th:data-salvar="@{/editor/{id}/all(id=${scenario.id})}"
+       th:data-pagina="@{/editor/{id}(id=${scenario.id},screen='all',lang=${lang})}"
+       th:data-t-sair="#{editor.unsaved.leave}" th:data-t-rodar="#{editor.unsaved.run}"
+       th:data-t-nada="#{editor.all.changed.none}" th:data-t-um="#{editor.all.changed.one}"
+       th:data-t-varios="#{editor.all.changed.many('{0}')}" th:data-t-mudados="#{editor.all.changed.short('{0}')}"
+       th:data-t-campo="#{editor.all.fields.one}" th:data-t-campos="#{editor.all.fields.many('{0}')}"
+       th:data-t-sem-nome="#{editor.all.found.none}" th:data-t-sem-nome-visivel="#{editor.all.found.hidden}"
+       th:data-t-era="#{editor.all.was('{0}')}" th:data-t-vazio="#{editor.all.empty}"
+       th:data-t-sim="#{js.r.yes}" th:data-t-nao="#{js.r.no}" th:data-t-desfazer="#{editor.all.undo}"
+       th:data-t-salvando="#{editor.all.saving}" th:data-t-salvo="#{editor.saved}"
+       th:data-t-ajustado="#{editor.saved.adjusted}" th:data-t-recusado="#{editor.all.refused}"
+       th:data-t-invalido="#{editor.all.invalid}" th:data-t-conflito="#{editor.all.conflict}"
+       th:data-t-perdidas="#{editor.all.lost}" th:data-t-falhou="#{editor.all.failed('{0}')}"
+       th:data-t-sem-conexao="#{editor.all.offline}"
+       th:data-t-bloco="#{editor.idle.block('{0}')}" th:data-t-esmaecidos="#{editor.idle.fields('{0}')}"
+       th:data-t-marcados="#{editor.idle.marked('{0}', '{1}')}">
+
+    <div class="barra-todos">
+      <label class="busca-todos"><span th:text="#{editor.all.search}">Find a parameter</span>
+        <input type="search" id="todos-busca" autocomplete="off" th:placeholder="#{editor.all.search.placeholder}"></label>
+      <label class="opcao-todos" th:title="#{editor.all.showAll.title}">
+        <input type="checkbox" id="todos-sem-efeito" autocomplete="off">
+        <span th:text="#{editor.all.showAll}">Show also the fields without effect</span></label>
+      <span class="botoes-todos">
+        <button type="button" class="secundario" id="todos-abrir" th:text="#{editor.all.open}">Open all</button>
+        <button type="button" class="secundario" id="todos-fechar" th:text="#{editor.all.close}">Close all</button>
+      </span>
+      <span class="salvar-todos">
+        <span id="todos-conta" role="status" th:text="#{editor.all.changed.none}">No change</span>
+        <button type="button" class="secundario" id="todos-desfazer" disabled th:text="#{editor.all.undoAll}">Undo all</button>
+        <button type="button" id="todos-salvar" disabled th:text="#{editor.save}">Save</button>
+      </span>
+      <details id="todos-mudancas" hidden>
+        <summary th:text="#{editor.all.changes}">What changes</summary>
+        <ul></ul>
+      </details>
+      <div id="todos-avisos" role="alert" tabindex="-1"></div>
+    </div>
+    <p id="todos-sem-resultado" class="vazio" hidden></p>
+
+    <div id="todos-valores" th:data-etag="${etag}">
+      <!-- why a field has no effect: each reason once, and the field has its place in this list -->
+      <ol id="todos-motivos" hidden><li th:each="r : ${tudo.reasons}" th:text="${r}">no effect</li></ol>
+
+      <details th:each="t, n : ${tudo.topics}" class="bloco-todos" th:id="|bloco-${t.id}|">
+        <summary><h3><th:block th:text="${n.count}">1</th:block>. <th:block th:text="${t.title}">Simulation</th:block></h3>
+          <span class="conta-campos" th:text="${t.counting() == 1} ? #{editor.all.fields.one} : #{editor.all.fields.many(${t.counting()})}">4 fields</span>
+          <span class="conta-mudados" hidden></span></summary>
+
+        <!-- the name, the description and the seeds, which are of no screen of parameters -->
+        <section th:if="${t.id == 'simulation'}" class="secao-todos do-cenario">
+          <div class="linha-todos"><label><span th:text="#{editor.scenario.name}">Name</span>
+            <input type="text" name="scenario/name" th:value="${generalName}" maxlength="60" autocomplete="off"></label></div>
+          <div class="linha-todos"><label><span th:text="#{editor.scenario.description}">Description</span>
+            <textarea name="scenario/description" rows="4" autocomplete="off" th:text="${generalDescription}"></textarea></label></div>
+          <div class="linha-todos"><label><span th:text="#{editor.scenario.seed}">Seed</span>
+            <input type="text" name="scenario/seed" th:value="${generalSeed}" inputmode="numeric" autocomplete="off"></label></div>
+          <div class="linha-todos"><label><span th:text="#{editor.scenario.subjectSeed}">Seed of the subject</span>
+            <input type="text" name="scenario/subjectSeed" th:value="${generalSubjectSeed}" inputmode="numeric" autocomplete="off"
+                   th:placeholder="#{editor.scenario.subjectSeed.placeholder}"></label></div>
+        </section>
+
+        <!-- the notice of the rule of the persistent calcium current, as on the Motoneurons screen
+             (CalciumNotice, issue #222); the script shows and hides it as its three fields change -->
+        <div th:if="${t.id == 'motoneurons' and tudo.notice != null}" id="todos-calcio" class="aviso-calcio" role="status"
+             th:hidden="${!tudo.notice.shown()}"
+             th:attr="data-modelo=${tudo.notice.model()},data-modelo-aviso=${tudo.notice.noticedModel()},
+                      data-regra=${tudo.notice.rule()},data-regra-aviso=${tudo.notice.noticedRule()},
+                      data-nivel=${tudo.notice.level()}">
+          <p><strong th:text="#{editor.calcium.title}">The result depends on the integration step.</strong>
+            <th:block th:text="#{editor.calcium.why(${tudo.notice.sustained()})}">With the original rule…</th:block></p>
+          <p th:text="#{editor.calcium.change}">If you change it…</p>
+        </div>
+
+        <th:block th:each="p : ${t.places}">
+          <th:block th:if="${#strings.isEmpty(p.title)}">
+            <th:block th:each="g : ${p.groups}" th:insert="~{editor-todos :: grupo(${g})}"></th:block>
+          </th:block>
+          <details th:unless="${#strings.isEmpty(p.title)}" class="lugar-todos" th:id="|lugar-${p.id}|">
+            <summary><h4 th:text="${p.title}">Soleus (SOL)</h4>
+              <span class="conta-campos"></span><span class="conta-mudados" hidden></span></summary>
+            <th:block th:each="g : ${p.groups}" th:insert="~{editor-todos :: grupo(${g})}"></th:block>
+          </details>
+        </th:block>
+      </details>
+    </div>
+  </div>
+</th:block>
+
+<!-- one table of a screen, with the link that opens the screen where it is explained -->
+<th:block th:fragment="grupo(g)">
+  <section class="secao-todos secao-editor" th:classappend="${g.fixed} ? 'so-no-arquivo'" th:with="sec=${g.section}">
+    <div class="titulo-todos"><h5 th:text="${g.title}">Geometric parameters</h5>
+      <a th:unless="${g.fixed}" th:href="|@{/editor/{id}(id=${scenario.id},lang=${lang})}&amp;${g.query()}|"
+         th:title="#{editor.all.screen.title(${g.screenTitle})}" th:text="#{editor.all.screen}">On its screen</a></div>
+    <p th:if="${g.fixed}" class="nota-sem-efeito" th:text="#{editor.all.fixed}">Only in the file of the scenario.</p>
+    <p class="nota-sem-efeito motivo-todos" hidden></p>
+    <div class="tabela-rolavel">
+      <table th:if="${sec.layout.name() == 'MATRIX'}" class="tabela tabela-editor matriz"
+             th:classappend="${#lists.size(sec.headers) == 1 and !sec.paired} ? 'uma-coluna'">
+        <thead>
+        <tr>
+          <td></td>
+          <th th:each="h : ${sec.headers}" th:colspan="${sec.paired} ? 2 : 1"
+              th:scope="${sec.paired} ? 'colgroup' : 'col'" th:text="${h}">S</th>
+        </tr>
+        <tr th:if="${sec.paired}" class="sub">
+          <td></td>
+          <th:block th:each="h : ${sec.headers}">
+            <th scope="col" th:text="#{editor.matrix.from}">from</th><th scope="col" th:text="#{editor.matrix.to}">to</th></th:block>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- the cells come ready, with their fields (FieldHtml): the page has thousands -->
+        <tr th:each="r : ${sec.rows}">
+          <th scope="row"><th:block th:text="${r.label}">parameter</th:block>
+            <small class="faixa" th:if="${!#lists.isEmpty(r.cells) and r.cells[0].range() != null}"
+                   th:text="${r.cells[0].range().text()}">range</small></th>
+          <th:block th:utext="${tudo.cells(sec, r, g.fixed)}"></th:block>
+        </tr>
+        </tbody>
+      </table>
+      <table th:if="${sec.layout.name() == 'LIST'}" class="tabela tabela-editor"
+             th:classappend="${!#lists.isEmpty(sec.rows.?[!header and label.length() > 24])} ? 'rotulos-longos'">
+        <thead>
+        <tr th:replace="~{editor-lista :: cabecalho(${sec})}"></tr>
+        </thead>
+        <tbody>
+        <th:block th:each="r : ${sec.rows}">
+          <th:block th:if="${r.header}"><tr th:replace="~{editor-lista :: divisao(${sec}, ${r.label})}"></tr></th:block>
+          <tr th:unless="${r.header}" th:classappend="${r.endsGroup} ? 'fim-de-grupo'">
+            <th scope="row" th:text="${r.label}">item</th>
+            <th:block th:utext="${tudo.cells(sec, r, g.fixed)}"></th:block>
+          </tr>
+        </th:block>
+        </tbody>
+      </table>
+    </div>
+    <p th:if="${g.note != null}" class="nota-sem-efeito" th:text="${g.note}">* with respect to the resting potential</p>
+  </section>
+</th:block>
+</body>
+</html>

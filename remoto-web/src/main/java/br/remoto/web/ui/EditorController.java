@@ -53,6 +53,8 @@ import java.util.NoSuchElementException;
 class EditorController {
 
     static final String GENERAL = "general";
+    /** The page with every parameter ({@link br.remoto.web.editor.AllParameters}), saved by {@link AllParametersController}. */
+    static final String ALL = "all";
     /** The Descending Commands screen, where the spike trains of a tract are imported (issue #138). */
     static final String INPUT = "input";
     private static final String SELECTION_PREFIX = "sel.";
@@ -156,6 +158,17 @@ class EditorController {
     }
     static List<String> adjustments(Scenario before, String screen, Map<String, String> selection,
                                     Map<String, String> form, LegacyEditor.Saved saved) {
+        List<String> out = adjustedValues(before, screen, selection, form, saved);
+        if (saved.durationMs() != before.durationMs() && !"start".equals(screen)) {
+            out.add(Messages.msg("editor.adjusted.duration", Field.formatNumber(before.durationMs()),
+                    Field.formatNumber(saved.durationMs())));
+        }
+        return out;
+    }
+
+    /** The values of {@link #adjustments}, without the duration, which no field of the screen has. */
+    static List<String> adjustedValues(Scenario before, String screen, Map<String, String> selection,
+                                       Map<String, String> form, LegacyEditor.Saved saved) {
         ScreenView posted = LegacyEditor.open(LegacyJson.toConfig(before.legacy()), before.durationMs(),
                 before.stepMs()).view(screen, selection);
         ScreenView stored = LegacyEditor.open(saved.config(), saved.durationMs(), saved.stepMs())
@@ -225,10 +238,6 @@ class EditorController {
                     }
                 }
             }
-        }
-        if (saved.durationMs() != before.durationMs() && !"start".equals(screen)) {
-            out.add(Messages.msg("editor.adjusted.duration", Field.formatNumber(before.durationMs()),
-                    Field.formatNumber(saved.durationMs())));
         }
         return out;
     }
@@ -384,9 +393,10 @@ class EditorController {
                       List<String> errors, Map<String, String> typed) {
         Scenario scenario = current.value();
         boolean legacy = Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault());
-        if (!GENERAL.equals(screen) && (!legacy || LegacyScreens.find(screen).isEmpty())) {
+        boolean everything = legacy && ALL.equals(screen);
+        if (!GENERAL.equals(screen) && !everything && (!legacy || LegacyScreens.find(screen).isEmpty())) {
             screen = GENERAL;
-        } else if (!GENERAL.equals(screen)) {
+        } else if (!GENERAL.equals(screen) && !everything) {
             // an old name (muscleSpindle, biomechanicalElements) opens the screen of today with its
             // name, so that the menu marks the item and the figure of the screen shows
             screen = LegacyScreens.find(screen).orElseThrow().id();
@@ -397,7 +407,8 @@ class EditorController {
         model.addAttribute("maxRepetitions", simulations.maxRepetitions());
         // the title of the page: a copy of a public scenario under the name the list gave it, in the
         // language of the page. The "Name" field of the General screen keeps the stored name.
-        model.addAttribute("shownName", texts.ownName(scenario.name()));
+        String shownName = texts.ownName(scenario.name());
+        model.addAttribute("shownName", shownName);
         // what the figure of the structure fades: the elements this scenario leaves out
         model.addAttribute("ausentes", ModelPresence.absent(scenario));
         // and the arrows whose fiber is there but reaches nothing present: dashed
@@ -426,7 +437,6 @@ class EditorController {
                 again && typed.containsKey("description") ? typed.get("description") : texts.ownDescription(scenario));
         // the Name field keeps the stored name, the English one of a copy, which is how the copy is
         // recognized; when the list shows it under another, the field says so
-        String shownName = texts.ownName(scenario.name());
         model.addAttribute("copiedName", shownName != null && !shownName.equals(scenario.name()) ? shownName : null);
         model.addAttribute("generalSeed",
                 again && typed.containsKey("seed") ? typed.get("seed") : Long.toString(scenario.seed()));
@@ -434,7 +444,10 @@ class EditorController {
                 ? typed.get("subjectSeed") : subjectSeedText(scenario.legacy()));
         // a form shown again was not saved: the page must still count it as unsaved work
         model.addAttribute("unsaved", again);
-        if (!GENERAL.equals(screen)) {
+        if (everything) {
+            model.addAttribute("tudo", br.remoto.web.editor.AllParameters.of(LegacyEditor.open(
+                    LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(), scenario.stepMs())));
+        } else if (!GENERAL.equals(screen)) {
             LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(),
                     scenario.stepMs());
             // a screen opened with no pool chosen opens on the one with something on in the scenario
@@ -507,7 +520,7 @@ class EditorController {
      * @param shownDescription the description the screen showed ({@link ScenarioTexts#ownDescription});
      *                         posted back unchanged, the stored one is kept
      */
-    private static Scenario general(Scenario s, String shownDescription, Map<String, String> form,
+    static Scenario general(Scenario s, String shownDescription, Map<String, String> form,
                                     List<String> errors) {
         String name = form.getOrDefault("name", s.name()).trim();
         String description = form.getOrDefault("description", s.description());
@@ -593,7 +606,7 @@ class EditorController {
                 .orElseThrow(() -> new NoSuchElementException(Messages.msg("scenario.notFound")));
     }
 
-    private static void requireLegacy(Scenario scenario) {
+    static void requireLegacy(Scenario scenario) {
         if (!Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault())) {
             throw new IllegalArgumentException("unknown engine: " + scenario.engine());
         }

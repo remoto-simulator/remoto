@@ -15,6 +15,7 @@
        (SecurityConfig): the figures that follow the form, then the warnings about unsaved work -->
   <script th:src="@{/js/figuras-editor.js}" defer></script>
   <script th:src="@{/js/editor.js}" defer></script>
+  <script th:if="${screen == 'all'}" th:src="@{/js/editor-todos.js}" defer></script>
 </head>
 <body>
 <header class="topo">
@@ -43,6 +44,10 @@
 
 <div class="editor">
   <nav class="menu-editor cartao" th:aria-label="#{editor.menu.aria}">
+    <!-- every parameter in one page, by functional block (issue #227): it is no screen of `menu()`, it
+         has all of them -->
+    <a th:if="${legacy}" th:href="@{/editor/{id}(id=${scenario.id},screen='all',lang=${lang})}"
+       th:classappend="${screen == 'all'} ? 'atual'" th:text="#{editor.all.title}">All parameters</a>
     <th:block th:each="g, gStat : ${menu}">
       <h4 th:text="${g.title}">Grupo</h4>
       <!-- A tela Cenário entra no primeiro grupo (Simulation), acima da duração e do passo: a
@@ -77,6 +82,8 @@
     <ul th:if="${!#lists.isEmpty(errors)}" class="erro">
       <li th:each="e : ${errors}" th:text="${e}">erro</li>
     </ul>
+
+    <th:block th:if="${screen == 'all'}" th:insert="~{editor-todos :: pagina}"></th:block>
 
     <!-- Scenario (general.jsp): nome, descrição, seed -->
     <th:block th:if="${screen == 'general'}">
