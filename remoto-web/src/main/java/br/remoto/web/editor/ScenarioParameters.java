@@ -143,8 +143,8 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
         return parameters;
     }
 
-    private static Parameter parameter(String key, String item, String label, String value, String idle,
-                                       String idleIn) {
+    static Parameter parameter(String key, String item, String label, String value, String idle,
+                               String idleIn) {
         // the asterisk of the old site called a note at the foot of the screen, which is not here
         String name = label.replaceFirst("^\\* ", "").replace("* [", " [");
         Matcher unit = UNIT.matcher(name);

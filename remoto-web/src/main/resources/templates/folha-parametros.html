@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- The page with every parameter as it goes to the paper (ParameterSheet, issue #227): which scenario it
+     is, and the tables with the values as text. The class puts the light colours of the paper on the
+     screen too, as in the sheet of the results (app.css, .imprimindo). -->
+<html th:lang="#{lang.htmlTag}" xmlns:th="http://www.thymeleaf.org" class="imprimindo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- the browser gives this name to the PDF -->
+  <title th:text="#{editor.sheet.title(${quem.title})}">B1 · Name – parameters – ReMoto</title>
+  <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+  <link rel="icon" th:href="@{/img/remoto-icon.svg}" type="image/svg+xml">
+  <meta name="theme-color" content="#1f5f99">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/folha.js}" defer></script>
+</head>
+<body class="pagina-folha" th:data-rodape="|${quem.title} · ${quem.id}|">
+<div class="barra-impressao">
+  <button type="button" data-imprimir-agora autofocus th:text="#{index.print}">Print</button>
+  <a class="botao secundario" th:href="@{/editor/{id}(id=${quem.id},screen='all',lang=${lang})}"
+     th:text="#{editor.sheet.back}">Back to the parameters</a>
+  <a th:if="${folha.idle > 0}" class="botao secundario"
+     th:href="@{/editor/{id}/all/print(id=${quem.id},idle=${!folha.everything},lang=${lang})}"
+     th:text="${folha.everything} ? #{editor.sheet.idle.less} : #{editor.sheet.idle.more(${folha.idle})}">Include the 401 fields without effect</a>
+  <span class="notas" th:text="#{editor.sheet.hint}">Preview of the sheet.</span>
+</div>
+
+<main class="folha">
+  <p class="marca-folha" th:text="#{editor.sheet.heading}">ReMoto · Every parameter of a scenario</p>
+  <h1><th:block th:text="${quem.name}">Name</th:block><span th:if="${quem.code != null}" class="selo-copia"
+      th:text="#{scenario.copyOf(${quem.code})}">copy of B1</span></h1>
+  <dl class="proveniencia">
+    <th:block th:if="${quem.original != null}">
+      <dt th:text="#{editor.sheet.origin}">Public scenario it was copied from</dt><dd th:text="${quem.origin}">B1 · h-reflex</dd></th:block>
+    <dt th:text="#{editor.sheet.id}">Id of the scenario</dt><dd><code th:text="${quem.id}">01M…</code></dd>
+    <dt th:text="#{editor.scenario.seed}">Seed</dt><dd th:text="${quem.seed}">1</dd>
+    <dt th:text="#{editor.scenario.subjectSeed}">Seed of the subject</dt>
+    <dd th:text="${#strings.isEmpty(quem.subjectSeed)} ? #{editor.scenario.subjectSeed.placeholder} : ${quem.subjectSeed}">empty</dd>
+    <th:block th:unless="${#strings.isEmpty(quem.version)}">
+      <dt th:text="#{editor.sheet.version}">Version of ReMoto</dt><dd th:text="${quem.version}">4.13.0</dd></th:block>
+    <dt th:text="#{editor.sheet.when}">Sheet made on</dt><dd><time th:datetime="${quem.when}" th:text="${quando}">12/26/2026</time></dd>
+    <dt th:text="#{editor.sheet.parameters}">Parameters</dt>
+    <dd th:text="${folha.idle == 0} ? #{editor.sheet.count.all(${folha.counting})}
+        : (${folha.everything} ? #{editor.sheet.count.everything(${folha.counting}, ${folha.idle})}
+        : #{editor.sheet.count.counting(${folha.counting}, ${folha.idle})})">2,900 with effect</dd>
+  </dl>
+  <p th:unless="${#strings.isEmpty(quem.description)}" class="descricao-folha" th:text="${quem.description}">Description</p>
+  <p class="notas" th:text="#{editor.sheet.pairs}">Where there are two values…</p>
+
+  <section th:each="t, n : ${folha.topics}" class="bloco-folha">
+    <h2 th:text="|${n.count}. ${t.title}|">1. Simulation</h2>
+    <th:block th:each="p : ${t.places}">
+      <h3 th:unless="${#strings.isEmpty(p.title)}" th:text="${p.title}">Soleus (SOL)</h3>
+      <th:block th:each="g : ${p.groups}" th:with="sec=${g.section}">
+        <h4 th:text="${g.title}">Geometric parameters</h4>
+        <p th:if="${g.fixed}" class="nota-sem-efeito" th:text="#{editor.all.fixed}">Only in the file of the scenario.</p>
+        <p th:each="note : ${folha.notes(g)}" class="nota-sem-efeito" th:text="${note}">Dimmed fields…</p>
+        <table th:if="${sec.layout.name() == 'MATRIX'}" class="tabela-folha">
+          <thead><tr><td></td><th th:each="h : ${sec.headers}" scope="col" th:text="${h}">S</th></tr></thead>
+          <tbody>
+          <tr th:each="r : ${sec.rows}"><th scope="row" th:text="${r.label}">parameter</th>
+            <th:block th:utext="${folha.cells(sec, r)}"></th:block></tr>
+          </tbody>
+        </table>
+        <table th:if="${sec.layout.name() == 'LIST'}" class="tabela-folha lista-folha">
+          <thead><tr><th scope="col" th:text="${sec.rowHeader}"></th>
+            <th th:each="i : ${sec.order}" scope="col" th:text="${sec.headers[i]}">field</th></tr></thead>
+          <tbody>
+          <th:block th:each="r : ${sec.rows}">
+            <tr th:if="${r.header}" class="divisao"><th th:colspan="${#lists.size(sec.order) + 1}" th:text="${r.label}">group</th></tr>
+            <tr th:unless="${r.header}"><th scope="row" th:classappend="${#strings.length(r.label) <= 32} ? 'curto'" th:text="${r.label}">item</th>
+              <th:block th:utext="${folha.cells(sec, r)}"></th:block></tr>
+          </th:block>
+          </tbody>
+        </table>
+        <p th:if="${g.note != null}" class="nota-sem-efeito" th:text="${g.note}">* with respect to the resting potential</p>
+      </th:block>
+    </th:block>
+  </section>
+</main>
+</body>
+</html>

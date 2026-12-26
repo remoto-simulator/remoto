@@ -541,6 +541,23 @@
   undoButton.addEventListener('click', () => { restore([...changed.keys()].map((n) => fields.get(n))); notices.replaceChildren(); });
   saveButton.addEventListener('click', save);
 
+  // the sheet and the file are made by the server, with the values stored: with a change not saved they
+  // would not be what is on the screen, under the name of this scenario
+  const print = $('todos-imprimir');
+  [print, $('todos-exportar')].forEach((a) => a.addEventListener('click', (e) => {
+    if (a === print) {
+      const address = new URL(a.href);
+      address.searchParams.set('idle', showAll.checked);
+      a.href = address;
+    }
+    if (!changed.size) return;
+    e.preventDefault();
+    e.stopPropagation(); // or the page asks whether to leave
+    notices.replaceChildren();
+    notice('erro-todos', T.tSalveAntes);
+    notices.focus({ preventScroll: true });
+  }));
+
   // what was typed and not saved is not lost in silence, as on the screens (editor.js)
   const mayLeave = (text) => {
     if (!changed.size || leaving) return true;

@@ -60,7 +60,13 @@ public class ScenarioFiles {
 
     /** "Position Task - IIa no Ia" → "position-task-iia-no-ia.json". */
     public static String fileName(Scenario scenario) {
-        String ascii = Normalizer.normalize(scenario.name() == null ? "" : scenario.name(), Normalizer.Form.NFD)
+        String ascii = inFileName(scenario.name());
+        return (ascii.isEmpty() ? "cenario" : ascii) + ".json";
+    }
+
+    /** A name as part of the name of a file: "Position Task - IIa no Ia" → "position-task-iia-no-ia"; may be empty. */
+    public static String inFileName(String name) {
+        String ascii = Normalizer.normalize(name == null ? "" : name, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-")
@@ -68,7 +74,7 @@ public class ScenarioFiles {
         if (ascii.length() > 60) {
             ascii = ascii.substring(0, 60).replaceAll("-$", "");
         }
-        return (ascii.isEmpty() ? "cenario" : ascii) + ".json";
+        return ascii;
     }
 
     /** Vários cenários num .zip, um .json cada, sem nomes repetidos. */
