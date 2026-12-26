@@ -129,7 +129,7 @@ one, a fast fatigue-resistant one and the last fast one; units 1, 825 and 900), 
 factory of the engine with each membrane and `gammaCa` 0.3 and 0.05, and characterised by
 `MotoneuronCharacterization` at 0.1, 0.05, 0.025, 0.0125 and 0.00625 ms. The currents of the f–I
 points are multiples of the rheobase found at the finest step, the same at every step. Engine
-`nap1` for the continuous membrane and `ap1` for the pulse one, not measured again with `evt1`;
+`jst1` for the continuous membrane and `ap1` for the pulse one, not measured again with `evt1`;
 `MotoneuronStepSurveyTest` writes the whole table with `-Dremoto.step.survey=FILE`.
 
 **Until engine `nap1` the continuous membrane had no persistent sodium (issue #221).** Its conductance was 1e8
@@ -143,21 +143,20 @@ levels):
 | quantity | pulse membrane | continuous membrane |
 |---|---|---|
 | input resistance | none (0.0000%) | none (0.0000%) |
-| time constant | 0.006 to 0.014%, order 2 | 0.09 to 0.18%, order 1 |
+| time constant | 0.006 to 0.014%, order 2 | 0.09 to 0.19%, order 1 |
 | rheobase | −2.7 to −0.04%, not converging | none: the same to the 0.0002 nA of the search |
-| rate at 1.1 to 3 times the rheobase | −6.0 to +4.6% | −0.84 to +0.10% |
-| amplitude of the afterhyperpolarisation | −2.7 to −1.6% | +1.0 to +2.3% |
-| duration of the afterhyperpolarisation | −0.34 to +0.20% | −0.06 to +0.13% |
+| rate at 1.1 to 3 times the rheobase | −6.0 to +4.6% | 0.002% or less |
+| amplitude of the afterhyperpolarisation | −2.7 to −1.6% | −0.07 to −0.06% |
+| duration of the afterhyperpolarisation | −0.34 to +0.20% | +0.01 to +0.12% |
 
 In the pulse membrane the two rows of the afterhyperpolarisation are without the calcium current of the dendrite, whatever
 the `gammaCa`: `MotoneuronCharacterization` left it out of that measure until engine `evt1` (issue #219), which also changes the
 errors of the pulse membrane (section 2.3); this table was not made again.
 
-- **The continuous membrane converges, with an apparent order near 2 in the rates** (1.8 to 2.0
-  between the three finest steps in 18 of the 22 points), and its error at the default step is under 0.9%.
-  Against NEURON the instants of the spikes move away by up to 20 ms in 2 s (section 43.2, in
-  [Motoneurons](motoneurons.md)).
-  That "time constant" is not passive in this membrane — 58 ms in
+- **In the continuous membrane the default step gives the rates of the finest one**, since the potentials and the gates
+  advance together (engine `jst1`, issue #223). While they took turns the rates were off by −0.84 to +0.10% and the
+  amplitude of the afterhyperpolarisation by +1.0 to +2.3%. The comparison with NEURON is in section 43.2, in
+  [Motoneurons](motoneurons.md). That "time constant" is not passive in this membrane — 58 ms in
   the smallest unit with `gammaCa` 0.3, 22 ms with 0.05, against 11.5 ms in the pulse membrane:
   the persistent currents are already open at the 0.5 nA of the probe.
 - **The pulse membrane does not converge smoothly**: the rheobase of the smallest unit with
@@ -165,11 +164,12 @@ errors of the pulse membrane (section 2.3); this table was not made again.
   and the rates near the rheobase move by several percent. That is the grid-pinned event of the
   table above (the start of a pulse, of the calcium current here), not the integrator; it is
   larger near the rheobase, where one event more or less changes the interval.
-- **0.1 ms is too coarse for the continuous membrane**: at 3 times the rheobase, with `gammaCa` 0.05,
-  unit 825 reads 172 spikes/s where the finer steps read 140 to 141.
+- **A coarser step no longer spoils the continuous membrane.** Until `jst1`, at 0.1 ms and 3 times the rheobase, with
+  `gammaCa` 0.05, unit 825 read 172 spikes/s where the finer steps read 140 to 141. Now this membrane takes a step above
+  0.05 ms in parts of 0.05 ms or less, and reads 141 at every step.
 - **Above the range in which they fire repetitively, the motoneurons of the continuous membrane
   stop**: at 3 times the rheobase in the largest unit (63 to 67 nA) the soma fires once and stays
-  between 36 and 41 mV — depolarisation block. The pulse membrane has no such state and reads the
+  at 39 mV — depolarisation block. The pulse membrane has no such state and reads the
   ceiling of the refractory period, 200 spikes/s. Just below the block, an action potential that
   comes less than a refractory period after the last one is not reported, and the reported rate
   can fall.
