@@ -360,7 +360,7 @@ O que cada disparo de motoneurônio produz no músculo. Um músculo de cada vez.
 | **Razão tetania/abalo**, **Fator de saturação** | Quantas vezes a contração fundida excede o abalo, e a curva de saturação entre os dois |
 | **Fator de escala do MUAP [mV]**, **Fator de duração do MUAP [ms]** | A amplitude e a largura do potencial de cada tipo de unidade |
 | **Espessura média** de cada músculo e **da camada de pele [mm]** | A geometria do volume condutor |
-| **Constante da atenuação da amplitude** e **do alargamento da duração do MUAP [1/mm]** | Quanto o potencial cai e se alarga com a profundidade da unidade |
+| **Constante da atenuação da amplitude [mm]** e **do alargamento da duração do MUAP [1/mm]** | Quanto o potencial cai e se alarga com a profundidade da unidade |
 | **Relação ruído/EMG** | O ruído branco somado ao EMG, como fração do sinal |
 | **Curvas do MUAP** (novo no ReMoto 4) | Uma escolha para o músculo: as do original ou as do ReMoto em Fortran, cujas duas curvas não são normalizadas pelo pico (cerca de 0,51 e 0,69 do fator de escala) e cuja curva, amplitude e duração são sorteadas para cada unidade. Muda o EMG e nenhum disparo ou força |
 
@@ -378,7 +378,7 @@ Os parâmetros do modelo de músculo que estiver em uso; os dos outros modelos a
 |---|---|
 | Segunda ordem | Pico [N] e tempo até o pico [ms] do abalo, por tipo |
 | Raikova-Aladjov | Os mesmos, mais o tempo de meia relaxação [ms]. O modelo do tipo Hill também os lê quando a ativação dele é a de Raikova-Aladjov |
-| Tipo Hill | Comprimento ótimo [m], força máxima do músculo [N], massa [kg], coeficiente de viscosidade, coeficiente elástico do elemento paralelo, ângulo de penação [deg], comprimento frouxo do tendão [m], rigidez do tendão, curvatura da região de pé do tendão, comprimento no início da região linear |
+| Tipo Hill | Comprimento ótimo [m], força máxima do músculo [N], massa [kg], coeficiente de viscosidade, coeficiente elástico do elemento paralelo, ângulo de penação [deg], comprimento frouxo do tendão [m], curvatura da região de pé do tendão [L0T], rigidez do tendão [F0/L0T], comprimento no início da região linear |
 | Tipo Hill: ativação e aceleração (novo no ReMoto 4) | Uma de cada para o músculo. **Ativação**: o abalo de segunda ordem do original, ou o abalo de Raikova-Aladjov do ReMoto_AIDP, somado sobre os disparos e saturado. **Aceleração**: a do original, ou a do ReMoto_AIDP, que é a primeira dividida pelo cos² do ângulo de penação; o equilíbrio é o mesmo |
 
 ### Proprioceptores

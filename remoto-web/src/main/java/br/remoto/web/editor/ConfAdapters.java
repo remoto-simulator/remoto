@@ -1,5 +1,6 @@
 package br.remoto.web.editor;
 
+import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.setup.MiscellaneousVO;
 import br.remoto.core.simulation.setup.NeuronVO;
@@ -103,6 +104,11 @@ public final class ConfAdapters {
             for (Object o : conf.getMiscellaneous()) {
                 if (o instanceof MiscellaneousVO vo && property.equals(vo.getProperty())) {
                     String description = vo.getDescription();
+                    if (ReMoto.tauAttenuation.equals(property) && description != null) {
+                        // the scenario files say 1/mm, but the engine computes exp(-distance / tau);
+                        // corrected here, so that the scenarios already saved show it too (issue #231)
+                        description = description.replace("[1/mm]", "[mm]");
+                    }
                     return java.util.Optional.of(new MiscValue(conf, property,
                             description == null || description.isBlank() ? property : description));
                 }

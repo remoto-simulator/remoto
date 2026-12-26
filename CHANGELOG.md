@@ -32,6 +32,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   unit, value in the *Full model*, key in the scenario file and the choices it counts with. In the editor the sign *ƒ* beside a field opens its
   row. The tables come from the code, and a test compares them.
 
+### Fixed
+
+- **Three labels of the editor said something else than the engine computes** (issue #231). In the tendon of the Hill-type muscle the names of
+  two parameters were swapped: `K_T` is the *Toe curvature*, in L0T, and `C_T` the *Tendon Stiffness*, in F0/L0T. The constant of the MUAP
+  amplitude attenuation is a length, in mm, not 1/mm. No key, value or result changes, in the public scenarios or in saved ones.
+
 ## 4.12.0 (2026-12-26, 6:21 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25668876](https://doi.org/10.5281/zenodo.25668876).

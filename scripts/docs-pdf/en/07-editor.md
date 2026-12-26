@@ -364,7 +364,7 @@ What each motoneuron spike produces in the muscle. One muscle at a time.
 | **Tetanus-to-twitch ratio**, **Saturation factor** | How many times the fused contraction exceeds the twitch, and the saturation curve between the two |
 | **MUAP scale factor [mV]**, **MUAP duration factor [ms]** | The amplitude and the width of the potential of each type of unit |
 | **Mean thickness** of each muscle and **Thickness of the skin layer [mm]** | The geometry of the volume conductor |
-| **Constant of the MUAP amplitude attenuation** and **of the MUAP duration widening [1/mm]** | How much the potential falls and widens with the depth of the unit |
+| **Constant of the MUAP amplitude attenuation [mm]** and **of the MUAP duration widening [1/mm]** | How much the potential falls and widens with the depth of the unit |
 | **Noise/EMG relation** | The white noise added to the EMG, as a fraction of the signal |
 | **Curves of the MUAP** (new in ReMoto 4) | One choice for the muscle: those of the original or those of the Fortran ReMoto, whose two curves are not normalized to the peak (about 0.51 and 0.69 of the scale factor) and whose curve, amplitude and duration are drawn for each unit. It changes the EMG and no spike or force |
 
@@ -382,7 +382,7 @@ The parameters of the muscle model that is in use; those of the other models app
 |---|---|
 | Second-order | Twitch peak [N] and twitch time-to-peak [ms], by type |
 | Raikova-Aladjov | The same, plus the half relaxation time [ms]. The Hill-type model reads them too when its activation is that of Raikova-Aladjov |
-| Hill-type | Optimal length [m], maximum muscle force [N], mass [kg], viscosity coefficient, elastic coefficient of the parallel element, pennation angle [deg], slack tendon length [m], tendon stiffness, toe curvature, length at linear region onset |
+| Hill-type | Optimal length [m], maximum muscle force [N], mass [kg], viscosity coefficient, elastic coefficient of the parallel element, pennation angle [deg], slack tendon length [m], toe curvature [L0T], tendon stiffness [F0/L0T], length at linear region onset |
 | Hill-type: activation and acceleration (new in ReMoto 4) | One of each for the muscle. **Activation**: the second-order twitch of the original, or the Raikova-Aladjov twitch of ReMoto_AIDP, summed over the spikes and saturated. **Acceleration**: that of the original, or that of ReMoto_AIDP, which is the first divided by cos² of the pennation angle; the equilibrium is the same |
 
 ### Proprioceptors

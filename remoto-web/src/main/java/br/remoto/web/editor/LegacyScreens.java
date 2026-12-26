@@ -2090,8 +2090,8 @@ public final class LegacyScreens {
                         Field.number("Elastic Coeficient (Parallel Element)", "F0/L0M", "elasticCoeficientOfParallelElement"),
                         Field.number("Pennation Angle", "deg", "pennationAngle"),
                         Field.number("Slack Tendon Length", "m", "slackTendonLength"),
-                        Field.number("Tendon Stiffness", "F0/L0T", "k_T"),
-                        Field.number("Toe curvature", "-", "c_T"),
+                        Field.number("Toe curvature", "L0T", "k_T"),
+                        Field.number("Tendon Stiffness", "F0/L0T", "c_T"),
                         Field.number("Length at linear region onset", "L0T", "LR_T")))
                 .onlyWith(byMuscle(), ReMoto.Hill);
         // one value for the muscle (issues #88 and #118), read from its first type and copied to the
