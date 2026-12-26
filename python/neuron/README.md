@@ -13,7 +13,8 @@ not part of the `pyremoto` package.
 | `pulse_calcium.mod` | the persistent calcium current of the dendrite, with the rule `persistentCalcium` `"sustained"` |
 | `pulse_synapse.mod` | the excitatory synapse, one process per axon |
 | `measure.py` | the cell, from the values of `cells.json`, and its measures |
-| `cells.json` | the values of three units of the soleus of a public scenario, with the calcium current and without it |
+| `cells.json` | the values of three units of the soleus, with the calcium current and without it; where they come from is below |
+| `scenario.py` | the scenario that `cells.json` comes from |
 | `protocol.py`, `protocol.json` | what is measured, on both sides, and the tolerances, written before the first comparison |
 | `neuron.json` | the measures in NEURON; `MotoneuronAgainstNeuronTest`, of `remoto-core`, compares ReMoto with them |
 | `compare.py` | the table of the differences |
@@ -44,11 +45,17 @@ nrnivmodl REPOSITORY/python/neuron
 python REPOSITORY/python/neuron/measure.py neuron.json      # some minutes; --cell 0 to 5 writes only that one, not enough for compare.py
 ```
 
+The values come from the scenario `maximal-contraction-triceps` with version 2 of the profile of the ankle
+(`scenarios/calibrated/profiles/ankle.profile.json`, issue #202), which `scenario.py` builds: the public scenario keeps version 1. Version 2 has the
+calcium current of the rule `"sustained"` and `gammaCa` 0.3, as `protocol.json` does, and changes no value of these
+three motoneurons. So `neuron.json` is the same with the two versions.
+
 The values, and the measures of ReMoto, come from two tests that only run when they are asked to write a file. From the
 top of the repository, with absolute paths:
 
 ```sh
-./mvnw -pl remoto-core test -Dtest=MotoneuronCellsExportTest -Dremoto.neuron.cells=/path/cells.json -Dremoto.neuron.scenario=maximal-contraction-triceps
+python python/neuron/scenario.py /path/scenario.json
+./mvnw -pl remoto-core test -Dtest=MotoneuronCellsExportTest -Dremoto.neuron.cells=/path/cells.json -Dremoto.neuron.scenario=/path/scenario.json
 ./mvnw -pl remoto-core test -Dtest=MotoneuronMeasuresTest -Dremoto.neuron.measures=/path/remoto.json
 python python/neuron/compare.py /path/remoto.json python/neuron/neuron.json
 ```

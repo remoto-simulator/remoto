@@ -11,6 +11,7 @@ import br.remoto.core.simulation.neuron.Neuron;
 import br.remoto.core.simulation.setup.Configuration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.lang.reflect.Field;
@@ -27,7 +28,8 @@ import java.util.Map;
  * builds, and not typed. {@code python/neuron/README.md} says how it is used.
  *
  * <p>It asserts nothing: it writes the file named by {@code -Dremoto.neuron.cells=FILE}, from the scenario
- * named by {@code -Dremoto.neuron.scenario=ID}, and is skipped without the first.
+ * file {@code -Dremoto.neuron.scenario=FILE}, which {@code python/neuron/scenario.py} writes, and is skipped
+ * without the first.
  */
 @EnabledIfSystemProperty(named = "remoto.neuron.cells", matches = ".+")
 class MotoneuronCellsExportTest {
@@ -37,9 +39,9 @@ class MotoneuronCellsExportTest {
 
     @Test
     void export() throws Exception {
-        String id = System.getProperty("remoto.neuron.scenario", "maximal-contraction-triceps");
-        Scenario scenario = new JsonCodec().fromBytes(
-                Files.readAllBytes(Path.of("..", "scenarios", id + ".json")), Scenario.class);
+        byte[] file = Files.readAllBytes(Path.of(System.getProperty("remoto.neuron.scenario")));
+        Scenario scenario = new JsonCodec().fromBytes(file, Scenario.class);
+        JsonNode model = new ObjectMapper().readTree(file).get("origin").get("model");
 
         List<Map<String, Object>> cells = new ArrayList<>();
         for (String calcium : new String[] {"none", "sustained"}) {
@@ -59,7 +61,8 @@ class MotoneuronCellsExportTest {
             }
         }
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("scenario", id);
+        out.put("scenario", "maximal-contraction-triceps");
+        out.put("profile", model.get("name").asString() + ", version " + model.get("version").asInt());
         out.put("nucleus", "SOL");
         out.put("cells", cells);
         Files.write(Path.of(System.getProperty("remoto.neuron.cells")),

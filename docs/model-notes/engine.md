@@ -912,7 +912,8 @@ One motoneuron with the pulse membrane was written again as a cell of NEURON 9.0
 doi:10.1162/neco.1997.9.6.1179), and measured on both sides in the same way (issues #218 and #219, 2026-12-25). The mechanisms,
 the values, the output of NEURON and the commands are in [`python/neuron`](../../python/neuron/README.md). The units are the
 1 (S), 825 (FR) and 900 (FF) of the soleus of `maximal-contraction-triceps`, alone: first without the calcium current
-of the dendrite, then with it by the rule `"sustained"` and `gammaCa` 0.3. The rule `"original"` depends on the step and
+of the dendrite, then with it by the rule `"sustained"` and `gammaCa` 0.3. Their values are the same with versions 1 and 2 of the profile of
+the ankle (section 37.9). The rule `"original"` depends on the step and
 cannot be written there. NEURON ran with a variable step (absolute tolerance 1e-10, 0.02 ms at most).
 
 **The comparison found errors of ReMoto that come from the step, and the engine `evt1` corrects them.** Now the two agree at the
