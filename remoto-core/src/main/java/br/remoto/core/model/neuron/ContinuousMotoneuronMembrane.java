@@ -107,10 +107,10 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     /** How many parts a step has during an action potential, at {@link #LONGEST_PART} or less. */
     private static final int SPIKE_PARTS = 3;
     /**
-     * The longest step taken in one part out of an action potential (ms). The gates are fastest at the lowest potential allowed,
-     * {@link #P0}, where the activation of the sodium has 20 per ms, and this method is unstable above 2.8 over that.
+     * The longest step taken in one part out of an action potential (ms), the default step of the scenarios. This method is
+     * unstable at a step above 2.8 over the rate of the fastest gate, and near {@link #P0} the sodium closes at 31 per ms: 0.09 ms.
      */
-    private static final double LONGEST_PART = 0.1;
+    private static final double LONGEST_PART = 0.05;
 
     // The place of each variable in the arrays of the integration
     private static final int VS = 0, VD = 1, M = 2, H = 3, P = 4, N = 5, R = 6, L = 7, STATES = 8;

@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /**
  * The step of the continuous membrane (engine {@code jst1}, issue #223). The potentials and the gates advance together, and an
@@ -36,7 +37,33 @@ class ContinuousMembraneStepTest {
         sameSpikes(spikes(DEFAULT_STEP, 0, gmax), spikes(FINE_STEP, 0, gmax), 0.05);
     }
 
-    /** A step coarser than the default is still stable: it is taken in parts of 0.1 ms or less. */
+    /**
+     * With the soma held at −13 mV the closing rate of the sodium gate is 30 per ms, and Runge-Kutta is unstable at a step above
+     * 2.8 over the rate, 0.09 ms: taken in one part of 0.1 ms, the gate swung around 17 times its value.
+     */
+    @ParameterizedTest
+    @ValueSource(doubles = {0.05, 0.1, 0.25, 0.5})
+    void heldAtALowPotentialTheGatesRestAtTheirValueAtAnyStep(double step) {
+        ContinuousMotoneuronMembrane fine = held(FINE_STEP);
+        ContinuousMotoneuronMembrane mn = held(step);
+        assertThat(fine.vs()).as("the soma is held low, above the lowest potential allowed").isBetween(-15.0, -12.0);
+        assertThat(mn.vs()).as("the soma (mV)").isCloseTo(fine.vs(), within(1e-3));
+        assertThat(mn.gateM() / fine.gateM()).as("the activation of the sodium over its value").isCloseTo(1, within(1e-3));
+        assertThat(mn.gateP() / fine.gateP()).as("that of the persistent sodium").isCloseTo(1, within(1e-3));
+    }
+
+    /** The unit after 300 ms under a current that keeps it hyperpolarised. */
+    private static ContinuousMotoneuronMembrane held(double step) {
+        ContinuousMotoneuronMembrane mn = membrane(step);
+        mn.setInjection(t -> -8, null);
+        for (int i = 0; i * step < 300; i++) {
+            mn.stepDendrite(i * step);
+            assertThat(mn.stepSoma(i * step)).as("a spike at %.2f ms", i * step).isFalse();
+        }
+        return mn;
+    }
+
+    /** A step coarser than the default gives the spikes of the default: it is taken in parts of 0.05 ms or less. */
     @Test
     void aCoarseStepIsStable() {
         List<Double> fine = spikes(FINE_STEP, 12, 0);
@@ -58,24 +85,7 @@ class ContinuousMembraneStepTest {
 
     /** The spikes under a current in the soma (nA) or under 100 regular axons on the dendrite, each with {@code gmax} (µS). */
     private static List<Double> spikes(double step, double currentNa, double gmax) {
-        ContinuousMotoneuronMembrane mn = new ContinuousMotoneuronMembrane(new MembraneSettings() {
-            public double step() { return step; }
-            public double stepByTwo() { return step / 2; }
-            public double stepBySix() { return step / 6; }
-            public double gammaCa() { return 0.3; }
-            public double motoneuronSomaRefractoryPeriod() { return 5; }
-        });
-        mn.setCapacitanceSoma(0.20107765776);
-        mn.setCapacitanceDend(10.0571871418);
-        mn.setGLeakSoma(0.182808270524);
-        mn.setGLeakDend(0.804724031613);
-        mn.setGCoupling(0.980968034453);
-        mn.setGNaBar(6.0323297328);
-        mn.setGNapBar(0.107935534266);
-        mn.setGKfBar(0.80431063104);
-        mn.setGKsBar(4.45013294389);
-        mn.setGCaLBar(0.336859126769);
-        mn.reset();
+        ContinuousMotoneuronMembrane mn = membrane(step);
         mn.setInjection(t -> currentNa, null);
         if (gmax > 0) {
             SynapseGroup excitation = new SynapseGroup(70, 0.2, 1, 0.5, 2.5, false);
@@ -99,5 +109,28 @@ class ContinuousMembraneStepTest {
             }
         }
         return spikes;
+    }
+
+    /** The unit 401 of the soleus of {@code legacy-bistability}, with {@code gammaCa} 0.3. */
+    private static ContinuousMotoneuronMembrane membrane(double step) {
+        ContinuousMotoneuronMembrane mn = new ContinuousMotoneuronMembrane(new MembraneSettings() {
+            public double step() { return step; }
+            public double stepByTwo() { return step / 2; }
+            public double stepBySix() { return step / 6; }
+            public double gammaCa() { return 0.3; }
+            public double motoneuronSomaRefractoryPeriod() { return 5; }
+        });
+        mn.setCapacitanceSoma(0.20107765776);
+        mn.setCapacitanceDend(10.0571871418);
+        mn.setGLeakSoma(0.182808270524);
+        mn.setGLeakDend(0.804724031613);
+        mn.setGCoupling(0.980968034453);
+        mn.setGNaBar(6.0323297328);
+        mn.setGNapBar(0.107935534266);
+        mn.setGKfBar(0.80431063104);
+        mn.setGKsBar(4.45013294389);
+        mn.setGCaLBar(0.336859126769);
+        mn.reset();
+        return mn;
     }
 }
