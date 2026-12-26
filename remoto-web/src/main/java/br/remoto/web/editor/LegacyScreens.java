@@ -1525,8 +1525,8 @@ public final class LegacyScreens {
     /** The shape of the signal that modulates the frequency of the train of a nerve. */
     private static Field nerveModulation() {
         return Field.choice("Modulation", "cdSignal", "none", "none", "constant", "constant", "ramp", "ramp",
-                "sine", "sine", "random", "random", "trapezoid", "trapezoid", "triangle", "triangle",
-                "stochastic", "stochastic");
+                "sine", "sine", "square", "square", "random", "random", "trapezoid", "trapezoid",
+                "triangle", "triangle", "stochastic", "stochastic");
     }
 
     /** stimulation.jsp / StimulationAction. */

@@ -161,7 +161,7 @@ final class EditEverything {
                                     continue;
                                 }
                                 k++;
-                                form.put(cell.name(), changed(cell, k));
+                                form.put(cell.name(), changed(cell, k, item.id().equals("stimulation")));
                             }
                         }
                     }
@@ -294,6 +294,11 @@ final class EditEverything {
     }
 
     private static String changed(ScreenView.Cell cell, int k) {
+        return changed(cell, k, false);
+    }
+
+    /** With {@code later}, the square signal of the nerves is left out: their list has it after the reference (#225). */
+    private static String changed(ScreenView.Cell cell, int k, boolean later) {
         String v = cell.value();
         return switch (cell.kind()) {
             case NUMBER -> v == null || v.isBlank() ? v
@@ -308,7 +313,8 @@ final class EditEverything {
                 // da escolha sem valor atual, que o editor passou a mostrar
                 List<Field.Option> options = cell.options().stream()
                         .filter(o -> !br.remoto.core.simulation.ReMoto.imposedAngle.equals(o.value())
-                                && !"series".equals(o.value()) && !Field.KEEP.equals(o.value()))
+                                && !"series".equals(o.value()) && !Field.KEEP.equals(o.value())
+                                && !(later && br.remoto.core.simulation.ReMoto.square.equals(o.value())))
                         .toList();
                 yield options.isEmpty() || k % 4 != 0 ? v : options.get(k % options.size()).value();
             }

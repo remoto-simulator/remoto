@@ -115,6 +115,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 - **The editor says that the velocity of the axons by type has no effect when the pool has the truncated Gaussian** (issue #225). The
   engine draws the velocities from the Gaussian, and the fields by type looked as if they counted. No result changes.
+- **The editor has the square signal for the modulation of the stimulus of a nerve** (issue #225), which the engine always had: in
+  `legacy-fatigue-mg`, which uses it, the screen showed a dash.
 - **A link to a page of the site keeps what was chosen in it when the page opens in the other language** (issue #225), such as the
   filter of the validity matrix.
 - **The exports of `pyremoto` to Neo and NWB took the integration step as the sampling interval of every series**, and the
