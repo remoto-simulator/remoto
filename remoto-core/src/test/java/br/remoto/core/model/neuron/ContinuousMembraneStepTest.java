@@ -13,7 +13,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The step of the continuous membrane (engine {@code jst1}, issue #221). The potentials and the gates advance together, and an
+ * The step of the continuous membrane (engine {@code jst1}, issue #223). The potentials and the gates advance together, and an
  * action potential in parts of the step, so the default step gives the spikes of a fine one. While each variable waited for
  * the others, the unit below fired 154 times where a fine step gives 155, and the last spikes were 20 ms late. The unit is the
  * 401 of the soleus of {@code legacy-bistability}, the one in which that was largest.

@@ -157,8 +157,7 @@ errors of the pulse membrane (section 2.3); this table was not made again.
   between the three finest steps in 18 of the 22 points), and its error at the default step is under 0.9%.
   Against NEURON the instants of the spikes move away by up to 20 ms in 2 s (section 43.2, in
   [Motoneurons](motoneurons.md)).
-  The time constant converges with order 1: the gates advance by exponential Euler with the
-  potential frozen in the step. That "time constant" is not passive in this membrane — 58 ms in
+  That "time constant" is not passive in this membrane — 58 ms in
   the smallest unit with `gammaCa` 0.3, 22 ms with 0.05, against 11.5 ms in the pulse membrane:
   the persistent currents are already open at the 0.5 nA of the probe.
 - **The pulse membrane does not converge smoothly**: the rheobase of the smallest unit with

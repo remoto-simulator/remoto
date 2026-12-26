@@ -240,6 +240,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   (4.1.0 to 4.11.0; issue #221). Only that membrane has the current: the ten public scenarios with it
      *   changed, with their references, and nine of them, whose command had been calibrated without the
      *   current, have a new command. The pulse membrane, and every scenario with it, is untouched.</li>
+     *   <li>{@code jst1}: the two potentials and the six gates of the continuous-kinetics membrane advance together, and
+     *   an action potential in three parts of the step (issue #223). They took turns, the dendrite, the gates and the
+     *   soma, each with the others frozen, so each action potential came a little off its time and the errors added
+     *   up: at 0.05 ms, up to 20 ms in 2 s in an isolated motoneuron, against 0.04 ms now. The mean force changes by
+     *   about 0.1%. It changes the same ten public scenarios as {@code nap1}, and no other.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
