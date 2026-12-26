@@ -1715,7 +1715,10 @@ public final class LegacyScreens {
                     }
                     conf.setListInjectedCurrents(new ArrayList<>(items.get(0)));
                 },
-                List.of("Amplitudes are limited to " + ReMoto.maxAmpCurrent + " nA.", WIDTH_NOTE));
+                List.of("Amplitudes are limited to " + ReMoto.maxAmpCurrent + " nA.", WIDTH_NOTE,
+                        "Random: at each integration step a value is drawn between 0 and the Peak, and the current"
+                                + " keeps it for the whole step. The noise it makes in the potential depends on the step:"
+                                + " compare simulations with the same step."));
     }
 
     // ------------------------------------------------------------------ Neural Parameters (cont.)

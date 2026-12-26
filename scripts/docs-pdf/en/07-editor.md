@@ -126,6 +126,9 @@ interneuron types).
 
 The pool selector marks with a dot the pools that have a current on.
 
+With the **random** signal the value drawn between 0 and the Peak holds for the whole step. The current is then a noise, and its effect on the potential depends on the time step: a step half as long
+gives a noise 1.4 times weaker. Compare only runs with the same step.
+
 ### Nerve Stimulation
 
 Electrical pulses on the two nerves of the model. This is how M waves and H reflexes are produced.

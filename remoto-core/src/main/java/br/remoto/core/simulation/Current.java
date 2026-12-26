@@ -68,6 +68,21 @@ public class Current implements Serializable
 		return injected().value(t);
 	}
 
+	/** The draw of a random signal for the step from t to end; 0, without drawing, with any other. */
+	public double draw(double t, double end)
+	{
+		return active ? injected().draw(t, end) : 0;
+	}
+
+	/** The current at t, an instant of the step whose draw is the one given. */
+	public double getCurrent(double t, double drawn)
+	{
+		if( !active )
+			return 0;
+
+		return injected().value(t, drawn);
+	}
+
 	/** This current in br.remoto.core.model.stimulus, with the signal as it is now. */
 	public InjectedCurrent injected()
 	{

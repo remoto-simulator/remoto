@@ -14,7 +14,8 @@ import br.remoto.core.model.random.Rng;
  *   <li>the "custom" shape is the square one with a fixed amplitude, 12.35 in the first 10 s after
  *   {@code tini} and 13.75 after that, whatever {@code amp} is. The original wrote that amplitude back
  *   into the signal; here the signal does not change, and the value computed is the same;</li>
- *   <li>the random and the gamma shapes draw at each evaluation, from {@link Rng}.</li>
+ *   <li>the random and the gamma shapes draw at each evaluation, from {@link Rng}. An injected current, which a
+ *   step evaluates several times, takes one draw for the whole step instead ({@link #draw} and {@link #held}).</li>
  * </ul>
  *
  * <p>The "series" shape, which the original did not have (the ReMoto in Fortran accepts any series of
@@ -186,14 +187,35 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
             case SQUARE -> square(time, amp);
             case RAMP -> ramp(time);
             case CUSTOM -> square(time, time < 10000 + tini ? 12.35 : 13.75);
-            case RANDOM -> amp * Rng.random();
+            case RANDOM, STOCHASTIC_GAMMA -> draw();
             case TRIANGLE -> triangle(time);
             case TRAPEZOID -> trapezoid(time);
-            case STOCHASTIC_GAMMA -> Draws.gamma(amp, width);
             case AM -> am(time);
             case SERIES -> interpolate(time);
             case UNDEFINED -> throw new IllegalStateException("a modulating signal without a code");
         };
+    }
+
+    /** Whether the shape is drawn, so that two evaluations at the same time differ: the random and the gamma ones. */
+    public boolean isDrawn() {
+        return shape == Shape.RANDOM || shape == Shape.STOCHASTIC_GAMMA;
+    }
+
+    /**
+     * One draw for a step that goes from {@code from} to {@code to} (ms), for {@link #held}. It draws if the window of
+     * the signal reaches the step, which the times alone decide; otherwise it draws nothing and gives 0.
+     */
+    public double draw(double from, double to) {
+        return to < tini || from > tfin + T_TOLERANCE ? 0 : draw();
+    }
+
+    /** The value at {@code time} (ms) of a drawn shape whose draw for the step is {@code drawn}: that one in the window, 0 out of it. */
+    public double held(double time, double drawn) {
+        return time < tini || time > tfin + T_TOLERANCE ? 0 : drawn;
+    }
+
+    private double draw() {
+        return shape == Shape.RANDOM ? amp * Rng.random() : Draws.gamma(amp, width);
     }
 
     private double interpolate(double time) {

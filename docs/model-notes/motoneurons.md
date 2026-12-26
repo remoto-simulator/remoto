@@ -1287,6 +1287,28 @@ seed of the scenario, against the same run with every step of this membrane in s
 An isolated motoneuron takes about 1.5 times as long to simulate. A whole simulation takes about 12% longer (elapsed time, median of 12
 pairs of runs of these two scenarios, far apart from one another, on a notebook with other work).
 
-**A limit.** A random signal in a current injected in the motoneuron is drawn at each evaluation, 4 per step and 12 in a step divided in three.
-After a spike the draws that follow are therefore others, and two runs with the same seed and another parameter do not keep the same noise. No
-public scenario with this membrane injects a current (issue #224).
+**A random injected current is drawn once per step** (engine `inj1`, issue #224), and keeps that value during the step, in the
+two membranes of the motoneurons and in the interneurons. The random numbers of a run come from one sequence, so two runs with the same seed and
+another parameter keep the same noise only if every neuron draws the same amount. Until 4.11.0 the current was drawn at each evaluation, 4 per step.
+The new method of the pulse membrane (`evt1`) evaluates it 3 times. In the continuous membrane, with `jst1` alone it would be 4, or 12 in a step
+divided in three, and the noise itself divides the step: a silent unit under a noise of 20 nA drew 11.2 times per step.
+
+The noise that reaches the potential changes with the number of draws, because those of one step average out. Unit 401, `gammaCa` 0, a random
+current in the soma with a peak of 20 nA, mean of seeds 1 to 3, at 0.05 ms (2026-12-26). The standard deviation is that of the soma over 3.8 s with a mean
+current of 0, without spikes; the rate and the coefficient of variation (CV) of the intervals are those of 9.5 s with a mean current of 12 nA:
+
+| engine | draws per step | pulse membrane: soma (mV) | rate (spikes/s), CV | continuous membrane: soma (mV) | rate (spikes/s), CV |
+|---|---|---|---|---|---|
+| 4.11.0 | 4 | 1.01 | 23.4, 3.9% | 1.01 | 42.5, 4.0% |
+| `evt1`, not released | 3 (pulse), 4 (continuous) | 1.35 | 24.1, 4.4% | 1.01 | 42.5, 4.0% |
+| `evt1` and `jst1`, not released | 3 (pulse), 11.2 (continuous) | 1.35 | 24.1, 4.4% | 0.64 | 45.0, 2.3% |
+| `inj1` | 1 | 1.91 | 25.9, 5.4% | 1.92 | 47.2, 6.9% |
+
+- **`evt1` changes only the pulse membrane, and `jst1` only the continuous one.** Without `inj1` the noise would also differ from that of 4.11.0:
+  34% stronger in the first and 37% weaker in the second, in the conditions of the table.
+- **With the same peak the noise is 1.9 times that of 4.11.0**, at any step: √(36/10), from the weights of the Runge-Kutta. A peak 0.53 times as large,
+  with the amplitude raised to keep the mean, gives back the old one.
+- **A limit: it depends on the step.** One draw per step is a noise whose power is proportional to the step, before and after `inj1`: from 0.1 to
+  0.0125 ms the soma goes from 2.67 to 0.96 mV. Two runs with different steps do not have the same noise.
+- No public scenario injects a random current, so none changes. `RandomInjectedCurrentTest` counts the draws of a motoneuron that fires and of one
+  that does not.

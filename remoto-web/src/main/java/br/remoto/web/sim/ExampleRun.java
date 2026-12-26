@@ -41,7 +41,7 @@ import java.util.stream.Stream;
  *
  * <p>Why it is computed by the server rather than stored in the repository: a result stored once
  * would have to be redone at every change of the engine, and a stale one would show what the
- * simulator no longer computes. Here the copy is named after the engine version and the hash of
+ * simulator no longer computes. Here the copy is named after the hashes of the engine version and of
  * the scenario, so a new engine or an edited scenario file makes a new one, computed in the
  * background after start-up ({@code remoto.example.warm-up}), and the old ones are removed.
  *
@@ -212,9 +212,12 @@ public class ExampleRun {
         }
     }
 
-    /** Named after the scenario, the engine version and the scenario's hash: a change of either makes another. */
+    /**
+     * Named after the scenario, the hash of the engine version and that of the scenario: a change of either makes another.
+     * The version itself grows with each suffix, and with {@code inj1} the name passed the 255 bytes a file name can have.
+     */
     private Path file(Scenario scenario) {
-        String engine = engines.forScenario(scenario).version().replaceAll("[^A-Za-z0-9._-]", "_");
+        String engine = Hashing.sha256Hex(engines.forScenario(scenario).version().getBytes(StandardCharsets.UTF_8)).substring(0, 12);
         String hash = Hashing.sha256Hex(json.toBytes(scenario)).substring(0, 12);
         return dir.resolve(scenario.id() + "--" + engine + "--" + hash + ".zip");
     }

@@ -123,6 +123,9 @@ de interneurônio).
 
 O seletor de núcleo marca com um ponto os núcleos que têm corrente ativa.
 
+Com o sinal **aleatório**, o valor sorteado entre 0 e o Pico vale o passo inteiro. A corrente é então um ruído, e o efeito dele no potencial depende do passo de tempo: um passo com metade do
+tamanho dá um ruído 1,4 vez mais fraco. Compare só simulações com o mesmo passo.
+
 ### Estimulação do nervo
 
 Pulsos elétricos nos dois nervos do modelo. É como se produzem as ondas M e os reflexos H.

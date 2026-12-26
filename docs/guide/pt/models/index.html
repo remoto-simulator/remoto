@@ -709,7 +709,9 @@
             modulada em amplitude, onda quadrada, rampa, triângulo, trapézio, aleatório, ou uma série arbitrária de
             pontos. O cenário também pode aplicar uma <b>corrente injetada</b> direto no soma ou no dendrito de um núcleo
             escolhido (como num experimento com eletrodo), usando a mesma família de sinais das entradas descendentes e
-            dos estímulos de nervo.</p>
+            dos estímulos de nervo. Com o sinal <i>aleatório</i>, cada passo de integração sorteia um valor entre 0 e o
+            <i>Pico</i>, e a corrente fica nele o passo inteiro; o ruído no potencial depende do passo, e por isso só se
+            comparam simulações com o mesmo passo.</p>
           <p><b>Um platô com uma oscilação somada.</b> Com o alvo <i>taxa</i> (<code>MOD_TYPE</code>
             <code>rate</code>), a taxa de cada axônio é <code>1000/MEAN</code>, o platô do intervalo médio em
             disparos/s, mais o valor do sinal. O motor lê <code>MEAN</code> como um número inteiro de ms, como o

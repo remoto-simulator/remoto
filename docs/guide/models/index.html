@@ -709,7 +709,9 @@
           <p>The mean interval, or the mean rate, can follow a <b>modulating signal</b>: constant, sine,
             amplitude-modulated sine, square, ramp, triangle, trapezoid, random, or an arbitrary series of points.
             A scenario can also inject a <b>current</b> straight into the soma or the dendrite of a chosen pool (like an
-            intracellular electrode) using the same family of signals, and nerve stimuli draw on those same shapes too.</p>
+            intracellular electrode) using the same family of signals, and nerve stimuli draw on those same shapes too.
+            With the <i>random</i> signal, each integration step draws a value between 0 and the <i>Peak</i>, and the current
+            keeps it for the whole step; the noise in the potential depends on the step, so compare runs with the same one.</p>
           <p><b>A plateau with an oscillation on it.</b> With the <i>rate</i> target (<code>MOD_TYPE</code>
             <code>rate</code>), the rate of each axon is <code>1000/MEAN</code>, the plateau of the mean interval in
             spikes/s, plus the value of the signal. The engine reads <code>MEAN</code> as a whole number of ms, as

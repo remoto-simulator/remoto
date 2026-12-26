@@ -67,6 +67,9 @@ public abstract class SpinalNeuron extends Neuron
 
 	public void atualize(double t)
 	{
+		if( current != null )
+			injectionDraw = current.draw(t, t + miscellaneous.step());
+
 		// Store signals as marked
 		if( storedSignals == true )
 		{
@@ -101,15 +104,20 @@ public abstract class SpinalNeuron extends Neuron
 		}
 	}
 
+	// The draw of a random injected current for the step. It is made once, before the membrane
+	// advances, because how many times the membrane then asks for the current depends on what the
+	// neuron does, and those draws would move the rest of the sequence (issue #224)
+	private transient double injectionDraw;
+
 	// The injected current the membrane used in each step, kept for neurons that store their
 	// signals: with a random modulation it cannot be recomputed after the simulation
 	private transient double injectionStepTime = Double.NaN;
 	private transient boolean injectionRecorded;
 
 	/**
-	 * The injection the membrane calls. For a neuron that stores its signals, the value of the
-	 * first call of each step (the one at the step time) also goes to the
-	 * signal store; the current is evaluated exactly as many times as without the record.
+	 * The injection the membrane calls, with a random signal held at the draw of the step. For a
+	 * neuron that stores its signals, the value of the first call of each step (the one at the step
+	 * time) also goes to the signal store.
 	 */
 	protected java.util.function.DoubleUnaryOperator injection()
 	{
@@ -119,10 +127,10 @@ public abstract class SpinalNeuron extends Neuron
 		Current c = current;
 
 		if( !storedSignals )
-			return c::getCurrent;
+			return time -> c.getCurrent(time, injectionDraw);
 
 		return time -> {
-			double value = c.getCurrent(time);
+			double value = c.getCurrent(time, injectionDraw);
 
 			if( !injectionRecorded && time == injectionStepTime )
 			{

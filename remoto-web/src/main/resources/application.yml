@@ -68,7 +68,7 @@ remoto:
   example:
     # O resultado pronto que o painel de boas-vindas oferece ("Abrir um exemplo"): este servidor
     # roda o cenário público uma vez, em segundo plano, logo depois de subir, e guarda a
-    # simulação em <data-dir>/examples, com o nome da versão do motor e do hash do cenário; motor
+    # simulação em <data-dir>/examples, com o hash da versão do motor e o do cenário no nome; motor
     # novo ou cenário alterado, ela é refeita. Quem clica recebe uma cópia na própria lista.
     scenario-id: h-reflex-m-wave   # REMOTO_EXAMPLE_SCENARIO_ID; vazio = sem exemplo
     warm-up: true            # calcular ao subir; sem isso, só no primeiro clique (que roda o cenário)

@@ -16,10 +16,22 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.12.0. Software version on `master`: `4.12.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1`.
 
 ### Results changed
 
+- **The noise of a random injected current is 1.9 times that of 4.11.0, with the same *Peak*** (engine suffix `inj1`, issue #224;
+  `MODEL-NOTES.md`, section 43.2). For the noise of 4.11.0, multiply the *Peak* by 0.53; to keep the mean too, in a signal that lasts the whole
+  run, add 0.24 times the old *Peak* to the *Amplitude*. Both hold at any step, in the two membranes of the motoneurons.
+  - Only the runs with an injected current whose modulating signal is *random* (or *stochastic*, which the editor does not offer there) change.
+    No public scenario has one: the 90 give the same results, bit for bit.
+  - The current is now drawn once per step, between 0 and the *Peak*, and keeps that value for the whole step. It was drawn at each evaluation of
+    the current, 4 per step in 4.11.0, and the draws of a step averaged out.
+  - It also keeps the noise of one neuron apart from the spikes of the others. With `jst1` the number of evaluations depends on the state of the
+    motoneuron, so the noise of the whole network would change when one motoneuron fired.
+  - Without `inj1` this version would change that noise all the same: 34% stronger in the pulse membrane, because of `evt1`, and 37% weaker in
+    the continuous one, because of `jst1` (0.05 ms, a peak of 20 nA, unit 401 of the soleus).
+  - It still depends on the integration step, as it always did: half the step gives a noise 1.4 times weaker. Compare runs with the same step.
 - **The pulses of the channels and of the synapses start and end at their own instants, and the soma no longer oscillates after a spike**
   (engine suffix `evt1`, issue #219; `MODEL-NOTES.md`, sections 2.3 and 8.2). The comparison with the NEURON simulator led to three errors.
   Every run with spinal neurons changes, and has to be repeated to be compared with new ones.

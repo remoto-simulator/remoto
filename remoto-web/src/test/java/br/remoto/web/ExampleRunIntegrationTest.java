@@ -78,6 +78,8 @@ class ExampleRunIntegrationTest {
         Path copy = prepare();
         assertThat(copy.getFileName().toString()).as("named after the scenario, the engine and the scenario hash")
                 .startsWith(SCENARIO + "--").endsWith(".zip");
+        assertThat(copy.getFileName().toString()).as("of a fixed length, although the version of the engine grows with each suffix (#224)")
+                .hasSize(SCENARIO.length() + "--000000000000--000000000000.zip".length());
         assertThat(stale).as("the copy of another engine version is removed").doesNotExist();
         assertThat(prepare()).as("an existing copy is not computed again").isEqualTo(copy);
         try (Stream<Path> areas = Files.list(data.resolve("sessions"))) {

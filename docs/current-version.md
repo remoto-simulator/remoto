@@ -618,6 +618,13 @@ corrections made since, each with a suffix of its own in the engine version:
   public scenarios as `nap1`, and no other. A step above 0.05 ms is taken, in this membrane, in parts of 0.05 ms or
   less. `ContinuousMembraneStepTest` compares the default step with a fine one; measures in
   `MODEL-NOTES.md`, sections 2.1 and 43.2.
+- **The draw of a random injected current (suffix `inj1`, issue #224):** the original drew the *random* shape
+  each time the integration asked for the current, 4 times per step. With `jst1` the number of times came to
+  depend on the state of the motoneuron, and the draws of the whole network shifted with it. The current now
+  takes one draw per step, held during it, in the motoneurons and in the interneurons; the other shapes are
+  still evaluated at each instant. With the same peak the noise in the potential is 1.9 times that of the original.
+  No public scenario has such a current. `RandomInjectedCurrentTest` counts the draws; measures in
+  `MODEL-NOTES.md`, section 43.2.
 - **A queue per delay in the groups of synapses (suffix `sqo2`, issue #172):** the synapses of one
   compartment of a neuron share one queue of the spikes received, which the original takes out in
   the order they were fired, so where their delays differ a spike through the short delay waited for
