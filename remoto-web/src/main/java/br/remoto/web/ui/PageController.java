@@ -1,5 +1,6 @@
 package br.remoto.web.ui;
 
+import br.remoto.core.engine.legacy.NewScenario;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
@@ -274,8 +275,9 @@ class PageController {
     /** Copiar não pergunta nada, mas a segunda cópia leva a data e a hora, para não repetir o nome. */
     @PostMapping("/ui/scenarios/copy")
     String copy(Caller caller, @RequestParam String publicScenarioId, Model model) {
-        catalog.find(publicScenarioId).ifPresentOrElse(s -> model.addAttribute("revelar", scenarios.create(caller.id(),
-                copiesOf(caller, s).isEmpty() ? s : withName(s, newCopyName(caller, s.name()))).value().id()),
+        catalog.find(publicScenarioId).map(NewScenario::from).ifPresentOrElse(s -> model.addAttribute("revelar",
+                scenarios.create(caller.id(), copiesOf(caller, s).isEmpty() ? s
+                        : withName(s, newCopyName(caller, s.name()))).value().id()),
                 () -> ScenarioSources.refuseFormer(publicScenarioId)); // a list open since before the scenario left
         model.addAttribute("aba", "meus"); // mostra a cópia
         return scenarios(caller, model);
@@ -319,7 +321,7 @@ class PageController {
         }
         Scenario copy = copies.isEmpty() ? base
                 : withName(base, newCopyName(caller, original.get().name()));
-        String id = scenarios.create(caller.id(), copy).value().id();
+        String id = scenarios.create(caller.id(), NewScenario.from(copy)).value().id();
         // a lista é trocada no lugar (htmx), então quem leva ao editor é o cabeçalho; sem htmx,
         // o formulário é comum e o redirecionamento de sempre resolve
         // the editor opens in the language of the page the click came from (issue #72, S8)

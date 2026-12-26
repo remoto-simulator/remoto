@@ -1097,6 +1097,11 @@ label.nome-curva { cursor: pointer; min-height: 28px; }
 .tabela-editor input[type=checkbox].sem-efeito { opacity: .6; }
 .nota-sem-efeito { margin: 0 0 8px; color: var(--suave); font-size: .85rem; max-width: 75ch; }
 .marca-sem-efeito { margin-left: 2px; color: var(--suave); font-size: .7rem; }
+/* the notice of the original rule of the persistent calcium current (issue #222) */
+.aviso-calcio { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--erro); background: var(--erro-clara);
+  color: var(--texto); font-size: .88rem; max-width: 76ch; }
+.aviso-calcio p { margin: 0; }
+.aviso-calcio p + p { margin-top: 6px; }
 .tabela-editor .aviso-escolha { display: block; font-size: .75rem; color: var(--suave); white-space: nowrap; }
 
 /* Phase 5: the data of this browser, the way back from a run, the queue, the time left and the pin */

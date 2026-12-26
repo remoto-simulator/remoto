@@ -1166,11 +1166,14 @@ public final class LegacySettings {
      * Properties the old site did not have: they go into the {@code settings} only when they depart
      * from the default, so that a scenario that never chose them keeps saving exactly what it used
      * to. The others are always saved, as the original did.
+     *
+     * <p>The rule of the persistent calcium current is among the others, although it is new too: a file without it means
+     * "original", and a new scenario gets "sustained" ({@link NewScenario}), so an edited one says which it has
+     * (issue #222).
      */
     private static final Map<String, Object> ADDED_DEFAULTS =
             Map.of("cdMotoneuronModel", ReMoto.mnModelPulse, "spindleMass", MileusnicSpindle.Mass.ORIGINAL.code(),
                     "spindleChain", MileusnicSpindle.Chain.ORIGINAL.code(),
-                    "persistentCalcium", PersistentCalcium.ORIGINAL.code(),
                     "fastDepressionTau", 0.0, "fastDepressionVariation", 0.0);
 
     /**

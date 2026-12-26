@@ -974,6 +974,12 @@ s.settings                                 <span class="c"># as escolhas fora da
 s.set_tract_trains("DT:CM_ext", "trens.csv")    <span class="c"># trens de disparo no lugar do processo gama de um trato; linhas axônio,instante_ms</span>
 s.save("meu-cenario.json")</pre>
         <div class="prose">
+          <p class="mt-11"><code>Scenario.load</code> dá o arquivo como ele é. Para aumentar a corrente persistente de cálcio
+            (<code>gammaCa</code>) na membrana de pulsos, comece de
+            <code>Scenario.new("legacy-soleus-contraction")</code>: como uma cópia feita no site, ele tem a opção
+            <code>persistentCalcium</code> em <code>"sustained"</code>, enquanto um arquivo sem ela significa
+            <code>"original"</code>, cujo resultado depende do passo de integração
+            (<a href="../models/#persistent-calcium-default">os modelos</a>).</p>
           <p class="mt-11"><code>run_local</code> roda um cenário (um <code>Scenario</code>, o caminho de um arquivo
             ou o id de um cenário público, que <code>public_scenario_ids()</code> lista) com <code>remoto run</code> e
             devolve o resultado aberto. Ele acha o JAR em <code>jar=</code>, na variável <code>REMOTO_JAR</code> ou em

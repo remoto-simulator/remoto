@@ -1,0 +1,128 @@
+package br.remoto.core.engine.legacy;
+
+import br.remoto.core.scenario.Scenario;
+import br.remoto.core.scenario.ScenarioValidator;
+import br.remoto.core.simulation.ReMoto;
+import br.remoto.core.simulation.setup.Configuration;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The rule of the persistent calcium current in a new scenario and in the files that do not have it (issue #222): a new one is
+ * written with "sustained", and a file without the rule goes on meaning "original", with the results it always had.
+ */
+class NewScenarioTest {
+
+    private static final Path SCENARIOS = Path.of("..", "scenarios");
+    private static final String RULE = "persistentCalcium";
+
+    static Stream<Path> publicScenarios() throws IOException {
+        try (Stream<Path> files = Files.list(SCENARIOS)) {
+            return files.filter(p -> p.toString().endsWith(".json")).sorted().toList().stream();
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("publicScenarios")
+    void aCopyOfAPublicScenarioSaysSustainedAndChangesNothingElse(Path file) throws Exception {
+        Scenario published = read(file);
+        Scenario copy = NewScenario.from(published);
+
+        assertThat(settings(published)).as("the public file does not have the rule, which means \"original\"").doesNotContainKey(RULE);
+        assertThat(settings(copy)).containsEntry(RULE, "sustained");
+        assertThat(ScenarioValidator.validate(copy)).isEmpty();
+
+        Map<String, Object> others = new LinkedHashMap<>(settings(copy));
+        others.remove(RULE);
+        assertThat(others).as("the other settings").isEqualTo(settings(published));
+        assertThat(copy.legacy().get("tables")).as("the tables").isEqualTo(published.legacy().get("tables"));
+        assertThat(copy.schemaVersion()).as("the version of the format").isEqualTo(published.schemaVersion());
+        assertThat(NewScenario.from(copy)).as("a copy of the copy").isSameAs(copy);
+    }
+
+    /** The rule counts only with the current on, and the public scenarios have it off or the other membrane. */
+    @ParameterizedTest
+    @ValueSource(strings = {"legacy-soleus-contraction", "legacy-full-model", "legacy-bistability"})
+    void theCopyRunsAsThePublicScenario(String id) throws Exception {
+        Scenario published = read(SCENARIOS.resolve(id + ".json"));
+        assertThat(run(NewScenario.from(published), 40)).isEqualTo(run(published, 40));
+    }
+
+    /**
+     * A file stored before the rule existed, or while it was written only when it was not the default, with the pulse
+     * membrane and the current on. The digest is that of the engine before the default changed (nap1-jst1, 2026-12-26). It
+     * changes only with a suffix of the engine that reaches the pulse membrane, and never because of what the file means.
+     */
+    @Test
+    void aFileWithoutTheRuleKeepsItsResult() throws Exception {
+        Scenario old = withLevel(read(SCENARIOS.resolve("legacy-soleus-contraction.json")), 0.3, null);
+        String before = run(old, 200);
+
+        assertThat(before).as("the result it had before the default changed")
+                .isEqualTo("3e041bb9eac5b62bd2b04caad32d076bb90ed036696508cb3abbbc74e9fa3177");
+        assertThat(before).as("the same as with the rule of the original written")
+                .isEqualTo(run(withLevel(old, 0.3, "original"), 200));
+        assertThat(before).as("and not that of the other rule, which this run tells apart")
+                .isNotEqualTo(run(withLevel(old, 0.3, "sustained"), 200));
+
+        assertThat(settings(NewScenario.from(old))).as("a new scenario made from it says the rule it was running with")
+                .containsEntry(RULE, "original");
+    }
+
+    /** What the editor does with it: opens it as "original", and writes that on the first save. */
+    @Test
+    void savingAFileWithoutTheRuleWritesOriginal() throws Exception {
+        LegacyConfig old = LegacyJson.toConfig(withLevel(read(SCENARIOS.resolve("legacy-soleus-contraction.json")), 0.3, null).legacy());
+        Configuration conf = LegacyConfigurations.load(old);
+        assertThat(conf.getPersistentCalcium()).isEqualTo("original");
+        assertThat(LegacyConfigurations.store(conf, old).settings()).containsEntry(RULE, "original");
+    }
+
+    @Test
+    void theRuleThatAScenarioHasStays() throws Exception {
+        for (String rule : new String[] {"original", "sustained"}) {
+            Scenario chosen = withLevel(read(SCENARIOS.resolve("legacy-soleus-contraction.json")), 0, rule);
+            assertThat(NewScenario.from(chosen)).as(rule).isSameAs(chosen);
+        }
+    }
+
+    private static Scenario read(Path file) throws IOException {
+        return new JsonCodec().fromBytes(Files.readAllBytes(file), Scenario.class);
+    }
+
+    private static Map<String, Object> settings(Scenario scenario) {
+        return LegacyJson.toConfig(scenario.legacy()).settings();
+    }
+
+    private static String run(Scenario scenario, double ms) throws Exception {
+        Recorder recorder = new Recorder();
+        new LegacyEngine().run(scenario.withDuration(ms), recorder);
+        return recorder.sha256();
+    }
+
+    /** The scenario with another neuromodulation level, and with the rule given or, with null, as it is. */
+    private static Scenario withLevel(Scenario s, double gammaCa, String rule) {
+        LegacyConfig config = LegacyJson.toConfig(s.legacy());
+        LegacyConfig.Table table = config.tables().get("MISCELLANEOUS");
+        int property = table.columns().indexOf("PROPERTY");
+        table.rows().stream().filter(row -> ReMoto.gammaCa.equals(row.get(property))).findFirst().orElseThrow()
+                .set(table.columns().indexOf("VALUE"), java.math.BigDecimal.valueOf(gammaCa));
+        Map<String, Object> settings = new LinkedHashMap<>(config.settings());
+        if (rule != null) {
+            settings.put(RULE, rule);
+        }
+        return new Scenario(s.id(), s.name(), s.description(), s.schemaVersion(), s.seed(), s.durationMs(), s.stepMs(), s.engine(),
+                LegacyJson.toMap(new LegacyConfig(config.format(), config.idConfiguration(), config.tables(), settings)));
+    }
+}

@@ -1717,8 +1717,10 @@ original:
   stays on while the soma is above it; the threshold of the table and the time-to-peak of gCaP are then
   not read. No draw changes. It holds in the pulse membrane, and with a neuromodulation level above 0:
   with 0, as in every public scenario with that membrane, it changes nothing. What it does to ΔF and to
-  the rates is in `MODEL-NOTES.md`, section 17.2. The default is `"original"`, and the key is written
-  only when it is not.
+  the rates is in `MODEL-NOTES.md`, section 17.2. A new scenario (a copy of a public one, made on the site, by the
+  API or by `Scenario.new` of `pyremoto`) has `"sustained"`, and the editor writes the key on every save (issue #222).
+  A file without the key means `"original"`, wherever it is read, so it gives the result it always gave; with
+  `"original"` and the current on, the *Motoneurons* screen says that the result depends on the integration step.
 - **Modulation of the persistent currents of a pool** (the *Modulation of the persistent currents*
   part of the *Motoneurons* screen, `persistentModulation`: "nucleus" → a factor, 0 or more, issue
   #108). One factor scales together the persistent currents of every motoneuron of the pool: the

@@ -2,6 +2,7 @@ package br.remoto.web.editor;
 
 import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyConfigurations;
+import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.setup.NeuronVO;
 import br.remoto.web.i18n.Messages;
@@ -95,6 +96,18 @@ public final class LegacyEditor {
     /** The screen with the values of a refused form instead of the stored ones. */
     public ScreenView view(String screenId, Map<String, String> selection, Map<String, String> typed) {
         return screen(screenId).view(conf, selection, typed);
+    }
+
+    /**
+     * The notice of the rule of the persistent calcium current, for the page of the Motoneurons screen (issue #222); null in
+     * a scenario without the constant of the neuromodulation level, which has no field for it and runs with 0.
+     */
+    public CalciumNotice calciumNotice(ScreenView view) {
+        LegacyScreen screen = screen("motoneuron");
+        String level = screen.fieldName(conf, Map.of(),
+                o -> o instanceof ConfAdapters.MiscValue v && ReMoto.gammaCa.equals(v.property()), "value");
+        return level == null ? null : CalciumNotice.of(view, screen.fieldName(conf, Map.of(), o -> true, "cdMotoneuronModel"),
+                screen.fieldName(conf, Map.of(), o -> true, "persistentCalcium"), level);
     }
 
     /** @return erros de validação; vazio quando a tela foi aplicada */

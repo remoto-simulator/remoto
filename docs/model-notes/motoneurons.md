@@ -30,7 +30,7 @@ notes, so a section cited here and not found here is in the
 **What it changes for who uses the model**
 
 - Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. To have the
-  current, use `persistentCalcium` `"sustained"`, `gammaCa` 0.30 and a command that starts from 0.
+  current, use `persistentCalcium` `"sustained"` (new scenarios have it), `gammaCa` 0.30 and a command that starts from 0.
 - For the rate coding of the triceps surae, start from A22, not A12.
 - Compare rates with people only over units chosen by their criterion (section 15).
 - A recruitment threshold in % of the maximum depends on the maximum: section 46, in
@@ -1000,8 +1000,8 @@ it. The isolated units are S units of seed 1.
 
 ### 17.2 The calcium current by the rule of its article (issue #186)
 
-**The option.** The setting `persistentCalcium` of a scenario, `"original"` by default, takes the value
-`"sustained"`. It changes two things in the pulse membrane, in every type of motoneuron and every nucleus:
+**The option.** The setting `persistentCalcium` of a scenario is `"original"` or `"sustained"`. A file without it means
+`"original"`; a new scenario has `"sustained"` (issue #222, since 4.12). `"sustained"` changes two things in the pulse membrane, in every type of motoneuron and every nucleus:
 
 - **where the current starts.** The threshold of the calcium of each motoneuron is that of its spike less 5.2 mV
   in the first S unit and 4.0 mV in the last FF unit, as in Elias, Chaud and Kohn (2012,

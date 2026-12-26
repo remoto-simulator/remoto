@@ -66,12 +66,12 @@
   // The mark "current on" of the pool shown follows the form as it is typed, by the rule of the
   // server (ModelPresence): a row ACTIVE, with an amplitude or a signal with a peak, on a type
   // whose cells exist. A row on without effect says why, instead of the mark only staying off.
+  var numero = function (v) { var n = parseFloat(String(v || '').replace(',', '.')); return isNaN(n) ? 0 : n; };
   var corrente = seletores && seletores.querySelector('fieldset[data-corrente]');
   if (corrente) {
     var presentes = (corrente.dataset.tiposPresentes || '').split(' ');
     var aviso = corrente.querySelector('.aviso-corrente');
     var nenhuma = corrente.querySelector('[data-nenhuma]');
-    var numero = function (v) { var n = parseFloat(String(v || '').replace(',', '.')); return isNaN(n) ? 0 : n; };
     var atualizarCorrente = function () {
       var label = corrente.querySelector('input[type=radio]:checked');
       label = label && label.closest('.opcao-seletor');
@@ -112,6 +112,23 @@
     form.addEventListener('input', atualizarCorrente);
     form.addEventListener('change', atualizarCorrente);
     atualizarCorrente();
+  }
+
+  // The notice of the original rule of the persistent calcium current (issue #222) follows its three
+  // fields as they change, by the rule of the server (CalciumNotice): the pulse membrane, that rule,
+  // and a neuromodulation level above 0. It only shows and hides: no field changes by itself.
+  var calcio = document.getElementById('aviso-calcio');
+  if (calcio) {
+    var campoCalcio = function (nome) { return form.querySelector('[name="' + nome + '"]'); };
+    var atualizarCalcio = function () {
+      var vale = campoCalcio(calcio.dataset.modelo).value === calcio.dataset.modeloAviso
+        && campoCalcio(calcio.dataset.regra).value === calcio.dataset.regraAviso
+        && numero(campoCalcio(calcio.dataset.nivel).value) > 0;
+      form.querySelectorAll('.aviso-calcio').forEach(function (e) { e.hidden = !vale; });
+    };
+    form.addEventListener('input', atualizarCalcio);
+    form.addEventListener('change', atualizarCalcio);
+    atualizarCalcio();
   }
 
   // A value the save refused comes back marked by the server (data-recusado), and the first one
@@ -321,7 +338,8 @@
   // sair da tela por um link (outra tela, a página inicial, o outro idioma) ou rodar o cenário
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[href]') : null;
-    if (a && !podeSair()) {
+    // a link to a place of this page (the notice of the calcium, the notes) leaves nothing behind
+    if (a && a.getAttribute('href').charAt(0) !== '#' && !podeSair()) {
       e.preventDefault();
     }
   });

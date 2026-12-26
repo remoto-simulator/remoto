@@ -159,7 +159,7 @@ afterhyperpolarisation, which `MotoneuronCharacterization` then measured without
   [Motoneurons](motoneurons.md). That "time constant" is not passive in this membrane — 58 ms in
   the smallest unit with `gammaCa` 0.3, 22 ms with 0.05, against 11.5 ms in the pulse membrane:
   the persistent currents are already open at the 0.5 nA of the probe.
-- **The pulse membrane does not converge smoothly with the calcium rule `"original"`**, the default: the
+- **The pulse membrane does not converge smoothly with the calcium rule `"original"`**, that of a file without the setting: the
   rheobase of the smallest unit with `gammaCa` 0.3 reads 3.459, 3.297, 3.053, 3.459 and 3.388 nA from the
   coarsest to the finest step, before and after `evt1`. At 1.1 times the last one that unit fires at 8.7, 8.6, 9.9, 7.4 and
   7.0 spikes/s, and at 1.5 times at 14.3, 14.1, 13.2, 13.6 and 13.5: the two large errors of the table. That
@@ -1082,7 +1082,7 @@ three muscles by 0.06 to 0.08% and the number of spikes by less than 0.1%. Befor
 half a step early: the 0.024 ms of the synaptic trains, the same in every spike, which halves with the step. With
 the calcium current the differences also fall in proportion to the step, and not with its square. The rule `"sustained"` compares
 the soma with the threshold only at the two ends of the step: a soma that crosses it twice within one step does not open or close the current,
-and the effect of that was not measured. The rule `"original"` of the calcium current, the default, still
+and the effect of that was not measured. The rule `"original"` of the calcium current, that of a file without the setting, still
 inverts the gate at each step or two, and still depends on the step. The continuous membrane keeps its own integration (section
 43), with the synapses corrected.
 

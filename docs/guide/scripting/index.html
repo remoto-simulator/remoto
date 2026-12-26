@@ -976,6 +976,12 @@ s.settings                                 <span class="c"># the choices outside
 s.set_tract_trains("DT:CM_ext", "trains.csv")   <span class="c"># spike trains in place of the gamma process of a tract; lines axon,time_ms</span>
 s.save("my-scenario.json")</pre>
         <div class="prose">
+          <p class="mt-11"><code>Scenario.load</code> gives the file as it is. To raise the persistent calcium current
+            (<code>gammaCa</code>) in the pulse membrane, start from
+            <code>Scenario.new("legacy-soleus-contraction")</code>: like a copy made on the site, it has the setting
+            <code>persistentCalcium</code> at <code>"sustained"</code>, while a file without it means
+            <code>"original"</code>, whose result depends on the integration step
+            (<a href="../models/#persistent-calcium-default">the models</a>).</p>
           <p class="mt-11"><code>run_local</code> runs a scenario (a <code>Scenario</code>, the path of a file or the id of a public
             scenario, which <code>public_scenario_ids()</code> lists) with <code>remoto run</code> and returns the
             result, open. It finds the JAR in <code>jar=</code>, in the variable <code>REMOTO_JAR</code> or at

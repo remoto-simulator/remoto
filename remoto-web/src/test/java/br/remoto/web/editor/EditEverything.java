@@ -325,6 +325,8 @@ final class EditEverything {
     /** SHA-256 das tabelas (em ordem de nome, sem a data da gravação), dos settings, da duração e do passo. */
     @SuppressWarnings("unchecked")
     static String hash(LegacyEditor.Saved saved) throws Exception {
+        // the editor writes the rule of the persistent calcium current since issue #222, and the original program, which
+        // made the references, did not have it: "original" is what its files mean, and any other value stays in the hash
         Map<String, Object> map = LegacyJson.toMap(saved.config());
         Map<String, Object> tables = new TreeMap<>((Map<String, Object>) map.get("tables"));
         Map<String, Object> configuration = MAPPER.convertValue(tables.get("CONFIGURATION"), LinkedHashMap.class);
@@ -333,7 +335,9 @@ final class EditEverything {
             ((List<Object>) row).set(date, "*");
         }
         tables.put("CONFIGURATION", configuration);
-        String text = MAPPER.writeValueAsString(tables) + "\n" + MAPPER.writeValueAsString(map.get("settings"))
+        Map<String, Object> settings = new LinkedHashMap<>((Map<String, Object>) map.get("settings"));
+        settings.remove("persistentCalcium", "original");
+        String text = MAPPER.writeValueAsString(tables) + "\n" + MAPPER.writeValueAsString(settings)
                 + "\n" + saved.durationMs() + " " + saved.stepMs();
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         return HexFormat.of().formatHex(md.digest(text.getBytes(StandardCharsets.UTF_8)));

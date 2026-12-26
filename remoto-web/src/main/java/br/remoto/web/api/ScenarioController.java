@@ -1,5 +1,6 @@
 package br.remoto.web.api;
 
+import br.remoto.core.engine.legacy.NewScenario;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
 import br.remoto.storage.Versioned;
@@ -73,10 +74,12 @@ class ScenarioController {
     }
 
     /** Copia um cenário público para a área da sessão, onde ele pode ser editado. */
-    @Operation(summary = "Copy a public scenario into the caller's area, where it can be edited")
+    @Operation(summary = "Copy a public scenario into the caller's area, where it can be edited",
+            description = "The copy has the setting persistentCalcium at \"sustained\", the rule of a new scenario; the public one, "
+                    + "without it, means \"original\". Its results are those of the public scenario.")
     @PostMapping("/public/{id}/copy")
     ResponseEntity<Scenario> copyPublic(Caller caller, @PathVariable String id) {
-        return created(scenarios.create(caller.id(), publicScenario(id)));
+        return created(scenarios.create(caller.id(), NewScenario.from(publicScenario(id))));
     }
 
     @Operation(summary = "List the scenarios of the area")

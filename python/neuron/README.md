@@ -65,7 +65,7 @@ from the new rheobases.
 
 ## What is not here
 
-- **The rule `persistentCalcium` `"original"`,** the default of ReMoto. It inverts the calcium gate at each step or two of the
+- **The rule `persistentCalcium` `"original"`,** that of a scenario file without the setting. It inverts the calcium gate at each step or two of the
   integration while the soma is above the threshold, so what it does depends on the step, and there is no equation to write.
 - **The membrane with continuous kinetics,** whose equations come from mechanisms of MyoGen that already run in NEURON (section 43 of the
   model notes).

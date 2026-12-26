@@ -918,14 +918,16 @@ public final class LegacyScreens {
                                 + " The continuous kinetics replace them with a persistent sodium current and a"
                                 + " calcium current; the γ gain of the calcium current is the neuromodulation level"
                                 + " at the end of this screen. What is marked \"new in ReMoto 4\", here and on the"
-                                + " other screens, is an addition of this version, and its default is always the"
-                                + " original behavior.",
+                                + " other screens, is an addition of this version, and its default is the original"
+                                + " behavior, except in the persistent calcium current.",
                         "Persistent calcium current: how the calcium current of the dendrite starts in the pulse"
                                 + " channels. In the original it starts at the threshold of the table below, and above it"
-                                + " the channel is inverted at every step or two. The other choice follows Elias, Chaud and"
+                                + " the channel is inverted at every step or two, so the result depends on the integration"
+                                + " step. The other choice follows Elias, Chaud and"
                                 + " Kohn (2012): the threshold of each motoneuron is that of its spike less 5.2 to 4 mV,"
                                 + " from the first S to the last FF unit, and the current stays on while the soma is above"
-                                + " it. It has no effect with a neuromodulation level of 0 (issue #186).",
+                                + " it. A new scenario starts with it (issue #222), and one saved before the choice existed"
+                                + " keeps the original. It has no effect with a neuromodulation level of 0 (issue #186).",
                         "Refractory periods, spread of the thresholds and neuromodulation: one value for every"
                                 + " pool. The refractory periods are at least " + ReMoto.minRefractoryPeriod
                                 + " ms, and the neuromodulation level stays in [0, 1]. The properties marked with an"

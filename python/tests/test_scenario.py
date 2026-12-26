@@ -89,6 +89,40 @@ TRAINS = Path(__file__).resolve().parent / "data" / "tract_trains"
 TRAIN_CASES = json.loads((TRAINS / "cases.json").read_text(encoding="utf-8"))["cases"]
 
 
+def test_a_new_scenario_has_the_rule_of_the_article():
+    """The default of a new scenario (issue #222), as in the copies of the site (NewScenarioTest, in Java)."""
+    published = Scenario.load(H_REFLEX)
+    new = Scenario.new(H_REFLEX)
+    assert "persistentCalcium" not in published.settings, "load gives the file as it is, which means original"
+    assert new.settings.pop("persistentCalcium") == "sustained"
+    assert new.data == published.data, "and nothing else changes"
+
+
+def test_a_new_scenario_keeps_the_current_its_base_runs_with():
+    base = Scenario.load(H_REFLEX)
+    base.table("MISCELLANEOUS").set({"VALUE": 0.3}, PROPERTY="gammaCa")
+    assert Scenario.new(base).settings["persistentCalcium"] == "original", "a base without the rule and with the current on"
+    assert "persistentCalcium" not in base.settings, "the base is not touched"
+    base.settings["cdMotoneuronModel"] = "mnModelContinuous"
+    assert Scenario.new(base).settings["persistentCalcium"] == "sustained", "the other membrane does not read the rule"
+    base.settings["persistentCalcium"] = "original"
+    assert Scenario.new(base).settings["persistentCalcium"] == "original", "a rule already there stays"
+
+
+def test_a_file_without_the_rule_is_loaded_and_written_without_it(tmp_path):
+    """What the simulator receives is what the file has, so it goes on meaning "original" (RemotoCliTest runs such a file)."""
+    old = json.loads(Path(H_REFLEX).read_text(encoding="utf-8"))
+    rows = old["legacy"]["tables"]["MISCELLANEOUS"]
+    level = next(r for r in rows["rows"] if r[rows["columns"].index("PROPERTY")] == "gammaCa")
+    level[rows["columns"].index("VALUE")] = 0.3
+    stored = tmp_path / "old.json"
+    stored.write_text(json.dumps(old), encoding="utf-8")
+    Scenario.load(stored).save(tmp_path / "again.json")
+    again = json.loads((tmp_path / "again.json").read_text(encoding="utf-8"))
+    assert again == old
+    assert "persistentCalcium" not in again["legacy"].get("settings", {})
+
+
 @pytest.mark.parametrize("case", TRAIN_CASES, ids=lambda c: f"{c['file']}-{c.get('axons')}")
 def test_tract_trains_csv_as_the_editor_reads_it(case):
     # issue #138: the files that TractTrainsCsvTest of remoto-core reads for the editor of the

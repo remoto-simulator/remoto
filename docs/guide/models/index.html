@@ -162,8 +162,16 @@
             that reaches the soma is 14.9&nbsp;nA, against 15.04 there. In a contraction of the tibialis anterior,
             &gamma; at 0.30 gives a &Delta;F of about 3 spikes/s, against 4.2 in young adults, with units recruited and
             derecruited at the rates of people; at 0.60 &Delta;F hardly grows and the units start too fast (model notes,
-            section 17.2). The choice needs &gamma; above zero, and a command that starts from zero; the default is the
-            original.</p>
+            section 17.2). The choice needs &gamma; above zero, and a command that starts from zero.</p>
+          <p id="persistent-calcium-default">Since ReMoto 4.12 a new scenario has <code>"sustained"</code>, written in its
+            file. A file without the choice means <code>"original"</code>, so a scenario saved before gives the same result.
+            <b>With <code>"original"</code> and &gamma; above zero the result depends on the integration step</b>, because of
+            that inversion: a unit that fires at 8.6&nbsp;spikes/s at the default step fires at 7.0 at a step eight times finer.
+            <code>"sustained"</code> follows the article and does not have this problem; the original rule is there to
+            reproduce the original program, and the <i>Motoneurons</i> screen says so when it is in use. Whoever changes from
+            one to the other has to adjust the command again: the current starts nearer the threshold of the spike and
+            lasts longer. A command with a base rate, as in the triangles, may keep units firing before and after the
+            contraction, and has to start from zero (model notes, sections 2.1, 17.1 and 17.2).</p>
           <p id="pic-modulation">The persistent currents are not fixed: the serotonin and the noradrenaline that the
             brainstem releases on the motoneurons scale them, and this neuromodulation weighs more on the excitability
             of a motoneuron than its synaptic input does (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). The

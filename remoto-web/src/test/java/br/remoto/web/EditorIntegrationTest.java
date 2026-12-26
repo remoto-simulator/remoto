@@ -429,7 +429,8 @@ class EditorIntegrationTest {
     void theSeedOfTheSubjectIsBesideTheSeed() throws Exception {
         String id = copyAs("helena");
         Scenario before = scenario("helena", id);
-        assertThat(before.legacy()).as("the public scenario has no settings").doesNotContainKey("settings");
+        assertThat(before.legacy().get("settings")).as("the public scenario has no settings, and its copy only the rule of a new one (#222)")
+                .isEqualTo(java.util.Map.of("persistentCalcium", "sustained"));
         String page = mvc.perform(get("/editor/" + id).session(session("helena")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat(page).contains("class=\"par-campos\"").contains("Seed of the subject")
@@ -448,7 +449,7 @@ class EditorIntegrationTest {
                 .contains("name=\"subjectSeed\" value=\"7\"");
 
         saveGeneral("helena", id, before, "");
-        assertThat(scenario("helena", id).legacy()).as("taken out with the settings it made")
+        assertThat(scenario("helena", id).legacy()).as("taken out, and the rest as it was")
                 .isEqualTo(before.legacy());
 
         for (String invalid : List.of("1.5", "abc", "9007199254740993", "-9007199254740993")) {

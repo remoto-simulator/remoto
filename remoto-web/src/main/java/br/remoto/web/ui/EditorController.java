@@ -446,6 +446,9 @@ class EditorController {
                     .ifPresent(s -> model.addAttribute("tiposPresentes",
                             String.join(" ", editor.presentTypes(s.selected()))));
             model.addAttribute("view", view);
+            if ("motoneuron".equals(screen)) {
+                model.addAttribute("avisoCalcio", editor.calciumNotice(view));
+            }
             // Descending Commands: the tracts the spike trains of a CSV file can go to (issue #138)
             if (INPUT.equals(screen)) {
                 model.addAttribute("tratos", editor.tracts());

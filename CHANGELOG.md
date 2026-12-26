@@ -149,6 +149,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The list of publications has the theses, two more papers of the group and three studies that used the simulator or its models**
   (Kuck et al., 2017; Nakajima et al., 2017; Batista-Ferreira et al., 2022).
 
+- **A new scenario has the persistent calcium current of its article, and the file says so** (issue #222; `MODEL-NOTES.md`, sections 2.1 and
+  17.2). The setting `persistentCalcium` of the pulse membrane is now `"sustained"` in a copy of a public scenario, made on the site or by the
+  API, and in one made by the new `Scenario.new` of `pyremoto`. With `"original"` the result depends on the integration step.
+  - **No result changes in a scenario already saved.** A file without the setting goes on meaning `"original"`, in the editor, the command
+    line, the API and `pyremoto`, and the editor writes that on the next save. The public files are the same, with the same outputs, bit for bit.
+  - It matters to whoever raises the *Neuromodulation level* (`gammaCa`) of a new scenario: the current starts nearer the threshold of the spike and
+    lasts longer than before. The command has to be adjusted again, and one with a base rate has to start from 0. To have the current of the
+    original program, choose *At the threshold of the table (original)*.
+  - `remoto run` and `Scenario.load` read the public files as they are. To raise `gammaCa` from one of them, write the setting too, or start from
+    `Scenario.new`.
+  - The *Motoneurons* screen says that the result depends on the step while the pulse membrane, the original rule and a level above 0 are together.
 - **The list of scenarios opens with the calibrated ones**, and the buttons are now *Calibrated*, *Legacy* and *All*, each with a
   tip that says what it means. A line at the foot says how many themes have only legacy scenarios, and shows them. The search
   looks in all the scenarios, whichever button is chosen, and *My scenarios* is always in view.

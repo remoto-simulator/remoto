@@ -117,6 +117,27 @@ class Scenario:
         return cls(json.loads(scenario_file(path).read_text(encoding="utf-8")))
 
     @classmethod
+    def new(cls, base: "str | Path | Scenario") -> "Scenario":
+        """A new scenario that starts as a copy of a public one, or of another, with today's choices written (issue #222).
+
+        The choice is the rule of the persistent calcium current of the pulse membrane,
+        ``settings["persistentCalcium"]``: ``"sustained"``, as in a copy made on the site. It counts when
+        ``gammaCa`` (table ``MISCELLANEOUS``) is above 0, so the copy runs as the public scenario until that
+        is raised. A file without the rule means ``"original"``, whose result depends on the integration step;
+        :meth:`load` leaves it so, and a base that runs with it (the pulse membrane and ``gammaCa`` above 0)
+        has ``"original"`` written, and keeps its result. A rule already there stays.
+
+        >>> s = Scenario.new("legacy-soleus-contraction")
+        >>> s.table("MISCELLANEOUS").set({"VALUE": 0.3}, PROPERTY="gammaCa")
+        """
+        scenario = base.copy() if isinstance(base, Scenario) else cls.load(base)
+        if scenario.settings.get("persistentCalcium") is None:
+            pulses = scenario.settings.get("cdMotoneuronModel", "mnModelPulse") == "mnModelPulse"
+            level = sum(float(r["VALUE"]) for r in scenario.table("MISCELLANEOUS").rows(PROPERTY="gammaCa"))
+            scenario.settings["persistentCalcium"] = "original" if pulses and level > 0 else "sustained"
+        return scenario
+
+    @classmethod
     def from_json(cls, text: str) -> "Scenario":
         return cls(json.loads(text))
 

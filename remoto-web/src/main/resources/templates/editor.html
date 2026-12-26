@@ -332,6 +332,23 @@
               </tbody>
             </table>
           </div>
+          <!-- Motoneurons: with the original rule of the persistent calcium current and the current on, the
+               result depends on the integration step (CalciumNotice, issue #222). The notice stays by the
+               choice, and a line by the neuromodulation level leads to it, since the two are far apart on
+               the screen. Both are always in the page: editor.js shows and hides them as the fields change -->
+          <div th:if="${avisoCalcio != null and st.index == 0}" id="aviso-calcio" class="aviso-calcio" role="status"
+               th:hidden="${!avisoCalcio.shown()}"
+               th:attr="data-modelo=${avisoCalcio.model()},data-modelo-aviso=${avisoCalcio.noticedModel()},
+                        data-regra=${avisoCalcio.rule()},data-regra-aviso=${avisoCalcio.noticedRule()},
+                        data-nivel=${avisoCalcio.level()}">
+            <p><strong th:text="#{editor.calcium.title}">O resultado depende do passo de integração.</strong>
+              <th:block th:text="#{editor.calcium.why(${avisoCalcio.sustained()})}">Com a regra original…</th:block></p>
+            <p th:text="#{editor.calcium.change}">Se você trocar…</p>
+          </div>
+          <p th:if="${avisoCalcio != null and #strings.startsWith(avisoCalcio.level(), 'p' + st.index + '.')}"
+             class="aviso-calcio" th:hidden="${!avisoCalcio.shown()}">
+            <th:block th:text="#{editor.calcium.level}">Este nível liga a corrente…</th:block>
+            <a href="#aviso-calcio" th:text="#{editor.calcium.level.see}">Ver o aviso</a></p>
         </section>
 
         <ul th:if="${!#lists.isEmpty(view.notes)}" class="notas" id="notas-tela"

@@ -233,13 +233,13 @@ class PersistentCalciumOptionTest {
         return (MotoneuronMembrane) soleus(all).stream().filter(mn -> mn.getIndex() == index).findFirst().orElseThrow().membrane();
     }
 
-    /** The editor writes the setting only when it was chosen, and reads it back; another value is refused. */
+    /** The editor always writes the setting (issue #222), and reads it back; another value is refused. */
     @Test
-    void theSettingsKeepOnlyWhatWasChosen() throws Exception {
+    void theSettingsSayWhichRuleTheScenarioHas() throws Exception {
         LegacyConfig original = config(TA, null);
         Configuration conf = LegacyConfigurations.load(original);
         assertThat(conf.getPersistentCalcium()).isEqualTo("original");
-        assertThat(LegacyConfigurations.store(conf, original).settings()).doesNotContainKey("persistentCalcium");
+        assertThat(LegacyConfigurations.store(conf, original).settings()).containsEntry("persistentCalcium", "original");
 
         conf.setPersistentCalcium("sustained");
         LegacyConfig stored = LegacyConfigurations.store(conf, original);

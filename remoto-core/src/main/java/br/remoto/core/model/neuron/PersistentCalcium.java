@@ -21,6 +21,9 @@ import java.util.Map;
  * the article, in every type of motoneuron and every nucleus, and the current stays on while the soma is
  * above it. The two go together: a current that stays on with the thresholds of the tables does not let
  * the pool stop firing.
+ *
+ * <p>A scenario without the setting has {@link #ORIGINAL}; a new one is written with {@link #SUSTAINED}
+ * ({@code NewScenario}, issue #222).
  */
 public enum PersistentCalcium {
 

@@ -128,6 +128,44 @@ class RemotoCliTest {
         assertThat(SweepCommand.inactiveNerve("seed", off)).isEmpty();
     }
 
+    /**
+     * A file of before the rule of the persistent calcium current (issue #222), with the pulse membrane and the current on,
+     * runs with the rule "original". It is the file that pyremoto writes after {@code Scenario.load}, too.
+     */
+    @Test
+    void aFileWithoutTheCalciumRuleRunsWithThatOfTheOriginal() throws Exception {
+        String published = Files.readString(Path.of("..", "scenarios", "legacy-soleus-contraction.json"));
+        String old = published.replaceFirst("(?<row>\\[\\s*\"gammaCa\"\\s*,\\s*17\\s*,\\s*\"[^\"]*\"\\s*,\\s*)0(\\.0)?", "${row}0.3");
+        assertThat(old).isNotEqualTo(published).doesNotContain("persistentCalcium");
+        java.util.Map<String, String> written = new java.util.HashMap<>();
+        for (String rule : new String[] {"", "original", "sustained"}) {
+            Path file = tmp.resolve("rule-" + rule + ".json");
+            Files.writeString(file, rule.isEmpty() ? old : withSetting(old, "persistentCalcium", rule));
+            Path out = tmp.resolve("out-" + rule);
+            assertThat(new CommandLine(new RemotoCli()).execute("run", file.toString(), "-o", out.toString(), "--duration-ms", "200")).isZero();
+            StringBuilder text = new StringBuilder();
+            for (String name : new String[] {"forca-SOL", "disparos-SOL"}) {
+                try (var in = new java.util.zip.GZIPInputStream(Files.newInputStream(out.resolve("results").resolve(name + ".csv.gz")))) {
+                    text.append(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                }
+            }
+            written.put(rule, text.toString());
+        }
+        // not isEqualTo: a difference would print the two files whole
+        assertThat(written.get("").equals(written.get("original"))).as("without the rule, the same as \"original\"").isTrue();
+        assertThat(written.get("").equals(written.get("sustained"))).as("this run tells the two rules apart").isFalse();
+    }
+
+    private static String withSetting(String scenario, String key, String value) {
+        br.remoto.storage.JsonCodec json = new br.remoto.storage.JsonCodec();
+        br.remoto.core.scenario.Scenario s = json.fromBytes(scenario.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                br.remoto.core.scenario.Scenario.class);
+        java.util.Map<String, Object> legacy = new java.util.LinkedHashMap<>(s.legacy());
+        legacy.put("settings", java.util.Map.of(key, value));
+        return new String(json.toBytes(new br.remoto.core.scenario.Scenario(s.id(), s.name(), s.description(), s.schemaVersion(), s.seed(),
+                s.durationMs(), s.stepMs(), s.engine(), legacy)), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
     @Test
     void cancelarParaASimulacaoEMarcaOManifesto() throws Exception {
         // O motor consulta isCancelled() na thread do vigia de progresso, não nesta. Enquanto a CLI

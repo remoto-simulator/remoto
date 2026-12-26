@@ -160,7 +160,16 @@
             14,9&nbsp;nA, contra 15,04 lá. Numa contração do tibial anterior, &gamma; em 0,30 dá um &Delta;F de cerca de
             3 disparos/s, contra 4,2 em adultos jovens, com as unidades entrando e saindo nas taxas das pessoas; em 0,60
             o &Delta;F quase não cresce e as unidades começam rápido demais (notas do modelo, seção 17.2). A escolha
-            precisa de &gamma; acima de zero e de um comando que parta de zero; o padrão é o original.</p>
+            precisa de &gamma; acima de zero e de um comando que parta de zero.</p>
+          <p id="persistent-calcium-default">Desde o ReMoto 4.12, um cenário novo tem <code>"sustained"</code>, escrito no
+            arquivo. Um arquivo sem a escolha significa <code>"original"</code>, então um cenário salvo antes dá o mesmo
+            resultado. <b>Com <code>"original"</code> e &gamma; acima de zero, o resultado depende do passo de
+            integração</b>, por causa dessa inversão: uma unidade que dispara a 8,6&nbsp;disparos/s no passo padrão dispara a
+            7,0 num passo oito vezes mais fino. <code>"sustained"</code> segue o artigo e não tem esse problema; a regra
+            original existe para reproduzir o programa original, e a tela <i>Motoneurônios</i> avisa quando ela está em uso.
+            Quem troca uma pela outra precisa reajustar o comando: a corrente começa mais perto do limiar do disparo e dura
+            mais. Um comando com taxa de base, como nos triângulos, pode manter unidades disparando antes e depois da
+            contração, e precisa começar do zero (notas do modelo, seções 2.1, 17.1 e 17.2).</p>
           <p id="pic-modulation">As correntes persistentes não são fixas: a serotonina e a noradrenalina que o tronco
             encefálico libera sobre os motoneurônios as escalam, e essa neuromodulação pesa mais na excitabilidade de
             um motoneurônio do que a entrada sináptica (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). O

@@ -675,6 +675,27 @@ public final class LegacyScreen {
         return value != null && options.stream().anyMatch(o -> o.value().equals(value));
     }
 
+    /** The name in the form of the field {@code property} of the first item that passes {@code which}; null without such an item. */
+    String fieldName(Configuration conf, Map<String, String> requested, java.util.function.Predicate<Object> which,
+                     String property) {
+        Map<String, String> selection = selection(conf, requested);
+        for (int p = 0; p < parts.size(); p++) {
+            List<?> items = parts.get(p).items().apply(conf, selection);
+            for (int i = 0; i < items.size(); i++) {
+                if (which.test(items.get(i))) {
+                    for (Field field : parts.get(p).fields()) {
+                        for (Field.Accessor accessor : field.accessors()) {
+                            if (property.equals(accessor.name())) {
+                                return name(p, i, accessor);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     static String name(int part, int item, Field.Accessor accessor) {
         return "p" + part + ".i" + item + "." + accessor.name();
     }
