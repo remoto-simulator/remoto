@@ -30,11 +30,11 @@ import java.util.function.DoubleUnaryOperator;
  * capacitances in nF and currents in nA. The NERLab set measures the potentials from rest too, with E_Na
  * 120, E_K −10 and the leak reversing at rest.
  *
- * <p><b>Integration.</b> The gates advance by exponential Euler, the exact solution of x' = (x∞ − x)/τ
- * with v frozen in the step, which is what the method {@code cnexp} of the two mechanisms does. The
- * potentials advance by 4th-order Runge-Kutta, as in the original ReMoto, with the gates frozen inside the
- * step. The dendrite is integrated first, with the potential of the soma of the step before, and then the
- * soma, with the dendrite already updated.
+ * <p><b>Integration</b> (engine {@code jst1}). The two potentials and the six gates advance together, by 4th-order
+ * Runge-Kutta, and during an action potential the step is divided in {@link #SPIKE_PARTS}. Until {@code jst1} they took turns:
+ * the gates with the potential frozen in the step, by exponential Euler, as the method {@code cnexp} of the two mechanisms does,
+ * and the dendrite before the soma. Each action potential then came out a little off its time, and the errors added up: up
+ * to 20 ms in 2 s at the step of 0.05 ms, against 0.04 ms now (section 43.2 of the model notes).
  *
  * <p><b>Firing.</b> Here the dynamics make the action potential, so {@link #fireSoma(double)} only keeps
  * the instant, for what looks after the axon and the collisions, and
@@ -99,10 +99,18 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private static final double P_BETA_E = StrictMath.exp(-P_BETA_V / P_BETA_K);
     private static final double H_BETA_E = StrictMath.exp(H_BETA_V / H_BETA_K);
 
-    /** Above this level over {@link #vTraubSoma} (mV), or this slope (mV/ms), the step is divided: an action potential. */
-    private static final double SUBSTEP_LEVEL = 20.0, SUBSTEP_SLOPE = 5.0;
-    /** How many parts a step has during an action potential. */
-    private static final int SUBSTEPS = 3;
+    /**
+     * The soma above this level over {@link #vTraubSoma} (mV), or moving faster than this (mV/ms), is in an action potential.
+     * Between two of them a soma that fires stays below both.
+     */
+    private static final double FAST_LEVEL = 20.0, FAST_SLOPE = 5.0;
+    /** How many parts a step has during an action potential, at {@link #LONGEST_PART} or less. */
+    private static final int SPIKE_PARTS = 3;
+    /**
+     * The longest step taken in one part out of an action potential (ms). The gates are fastest at the lowest potential allowed,
+     * {@link #P0}, where the activation of the sodium has 20 per ms, and this method is unstable above 2.8 over that.
+     */
+    private static final double LONGEST_PART = 0.1;
 
     // The place of each variable in the arrays of the integration
     private static final int VS = 0, VD = 1, M = 2, H = 3, P = 4, N = 5, R = 6, L = 7, STATES = 8;
@@ -226,17 +234,16 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         y[R] = r;
         y[L] = caL;
         derivatives(t, y, k1);
-        if (vs <= vTraubSoma + SUBSTEP_LEVEL && StrictMath.abs(k1[VS]) <= SUBSTEP_SLOPE) {
-            return advance(t, step, t + step);
-        }
+        boolean fast = vs > vTraubSoma + FAST_LEVEL || StrictMath.abs(k1[VS]) > FAST_SLOPE;
+        int parts = (step <= LONGEST_PART ? 1 : (int) StrictMath.ceil(step / LONGEST_PART)) * (fast ? SPIKE_PARTS : 1);
         boolean fired = false;
         double from = t;
-        for (int i = 1; i <= SUBSTEPS; i++) {
-            double to = i == SUBSTEPS ? t + step : t + step * i / SUBSTEPS;
+        for (int i = 1; i <= parts; i++) {
+            double to = i == parts ? t + step : t + step * i / parts;
             if (i > 1) {
                 derivatives(from, y, k1);
             }
-            fired |= advance(from, step / SUBSTEPS, to);
+            fired |= advance(from, step / parts, to);
             from = to;
         }
         return fired;
@@ -291,7 +298,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         return stage;
     }
 
-    /** The derivatives of the eight variables {@code x} at the instant {@code t}. */
+    /** The derivatives {@code k} of the eight variables {@code x} at the instant {@code t}, which never goes back: the synapses ask it. */
     private void derivatives(double t, double[] x, double[] k) {
         double soma = saturate(x[VS]);
         double dend = saturate(x[VD]);

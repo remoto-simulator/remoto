@@ -24,6 +24,12 @@ class ContinuousMotoneuronMembraneTest {
         };
     }
 
+    /** One step of the membrane, as the motoneuron takes it. */
+    private static boolean step(ContinuousMotoneuronMembrane mn, double t) {
+        mn.stepDendrite(t);
+        return mn.stepSoma(t);
+    }
+
     @Test
     void oPotencialPassivoSegueAExponencialDaSolucaoFechada() {
         // Só a fuga: dV/dt = −(g/C)·V, logo V(t) = V₀·exp(−t·g/C)
@@ -47,7 +53,7 @@ class ContinuousMotoneuronMembraneTest {
 
     @Test
     void comPotencialCongeladoAComportaSegueAExponencialDaSolucaoFechada() {
-        // Euler exponencial é exato para v constante: L(t) = L∞ + (L₀ − L∞)·exp(−t/τ)
+        // Com v constante: L(t) = L∞ + (L₀ − L∞)·exp(−t/τ)
         ContinuousMotoneuronMembrane mn = passivo(0);
         mn.setLTau(25.0);
         mn.setVTraubDend(35.0);
@@ -59,7 +65,7 @@ class ContinuousMotoneuronMembraneTest {
         double lInicial = mn.gateL();
         double lFinal = 1 / (Math.exp(-((0 - 35.0) + 30.0)) + 1);
         for (int i = 0; i < 400; i++) {
-            mn.stepDendrite(i * STEP);
+            step(mn, i * STEP);
             double esperado = lFinal + (lInicial - lFinal) * Math.exp(-((i + 1) * STEP) / 25.0);
             assertThat(mn.gateL()).isCloseTo(esperado, within(1e-12));
         }
@@ -90,7 +96,7 @@ class ContinuousMotoneuronMembraneTest {
     void aComportaDoCalcioAbreMeioCaminhoNoPotencialDeMeiaAtivacao() {
         ContinuousMotoneuronMembrane mn = passivo(1);
         mn.setVTraubDend(35.0);
-        mn.setLTau(0.001);         // rápida o bastante para seguir o potencial imposto
+        mn.setLTau(0.5);           // rápida o bastante para seguir o potencial imposto em 10 ms
         mn.setGCaLBar(0);
         mn.setGLeakDend(0);
         mn.setGCoupling(0);
@@ -99,13 +105,13 @@ class ContinuousMotoneuronMembraneTest {
         // meia ativação em v = vTraubDend − 30 = 5 mV acima do repouso
         mn.setVd(5.0);
         for (int i = 0; i < 200; i++) {
-            mn.stepDendrite(i * STEP);
+            step(mn, i * STEP);
         }
         assertThat(mn.gateL()).isCloseTo(0.5, within(1e-6));
 
         mn.setVd(15.0);
         for (int i = 0; i < 200; i++) {
-            mn.stepDendrite(i * STEP);
+            step(mn, i * STEP);
         }
         assertThat(mn.gateL()).isGreaterThan(0.99);
     }
