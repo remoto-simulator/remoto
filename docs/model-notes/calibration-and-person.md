@@ -1691,3 +1691,7 @@ built with the version of the profile that is tested, and this one says how. It 
   17 and 17.1, on data already used). The triangle of `delta-f-ta` comes down by its base, 62.5 spikes/s, as in section
   17.2, and that of measure 1 is made from constant commands that start from zero, in the place of the 40 spikes/s of the
   note of 2026-12-24. The comparator does not have this current, and keeps the base of its scenarios.
+
+**2026-12-26, the engine was not read by a second person.** Before the tag nobody else reads the code of the engine against its sources,
+and the gate runs with this limit. What was done is the comparison of the pulse motoneuron, alone, with the same cell in the NEURON
+simulator (section 2.3), and the automated tests of the repository. No measure of the list was run.
