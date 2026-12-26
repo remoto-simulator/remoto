@@ -614,7 +614,7 @@ corrections made since, each with a suffix of its own in the engine version:
   off its time and the errors added up: at 0.05 ms, up to 20 ms in 2 s against NEURON in an isolated
   motoneuron. The two potentials and the six gates now advance together, and an action potential in
   three parts of the step; the difference is 0.04 ms or less. The mean force changes by about 0.1%, the
-  number of spikes by 0.2 to 0.4%, and a whole simulation takes 10 to 20% longer. It changes the same ten
+  number of spikes by 0.2 to 0.4%, and a whole simulation takes about 12% longer (median of 12 pairs of runs). It changes the same ten
   public scenarios as `nap1`, and no other. A step above 0.05 ms is taken, in this membrane, in parts of 0.05 ms or
   less. `ContinuousMembraneStepTest` compares the default step with a fine one; measures in
   `MODEL-NOTES.md`, sections 2.1 and 43.2.

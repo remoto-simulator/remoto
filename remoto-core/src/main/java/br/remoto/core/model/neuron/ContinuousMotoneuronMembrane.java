@@ -111,6 +111,8 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
      * unstable at a step above 2.8 over the rate of the fastest gate, and near {@link #P0} the sodium closes at 31 per ms: 0.09 ms.
      */
     private static final double LONGEST_PART = 0.05;
+    /** The shortest time constant of the calcium gate (ms): {@link #LONGEST_PART} over 2.5, below the 2.8 of the method. */
+    private static final double SHORTEST_L_TAU = 0.02;
 
     // The place of each variable in the arrays of the integration
     private static final int VS = 0, VD = 1, M = 2, H = 3, P = 4, N = 5, R = 6, L = 7, STATES = 8;
@@ -298,7 +300,10 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         return stage;
     }
 
-    /** The derivatives {@code k} of the eight variables {@code x} at the instant {@code t}, which never goes back: the synapses ask it. */
+    /**
+     * The derivatives {@code k} of the eight variables {@code x} at the instant {@code t}. The synapses ask that it does not go back;
+     * it can do so by a rounding, from the end of a step to the start of the next, and no event is lost or repeated.
+     */
     private void derivatives(double t, double[] x, double[] k) {
         double soma = saturate(x[VS]);
         double dend = saturate(x[VD]);
@@ -764,7 +769,11 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         return lTau;
     }
 
+    /** At least {@value #SHORTEST_L_TAU} ms: with less the gate is unstable in a part of {@link #LONGEST_PART}. */
     public void setLTau(double tau) {
+        if (!(tau >= SHORTEST_L_TAU)) {
+            throw new IllegalArgumentException("the time constant of the calcium gate must be " + SHORTEST_L_TAU + " ms or more: " + tau);
+        }
         this.lTau = tau;
     }
 

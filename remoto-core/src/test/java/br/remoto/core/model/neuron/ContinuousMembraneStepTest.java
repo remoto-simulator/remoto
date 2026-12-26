@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 /**
@@ -63,14 +64,20 @@ class ContinuousMembraneStepTest {
         return mn;
     }
 
-    /** A step coarser than the default gives the spikes of the default: it is taken in parts of 0.05 ms or less. */
+    /** A coarser step is taken in parts of 0.05 ms or less, so it gives the spikes of a fine one too. */
+    @ParameterizedTest
+    @ValueSource(doubles = {0.1, 0.25, 0.5})
+    void aCoarseStepGivesThemToo(double step) {
+        sameSpikes(spikes(step, 12, 0), spikes(FINE_STEP, 12, 0), 0.05);
+    }
+
     @Test
-    void aCoarseStepIsStable() {
-        List<Double> fine = spikes(FINE_STEP, 12, 0);
-        for (double step : new double[] {0.1, 0.25, 0.5}) {
-            assertThat(spikes(step, 12, 0).size()).as("spikes at a step of %.2f ms", step)
-                    .isBetween(fine.size() - 1, fine.size() + 1);
+    void aTimeConstantOfTheCalciumGateTooShortForTheMethodIsRefused() {
+        ContinuousMotoneuronMembrane mn = membrane(DEFAULT_STEP);
+        for (double tau : new double[] {0, 0.01, -1, Double.NaN}) {
+            assertThatThrownBy(() -> mn.setLTau(tau)).isInstanceOf(IllegalArgumentException.class);
         }
+        mn.setLTau(0.02);
     }
 
     private static void sameSpikes(List<Double> found, List<Double> fine, double withinMs) {

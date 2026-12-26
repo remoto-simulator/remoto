@@ -1271,7 +1271,8 @@ crossing of 40 mV. Of the 28 cases, 6 are silent in both. In the other 22:
 - **It also checks the unit of the persistent sodium** (engine `nap1`). Density times area in NEURON gives the maximal
   conductance of the factory in the 8 digits written: 0.08113752, 0.10793553 and 0.26639724 µS.
 - **What it does not cover:** the other units and the network. The files of this comparison are not in the repository; the one
-  of the pulse membrane is in `python/neuron` (section 2.3). `ContinuousMembraneStepTest` compares the default step with a fine one.
+  of the pulse membrane is in `python/neuron` (section 2.3). `ContinuousMembraneAgainstNeuronTest` keeps the spikes of
+  six of the cases, and `ContinuousMembraneStepTest` compares the default step with a fine one.
 
 **In the network** the correction shows in the instants of the spikes, and little in the force. Two public scenarios ran for 2 s at 0.05 ms,
 seed of the scenario, against the same run with every step of this membrane in six parts; the input is the same, spike by spike.
@@ -1283,4 +1284,9 @@ seed of the scenario, against the same run with every step of this membrane in s
 | difference of a spike, median | 0.33 ms | 0.001 ms | 1.5 ms | 0.003 ms |
 | difference of a spike, 95% of them | up to 7.2 ms | up to 0.01 ms | up to 10 ms | up to 0.02 ms |
 
-An isolated motoneuron takes about 1.5 times as long to simulate, and a whole simulation 10 to 20% longer.
+An isolated motoneuron takes about 1.5 times as long to simulate. A whole simulation takes about 12% longer (elapsed time, median of 12
+pairs of runs of these two scenarios, far apart from one another, on a notebook with other work).
+
+**A limit.** A random signal in a current injected in the motoneuron is drawn at each evaluation, 4 per step and 12 in a step divided in three.
+After a spike the draws that follow are therefore others, and two runs with the same seed and another parameter do not keep the same noise. No
+public scenario with this membrane injects a current.
