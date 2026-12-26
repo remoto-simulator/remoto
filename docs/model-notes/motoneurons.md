@@ -88,32 +88,32 @@ its rate when unit 600 is derecruited, each rate the mean over the 500 ms around
 
 **On the scenario.** `legacy-bistability` as stored (seed 17, 8 s at 0.05 ms, `gammaCa` 0.3, the
 cyclic ramp of the descending command and its withdrawal at 4 s), with `"persistentModulation":
-{"SOL": f}` added and nothing else, run by `remoto run` with the jar built from this change (the
-same engine version), Java 25.0.2, 5 threads. Counted on the spikes of the soma of the 900
+{"SOL": f}` added and nothing else, run by `remoto run` with engine `jst1` (2026-12-26). Counted on the spikes of the soma of the 900
 motoneurons of the soleus (`disparos-soma-SOL`); the rate is the mean of the units with two spikes
 or more in the window, and the force is the mean of `forca-SOL` over the last second:
 
 | factor | firing at the first peak, 0.9 to 1.1 s | at the trough, 1.9 to 2.1 s | in the last second, 7 to 8 s | force, 7 to 8 s | last spike |
 |---|---|---|---|---|---|
-| 0.5 | 585, at 25.7 spikes/s | 0 | 0 | 0 N | 3.69 s |
-| 0.75 | 763, at 30.7 spikes/s | 1 | 0 | 0 N | 3.90 s |
-| 1 (as stored) | 811, at 38.0 spikes/s | 373, at 16.6 spikes/s | 307, at 15.4 spikes/s | 346.5 N | 8 s |
-| 1.5 | 825, at 52.0 spikes/s | 806, at 32.6 spikes/s | 804, at 31.6 spikes/s | 2842 N | 8 s |
+| 0.5 | 629, at 26.8 spikes/s | 0 | 0 | 0 N | 3.72 s |
+| 0.75 | 798, at 32.9 spikes/s | 56, at 6.7 spikes/s | 0 | 0 N | 3.97 s |
+| 1 (as stored) | 816, at 41.2 spikes/s | 551, at 19.7 spikes/s | 491, at 18.5 spikes/s | 924.3 N | 8 s |
+| 1.5 | 831, at 55.5 spikes/s | 814, at 37.7 spikes/s | 814, at 36.8 spikes/s | 2960 N | 8 s |
 
 - **The self-sustained discharge appears between 0.75 and 1**, at this `gammaCa`. At 0.75 the pool
-  recruits 763 units at the peak, keeps one at the trough and none after the second cycle; at 1 it
-  keeps 307 firing after the command is withdrawn, which is what the description of the scenario
+  recruits 798 units at the peak, keeps 56 around the trough and none after the second cycle; at 1 it
+  keeps 491 firing after the command is withdrawn, which is what the description of the scenario
   reports; at 1.5 it keeps almost all of them, at twice the rate, and the force of the soleus stays
-  near 2.8 kN with the command withdrawn.
+  near 3 kN with the command withdrawn.
+- **Until 4.11.0, without the persistent sodium, fewer units went on firing**: 307 at 1, at 15.4 spikes/s and with 346.5 N, and 804 at 1.5.
 - **The isolated units already have hysteresis at 0.75** (ΔF 8.7 spikes/s above), and the pool still
   derecruits: hysteresis on a slow ramp is not yet firing at zero input. In the pool the input is
   not a current in the soma but the 100 Poisson axons of the command, through synapses.
 - **ΔF measured in the pool is not a good reading here.** On the first cycle, with unit 1 as the
   control and every unit recruited at least 250 ms after it and derecruited at least 250 ms before
-  it and before 1.95 s as a test unit, the median ΔF is −0.41 spikes/s at 0.5 (149 pairs), −0.20 at
-  0.75 (212), 1.66 at 1 (193) and 0.93 at 1.5 (11). The ramp rises and falls in 1 s each, where the
+  it and before 1.95 s as a test unit, the median ΔF is −0.20 spikes/s at 0.5 (252 pairs), 0.35 at
+  0.75 (270), 3.31 at 1 (106; 3.31 to 4.31 over seeds 17 to 19) and 2.61 at 1.5 (12). In 4.11.0 the same calculation gives 1.39 at 1 (205 pairs). The ramp rises and falls in 1 s each, where the
   studies in people use ramps of several seconds, and the Poisson command makes the rate of the
-  control unit noisy. At 1.5 only 11 units derecruit before the trough; that these are the ones with
+  control unit noisy. At 1.5 only 12 units derecruit before the trough; that these are the ones with
   the least persistent current, and that this is why the median falls, is a hypothesis not tested.
 
 ## 15. Recruitment thresholds and rate coding in a trapezoidal contraction
@@ -889,8 +889,8 @@ spike of each unit.
 | pulse, 0.75 | tables | −0.98 to 0.70 | −3.4 to 3.5 | 0 |
 | pulse, 1 | tables | −2.53 to 2.69 | −2.7 to 5.8 | 2 |
 | pulse, 2 | tables | | | 5 |
-| continuous, 0, the persistent sodium times 0 to 2 | tables | −0.12 to 0.17 | −0.5 to 1.4 | 0 |
-| continuous, 0.3 | tables | 0.54 to 1.89 | 1.9 to 12.4 | 3 |
+| continuous, 0, the persistent sodium times 0 to 2 | tables | −0.15 to 0.20 | −0.5 to 1.2 | 0 |
+| continuous, 0.3 | tables | 0.60 to 1.90 | 2.1 to 12.4 | 3 |
 | pulse, 1 | ×0.5 | 2.04 to 5.43 | 5.8 to 9.3 | 0 |
 | pulse, 0.5 | ×0.75 | 0.56 to 2.36 | 2.2 to 3.6 | 0 |
 | pulse, 1 | ×0.75 | 0.92 to 3.24 | 3.2 to 4.3 | 0 |
@@ -905,7 +905,7 @@ spike of each unit.
   `persistentModulation`. It lowers the rheobase, by 17 to 18% when doubled. With the calcium current
   it adds to the hysteresis: with `gammaCa` 0.3, three of the five units keep firing after the ramp,
   against two without it. The two rows of the continuous kinetics were measured again with engine
-  `nap1`; until 4.11.0 the current was 1e8 times too small, and the rows were those of a membrane without it.
+  `jst1`; until 4.11.0 the current was 1e8 times too small, and the rows were those of a membrane without it.
 - **The hypothesis of section 17 about the control unit is not what takes ΔF away.** The same pairs,
   with the control unit built with `gammaCa` 0, give a ΔF that differs from the one with the
   current by a median of 0.12 spikes/s (within 0.5 in 159 of the 181 pairs where both are
@@ -933,7 +933,7 @@ same as now), measured as in section 17. One row is one run, seed 1:
 |---|---|---|---|---:|---|---:|---|---|
 | none (A13, section 17) | 62.5 | 1 | 19.7 | 104 | 0 / 0 | 74 | −0.13 [−0.67, 0.46] | 5.4 / 5.2 / 14.3 |
 | `gammaCa` 0.25 | 0 | 1.396 | 20.2 | 108 | 0 / 0 | 94 | −0.04 [−0.90, 0.91] | 5.1 / 4.5 / 13.8 |
-| continuous kinetics, the persistent sodium ×2, `gammaCa` 0 | 62.5 | 0.726 | 20.0 | 102 | 0 / 0 | 81 | −0.14 [−0.88, 0.69] | 6.2 / 5.8 / 20.4 |
+| continuous kinetics, the persistent sodium ×2, `gammaCa` 0 (until 4.11.0; being measured again) | 62.5 | 0.726 | 20.0 | 102 | 0 / 0 | 81 | −0.14 [−0.88, 0.69] | 6.2 / 5.8 / 20.4 |
 | `THRESHOLDCA` ×0.75, `gammaCa` 1 | 62.5 | 0.394 | 19.8 | 107 | 21 / 62 | 81 | 1.62 [1.32, 2.07] | 11.8 / 9.8 / 14.2 |
 | `THRESHOLDCA` ×0.75, `gammaCa` 1 | 0 | 1.190 | 19.8 | 107 | 0 / 0 | 90 | 2.49 [2.20, 2.87] | 11.8 / 9.0 / 14.1 |
 | `THRESHOLDCA` ×0.75, `gammaCa` 2 | 0 | 1.160 | 20.2 | 106 | 0 / 0 | 80 | 3.92 [3.70, 4.36] | 15.8 / 11.3 / 17.7 |
@@ -965,8 +965,8 @@ the soma and 3.5 to 5.7 in the dendrite, against 5.0 to 6.8 and 5.3 to 6.5.
 - **The base of the command has to go with it.** At the base of 62.5 spikes/s the current keeps 62
   of the 107 units firing after the triangle and brings 21 in before it. At a base of 0 none do. A
   base of 0 alone, with the `THRESHOLDCA` of the tables, gives no ΔF.
-- **The persistent sodium gives none**, in isolation or in the pool, where its peak rate goes to
-  20.4 spikes/s.
+- **The persistent sodium by itself gives none in isolation** (engine `jst1`). The run of the pool, with a peak rate of 20.4 spikes/s, does not
+  test it: it is of an engine until 4.11.0, in which this current was 1e8 times too small. It is being made again.
 - **Less neuromodulation, the ageing hypothesis of issue #96.** Halving `gammaCa` (2 to 1, seed 1)
   takes ΔF from 3.9 to 2.5 spikes/s and the peak rate from 17.7 to 14.1. That is the direction of
   the older adults (2.5, and 13.0 to 13.4 against 15.3), with rates that are not theirs.

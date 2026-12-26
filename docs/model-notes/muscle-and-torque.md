@@ -1279,7 +1279,9 @@ the pool. This change was made after seeing that result, and before measuring an
 
 ### 46.2 The maximum of each configuration
 
-The definition at 0°, step 0.05 ms, seeds 1 to 5, the SOCDS muscle:
+The definition at 0°, step 0.05 ms, seeds 1 to 5, the SOCDS muscle. The table was measured before the engines `evt1`, `nap1` and
+`jst1` (releases until 4.11.0). In a strong contraction `evt1` takes 3 to 6% of the force of the triceps (section 8.2), and `nap1` and `jst1` change A25. The
+rows A12 and A25 are being measured again:
 
 | configuration | tract, spikes/s | maximal torque (N·m), range of the seeds | median rate of the S, FR and FF units | 100% used until now (N·m) | that is, of the whole pool |
 |---|---|---|---|---|---|
@@ -1323,7 +1325,7 @@ A19, A28 and A42 those of A22, and A26 and A27 those of A25.
 first and 10% in the second. In the calibrated ones the old and the new maximum differ by 1 to 4%, and the
 level by less than 2 points.
 
-| scenario | the level it names | mean torque (N·m) | % of the maximum used until now | % of the whole pool |
+| scenario (engines until 4.11.0) | the level it names | mean torque (N·m) | % of the maximum used until now | % of the whole pool |
 |---|---|---|---|---|
 | A7 | — | 84.5 | 46.8 | 24.4 |
 | A11 (plateau, seed 1) | 30% | 5.40 | 28.5 | 10.5 |

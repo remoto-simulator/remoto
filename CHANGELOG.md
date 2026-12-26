@@ -57,6 +57,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     `legacy-force-task` and `legacy-position-task` in their three `-continuous` versions.
   - The motoneurons fire more under the same input: units 1 and 401 of the soleus of `legacy-bistability`, alone, under 2 nA with
     `gammaCa` 0.3, go from 35 to 38 and from 25 to 29 spikes/s. A command calibrated with this membrane has to be calibrated again.
+  - Nine of the ten scenarios have a new command, found again, with `jst1` too, for the mean torque or angle of the same scenario with
+    the pulse membrane (seed 1). In spikes/s per descending axon:
+    - `constant-command-triceps-5-mvc-continuous`: 67.386 → 59.766;
+    - `constant-command-triceps-10-mvc-continuous`: 75.219 → 66.678;
+    - `constant-command-triceps-20-mvc-continuous`: 86.354 → 76.276;
+    - the three `legacy-force-task` with the membrane: 180.5 → 150.959;
+    - `legacy-position-task-continuous` and `legacy-position-task-demyelinated-continuous`: 61.391 → 51.99;
+    - `legacy-position-task-conduction-block-continuous`: 96.66 → 81.173.
+  - Two conclusions about these scenarios change, over five seeds. In the force task the standard deviation of the torque is now 1.4 times that
+    of the pulse membrane, and no longer the same. In the position task of S1 the foot stays 0.09° lower than with the pulse membrane.
+  - In `legacy-bistability`, whose command did not change, 494 of the 900 motoneurons of the soleus go on firing after the command is withdrawn, and
+    not 310, and the mean force of the last second is 924 N, and not 347 (seed 17, this release against 4.11.0).
 - **The spikes of the membrane with continuous kinetics no longer drift with the step** (engine suffix `jst1`, issue #223;
   `MODEL-NOTES.md`, sections 2.1 and 43.2). The dendrite, the gates and the soma took turns in each step, and each action potential came
   a little off its time. Now they advance together, and an action potential in three parts of the step.
