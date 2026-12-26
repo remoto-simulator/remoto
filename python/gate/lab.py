@@ -27,6 +27,10 @@ from pyremoto.maximal import STEP_HZ
 from pyremoto.sweep import MODEL_STOPPED
 
 
+#: The last command of the grid in which the maximal contraction is looked for (section 42.5, the note of 2026-12-26 on it).
+LAST_HZ = 2000.0
+
+
 class Pending(RuntimeError):
     """A run that is not in the folder yet."""
 
@@ -128,7 +132,8 @@ class Lab:
 
     def maximal(self, scenario: Scenario, label: str, muscles: Sequence[str], tracts: Sequence[str],
                 seeds: Sequence[int]) -> dict[str, Any]:
-        """The maximal contraction of section 46.1: the command, and the torque of each seed."""
+        """The maximal contraction of section 46.1: the command, and the torque of each seed. In a pool that no command
+        of the grid fires whole it is the contraction at the last one, and ``whole_pool`` is False."""
         def make() -> dict[str, Any]:
             self._say(f"{label}: the maximal contraction of {', '.join(muscles)}")
             return self._maximal(scenario, list(muscles), list(tracts), list(seeds))
@@ -173,7 +178,7 @@ class Lab:
         return [{"value": float(v), **{name: float(row[name]) for name in measures}} for v, row in zip(values, rows)]
 
     def _maximal(self, scenario: Scenario, muscles: list[str], tracts: list[str], seeds: list[int]) -> dict[str, Any]:
-        def search(from_hz: float, to_hz: float):
+        def search(from_hz: float, to_hz: float, seeds: Sequence[int] = seeds):
             with warnings.catch_warnings():
                 # the warning of a pool already whole at the first rate, which the second search answers
                 warnings.simplefilter("ignore")
@@ -181,13 +186,19 @@ class Lab:
                                            seeds=seeds, from_hz=from_hz, to_hz=to_hz, jar=self.jar, java=self.java)
 
         with _stopped_by_the_model():
-            found = search(100.0, 1000.0)
+            found = search(100.0, LAST_HZ)
             if found.command_hz == 100.0:
                 found = search(STEP_HZ, 100.0)
-        if found.command_hz is None:
-            raise NoValue("no command of the grid fires the whole pool: this configuration has no maximal contraction")
-        return {"command_hz": found.command_hz, "torque": found.torque, "torque_of_each_seed": [r.torque for r in found.at_command],
-                "rates_hz": found.rates, "engine": found.engine_version}
+            whole = found.command_hz is not None
+            at = found.at_command
+            if not whole:
+                # the search may have made the last command with the first seed alone
+                last = {r.seed: r for r in found.runs if r.rate_hz == LAST_HZ}
+                at = [last.get(seed) or search(LAST_HZ, LAST_HZ, [seed]).runs[0] for seed in seeds]
+        return {"command_hz": found.command_hz if whole else LAST_HZ, "whole_pool": whole,
+                "active_share": float(np.mean([r.share for r in at])), "torque": float(np.mean([r.torque for r in at])),
+                "torque_of_each_seed": [r.torque for r in at], "rates_hz_of_each_seed": [r.rates for r in at],
+                "engine": found.engine_version}
 
     # ------------------------------------------------------------------------ the folder
 

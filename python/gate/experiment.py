@@ -104,14 +104,14 @@ class Experiment:
     def _name(self, measure: int, what: str) -> str:
         return f"{self.model}-{_shared(measure):02d}-{what}"
 
-    def maximum(self, measure: int) -> float:
-        """The maximal torque of the configuration, with its sign: one for the five seeds (N·m)."""
+    def maximal(self, measure: int) -> dict[str, Any]:
+        """The maximal contraction of the configuration, one for the five seeds. Its torque has its sign (N·m)."""
         contraction, scenario = self._posture(measure)
         found = self.lab.maximal(scenario, self._name(measure, "maximum"), contraction.muscles,
                                  c.tracts(scenario, contraction.muscles), c.SEEDS)
         if not found["torque"]:
             raise NoValue("the maximal contraction has no torque")
-        return float(found["torque"])
+        return found
 
     def command(self, measure: int) -> dict[str, Any]:
         """The command that holds the level of the contraction, at the step of the scenario."""
@@ -121,7 +121,8 @@ class Experiment:
 
     def _found_command(self, measure: int) -> dict[str, Any]:
         contraction, scenario = self._posture(measure)
-        maximum = self.maximum(measure)
+        maximal = self.maximal(measure)
+        maximum = float(maximal["torque"])
 
         def make() -> dict[str, Any]:
             goal = contraction.level * abs(maximum)
@@ -143,6 +144,7 @@ class Experiment:
             size, tried = _search(lambda x: level(x, (1,)), goal, LEVEL_TOLERANCE * abs(maximum), start)
             size, more = _search(lambda x: level(x, c.SEEDS), goal, LEVEL_TOLERANCE * abs(maximum), size)
             return {"kind": contraction.kind, "points": points, "size": size, "maximum": maximum,
+                    "maximum_at_hz": maximal["command_hz"], "whole_pool": maximal["whole_pool"],
                     "level_percent": 100.0 * more[-1][1] / abs(maximum), "seed_1": tried, "seeds_1_to_5": more}
 
         key = [scenario.data, maximum, contraction.level, contraction.kind]
@@ -195,7 +197,7 @@ class Experiment:
         found = self.command(measure)
         record = self._contraction(measure, found["points"], found["size"], step_factor, seed)
         reached, at = _reached(record, c.CONTRACTIONS[measure])
-        return record, {"maximum": found["maximum"], "command": found["size"], "at_ms": at,
+        return record, {**_maximum_of(found), "command": found["size"], "at_ms": at,
                         "level_percent": 100.0 * reached / found["maximum"]}
 
     # ------------------------------------------------------------------------ the motor pool
@@ -347,7 +349,7 @@ class Experiment:
         c.set_turns(c.constant(scenario, contraction.muscles, found["size"], c.STRETCH_END))
         record = self.lab.run(scenario, self._name(12, f"turns-s{seed}-x{step_factor:g}"), series=["emg-raw-SOL"])
         return lambda: (m.stretch_latency(record.series("emg-raw-SOL"), c.TURN_STARTS), math.nan,
-                        {"maximum": found["maximum"], "command": found["size"], "level_percent": found["level_percent"]})
+                        {**_maximum_of(found), "command": found["size"], "level_percent": found["level_percent"]})
 
 
 #: The column of a design that holds the current of the nerve.
@@ -439,6 +441,11 @@ def _reflex(row: dict[str, float]) -> float:
 def _mean(record: Record, from_ms: float, to_ms: float) -> float:
     times, torque = record.series("torque")
     return float(torque[(times >= from_ms) & (times < to_ms)].mean())
+
+
+def _maximum_of(command: dict[str, Any]) -> dict[str, Any]:
+    """What a value says of the maximal contraction behind it."""
+    return {k: command[k] for k in ("maximum", "maximum_at_hz", "whole_pool")}
 
 
 def _reached(record: Record, contraction: c.Contraction) -> tuple[float, float]:

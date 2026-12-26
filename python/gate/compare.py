@@ -94,6 +94,9 @@ def compare(data: dict[str, Any]) -> dict[str, Any]:
                           "all_units": everyone[0], "all_units_at_half_step": everyone[1],
                           "distance_iqr": None if None in found else abs(whole - people.median) / (people.q3 - people.q1),
                           "seeds": [values[model, k, 1.0, s]["value"] for s in c.SEEDS],
+                          # only where no command of the grid fires the whole pool
+                          "maximum_at_hz": next((d["maximum_at_hz"] for f in c.STEP_FACTORS for s in c.SEEDS
+                                                 if (d := values[model, k, f, s].get("detail")) and d.get("whole_pool") is False), None),
                           "why": sorted({values[model, k, f, s]["why"] for f in c.STEP_FACTORS for s in c.SEEDS} - {None})}
         row["closer"] = _closer(row)
         measures.append(row)
@@ -148,6 +151,11 @@ def text(found: dict[str, Any], head: dict[str, Any]) -> str:
                   f"measure {r['measure']}, {number(r[c.CALIBRATED]['all_units'])} and "
                   f"{number(r[c.COMPARATOR]['all_units'])} before the calibration"
                   for r in found["measures"] if r["measure"] <= 5) + "."]
+    for model in c.MODELS:
+        partial = {r["measure"]: r[model]["maximum_at_hz"] for r in found["measures"] if r[model]["maximum_at_hz"] is not None}
+        if partial:
+            lines += ["", f"In {', '.join(map(str, partial))} no command of the grid fires the whole pool of the {model} model. Its "
+                      f"maximal torque is that of the last command, {max(partial.values()):g} spikes/s."]
     whys = [(r["measure"], model, why) for r in found["measures"] for model in c.MODELS for why in r[model]["why"]]
     if whys:
         lines += ["", "Values that a model does not give:", ""]

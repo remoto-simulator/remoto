@@ -25,12 +25,14 @@ sys.path.insert(0, str(GATE))
 import compare  # noqa: E402
 import conditions as c  # noqa: E402
 import experiment  # noqa: E402
+import lab  # noqa: E402
 import measures as m  # noqa: E402
 import predict  # noqa: E402
 from lab import Lab, NoValue, Pending, Record  # noqa: E402
 
 from pyremoto import Scenario  # noqa: E402
 from pyremoto.execute import _find_jar, _find_java  # noqa: E402
+from pyremoto.maximal import Contraction, MaximalContraction  # noqa: E402
 
 NOTES = REPO / "docs" / "model-notes" / "calibration-and-person.md"
 
@@ -423,8 +425,7 @@ class MadeUp(Lab):
     def _maximal(self, scenario, muscles, tracts, seeds):
         MadeUp.calls += 1
         sign = 1.0 if muscles == ["TA"] else -1.0
-        return {"command_hz": 500.0, "torque": sign * 100.0, "torque_of_each_seed": [sign * 100.0] * len(seeds),
-                "rates_hz": {}, "engine": "made up"}
+        return {"command_hz": 500.0, "whole_pool": True, "torque": sign * 100.0, "engine": "made up"}
 
     def _sweep(self, scenario, column, values, measures):
         MadeUp.calls += 1
@@ -586,6 +587,48 @@ def test_what_the_model_does_not_give_and_what_failed(coarse, tmp_path):
         experiment.Experiment(MadeUp(tmp_path / "b", offline=True), c.CALIBRATED).value(6, 1.0, 1)
 
 
+def _contractions(whole_from: float, active_below: float):
+    """In the place of ``maximal_contraction``: a pool of 100 units, whole from a rate up, and its runs."""
+    asked = []
+
+    def found(scenario, muscles, *, tract, seeds, from_hz, to_hz, jar, java):
+        def run(rate, seed):
+            n = 100 if rate >= whole_from else int(100 * active_below)
+            return Contraction(rate, seed, -0.1 * rate - seed, {"SOL": 1.0}, {"SOL": {"S": (n, 100)}}, {"SOL": {"S": 10.0}})
+
+        asked.append((from_hz, to_hz, tuple(seeds)))
+        grid = np.arange(from_hz, to_hz + 1, 25.0)
+        whole = next((float(r) for r in grid if r >= whole_from), None)
+        # the real search makes the last command with every seed only if the first one is near the whole pool there
+        at = whole if whole is not None else float(grid[-1])
+        every = whole is not None or active_below >= 0.95
+        return MaximalContraction(muscles, tract, whole, [run(at, s) for s in (seeds if every else seeds[:1])], "made up")
+
+    return found, asked
+
+
+@pytest.mark.parametrize("active_below", [0.96, 0.5])
+def test_a_pool_that_never_fires_whole_has_the_torque_of_the_last_command(tmp_path, monkeypatch, active_below):
+    ask = (None, ["SOL"], ["CM_ext"], [1, 2, 3, 4, 5])
+    engine, asked = _contractions(math.inf, active_below)
+    monkeypatch.setattr(lab, "maximal_contraction", engine)
+    found = Lab(tmp_path)._maximal(*ask)
+    assert found["command_hz"] == lab.LAST_HZ == 2000.0 and found["whole_pool"] is False
+    assert found["torque_of_each_seed"] == [-201.0, -202.0, -203.0, -204.0, -205.0] and found["torque"] == -203.0
+    assert found["active_share"] == pytest.approx(active_below)
+    # no run is made twice
+    assert asked[1:] == ([] if active_below == 0.96 else [(2000.0, 2000.0, (s,)) for s in (2, 3, 4, 5)])
+
+
+@pytest.mark.parametrize("whole_from, asks", [(1075.0, 1), (1610.0, 1), (60.0, 2)])
+def test_a_pool_that_fires_whole_keeps_the_lowest_command(tmp_path, monkeypatch, whole_from, asks):
+    engine, asked = _contractions(whole_from, 0.5)
+    monkeypatch.setattr(lab, "maximal_contraction", engine)
+    found = Lab(tmp_path)._maximal(None, ["SOL"], ["CM_ext"], [1, 2, 3, 4, 5])
+    assert found["command_hz"] == 25.0 * math.ceil(whole_from / 25.0) and found["whole_pool"] and found["active_share"] == 1.0
+    assert len(asked) == asks
+
+
 def test_a_calculation_that_fails_does_not_hold_the_others(coarse, filled, monkeypatch):
     def fails(*_):
         raise RuntimeError("did not converge")
@@ -677,6 +720,20 @@ def _made(change=None):
     if change:
         change(rows)
     return {"values": list(rows.values())}
+
+
+def test_the_comparison_names_a_maximum_that_is_not_of_the_whole_pool():
+    head = {"tag": "v0", "deposited": "", "predictions_sha256": "", "code_sha256": ""}
+    data = _made()
+    assert "whole pool" not in compare.text(compare.compare(data), head)
+    for row in data["values"]:
+        if row["measure"] <= 6:
+            partial = row["model"] == c.COMPARATOR and row["measure"] in (1, 4)
+            row["detail"] = {"maximum_at_hz": 2000.0 if partial else 300.0, "whole_pool": not partial}
+    page = compare.text(compare.compare(data), head)
+    assert (f"In 1, 4 no command of the grid fires the whole pool of the {c.COMPARATOR} model. Its maximal torque is that of the "
+            "last command, 2000 spikes/s.") in page
+    assert f"whole pool of the {c.CALIBRATED} model" not in page
 
 
 def test_the_rules_of_the_hits():

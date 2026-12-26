@@ -1700,3 +1700,16 @@ simulator (section 2.3), and the automated tests of the repository. No measure o
 result of the model: no measure of the list was run. What sets the day is the condition, and not the calendar. The gate runs when this protocol is on
 `master` and the tag of release 4.12.0 holds what section 42.3 asks to be frozen, with version 2 of the profile. If that comes later, the gate comes
 later. The list, the people, the rules and the reserve of the data stay as they are.
+
+**2026-12-26, how far the maximal contraction is looked for** (issue #190). The definition of section 46.1 takes the lowest rate at which
+every motoneuron fires, and does not say what to do when none is found. The code looked up to 1000 spikes/s and, beyond it, gave no value.
+
+- **What was found, before any measure of the list.** Since the correction of the synapses (engine suffix `evt1`, section 8.2) the pools
+  before the calibration need stronger commands. In seed 1, 199 of the 265 FF units of the triceps surae fire at 1075 spikes/s, and 10 of the
+  50 of the tibialis anterior at 1000 and 33 at 1500. The comparator would then have no value in 1 to 6 and 12, and the rule of 2026-12-24
+  would count the calibrated model as the closer one in all of them.
+- **The rule.** The grid goes on to 2000 spikes/s, in the same steps of 25. If no rate up to there fires the whole pool, the maximal torque is that
+  at 2000 spikes/s, the mean of seeds 1 to 5, and the predictions and the comparison say so. It is the same for the two models.
+- **What does not change.** In the configurations measured to choose it, version 2 of the profile fires whole at 300 spikes/s in the triceps surae
+  and at 450 in the tibialis anterior, far below the old end of the grid. A pool that is whole below 1000 has the same maximum as before, so its values, the hits and the verdict of each group are those of the rule before. Outside the gate the definition of section 46.1 stays as it is.
+- *Provisional,* as the readings of 2026-12-24.

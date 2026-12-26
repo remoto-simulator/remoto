@@ -42,7 +42,7 @@ python python/gate/compare.py ../gate-runs/predictions.json --deposited https://
 It writes `comparison.json` and `comparison.md`: the value of each model in each measure, the hits, the verdict of each
 group, the distances in interquartile ranges, and in how many measures the calibrated model is closer.
 
-`plan` counts about 8,200 simulated seconds, with half a step counted twice: some 14 hours with five runs together on a
+`plan` counts about 11,000 simulated seconds, with half a step counted twice: some 18 hours with five runs together on a
 desktop computer of 2024. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
 changes or without a tag, a folder with the runs of another version, and any version of the profile but the one that the
 gate tests, version 2. The runs that the model itself stops, and the levels that it does not reach, are kept with the
@@ -53,7 +53,7 @@ says it.
 
 ## What the protocol left open, and what this code does
 
-These readings are in the last two dated notes of section 42.5 (2026-12-24 and 2026-12-25), as provisional: the authors can
+These readings are in the dated notes of section 42.5 (2026-12-24, 2026-12-25 and 2026-12-26), as provisional: the authors can
 change them, there and here, until the tag. None of them comes from a result of the model.
 
 | Measure | What is open | What the code does |
@@ -61,6 +61,7 @@ change them, there and here, until the tag. None of them comes from a result of 
 | all | the scenarios of the list have to be built with one version of the profile | it builds them: the original, the changes of the task (the command, the stimulus, the duration, which neurons are on), and then the profile. The files of `scenarios/` do not change. It refuses any version but 2 |
 | all | how many seeds may give no value | the median needs 3 of the 5; with fewer, the model gives no value |
 | 1 to 6, 12 | the level "to within 1% of the maximal torque" | in seed 1 first, and then in the mean of the five seeds |
+| 1 to 6, 12 | the maximal torque of a pool that no command fires whole | the grid goes to 2000 spikes/s. If no rate up to there fires the whole pool, it is the torque at 2000, and the predictions and the comparison say so |
 | 1 to 6, 12 | "the same command" at half the step | the maximal torque and the command are found at the step of the scenario, and used at both |
 | 7 to 11 | the current at half the step | a multiple of a threshold, or a size of the reflex: it is found again at each step by the same rule |
 | 1 | which units count, and where their controls come from. The K largest units that fire of a whole pool come in last and almost together, so none of them has a control that starts 1 s before: there would be no value in any model that recruits by size | the 12 largest units that have a ΔF, each with its controls among all the units that fire |

@@ -142,7 +142,7 @@ def cost() -> list[tuple[str, float]]:
     search = sum(v.end_ms for v in full.values()) / 1000.0
     curves = experiment.CURRENT_BLOCK * 3 * c.PULSE_END / 1000.0
     pair = c.pairs(c.base(c.CALIBRATED, 10), 1.0).duration_ms / 1000.0
-    return [("maximal contractions, about 30 runs each", len(c.MODELS) * len(full) * 30 * 2.5),
+    return [("maximal contractions, about 30 runs each in the calibrated model and up to 220 in the comparator", len(full) * (30 + 220) * 2.5),
             ("commands: constant ones, and about 2 trials in seed 1 and 1 more in five",
              len(c.MODELS) * (len(full) * 8 * 2.5 + search * (2 + 5))),
             ("contractions measured", each * search - len(c.MODELS) * search * len(c.SEEDS)),
