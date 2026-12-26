@@ -503,8 +503,8 @@
               membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A16: o mesmo
               torque vem de unidades que disparam mais rápido.</p>
             <p>O A16 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
-              canais de pulso do programa, e o comando constante recalibrado para eles (issue #143, seção 2.1 do
-              MODEL-NOTES.md): os 400 axônios do trato disparam a 67,386 disparos/s em vez de 74,863, a
+              canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
+              MODEL-NOTES.md): os 400 axônios do trato disparam a 59,766 disparos/s em vez de 74,863, a
               taxa que dá a essa membrana o torque médio do A16 de 2 a 12 s na semente 1. De 2 a 12 s o
               torque é 4,3% do torque máximo do modelo com pulsos (a média das sementes 1 a 5), como no
               A16, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
@@ -530,8 +530,8 @@
               membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A17: o mesmo
               torque vem de unidades que disparam mais rápido.</p>
             <p>O A17 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
-              canais de pulso do programa, e o comando constante recalibrado para eles (issue #143, seção 2.1 do
-              MODEL-NOTES.md): os 400 axônios do trato disparam a 75,219 disparos/s em vez de 86,43, a
+              canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
+              MODEL-NOTES.md): os 400 axônios do trato disparam a 66,678 disparos/s em vez de 86,43, a
               taxa que dá a essa membrana o torque médio do A17 de 2 a 12 s na semente 1. De 2 a 12 s o
               torque é 9,7% do torque máximo do modelo com pulsos (a média das sementes 1 a 5), como no
               A17, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
@@ -557,8 +557,8 @@
               membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A18: o mesmo
               torque vem de unidades que disparam mais rápido.</p>
             <p>O A18 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
-              canais de pulso do programa, e o comando constante recalibrado para eles (issue #143, seção 2.1 do
-              MODEL-NOTES.md): os 400 axônios do trato disparam a 86,354 disparos/s em vez de 103,807, a
+              canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
+              MODEL-NOTES.md): os 400 axônios do trato disparam a 76,276 disparos/s em vez de 103,807, a
               taxa que dá a essa membrana o torque médio do A18 de 2 a 12 s na semente 1. De 2 a 12 s o
               torque é 19,7% do torque máximo do modelo com pulsos (a média das sementes 1 a 5), como no
               A18, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
@@ -1679,9 +1679,7 @@
               mesma média.</p>
             <p>A tarefa de posição do <a href="#legacy-position-task">G4</a> com os motoneurônios de cinética contínua
               no lugar dos canais de pulso do programa (Parâmetros &rarr; Motoneurônios, <i>Modelo de membrana</i>).
-              Com o comando do G4 essa membrana dá mais força e o pé vai a &minus;0,93&deg; em vez de &minus;0,11&deg;;
-              por isso, aqui o comando depois do repouso é de 61,4 disparos/s em vez de 72,5, o valor que dá a ela o
-              ângulo médio do G4 (issue #81). Como está gravado, de 4 a 10 s, o ângulo médio é &minus;0,13&deg; e o
+              Com o comando do G4 essa membrana dá mais força e gira mais o pé; por isso, aqui o comando depois do repouso é de 52 disparos/s em vez de 72,5, o valor que dá a ela o ângulo médio do G4 (issues #81 e #221). Como está gravado, de 4 a 10 s, o ângulo médio é &minus;0,13&deg; e o
               desvio padrão dele 0,13&deg;, contra &minus;0,12&deg; e 0,06&deg; no G4.</p>
             <p><b>Compare</b> a variabilidade do ângulo com a do G4: com a mesma média, ela é cerca do dobro (2,2
               vezes na semente gravada, 1,8 vez em cinco sementes antes de as unidades serem posicionadas ao acaso), e
@@ -1698,7 +1696,7 @@
               de uma vez e meia.</p>
             <p>A tarefa de posição do <a href="#legacy-position-task-demyelinated">G5</a> com os motoneurônios de cinética
               contínua no lugar dos canais de pulso do programa, e o comando do
-              <a href="#legacy-position-task-continuous">G7</a>, 61,4 disparos/s depois do repouso em vez de
+              <a href="#legacy-position-task-continuous">G7</a>, 52 disparos/s depois do repouso em vez de
               72,5: no programa, S1 tem o comando de S0 (issue #119). Como está gravado, de 4 a 10 s, o ângulo
               médio é &minus;0,19&deg; e o desvio padrão dele 0,18&deg;, contra &minus;0,17&deg; e 0,09&deg; no
               G5.</p>
@@ -1715,10 +1713,7 @@
               modelo de membrana contínua nos motoneurônios. <b>Olhe</b> quanto o ângulo do tornozelo oscila, ao
               lado do caso saudável, no G7: cerca do dobro.</p>
             <p>A tarefa de posição do <a href="#legacy-position-task-conduction-block">G6</a> com os motoneurônios de cinética
-              contínua no lugar dos canais de pulso do programa. O comando depois do repouso é de 96,7
-              disparos/s em vez de 131,6, o valor que dá a essa membrana o ângulo médio do G6, achado por uma
-              busca (issue #119); escalar o comando do <a href="#legacy-position-task-continuous">G7</a> como o
-              artigo escala o de S0, para 111,5 disparos/s, leva o pé a &minus;1,2&deg;. Como está gravado, de 4
+              contínua no lugar dos canais de pulso do programa. O comando depois do repouso é de 81,2 disparos/s em vez de 131,6, o valor que dá a essa membrana o ângulo médio do G6, achado por uma busca (issues #119 e #221). Como está gravado, de 4
               a 10 s, o ângulo médio é &minus;0,17&deg; e o desvio padrão dele 0,26&deg;, contra
               &minus;0,16&deg; e 0,13&deg; no G6.</p>
             <p><b>Compare</b> a variabilidade do ângulo com a do G7, como o G6 se compara com o G4: em cinco
@@ -1733,9 +1728,7 @@
               unidades que disparam mais rápido.</p>
             <p>A tarefa de força do <a href="#legacy-force-task">G1</a> com os motoneurônios de cinética contínua
               no lugar dos canais de pulso do programa (Parâmetros &rarr; Motoneurônios, <i>Modelo de membrana</i>).
-              Com o comando do G1 essa membrana dá cerca de 13% mais torque; por isso, aqui o comando depois do
-              repouso é de 180,5 disparos/s em vez de 250, o valor que dá a ela o torque médio do G1 (issues #81 e
-              #137). Como está gravado, de 4 a 10 s, o torque médio é &minus;83,3 N&middot;m e o desvio padrão
+              Com o comando do G1 essa membrana dá mais torque; por isso, aqui o comando depois do repouso é de 151 disparos/s em vez de 250, o valor que dá a ela o torque médio do G1 (issues #81, #137 e #221). Como está gravado, de 4 a 10 s, o torque médio é &minus;83,3 N&middot;m e o desvio padrão
               dele 0,17 N&middot;m, contra &minus;83,0 N&middot;m e 0,15 N&middot;m no G1.</p>
             <p><b>Compare</b> os motoneurônios com os do G1: o mesmo torque vem do sóleo disparando a 50 disparos/s em
               vez de 31, e a variabilidade do torque fica a mesma (em cinco sementes, desvio padrão de 0,180
@@ -1750,7 +1743,7 @@
               diminuem.</p>
             <p>A tarefa de força do <a href="#legacy-force-task-demyelinated">G2</a> com os motoneurônios de cinética contínua
               no lugar dos canais de pulso do programa, e o comando do
-              <a href="#legacy-force-task-continuous">G10</a>, 180,5 disparos/s depois do repouso em vez de 250:
+              <a href="#legacy-force-task-continuous">G10</a>, 151 disparos/s depois do repouso em vez de 250:
               as três tarefas de força do programa têm o mesmo comando (issue #137). Como está gravado, de 4 a
               10 s, o torque médio é &minus;83,3 N&middot;m e o desvio padrão dele 0,16 N&middot;m, contra
               &minus;83,1 N&middot;m e 0,18 N&middot;m no G2.</p>
@@ -1766,7 +1759,7 @@
               sobra cerca de metade.</p>
             <p>A tarefa de força do <a href="#legacy-force-task-conduction-block">G3</a> com os motoneurônios de cinética contínua
               no lugar dos canais de pulso do programa, e o comando do
-              <a href="#legacy-force-task-continuous">G10</a>, 180,5 disparos/s depois do repouso em vez de 250
+              <a href="#legacy-force-task-continuous">G10</a>, 151 disparos/s depois do repouso em vez de 250
               (issue #137). Como está gravado, de 4 a 10 s, o torque médio é &minus;40,4 N&middot;m e o desvio
               padrão dele 0,17 N&middot;m, contra &minus;40,3 N&middot;m e 0,17 N&middot;m no G3.</p>
             <p><b>Compare</b> o torque com o do G10, como o G3 se compara com o G1: em cinco sementes, S2 fica com

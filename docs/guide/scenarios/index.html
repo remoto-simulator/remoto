@@ -513,8 +513,8 @@
               membrane model in its motoneurons. <b>Look at</b> the spikes of the soleus beside those of A16: the
               same torque comes from units that fire faster.</p>
             <p>A16 with the motoneurons of continuous kinetics (persistent sodium and calcium) instead of the
-              pulse channels of the program, and its constant command recalibrated for them (issue #143, section 2.1
-              of MODEL-NOTES.md): the 400 axons of the tract fire at 67.386 spikes/s instead of 74.863, the rate
+              pulse channels of the program, and its constant command recalibrated for them (issues #143 and #221, section 2.1
+              of MODEL-NOTES.md): the 400 axons of the tract fire at 59.766 spikes/s instead of 74.863, the rate
               that gives this membrane the mean torque of A16 over 2 to 12 s in seed 1. Over 2 to 12 s the
               torque is 4.3% of the maximal torque of the model with pulses (the mean of seeds 1 to 5), as in
               A16, but from faster units: the median rate of the active units of the soleus is 12.2 to 14.6
@@ -538,8 +538,8 @@
               membrane model in its motoneurons. <b>Look at</b> the spikes of the soleus beside those of A17: the
               same torque comes from units that fire faster.</p>
             <p>A17 with the motoneurons of continuous kinetics (persistent sodium and calcium) instead of the
-              pulse channels of the program, and its constant command recalibrated for them (issue #143, section 2.1
-              of MODEL-NOTES.md): the 400 axons of the tract fire at 75.219 spikes/s instead of 86.43, the rate
+              pulse channels of the program, and its constant command recalibrated for them (issues #143 and #221, section 2.1
+              of MODEL-NOTES.md): the 400 axons of the tract fire at 66.678 spikes/s instead of 86.43, the rate
               that gives this membrane the mean torque of A17 over 2 to 12 s in seed 1. Over 2 to 12 s the
               torque is 9.7% of the maximal torque of the model with pulses (the mean of seeds 1 to 5), as in
               A17, but from faster units: the median rate of the active units of the soleus is 17.8 to 18.8
@@ -563,8 +563,8 @@
               membrane model in its motoneurons. <b>Look at</b> the spikes of the soleus beside those of A18: the
               same torque comes from units that fire faster.</p>
             <p>A18 with the motoneurons of continuous kinetics (persistent sodium and calcium) instead of the
-              pulse channels of the program, and its constant command recalibrated for them (issue #143, section 2.1
-              of MODEL-NOTES.md): the 400 axons of the tract fire at 86.354 spikes/s instead of 103.807, the rate
+              pulse channels of the program, and its constant command recalibrated for them (issues #143 and #221, section 2.1
+              of MODEL-NOTES.md): the 400 axons of the tract fire at 76.276 spikes/s instead of 103.807, the rate
               that gives this membrane the mean torque of A18 over 2 to 12 s in seed 1. Over 2 to 12 s the
               torque is 19.7% of the maximal torque of the model with pulses (the mean of seeds 1 to 5), as in
               A18, but from faster units: the median rate of the active units of the soleus is 22.0 to 22.9
@@ -1698,9 +1698,8 @@
               much, with the same mean.</p>
             <p>The position task of <a href="#legacy-position-task">G4</a> with the motoneurons of continuous kinetics
               instead of the pulse channels of the program (Parameters &rarr; Motoneurons, <i>Membrane model</i>). With
-              the command of G4 this membrane gives more force and the foot goes to &minus;0.93&deg; instead of
-              &minus;0.11&deg;, so here the command after the rest is 61.4 spikes/s instead of 72.5, the value that
-              gives it the mean angle of G4 (issue #81). As stored, from 4 to 10 s, the mean angle is &minus;0.13&deg;
+              the command of G4 this membrane gives more force and turns the foot further, so here the command after the rest is 52 spikes/s instead of 72.5, the value that
+              gives it the mean angle of G4 (issues #81 and #221). As stored, from 4 to 10 s, the mean angle is &minus;0.13&deg;
               and its standard deviation 0.13&deg;, against &minus;0.12&deg; and 0.06&deg; in G4.</p>
             <p><b>Compare</b> the variability of the angle with G4: with the same mean it is about twice as large (2.2
               times at the seed stored, 1.8 times in five seeds before the units were placed at random), and the
@@ -1717,7 +1716,7 @@
               healthy case in G7: about one and a half times as much.</p>
             <p>The position task of <a href="#legacy-position-task-demyelinated">G5</a> with the motoneurons of continuous
               kinetics instead of the pulse channels of the program, and the command of
-              <a href="#legacy-position-task-continuous">G7</a>, 61.4 spikes/s after the rest instead of 72.5:
+              <a href="#legacy-position-task-continuous">G7</a>, 52 spikes/s after the rest instead of 72.5:
               in the program S1 has the command of S0 (issue #119). As stored, from 4 to 10 s, the mean angle is
               &minus;0.19&deg; and its standard deviation 0.18&deg;, against &minus;0.17&deg; and 0.09&deg; in
               G5.</p>
@@ -1734,10 +1733,8 @@
               and the continuous membrane model in the motoneurons. <b>Look at</b> how much the angle of the ankle
               fluctuates, beside the healthy case in G7: about twice as much.</p>
             <p>The position task of <a href="#legacy-position-task-conduction-block">G6</a> with the motoneurons of continuous
-              kinetics instead of the pulse channels of the program. The command after the rest is 96.7 spikes/s
-              instead of 131.6, the value that gives this membrane the mean angle of G6, found by a search
-              (issue #119); scaling the command of <a href="#legacy-position-task-continuous">G7</a> as the
-              article scales that of S0, to 111.5 spikes/s, takes the foot to &minus;1.2&deg;. As stored, from 4
+              kinetics instead of the pulse channels of the program. The command after the rest is 81.2 spikes/s
+              instead of 131.6, the value that gives this membrane the mean angle of G6, found by a search (issues #119 and #221). As stored, from 4
               to 10 s, the mean angle is &minus;0.17&deg; and its standard deviation 0.26&deg;, against
               &minus;0.16&deg; and 0.13&deg; in G6.</p>
             <p><b>Compare</b> the variability of the angle with G7, as G6 is compared with G4: in five seeds S2
@@ -1751,9 +1748,7 @@
               in its motoneurons. <b>Look at</b> the firing rates of the soleus beside those of G1: the same torque
               comes from units that fire faster.</p>
             <p>The force task of <a href="#legacy-force-task">G1</a> with the motoneurons of continuous kinetics
-              instead of the pulse channels of the program (Parameters &rarr; Motoneurons, <i>Membrane model</i>). With
-              the command of G1 this membrane gives about 13% more torque, so here the command after the rest is
-              180.5 spikes/s instead of 250, the value that gives it the mean torque of G1 (issues #81 and #137).
+              instead of the pulse channels of the program (Parameters &rarr; Motoneurons, <i>Membrane model</i>). With the command of G1 this membrane gives more torque, so here the command after the rest is 151 spikes/s instead of 250, the value that gives it the mean torque of G1 (issues #81, #137 and #221).
               As stored, from 4 to 10 s, the mean torque is &minus;83.3 N&middot;m and its standard deviation
               0.17 N&middot;m, against &minus;83.0 N&middot;m and 0.15 N&middot;m in G1.</p>
             <p><b>Compare</b> the motoneurons with G1: the same torque comes from the soleus firing at 50 spikes/s
@@ -1770,7 +1765,7 @@
               not lower it.</p>
             <p>The force task of <a href="#legacy-force-task-demyelinated">G2</a> with the motoneurons of continuous kinetics
               instead of the pulse channels of the program, and the command of
-              <a href="#legacy-force-task-continuous">G10</a>, 180.5 spikes/s after the rest instead of 250: the
+              <a href="#legacy-force-task-continuous">G10</a>, 151 spikes/s after the rest instead of 250: the
               three force tasks of the program have the same command (issue #137). As stored, from 4 to 10 s, the
               mean torque is &minus;83.3 N&middot;m and its standard deviation 0.16 N&middot;m, against
               &minus;83.1 N&middot;m and 0.18 N&middot;m in G2.</p>
@@ -1786,7 +1781,7 @@
               about half of it is left.</p>
             <p>The force task of <a href="#legacy-force-task-conduction-block">G3</a> with the motoneurons of continuous kinetics
               instead of the pulse channels of the program, and the command of
-              <a href="#legacy-force-task-continuous">G10</a>, 180.5 spikes/s after the rest instead of 250
+              <a href="#legacy-force-task-continuous">G10</a>, 151 spikes/s after the rest instead of 250
               (issue #137). As stored, from 4 to 10 s, the mean torque is &minus;40.4 N&middot;m and its standard
               deviation 0.17 N&middot;m, against &minus;40.3 N&middot;m and 0.17 N&middot;m in G3.</p>
             <p><b>Compare</b> the torque with G10, as G3 is compared with G1: in five seeds S2 keeps 0.483 of the
