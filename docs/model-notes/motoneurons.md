@@ -9,22 +9,21 @@ notes, so a section cited here and not found here is in the
 **What was found**
 
 - The units of ReMoto are recruited early: their median threshold is a fifth of the level of the
-  contraction, against a third or more in people. How much of the difference is the units a
-  decomposition finds is not known (section 15).
+  contraction, against a third or more in people. How much of that comes from the decomposition is
+  not known (section 15).
 - In the tibialis anterior the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz in people, and
   none of the changes tried corrects it within the limits set by the maximal rate (sections 15.1 and
   15.2). Those levels were a third of what they say: at the level of people the units of A11 start at 8.7 to
   10.2 Hz, but fire 4 to 20 Hz faster than theirs on the plateau (section 46.4).
 - In the soleus and the medial gastrocnemius the rate rises too steeply with the force, and at the level of
-  people the units of A12 fire 6 to 15 Hz faster than theirs. A stronger afterhyperpolarization lowers that
-  slope: it is in the clone A22 (sections 15.3 and 46.4).
-- With `gammaCa` 0, the default, the pulse membrane has no persistent current and the pool shows no
-  ΔF (section 17). In the tables the calcium current turns on far below the spike, and no `gammaCa` gives a
-  ΔF with them (section 17.1).
-- With the current by the rule of its article (`persistentCalcium` `"sustained"`) and `gammaCa` 0.30, ΔF is
+  people the units of A12 fire 6 to 15 Hz faster than theirs. A stronger afterhyperpolarization, in the
+  clone A22, lowers that slope (sections 15.3 and 46.4).
+- With `gammaCa` 0, the default, the pulse membrane has no persistent current and no ΔF. In the tables the
+  calcium current turns on far below the spike, and no `gammaCa` gives one (sections 17 and 17.1).
+- With `persistentCalcium` `"sustained"`, the rule of its article, and `gammaCa` 0.30, ΔF is
   about 3 spikes/s, against 4.2 in young people, and the units come in and leave at the rates of people. No
   scenario has it yet (section 17.2).
-- The equations of the continuous membrane come from the MyoGen simulator, and the source of their
+- The equations of the continuous membrane come from the MyoGen simulator; the source of their
   constants is not known (section 43).
 - The spike thresholds come from the cat; the rheobase is 1.6 to 1.8 times that of 2008 (section 43.1).
 
@@ -32,9 +31,9 @@ notes, so a section cited here and not found here is in the
 
 - Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. To have the
   current, use `persistentCalcium` `"sustained"`, `gammaCa` 0.30 and a command that starts from 0.
-- For the rate coding of the triceps surae, start from A22 and not from A12.
+- For the rate coding of the triceps surae, start from A22, not A12.
 - Compare rates with people only over units chosen by their criterion (section 15).
-- A recruitment threshold in % of the maximum depends on what the maximum is: see section 46, in
+- A recruitment threshold in % of the maximum depends on the maximum: section 46, in
   [Muscle and torque](muscle-and-torque.md).
 
 ## 10. The modulation of the persistent currents
@@ -55,25 +54,32 @@ the scenario, `gammaCa` 0.3 and step 0.05 ms, under the same triangular ramp of 
 0 to 30 nA and back in 10 s. ΔF is the paired-unit estimate of Gorassini et al. (2002,
 doi:10.1152/jn.00024.2001): the rate of the control unit, unit 1, when unit 600 is recruited minus
 its rate when unit 600 is derecruited, each rate the mean over the 500 ms around the instant. Engine
-`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`;
-`PersistentModulationTest` checks the direction, not the values:
+`nap1`; `PersistentModulationTest` checks the direction, not the values:
 
 | factor | ΔF (spikes/s) | current at recruitment (nA) | current at derecruitment (nA) |
 |---|---|---|---|
 | 0 | −0.21 | 8.98 | 9.16 |
-| 0.25 | 0.40 | 7.21 | 7.26 |
-| 0.5 | 0.44 | 5.59 | 5.65 |
-| 0.75 | 6.89 | 4.57 | 3.58 |
-| 1 | 12.74 | 3.95 | 1.80 |
+| 0.25 | 0.17 | 7.00 | 7.13 |
+| 0.5 | 2.55 | 5.34 | 4.94 |
+| 0.75 | 11.20 | 4.38 | 2.55 |
+| 1 | not read | 3.80 | 0.83 |
 
-- **Up to 0.5 there is no hysteresis**: the unit leaves at the current that brought it in, and ΔF is
+- **Until 4.11.0 this table was measured without the persistent sodium.** The current was 1e8 times
+  smaller than its density asks for (engine `nap1`, `PersistentSodiumTest`), so the factor scaled the
+  calcium alone. The ΔF was then −0.21, 0.40, 0.44, 6.89 and 12.74 spikes/s, and the unit left at 3.58
+  and 1.80 nA with the factor at 0.75 and 1.
+- **From about 0.9 on, this ramp does not give a ΔF.** With the factor at 1 the unit leaves at 0.83 nA, 138 ms
+  before the ramp ends, and the 500 ms of the mean rate go past the end. The control unit leaves in the same
+  quarter of a second. At 1.5 there is no derecruitment to measure: the unit fires into the last 25 ms, with
+  0.15 nA left. The hysteresis of the current still reads at 1: 3.80 nA in, 0.83 nA out.
+- **Up to 0.25 there is no hysteresis**: the unit leaves at the current that brought it in, and ΔF is
   within half a spike per second of zero. The persistent currents still lower the current that
-  recruits it, from 8.98 to 5.59 nA: they add to the input before they hold the unit on.
-- **From 0.75 on, the unit leaves at a lower current than the one that recruited it**, and ΔF grows,
-  to 12.7 spikes/s at 1. Above 1 there is no derecruitment to measure on this ramp: in an earlier
-  pass over units 100, 300 and 500 with peaks of 10 and 20 nA, at 1.5 and at 2 the test units fired
-  into the last 20 ms of the ramp, with less than 0.1 nA left.
-- The control unit is recruited 0.61 s before the test unit at 0 and 0.27 s before at 1, and it has
+  recruits it, from 8.98 to 7.00 nA: they add to the input before they hold the unit on.
+- **From 0.5 on, the unit leaves at a lower current than the one that recruited it**, and ΔF grows,
+  to 11.2 spikes/s at 0.75.
+  - It does not grow evenly: at 0.7, 0.75 and 0.8 it is 9.9, 11.2 and 9.9.
+  - It depends on the step: at 0.025 ms it is 4.7 and 9.3 at 0.5 and 0.75.
+- The control unit is recruited 0.61 s before the test unit at 0 and 0.26 s before at 1, and it has
   the same factor. The analyses in people ask for a longer gap, so that the current of the control
   unit is already fully on when the test unit comes in; here part of what ΔF measures may be the
   current of unit 1 still growing. Since both units get the same current, the rate of unit 1 stands
@@ -98,7 +104,7 @@ or more in the window, and the force is the mean of `forca-SOL` over the last se
   keeps 307 firing after the command is withdrawn, which is what the description of the scenario
   reports; at 1.5 it keeps almost all of them, at twice the rate, and the force of the soleus stays
   near 2.8 kN with the command withdrawn.
-- **The isolated units already have hysteresis at 0.75** (ΔF 6.9 spikes/s above), and the pool still
+- **The isolated units already have hysteresis at 0.75** (ΔF 11.2 spikes/s above), and the pool still
   derecruits: hysteresis on a slow ramp is not yet firing at zero input. In the pool the input is
   not a current in the soma but the 100 Poisson axons of the command, through synapses.
 - **ΔF measured in the pool is not a good reading here.** On the first cycle, with unit 1 as the
@@ -882,8 +888,8 @@ spike of each unit.
 | pulse, 0.75 | tables | −0.98 to 0.70 | −3.4 to 3.5 | 0 |
 | pulse, 1 | tables | −2.53 to 2.69 | −2.7 to 5.8 | 2 |
 | pulse, 2 | tables | | | 5 |
-| continuous, 0, the persistent sodium times 0 to 2 | tables | −0.07 to 0.18 | −0.4 to 0.7 | 0 |
-| continuous, 0.3 | tables | 0.01 to 1.48 | 0.1 to 11.6 | 2 |
+| continuous, 0, the persistent sodium times 0 to 2 | tables | −0.12 to 0.17 | −0.5 to 1.4 | 0 |
+| continuous, 0.3 | tables | 0.54 to 1.89 | 1.9 to 12.4 | 3 |
 | pulse, 1 | ×0.5 | 2.04 to 5.43 | 5.8 to 9.3 | 0 |
 | pulse, 0.5 | ×0.75 | 0.56 to 2.36 | 2.2 to 3.6 | 0 |
 | pulse, 1 | ×0.75 | 0.92 to 3.24 | 3.2 to 4.3 | 0 |
@@ -894,11 +900,14 @@ spike of each unit.
 - **With the `THRESHOLDCA` of the tables, no `gammaCa` gives a graded hysteresis.** Up to 0.75 the
   units leave within 1.5 nA of the current that brought them in, more often above it than below.
   At 1, two of the five keep firing after the ramp has ended, and from 2 on all of them do.
-- **The persistent sodium of the continuous kinetics gives none**, even doubled by
-  `persistentModulation`.
+- **The persistent sodium of the continuous kinetics gives none by itself**, even doubled by
+  `persistentModulation`. It lowers the rheobase, by 17 to 18% when doubled. With the calcium current
+  it adds to the hysteresis: with `gammaCa` 0.3, three of the five units keep firing after the ramp,
+  against two without it. The two rows of the continuous kinetics were measured again with engine
+  `nap1`; until 4.11.0 the current was 1e8 times too small, and the rows were those of a membrane without it.
 - **The hypothesis of section 17 about the control unit is not what takes ΔF away.** The same pairs,
   with the control unit built with `gammaCa` 0, give a ΔF that differs from the one with the
-  current by a median of 0.09 spikes/s (within 0.5 in 162 of the 182 pairs where both are
+  current by a median of 0.12 spikes/s (within 0.5 in 159 of the 181 pairs where both are
   measured). The control's own current does take part of ΔF away where the test unit has
   hysteresis, by up to 3.7 spikes/s (`THRESHOLDCA` ×0.75 and `gammaCa` 2). But where the test
   unit has none, both controls give zero.

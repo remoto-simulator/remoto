@@ -15,7 +15,7 @@ notes, so a section cited here and not found here is in the
   lowers that force by 1.3%, and its standard deviation between seeds is 3.5% (sections 2 and 2.2).
 - The continuous membrane of the motoneuron needs a lower command than the pulse one in the same
   ankle task, and gives the same torque with higher rates (section 2.1).
-- The same motoneuron in the NEURON simulator fires the same spikes, each within 0.1 ms in 1 s, at the default step. It took
+- The same motoneuron with the pulse membrane in the NEURON simulator fires the same spikes, each within 0.1 ms in 1 s, at the default step. It took
   corrections that the comparison itself asked for: before them ReMoto fired up to 0.9% faster, and in part of the FR units of the
   ankle profile the potential was wrong for some steps after a spike (section 2.3).
 - The configurations of the old database are not the public scenarios: some of them do not fire at
@@ -129,9 +129,14 @@ one, a fast fatigue-resistant one and the last fast one; units 1, 825 and 900), 
 factory of the engine with each membrane and `gammaCa` 0.3 and 0.05, and characterised by
 `MotoneuronCharacterization` at 0.1, 0.05, 0.025, 0.0125 and 0.00625 ms. The currents of the f–I
 points are multiples of the rheobase found at the finest step, the same at every step. The continuous
-membrane was measured with engine `ap1`, and the pulse one again with `evt1` (issue #219, 2026-12-25), with each
+membrane was measured with engine `nap1` (issue #221), and the pulse one with `evt1` (issue #219, 2026-12-25), with each
 rule of its calcium current. Every measure starts from the membrane at rest, as new. `MotoneuronStepSurveyTest`
 writes the whole table with `-Dremoto.step.survey=FILE`.
+
+**Until engine `nap1` the continuous membrane had no persistent sodium (issue #221).** Its conductance was 1e8
+times smaller than its density asks for: the area of the soma, in cm², was multiplied as if it were in
+µm². The numbers of this section say with which engine they were measured. Those of the public scenarios
+with the continuous membrane were measured again.
 
 Error of the default step, 0.05 ms, against 0.00625 ms (range over the three units and the two
 levels):
@@ -141,17 +146,17 @@ levels):
 | input resistance | none (0.0000%) | none (0.0000%) | none (0.0000%) |
 | time constant | 0.006 to 0.014%, order 2 | the same | 0.09 to 0.18%, order 1 |
 | rheobase | −2.7 to −0.04%, not converging | none: the same at every step | none: the same to the 0.0002 nA of the search |
-| rate at 1.1 to 3 times the rheobase | −0.4 to +2.8%; **+4.3 and +24%** in one unit (below) | within 0.03% | −0.41 to +0.49% |
-| amplitude of the afterhyperpolarisation, with the calcium current | −0.12 to +0.06% | −0.08 to +0.02% | −1.8 to +2.3% |
-| duration of the afterhyperpolarisation, with the calcium current | −0.32 to +0.56% | +0.01 to +0.12% | −0.01 to +0.16% |
+| rate at 1.1 to 3 times the rheobase | −0.4 to +2.8%; **+4.3 and +24%** in one unit (below) | within 0.03% | −0.84 to +0.10% |
+| amplitude of the afterhyperpolarisation, with the calcium current | −0.12 to +0.06% | −0.08 to +0.02% | +1.0 to +2.3% |
+| duration of the afterhyperpolarisation, with the calcium current | −0.32 to +0.56% | +0.01 to +0.12% | −0.06 to +0.13% |
 
 Before `evt1` the pulse membrane with `"original"` had −6.0 to +4.6% in the rates, and −2.7 to −1.6% and −0.34 to +0.20% in the
 afterhyperpolarisation, which `MotoneuronCharacterization` then measured without the calcium current.
 
-- **The continuous membrane converges, with an apparent order near 2 in the rates** (1.2 to 2.2
-  between the three finest steps in most points), and its error at the default step is under 0.5%.
+- **The continuous membrane converges, with an apparent order near 2 in the rates** (1.8 to 2.0
+  between the three finest steps in 18 of the 22 points), and its error at the default step is under 0.9%.
   The time constant converges with order 1: the gates advance by exponential Euler with the
-  potential frozen in the step. That "time constant" is not passive in this membrane — 57 ms in
+  potential frozen in the step. That "time constant" is not passive in this membrane — 58 ms in
   the smallest unit with `gammaCa` 0.3, 22 ms with 0.05, against 11.5 ms in the pulse membrane:
   the persistent currents are already open at the 0.5 nA of the probe.
 - **The pulse membrane does not converge smoothly with the calcium rule `"original"`**, the default: the
@@ -161,15 +166,14 @@ afterhyperpolarisation, which `MotoneuronCharacterization` then measured without
   rule inverts the gate at each step or two while the soma is above its threshold, so the current depends on the step; it is
   not the integrator. With `"sustained"`, the rule of the ankle profile, the same unit has the same rheobase at every step
   and its rates are within 0.03%.
-- **0.1 ms is too coarse for the continuous membrane**: at 3 times the rheobase a fast unit reads
-  103 spikes/s where the finer steps read 94.5 to 94.9, and another 125 where they read 180.
+- **0.1 ms is too coarse for the continuous membrane**: at 3 times the rheobase, with `gammaCa` 0.05,
+  unit 825 reads 172 spikes/s where the finer steps read 140 to 141.
 - **Above the range in which they fire repetitively, the motoneurons of the continuous membrane
-  stop**: at about 3 times the rheobase in the largest unit (69 nA) the soma fires once and stays
+  stop**: at 3 times the rheobase in the largest unit (63 to 67 nA) the soma fires once and stays
   between 36 and 41 mV — depolarisation block. The pulse membrane has no such state and reads the
   ceiling of the refractory period, 200 spikes/s. Just below the block, an action potential that
   comes less than a refractory period after the last one is not reported, and the reported rate
-  can fall (unit 825 with `gammaCa` 0.3 reads 94.5 spikes/s at 3 times its rheobase and 111, at
-  intervals of exactly 9.0 ms, at 5 times).
+  can fall.
 
 **What that measurement found: a spike that was not an action potential** (fixed in engine `ap1`).
 The soma of either membrane reported a spike on every step with its potential above the threshold
