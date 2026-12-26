@@ -99,6 +99,16 @@ class AllParametersIntegrationTest {
         assertThat(value(after, "LG")).isEqualTo(value(before, "LG"));
     }
 
+    /** Nobody typed the neuron that is recorded, but the scenario no longer has it: the answer says so. */
+    @Test
+    void aRecordedNeuronThatIsNoLongerThereIsSaid() throws Exception {
+        String id = copy();
+        String answer = send(id, etag(id), Map.of("network/p0.i0.quantity", "2"), false);
+        assertThat(JsonPath.<Boolean>read(answer, "$.saved")).as(answer).isTrue();
+        assertThat(JsonPath.<List<String>>read(answer, "$.adjusted")).singleElement().asString()
+                .contains("Soleus", "stored (2)", "with the new number");
+    }
+
     @Test
     void oneRefusedValueWritesNothingAndSaysEveryFieldRefused() throws Exception {
         String id = copy();

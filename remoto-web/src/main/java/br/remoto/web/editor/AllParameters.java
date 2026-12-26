@@ -419,6 +419,12 @@ public record AllParameters(List<Topic> topics, List<String> reasons, CalciumNot
         return new NoSuchElementException(Messages.msg("editor.all.unknown", id));
     }
 
+    /** The fields that say which neurons are recorded: the only ones that a change of another block resets. */
+    public List<ScreenView.Cell> recorded() {
+        return topics.stream().filter(t -> t.id().equals(Block.RECORDING.id())).flatMap(t -> t.places().stream())
+                .flatMap(p -> p.cells().stream()).toList();
+    }
+
     /** The names of every field of the page, to check that each is there once. */
     Set<String> names() {
         Set<String> names = new HashSet<>();
