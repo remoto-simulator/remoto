@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.12.0. Software version on `master`: `4.12.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1`.
 
 ### Results changed
 
@@ -57,6 +57,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     `legacy-force-task` and `legacy-position-task` in their three `-continuous` versions.
   - The motoneurons fire more under the same input: units 1 and 401 of the soleus of `legacy-bistability`, alone, under 2 nA with
     `gammaCa` 0.3, go from 35 to 38 and from 25 to 29 spikes/s. A command calibrated with this membrane has to be calibrated again.
+- **The spikes of the membrane with continuous kinetics no longer drift with the step** (engine suffix `jst1`, issue #223;
+  `MODEL-NOTES.md`, sections 2.1 and 43.2). The dendrite, the gates and the soma took turns in each step, and each action potential came
+  a little off its time. Now they advance together, and an action potential in three parts of the step.
+  - Against the NEURON simulator, at the default step, three motoneurons fire the same number of spikes in 28 cases of 2 s, each spike within
+    0.04 ms. Before, a spike could be 20 ms away.
+  - It changes the same ten public scenarios as `nap1`, and no other. In a whole simulation the mean torque changes by about 0.1% and the number
+    of spikes by 0.2 to 0.4%, so what it corrects is the instants of the spikes.
+  - In this membrane a step above 0.05 ms is taken in parts of 0.05 ms or less. A coarser step no longer gives other rates.
+  - A simulation with this membrane takes about 12% longer (elapsed time, median of 12 pairs of runs far apart from one another, on a notebook),
+    with the same memory.
 - **With a step above 0.05 ms, the force, the torque, the joint angle and the other series of the muscles, the tendons, the
   receptors and the joint have a sample per step** (engine suffix `dec1`). They came out with the first sample only, and the
   run ended with success: in `legacy-force-task` at 0.1 ms, 62 of its 108 series.

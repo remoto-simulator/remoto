@@ -240,6 +240,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   (4.1.0 to 4.11.0; issue #221). Only that membrane has the current: the ten public scenarios with it
      *   changed, with their references, and nine of them, whose command had been calibrated without the
      *   current, have a new command. The pulse membrane, and every scenario with it, is untouched.</li>
+     *   <li>{@code jst1}: the two potentials and the six gates of the continuous-kinetics membrane advance together, and
+     *   an action potential in three parts of the step (issue #223). They took turns, the dendrite, the gates and the
+     *   soma, each with the others frozen, so each action potential came a little off its time and the errors added
+     *   up: at 0.05 ms, up to 20 ms in 2 s in an isolated motoneuron, against 0.04 ms now. The mean force changes by
+     *   about 0.1%. It changes the same ten public scenarios as {@code nap1}, and no other.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -248,7 +253,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

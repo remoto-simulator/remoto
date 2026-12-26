@@ -129,7 +129,7 @@ one, a fast fatigue-resistant one and the last fast one; units 1, 825 and 900), 
 factory of the engine with each membrane and `gammaCa` 0.3 and 0.05, and characterised by
 `MotoneuronCharacterization` at 0.1, 0.05, 0.025, 0.0125 and 0.00625 ms. The currents of the f–I
 points are multiples of the rheobase found at the finest step, the same at every step. The continuous
-membrane was measured with engine `nap1` (issue #221), and the pulse one with `evt1` (issue #219, 2026-12-25), with each
+membrane was measured with engine `jst1` (issue #223), and the pulse one with `evt1` (issue #219, 2026-12-25), with each
 rule of its calcium current. Every measure starts from the membrane at rest, as new. `MotoneuronStepSurveyTest`
 writes the whole table with `-Dremoto.step.survey=FILE`.
 
@@ -144,19 +144,19 @@ levels):
 | quantity | pulse membrane, calcium `"original"` | pulse membrane, calcium `"sustained"` | continuous membrane |
 |---|---|---|---|
 | input resistance | none (0.0000%) | none (0.0000%) | none (0.0000%) |
-| time constant | 0.006 to 0.014%, order 2 | the same | 0.09 to 0.18%, order 1 |
+| time constant | 0.006 to 0.014%, order 2 | the same | 0.09 to 0.19%, order 1 |
 | rheobase | −2.7 to −0.04%, not converging | none: the same at every step | none: the same to the 0.0002 nA of the search |
-| rate at 1.1 to 3 times the rheobase | −0.4 to +2.8%; **+4.3 and +24%** in one unit (below) | within 0.03% | −0.84 to +0.10% |
-| amplitude of the afterhyperpolarisation, with the calcium current | −0.12 to +0.06% | −0.08 to +0.02% | +1.0 to +2.3% |
-| duration of the afterhyperpolarisation, with the calcium current | −0.32 to +0.56% | +0.01 to +0.12% | −0.06 to +0.13% |
+| rate at 1.1 to 3 times the rheobase | −0.4 to +2.8%; **+4.3 and +24%** in one unit (below) | within 0.03% | 0.002% or less |
+| amplitude of the afterhyperpolarisation, with the calcium current | −0.12 to +0.06% | −0.08 to +0.02% | −0.07 to −0.06% |
+| duration of the afterhyperpolarisation, with the calcium current | −0.32 to +0.56% | +0.01 to +0.12% | +0.01 to +0.12% |
 
 Before `evt1` the pulse membrane with `"original"` had −6.0 to +4.6% in the rates, and −2.7 to −1.6% and −0.34 to +0.20% in the
 afterhyperpolarisation, which `MotoneuronCharacterization` then measured without the calcium current.
 
-- **The continuous membrane converges, with an apparent order near 2 in the rates** (1.8 to 2.0
-  between the three finest steps in 18 of the 22 points), and its error at the default step is under 0.9%.
-  The time constant converges with order 1: the gates advance by exponential Euler with the
-  potential frozen in the step. That "time constant" is not passive in this membrane — 58 ms in
+- **In the continuous membrane the default step gives the rates of the finest one**, since the potentials and the gates
+  advance together (engine `jst1`, issue #223). While they took turns the rates were off by −0.84 to +0.10% and the
+  amplitude of the afterhyperpolarisation by +1.0 to +2.3%. The comparison with NEURON is in section 43.2, in
+  [Motoneurons](motoneurons.md). That "time constant" is not passive in this membrane — 58 ms in
   the smallest unit with `gammaCa` 0.3, 22 ms with 0.05, against 11.5 ms in the pulse membrane:
   the persistent currents are already open at the 0.5 nA of the probe.
 - **The pulse membrane does not converge smoothly with the calcium rule `"original"`**, the default: the
@@ -166,11 +166,12 @@ afterhyperpolarisation, which `MotoneuronCharacterization` then measured without
   rule inverts the gate at each step or two while the soma is above its threshold, so the current depends on the step; it is
   not the integrator. With `"sustained"`, the rule of the ankle profile, the same unit has the same rheobase at every step
   and its rates are within 0.03%.
-- **0.1 ms is too coarse for the continuous membrane**: at 3 times the rheobase, with `gammaCa` 0.05,
-  unit 825 reads 172 spikes/s where the finer steps read 140 to 141.
+- **A coarser step no longer spoils the continuous membrane.** Until `jst1`, at 0.1 ms and 3 times the rheobase, with
+  `gammaCa` 0.05, unit 825 read 172 spikes/s where the finer steps read 140 to 141. Now this membrane takes a step above
+  0.05 ms in parts of 0.05 ms or less, and reads 141 at every step.
 - **Above the range in which they fire repetitively, the motoneurons of the continuous membrane
   stop**: at 3 times the rheobase in the largest unit (63 to 67 nA) the soma fires once and stays
-  between 36 and 41 mV — depolarisation block. The pulse membrane has no such state and reads the
+  at 39 mV — depolarisation block. The pulse membrane has no such state and reads the
   ceiling of the refractory period, 200 spikes/s. Just below the block, an action potential that
   comes less than a refractory period after the last one is not reported, and the reported rate
   can fall.

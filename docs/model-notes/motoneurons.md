@@ -24,7 +24,7 @@ notes, so a section cited here and not found here is in the
   about 3 spikes/s, against 4.2 in young people, and the units come in and leave at the rates of people. No
   scenario has it yet (section 17.2).
 - The equations of the continuous membrane come from the MyoGen simulator; the source of their
-  constants is not known (section 43).
+  constants is not known (section 43). At 0.05 ms its spikes are within 0.04 ms of those of NEURON (section 43.2).
 - The spike thresholds come from the cat; the rheobase is 1.6 to 1.8 times that of 2008 (section 43.1).
 
 **What it changes for who uses the model**
@@ -54,31 +54,32 @@ the scenario, `gammaCa` 0.3 and step 0.05 ms, under the same triangular ramp of 
 0 to 30 nA and back in 10 s. ΔF is the paired-unit estimate of Gorassini et al. (2002,
 doi:10.1152/jn.00024.2001): the rate of the control unit, unit 1, when unit 600 is recruited minus
 its rate when unit 600 is derecruited, each rate the mean over the 500 ms around the instant. Engine
-`nap1`; `PersistentModulationTest` checks the direction, not the values:
+`jst1`; `PersistentModulationTest` checks the direction, not the values:
 
 | factor | ΔF (spikes/s) | current at recruitment (nA) | current at derecruitment (nA) |
 |---|---|---|---|
-| 0 | −0.21 | 8.98 | 9.16 |
-| 0.25 | 0.17 | 7.00 | 7.13 |
-| 0.5 | 2.55 | 5.34 | 4.94 |
-| 0.75 | 11.20 | 4.38 | 2.55 |
-| 1 | not read | 3.80 | 0.83 |
+| 0 | 0.61 | 8.98 | 8.92 |
+| 0.25 | −0.98 | 7.00 | 7.35 |
+| 0.5 | 1.46 | 5.34 | 5.20 |
+| 0.75 | 8.73 | 4.38 | 3.02 |
+| 1 | not read | 3.80 | 0.92 |
 
 - **Until 4.11.0 this table was measured without the persistent sodium.** The current was 1e8 times
   smaller than its density asks for (engine `nap1`, `PersistentSodiumTest`), so the factor scaled the
   calcium alone. The ΔF was then −0.21, 0.40, 0.44, 6.89 and 12.74 spikes/s, and the unit left at 3.58
-  and 1.80 nA with the factor at 0.75 and 1.
-- **From about 0.9 on, this ramp does not give a ΔF.** With the factor at 1 the unit leaves at 0.83 nA, 138 ms
+  and 1.80 nA with the factor at 0.75 and 1. With the current back and the old step (engine `nap1`), it was −0.21,
+  0.17, 2.55 and 11.20 up to 0.75.
+- **From about 0.9 on, this ramp does not give a ΔF.** With the factor at 1 the unit leaves at 0.92 nA, 153 ms
   before the ramp ends, and the 500 ms of the mean rate go past the end. The control unit leaves in the same
   quarter of a second. At 1.5 there is no derecruitment to measure: the unit fires into the last 25 ms, with
-  0.15 nA left. The hysteresis of the current still reads at 1: 3.80 nA in, 0.83 nA out.
-- **Up to 0.25 there is no hysteresis**: the unit leaves at the current that brought it in, and ΔF is
-  within half a spike per second of zero. The persistent currents still lower the current that
+  0.13 nA left. The hysteresis of the current still reads at 1: 3.80 nA in, 0.92 nA out.
+- **Up to 0.25 there is no hysteresis**: the unit leaves at the current that brought it in or a little above, and ΔF is
+  within one spike per second of zero. The persistent currents still lower the current that
   recruits it, from 8.98 to 7.00 nA: they add to the input before they hold the unit on.
 - **From 0.5 on, the unit leaves at a lower current than the one that recruited it**, and ΔF grows,
-  to 11.2 spikes/s at 0.75.
-  - It does not grow evenly: at 0.7, 0.75 and 0.8 it is 9.9, 11.2 and 9.9.
-  - It depends on the step: at 0.025 ms it is 4.7 and 9.3 at 0.5 and 0.75.
+  to 8.7 spikes/s at 0.75.
+  - It grows evenly: at 0.7, 0.75 and 0.8 it is 6.9, 8.7 and 10.3. With the old step it was 9.9, 11.2 and 9.9.
+  - It hardly depends on the step: at 0.0125 ms it is 1.5 and 9.2 at 0.5 and 0.75.
 - The control unit is recruited 0.61 s before the test unit at 0 and 0.26 s before at 1, and it has
   the same factor. The analyses in people ask for a longer gap, so that the current of the control
   unit is already fully on when the test unit comes in; here part of what ΔF measures may be the
@@ -104,7 +105,7 @@ or more in the window, and the force is the mean of `forca-SOL` over the last se
   keeps 307 firing after the command is withdrawn, which is what the description of the scenario
   reports; at 1.5 it keeps almost all of them, at twice the rate, and the force of the soleus stays
   near 2.8 kN with the command withdrawn.
-- **The isolated units already have hysteresis at 0.75** (ΔF 11.2 spikes/s above), and the pool still
+- **The isolated units already have hysteresis at 0.75** (ΔF 8.7 spikes/s above), and the pool still
   derecruits: hysteresis on a slow ramp is not yet firing at zero input. In the pool the input is
   not a current in the soma but the 100 Poisson axons of the command, through synapses.
 - **ΔF measured in the pool is not a good reading here.** On the first cycle, with unit 1 as the
@@ -1155,9 +1156,10 @@ every version of the three files.
 
 **What ReMoto changed.**
 
-- *The integration.* The gates advance as with the method `cnexp` of the two mechanisms. The potentials
-  advance by 4th-order Runge-Kutta, as in the original pulse membrane, with the gates frozen in the step, the
-  dendrite first and then the soma, and are kept between −16 and 120 mV.
+- *The integration.* The two potentials and the six gates advance together by 4th-order Runge-Kutta, and an action
+  potential in three parts of the step (engine `jst1`, issue #223). Until 4.11.0 the gates advanced as with the method
+  `cnexp` of the two mechanisms, with the potential frozen in the step, and the dendrite before the soma. The potentials
+  are kept between −16 and 120 mV.
 - *The cell.* The two compartments, their capacitances, their leaks and the conductance between them are
   those of the pulse membrane, from the geometry of the scenario. The leaks of the two mechanisms are not
   used.
@@ -1243,3 +1245,48 @@ identification and force studies, start the S units of the soleus lower, at 10.5
 **What it changes for who uses the model.** Give an injected current as a multiple of the rheobase of the
 unit, and not in nA taken from an experiment. The spike of the continuous membrane does not read these thresholds since
 the engine `ap1`. No equation, constant, result or default changes with this section.
+
+### 43.2 The continuous membrane against NEURON
+
+**At the default step an isolated motoneuron fires the same spikes as in NEURON, each within 0.04 ms of its instant. Until engine
+`jst1` they moved away by up to 20 ms in 2 s.**
+
+*What was compared* (issues #221 and #223, 2026-12-25). Units 1 and 401 (S) and 900 (FF) of the soleus of `legacy-bistability`, with the
+values the factory of the engine gives them, each alone, with `gammaCa` 0 or 0.3. The input is a constant current of 2 to 35 nA
+in the soma for 2 s, or 100 regular axons on the dendrite for 1 s and 1 s more without input. In NEURON 9.0.2 the same
+equations, with a variable step (tolerance 1e-8, 0.5 ms at most). The densities of the two sodium currents are those of the tables
+and the areas those of NEURON; the other conductances, the capacitances and the coupling are the values of ReMoto. A spike is the
+crossing of 40 mV. Of the 28 cases, 6 are silent in both. In the other 22:
+
+| engine and step | constant current: largest difference of a case | cases with another number of spikes | synaptic input: largest difference of a case | cases with another number of spikes |
+|---|---|---|---|---|
+| before `jst1`, 0.05 ms | 0.5 to 20 ms | 5 of 12 | 0.2 to 14 ms | 1 of 10 |
+| `jst1`, 0.05 ms | 0.010 to 0.036 ms | none | 0.004 to 0.017 ms | none |
+| `jst1`, 0.0125 ms | 0.002 to 0.003 ms | none | 0.002 to 0.004 ms | none |
+
+- **The cause was the order of the step.** The dendrite, the gates and the soma took turns, each with the others frozen (section
+  43). During an action potential that put each spike a little off its time, and the errors added up. ReMoto fired one
+  spike less in the cases with another number: 154 against 155 in the case of the 20 ms (unit 401, 12 nA, `gammaCa` 0.3).
+- **The persistent sodium was not the cause.** Without it the instants also differed, by up to 12.5 ms at 0.05 ms.
+- **It also checks the unit of the persistent sodium** (engine `nap1`). Density times area in NEURON gives the maximal
+  conductance of the factory in the 8 digits written: 0.08113752, 0.10793553 and 0.26639724 µS.
+- **What it does not cover:** the other units and the network. The files of this comparison are not in the repository; the one
+  of the pulse membrane is in `python/neuron` (section 2.3). `ContinuousMembraneAgainstNeuronTest` keeps the spikes of
+  six of the cases, and `ContinuousMembraneStepTest` compares the default step with a fine one.
+
+**In the network** the correction shows in the instants of the spikes, and little in the force. Two public scenarios ran for 2 s at 0.05 ms,
+seed of the scenario, against the same run with every step of this membrane in six parts; the input is the same, spike by spike.
+
+| | `constant-command-triceps-20-mvc-continuous`, before | with `jst1` | `legacy-bistability`, before | with `jst1` |
+|---|---|---|---|---|
+| mean torque, 0.5 to 2 s | −0.11% | the same to 6 digits | −0.05% | the same to 6 digits |
+| spikes of the soleus | −0.28% | the same | −0.36% | 1 more in 41,883 |
+| difference of a spike, median | 0.33 ms | 0.001 ms | 1.5 ms | 0.003 ms |
+| difference of a spike, 95% of them | up to 7.2 ms | up to 0.01 ms | up to 10 ms | up to 0.02 ms |
+
+An isolated motoneuron takes about 1.5 times as long to simulate. A whole simulation takes about 12% longer (elapsed time, median of 12
+pairs of runs of these two scenarios, far apart from one another, on a notebook with other work).
+
+**A limit.** A random signal in a current injected in the motoneuron is drawn at each evaluation, 4 per step and 12 in a step divided in three.
+After a spike the draws that follow are therefore others, and two runs with the same seed and another parameter do not keep the same noise. No
+public scenario with this membrane injects a current (issue #224).

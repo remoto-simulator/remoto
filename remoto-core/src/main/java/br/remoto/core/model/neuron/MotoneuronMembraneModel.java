@@ -18,7 +18,10 @@ import java.util.function.DoubleUnaryOperator;
 public sealed interface MotoneuronMembraneModel extends Membrane
         permits MotoneuronMembrane, ContinuousMotoneuronMembrane {
 
-    /** Integra o dendrito por um passo, a partir de {@code t}. */
+    /**
+     * Integra o dendrito por um passo, a partir de {@code t}. A membrana que avança os dois compartimentos juntos
+     * ({@link ContinuousMotoneuronMembrane}) faz tudo em {@link #stepSoma(double)}: chame sempre os dois, nesta ordem.
+     */
     void stepDendrite(double t);
 
     /**
