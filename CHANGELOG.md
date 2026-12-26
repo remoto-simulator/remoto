@@ -29,7 +29,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     open with the name of the scenario, the code of the public scenario it was copied from, its id and the version of ReMoto.
 - **The guide has every equation of the simulator and every parameter of a scenario** (issue #228; *Equations and parameters*, in English and
   Portuguese). Each block has its equations as the engine computes them, their source, and a table of its parameters: symbol, name in the editor,
-  unit, value in the *Full model*, key in the scenario file and the choices it counts with. In the editor the sign *ƒ* beside a field opens its
+  key in the scenario file, value in the *Full model*, unit and condition of use. In the editor the sign *ƒ* beside a field opens its
   row. The tables come from the code, and a test compares them. The page says which version of the engine its equations were checked against,
   and a test fails when the engine has another one.
 

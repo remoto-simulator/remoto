@@ -192,8 +192,8 @@ class EquationsPageTest {
     private static String cells(EquationsTable.Row row) {
         // a long key breaks after a dot, and not in the middle of a name
         String keys = row.key().equals("—") ? "—" : "<code>" + String.join("</code>, <code>", escaped(row.key()).replace(".", ".<wbr>").split(", ")) + "</code>";
-        return "<th scope=\"row\">" + escaped(row.name()) + "</th><td>" + escaped(row.unit()) + "</td><td>"
-                + escaped(row.value()) + "</td><td>" + keys + "</td><td>" + escaped(row.condition()) + "</td>";
+        return "<th scope=\"row\">" + escaped(row.name()) + "</th><td>" + keys + "</td><td>"
+                + escaped(row.value()) + "</td><td>" + escaped(row.unit()) + "</td><td>" + escaped(row.condition()) + "</td>";
     }
 
     private static String escaped(String text) {

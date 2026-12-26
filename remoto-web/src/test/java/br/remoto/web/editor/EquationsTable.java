@@ -189,6 +189,43 @@ final class EquationsTable {
     }
 
     /**
+     * The conditions that the fields do not declare as a choice of model, in English and in Portuguese:
+     * read in the engine, so that the page does not say "always" of them.
+     */
+    private static final Map<String, String[]> OWN = own();
+
+    private static Map<String, String[]> own() {
+        Map<String, String[]> own = new java.util.HashMap<>();
+        String[] sodium = {"Except in the row of the sodium inactivation (gNaH)", "Exceto na linha da inativação do sódio (gNaH)"};
+        for (String id : List.of("conductance-gmax", "conductance-e", "conductance-tpeak")) {
+            own.put(id, sodium);
+        }
+        String[] linear = {"Without a truncated Gaussian for the velocities", "Sem a gaussiana truncada das velocidades"};
+        own.put("motoneuron-axon-velocity", linear);
+        own.put("sensory-axon-velocity", linear);
+        String[] depression = {"Type: Depressing", "Tipo: Depressora"};
+        own.put("dynamics-tau", depression);
+        own.put("dynamics-variation", depression);
+        String[] source = {"With a source", "Com uma origem"};
+        for (String id : List.of("synapse-gain", "synapse-latency", "synapse-tau")) {
+            own.put(id, source);
+        }
+        own.put("input-order-series", new String[] {"Distribution: Gamma", "Distribuição: Gama"});
+        own.put("input-std", new String[] {"Distribution: Gamma or Gaussian", "Distribuição: Gama ou Gaussiano"});
+        own.put("input-trains", new String[] {"With imported trains", "Com trens importados"});
+        own.put("signal-shape", new String[] {"Where what it modulates is used", "Onde o que ela modula é usado"});
+        String[] signal = {"With the shapes whose equation has it", "Com as formas cuja equação o tem"};
+        for (String id : List.of("peak", "frequency", "delay", "width", "modulating-frequency", "modulating-factor")) {
+            own.put("signal-" + id, signal);
+        }
+        String[] shape = {"With any shape but none", "Com qualquer forma, menos nenhum"};
+        own.put("signal-start", shape);
+        own.put("signal-stop", shape);
+        own.put("signal-points", new String[] {"With the series", "Com a série"});
+        return own;
+    }
+
+    /**
      * The choices under which the engine reads the parameter, as its fields declare them: those of every
      * field, and then those of some of them, said to be so.
      */
@@ -199,7 +236,10 @@ final class EquationsTable {
             Set<String> own = new LinkedHashSet<>();
             for (Field.Need need : place.field().needs()) {
                 if (need.never() != null) {
-                    continue; // a reason of its own, and not a choice: the text of the block gives it
+                    if (!OWN.containsKey(id)) {
+                        throw new IllegalStateException("a condition that is not a choice of model, to say in OWN: " + id);
+                    }
+                    continue;
                 }
                 List<String> alternatives = new ArrayList<>();
                 for (Field.Among among : need.alternatives()) {
@@ -220,9 +260,12 @@ final class EquationsTable {
         List<String> said = new ArrayList<>(every);
         // a signal counts where what it modulates does, which the text of the page says
         if (!some.isEmpty() && !id.startsWith("signal-")) {
-            said.add((portuguese() ? "em parte dos casos: " : "in some cases: ") + String.join("; ", some));
+            said.add((portuguese() ? "Em parte dos casos: " : "In some cases: ") + String.join("; ", some));
         }
-        return said.isEmpty() ? NONE : String.join(". ", said);
+        if (OWN.containsKey(id)) {
+            said.add(OWN.get(id)[portuguese() ? 1 : 0]);
+        }
+        return said.isEmpty() ? portuguese() ? "Sempre" : "Always" : String.join(". ", said);
     }
 
     private static boolean portuguese() {

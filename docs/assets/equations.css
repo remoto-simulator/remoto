@@ -15,6 +15,7 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
 
 .eq-table { font-size: .9rem; }
 .eq-table tbody th { white-space: normal; }
+.eq-table td:nth-child(3) { min-width: 10rem; }
 .eq-table td:nth-child(4), .eq-table td:nth-child(6) { min-width: 7.5rem; }
 .eq-table code { font-size: .82em; overflow-wrap: anywhere; }
 .eq-table tr:target > * { background: #f3e6b8; }
@@ -32,12 +33,12 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
   .eq-table td, .eq-table tbody th { padding: .1rem 0; border: 0; min-width: 0; }
   .eq-table tbody tr:last-child > * { border: 0; }
   .eq-table td:nth-child(n+3)::before { color: var(--ink-2); }
-  .eq-table td:nth-child(3)::before { content: "Unit: "; }
+  .eq-table td:nth-child(3)::before { content: "Key: "; }
   .eq-table td:nth-child(4)::before { content: "Value: "; }
-  .eq-table td:nth-child(5)::before { content: "Key: "; }
-  .eq-table td:nth-child(6)::before { content: "Counts with: "; }
-  :lang(pt) .eq-table td:nth-child(3)::before { content: "Unidade: "; }
+  .eq-table td:nth-child(5)::before { content: "Unit: "; }
+  .eq-table td:nth-child(6)::before { content: "Condition of use: "; }
+  :lang(pt) .eq-table td:nth-child(3)::before { content: "Chave: "; }
   :lang(pt) .eq-table td:nth-child(4)::before { content: "Valor: "; }
-  :lang(pt) .eq-table td:nth-child(5)::before { content: "Chave: "; }
-  :lang(pt) .eq-table td:nth-child(6)::before { content: "Conta com: "; }
+  :lang(pt) .eq-table td:nth-child(5)::before { content: "Unidade: "; }
+  :lang(pt) .eq-table td:nth-child(6)::before { content: "Condição de uso: "; }
 }
