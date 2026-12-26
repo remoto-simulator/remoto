@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -165,6 +166,64 @@ class AllParametersIntegrationTest {
         String id = copy();
         assertThat(sent(id, etag(id), Map.of("motoneuron/SOL/p1.i0.nothing", "1"), false).getResponse().getStatus()).isEqualTo(404);
         assertThat(sent("legacy-full-model", "x", Map.of(SOL, "1"), false).getResponse().getStatus()).isEqualTo(404);
+    }
+
+    /** Away from the page, three thousand values have to say which scenario they are of. */
+    @Test
+    void theSheetAndTheFileSayWhichScenarioTheyAreOf() throws Exception {
+        String id = copy();
+        String code = codeOf("legacy-full-model");
+        String name = scenario(id).name();
+        assertThat(page(id, "en")).contains("/editor/" + id + "/all/print?lang=en", "/editor/" + id + "/all.csv?lang=en");
+        for (String lang : List.of("en", "pt")) {
+            for (String idle : List.of("false", "true")) {
+                String sheet = got("/editor/" + id + "/all/print", lang, idle).getContentAsString(StandardCharsets.UTF_8);
+                assertThat(sheet).as("no text without its translation").doesNotContain("??").contains(id,
+                        code + " · legacy-full-model", (lang.equals("pt") ? "cópia de " : "copy of ") + code)
+                        .containsPattern("<title>" + code + " · [^<]+ – (parameters|parâmetros) – ReMoto</title>");
+                assertThat(sheet.contains("class=\"sem-efeito\"")).isEqualTo(idle.equals("true"));
+            }
+            MockHttpServletResponse file = got("/editor/" + id + "/all.csv", lang, "false");
+            assertThat(file.getContentType()).startsWith("text/csv");
+            assertThat(file.getHeader(HttpHeaders.CONTENT_DISPOSITION)).startsWith("attachment").endsWith(".csv\"")
+                    .contains((lang.equals("pt") ? "parametros-" : "parameters-") + code + "-");
+            assertThat(file.getContentAsString(StandardCharsets.UTF_8)).contains(id, code + " · legacy-full-model");
+        }
+        assertThat(got("/editor/" + id + "/all.csv", "en", "false").getContentAsString(StandardCharsets.UTF_8)).contains(name);
+    }
+
+    /** As in the list of scenarios: under another name, a copy is a scenario of its own. */
+    @Test
+    void aRenamedScenarioGoesUnderItsOwnName() throws Exception {
+        String id = copy();
+        send(id, etag(id), Map.of("scenario/name", "Ensaio <1>"), false);
+        assertThat(got("/editor/" + id + "/all/print", "pt", "false").getContentAsString(StandardCharsets.UTF_8))
+                .contains("<title>Ensaio &lt;1&gt; – parâmetros – ReMoto</title>").doesNotContain("selo-copia", "Cópia do cenário");
+        assertThat(got("/editor/" + id + "/all.csv", "pt", "false").getHeader(HttpHeaders.CONTENT_DISPOSITION))
+                .endsWith("-parametros-ensaio-1.csv\"");
+    }
+
+    @Test
+    void theSheetAndTheFileAreOnlyOfOnesOwnScenarios() throws Exception {
+        String id = copy();
+        for (String address : List.of("/all/print", "/all.csv")) {
+            mvc.perform(get("/editor/" + id + address).session(new MockHttpSession())).andExpect(status().isNotFound());
+            mvc.perform(get("/editor/legacy-full-model" + address).session(session)).andExpect(status().isNotFound());
+        }
+    }
+
+    private MockHttpServletResponse got(String address, String lang, String idle) throws Exception {
+        return mvc.perform(get(address).param("lang", lang).param("idle", idle).session(session)).andExpect(status().isOk())
+                .andReturn().getResponse();
+    }
+
+    /** The code that the list shows for a public scenario, which may change until the list is final. */
+    private String codeOf(String publicId) throws Exception {
+        String list = mvc.perform(get("/ui/scenarios").param("lang", "en").session(session)).andReturn().getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
+        Matcher copy = Pattern.compile("copy of ([A-Z]\\d+)").matcher(list);
+        assertThat(copy.find()).as("the list says whose copy it is: %s", publicId).isTrue();
+        return copy.group(1);
     }
 
     private String copy() throws Exception {

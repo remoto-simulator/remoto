@@ -211,14 +211,16 @@ public class ScenarioTexts {
      * recognized as a copy.
      */
     public String ownName(String name) {
-        if (name != null) {
-            for (Scenario p : titles()) {
-                if (p.name() != null && PageController.isCopyName(p.name(), name)) {
-                    return name(p) + withPresentTitle(name).substring(p.name().length());
-                }
-            }
-        }
-        return name;
+        return original(name).map(p -> name(p) + withPresentTitle(name).substring(p.name().length())).orElse(name);
+    }
+
+    /**
+     * The public scenario that one's own stored under {@code name} was copied from, without its
+     * configuration: known, as in the list of scenarios, while the copy keeps its name.
+     */
+    java.util.Optional<Scenario> original(String name) {
+        return name == null ? java.util.Optional.empty() : titles().stream()
+                .filter(p -> p.name() != null && PageController.isCopyName(p.name(), name)).findFirst();
     }
 
     /**

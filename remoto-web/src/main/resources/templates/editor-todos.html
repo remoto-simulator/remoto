@@ -6,7 +6,17 @@
      and, after a save, puts the page of the scenario just written in the place of #todos-valores. What it
      says comes in the data- attributes of #todos, in the language of the page. -->
 <th:block th:fragment="pagina">
-  <h2 th:text="#{editor.all.title}">All parameters</h2>
+  <div class="titulo-pagina-todos">
+    <h2 th:text="#{editor.all.title}">All parameters</h2>
+    <!-- both have the values stored: with changes not saved, the script says so instead of opening them -->
+    <span class="levar-todos">
+      <a class="botao secundario" id="todos-imprimir" th:href="@{/editor/{id}/all/print(id=${scenario.id},lang=${lang})}"
+         th:title="#{editor.sheet.print.title}"><svg class="icone-linha" viewBox="0 0 24 24" aria-hidden="true"><path
+         d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg><span th:text="#{index.print}">Print</span></a>
+      <a class="botao secundario" id="todos-exportar" th:href="@{/editor/{id}/all.csv(id=${scenario.id},lang=${lang})}"
+         th:title="#{editor.sheet.export.title}" th:text="#{editor.sheet.export}">Export (CSV)</a>
+    </span>
+  </div>
   <p class="intro-tela" th:text="#{editor.all.intro}">Every parameter of the scenario in one page.</p>
   <noscript><p class="aviso" th:text="#{editor.all.noscript}">This page needs JavaScript.</p></noscript>
 
@@ -24,7 +34,7 @@
        th:data-t-ajustado="#{editor.saved.adjusted}" th:data-t-recusado="#{editor.all.refused}"
        th:data-t-invalido="#{editor.all.invalid}" th:data-t-conflito="#{editor.all.conflict}"
        th:data-t-perdidas="#{editor.all.lost}" th:data-t-falhou="#{editor.all.failed('{0}')}"
-       th:data-t-sem-conexao="#{editor.all.offline}"
+       th:data-t-sem-conexao="#{editor.all.offline}" th:data-t-salve-antes="#{editor.sheet.saveFirst}"
        th:data-t-bloco="#{editor.idle.block('{0}')}" th:data-t-esmaecidos="#{editor.idle.fields('{0}')}"
        th:data-t-marcados="#{editor.idle.marked('{0}', '{1}')}">
 

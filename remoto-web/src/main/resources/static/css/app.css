@@ -1111,7 +1111,9 @@ label.nome-curva { cursor: pointer; min-height: 28px; }
   margin: 12px -16px 0; padding: 10px 16px; background: var(--barra);
   border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda);
 }
-.busca-todos { display: flex; gap: 6px; align-items: center; flex: 1 1 260px; }
+.titulo-pagina-todos { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; justify-content: space-between; }
+.levar-todos { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.busca-todos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 260px; }
 .busca-todos span { white-space: nowrap; }
 .busca-todos input {
   flex: 1; min-width: 0; font: inherit; padding: 4px 8px; background: var(--cartao); color: var(--texto);
@@ -1302,4 +1304,40 @@ button.ir-todos {
   .imprimindo #detalhe .resultados { padding-top: 0; padding-bottom: 0; }
   .imprimindo #detalhe > .origem-arquivos { padding-bottom: 0; }
   .grafico, .estatisticas, .proveniencia { break-inside: avoid; }
+}
+
+/* ---- the sheet with every parameter of a scenario (folha-parametros.html, issue #227) ---- */
+/* The values as text, in small tables: a scenario has some three thousand. The foot of each page, with
+   the scenario and the number, comes from folha.js. */
+.pagina-folha { padding: 16px; }
+.folha { max-width: 772px; margin: 0 auto; padding: 28px 36px 36px; background: #fff; box-sizing: border-box; page: folha; }
+.marca-folha { margin: 0; color: var(--suave); font-size: .85rem; }
+.folha h1 { margin: 2px 0 8px; font-size: 1.35rem; }
+.folha .selo-copia { vertical-align: 3px; }
+.descricao-folha { margin: 0 0 8px; font-size: .85rem; white-space: pre-line; }
+.folha .notas { margin: 0; font-size: .8rem; }
+.folha h2 { margin: 22px 0 4px; padding-bottom: 3px; border-bottom: 2px solid var(--borda-forte); font-size: 1.05rem; }
+.folha h3 { margin: 14px 0 0; font-size: .92rem; }
+.folha h4 { margin: 10px 0 2px; color: var(--suave); font-size: .8rem; }
+.folha :is(h2, h3, h4) { break-after: avoid; }
+.folha .nota-sem-efeito { margin: 0 0 3px; font-size: .74rem; }
+.tabela-folha { width: 100%; border-collapse: collapse; font-size: .74rem; line-height: 1.3; }
+.tabela-folha :is(th, td) { padding: 2px 8px 2px 0; border-top: 1px solid var(--borda); text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: break-word; }
+.tabela-folha thead :is(th, td) { border-top: 0; color: var(--suave); font-weight: 600; vertical-align: bottom; }
+.tabela-folha tbody th { width: 40%; }
+.lista-folha tbody th { width: auto; }
+.lista-folha th.curto { white-space: nowrap; }
+.tabela-folha td { font-variant-numeric: tabular-nums; }
+.tabela-folha .divisao th { padding-top: 6px; font-weight: 600; }
+.tabela-folha tr { break-inside: avoid; }
+.tabela-folha .divisao { break-after: avoid; }
+.tabela-folha td.sem-efeito { color: #7a838c; }
+@media screen and (max-width: 640px) {
+  .folha { padding: 16px; }
+  .tabela-folha { display: block; overflow-x: auto; }
+}
+@media print {
+  @page folha { margin: 12mm 12mm 14mm; }
+  .pagina-folha { padding: 0; }
+  .folha { max-width: none; padding: 0; }
 }
