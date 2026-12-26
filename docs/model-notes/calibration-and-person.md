@@ -1699,7 +1699,7 @@ simulator (section 2.3), and the automated tests of the repository. No measure o
 **2026-12-26, the date of the gate.** The target goes from 2027-03-26 to 2027-01-15, because the work went faster than planned. The reason is not a
 result of the model: no measure of the list was run. What sets the day is the condition, and not the calendar. The gate runs when this protocol is on
 `master` and the tag of release 4.12.0 holds what section 42.3 asks to be frozen, with version 2 of the profile. If that comes later, the gate comes
-later. The list, the people, the rules and the reserve of the data stay as they are.
+later. This note changes nothing else.
 
 **2026-12-26, how far the maximal contraction is looked for** (issue #190). The definition of section 46.1 takes the lowest rate at which
 every motoneuron fires, and does not say what to do when none is found. The code looked up to 1000 spikes/s and, beyond it, gave no value.

@@ -50,6 +50,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - The rule `"sustained"` of the persistent calcium current turns it on and off where the soma crosses the threshold, and not at the end of the step.
   - The synapses receive their spikes in the order of arrival in every group. In the continuous membrane the synapses are what changes.
   - In the maximal contraction half the step now changes the force by less than 0.1%; it was 0.6 to 0.9%.
+  - In A12 the torque at 250 spikes/s, the 100% of the levels of `constant-command-triceps-*-mvc`, goes from 180.7 to 173.3 N·m (seeds 1 to 3, all
+    the engines of this version). The commands stay, and the three torques are now 4.4, 10.0 and 20.6% of it.
+  - The maximal contraction of the whole pool (`MODEL-NOTES.md`, section 46.2) needs a faster tract in the pools as published. In A12 it is 355.2 N·m at
+    1650 spikes/s, and it was 346.9 at 600; in A25, with the continuous membrane, 354.6 at 675, and it was 349.6 at 475. The pool of A11 does not fire whole
+    even at 1500 (seed 1), and it did at 850. `pyremoto maximal` looks up to 1000 if not told otherwise: use `--to-hz 2000`.
+  - Three examples of `pyremoto`, `ankle_torque.py`, `ankle_emg_spectrum.py` and `corticomuscular_coherence.py`, still have the maximal torques and the
+    commands found with the engines until 4.11.0, so their levels in % are no longer the ones they name (issue #229).
 - **The Ia, Ib and II fibres driven by the spindle or the tendon organ fire at a rate that no longer depends on where the
   electrode is** (engine suffix `aff1`, issue #220; `MODEL-NOTES.md`, section 5). After each spike the fibre waited for its refractory
   period and also for the spike to travel from the muscle to the electrode, as in the original program.
@@ -141,6 +148,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   2026-12-25; `python/gate`): the original, the changes of the task, and then the profile. It waits for version 2 of the profile
   and refuses any other. No published scenario changes, and no measure was run on ReMoto.
 
+- **The gate of the ankle model has a new target date, 2027-01-15, and a rule for a pool that never fires whole** (issues #187 and #190;
+  `MODEL-NOTES.md`, section 42.5, two notes of 2026-12-26). The date was 2027-03-26. The maximal contraction is looked for up to 2000 spikes/s and,
+  if no rate fires the whole pool, the torque at 2000 is taken and the result says so. No measure of the list was run.
 - **The notes say where the thresholds of the spike come from** (`MODEL-NOTES.md`, section 43.1, and the page of the models). The 12.35
   to 20.9 mV of the original tables are those of motoneurons of the cat (Gustafsson and Pinter, 1984), put in by Watanabe et al.
   (2013). With them the rheobase is 1.6 to 1.8 times that of the article of 2008. No result changes.

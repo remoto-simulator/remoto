@@ -854,7 +854,9 @@ ratio of the two ratios:
 
   As before, the medial gastrocnemius at 10% is the only one beyond one deviation of the people. The torque is −7.72, −17.53 and −35.49 N·m,
   against −7.71, −17.35 and −35.69 with pulses, and the median rate of the active units of the soleus 11.5 to 13.5, 16.4 to 17.4 and
-  20.9 to 21.5 spikes/s over the seeds, against 9.7 to 10.4, 12.4 to 12.9 and 15.4 to 15.7.
+  20.9 to 21.5 spikes/s over the seeds, against 9.7 to 10.4, 12.4 to 12.9 and 15.4 to 15.7. The 100% of these levels, the torque of the model
+  with pulses at 250 spikes/s, is now 173.31 N·m (seeds 1 to 3), and was 180.74 until 4.11.0. Of it the three are 4.5, 10.1 and 20.5%, against
+  4.4, 10.0 and 20.6% with pulses.
 - **What was not run again:** the step of 0.025 ms in these nine, and the clones that did not become a public scenario (A14, A15, A19, A22 and
   the reflexes). Their numbers above are of a membrane without the persistent sodium.
 

@@ -9,7 +9,7 @@ notes, so a section cited here and not found here is in the
 **What was found**
 
 - The maximal contraction of a pool is its torque at the lowest rate of the tract at which every unit fires.
-  In A11 and A12 it is 51.3 and 346.9 N·m, and their "% MVC" was of 0.37 and 0.52 of that, at 250 spikes/s,
+  In A11 and A12 it was 51.3 and 346.9 N·m until 4.11.0 (section 46.2), and their "% MVC" was of 0.37 and 0.52 of that, at 250 spikes/s,
   where no FF unit fires: a "30% MVC" was at 10 to 18% (sections 23.6 and 46).
 - At the level of people the units of these pools fire faster than theirs, and the torque fluctuates less: in
   the tibialis anterior half as much at 10 and 25% and a sixth at 50% (section 46.4).
@@ -1279,18 +1279,19 @@ the pool. This change was made after seeing that result, and before measuring an
 
 ### 46.2 The maximum of each configuration
 
-The definition at 0°, step 0.05 ms, seeds 1 to 5, the SOCDS muscle. The table was measured before the engines `evt1`, `nap1` and
-`jst1` (releases until 4.11.0). In a strong contraction `evt1` takes 3 to 6% of the force of the triceps (section 8.2), and `nap1` and `jst1` change A25. The
-rows A12 and A25 are being measured again:
+The definition at 0°, step 0.05 ms, seeds 1 to 5, the SOCDS muscle. The rows A12 and A25 were measured with
+the engine of 4.12.0 (up to `jst1`), and the others before `evt1` (releases until 4.11.0). In a strong contraction `evt1` takes 3 to 6% of the force of
+the triceps (section 8.2), and the other rows were not measured again. That of A11 no longer holds: with the engine of 4.12.0 its pool does not fire whole
+even at 1500 spikes/s, where 33 of the 50 FF units do, against 10 at 1000 (`legacy-delta-f-ta`, seed 1):
 
 | configuration | tract, spikes/s | maximal torque (N·m), range of the seeds | median rate of the S, FR and FF units | 100% used until now (N·m) | that is, of the whole pool |
 |---|---|---|---|---|---|
 | A11, tibialis anterior as published | 850 | 51.33 (50.64–52.24) | 70, 67, 47 | 18.97, at 250 | 0.37 |
 | A19, and the tibialis anterior with the ankle profile | 400 | 26.31 (25.95–26.80) | 34, 34, 33 | 26.49, at 400 | 1.01 |
 | A24, the ageing tibialis anterior, with the S units alone | 250 | 10.17 (10.09–10.29) | 24, —, — | 10.60, at 400 | 1.04 |
-| A12, triceps surae as published | 600 | 346.88 (345.95–348.28) | 68, 65, 46 | 180.7, at 250 | 0.52 |
+| A12, triceps surae as published (`jst1`) | 1650 | 355.21 (355.00–355.47) | 74, 73, 55 | 173.3, at 250 | 0.49 |
 | A23, the ageing triceps surae, S and FR units alone | 300 | 140.77 (140.69–140.85) | 38, 28, — | 137.41, at 250 | 0.98 |
-| A25, triceps surae with the continuous membrane | 475 | 349.56 (348.61–350.61) | 137, 114, 53 | 180.7, at 250 | 0.52 |
+| A25, triceps surae with the continuous membrane (`jst1`) | 675 | 354.58 (354.35–354.88) | 144, 118, 55 | 173.3, at 250 | 0.49 |
 | A21, triceps surae with the forces of Arnold et al. | 275 | 212.85 (211.84–213.94) | 34, 34, 34 | 219.6, at 300 | 1.03 |
 | A22, and the triceps surae with the ankle profile | 275 | 191.62 (190.85–192.42) | 18, 21, 22 | 198.35, at 300 | 1.04 |
 | A41, the same at 38 N/cm² | 275 | 109.25 (108.81–109.71) | 18, 21, 22 | 113.1, at 300 | 1.04 |
@@ -1300,13 +1301,18 @@ soleus, and the two gastrocnemii are within 2 spikes/s of them; in A23 the soleu
 FR are of the gastrocnemii. A7 and A14 to A18 have the pools of A12, A13 those of A11, A20 and A29 those of
 A19, A28 and A42 those of A22, and A26 and A27 those of A25.
 
-- **The published pools have no maximal contraction at rates of people.** They fire whole with the S units at
+- **A12 changed with the engine.** The whole pool fires at 1650 spikes/s, with 355.21 N·m; until 4.11.0 it did at 600, with 346.88 N·m.
+  Above 1500 spikes/s the search took one rate in two of the grid, 50 spikes/s apart, found 1650, and then measured 1625, where the pool
+  is whole in 2 of the five seeds. The other rates left out would change the answer only if the pool were whole at one and not at the next.
+  `pyremoto maximal` stops at 1000 spikes/s if not told otherwise: this pool needs `--to-hz 2000`.
+- **A25 changed too.** The whole pool fires at 675 spikes/s, with 354.58 N·m; until 4.11.0 it did at 475, with 349.56 N·m.
+- **The published pools have no maximal contraction at rates of people.** Until 4.11.0 they fired whole with the S units at
   68 to 70 spikes/s, against 28.1 ± 5.8 in the tibialis anterior (Rubinstein and Kamen, 2005) and 19.9 ± 7.3
   in the soleus (Kallio et al., 2013). The number is the maximum of the rule, and not a contraction of a
   person: it says how much of the pool a level uses.
-- **With the continuous membrane the torque falls beyond that command.** The S units fire at 137 spikes/s at
-  475, and part of the pool falls silent above it: 319 N·m at 575 spikes/s and 53 at 1000 (seed 1). The rule
-  stops before that.
+- **With the continuous membrane the torque falls beyond that command** (until 4.11.0). The S units fired at 137 spikes/s at
+  475, and part of the pool fell silent above it: 319 N·m at 575 spikes/s and 53 at 1000 (seed 1). The rule
+  stops before that. With the engine of 4.12.0 it still rises at 775 spikes/s, the highest rate measured: 360 N·m, with every unit active (seed 1).
 - **Three calibrated pools have one**: A19 (34 spikes/s, at the edge of one deviation of the people) and A22
   and A41 (18). A21 fires whole with the S units at 34 spikes/s and A23 at 38, above one deviation of the
   soleus of people.
@@ -1320,12 +1326,12 @@ A19, A28 and A42 those of A22, and A26 and A27 those of A25.
 ### 46.3 The level that each comparison really was at
 
 **In the scenarios without calibration, a level in % MVC was a level in % of the torque at 250 spikes/s**:
-18.97 N·m in the tibialis anterior, 0.37 of the maximum of section 46.2, and 180.7 N·m in the triceps surae,
-0.52 of it (180.4 in A7, A14 and A15, whose maximum has the window of issue #25). A "20% MVC" was 7% in the
+18.97 N·m in the tibialis anterior, 0.37 of the maximum of section 46.2, and 180.7 N·m in the triceps surae until 4.11.0,
+0.52 of the maximum it had then (180.4 in A7, A14 and A15, whose maximum has the window of issue #25). A "20% MVC" was 7% in the
 first and 10% in the second. In the calibrated ones the old and the new maximum differ by 1 to 4%, and the
-level by less than 2 points.
+level by less than 2 points. In the two rows with `jst1` the 100% at 250 spikes/s is 173.3 N·m, measured with that engine.
 
-| scenario (engines until 4.11.0) | the level it names | mean torque (N·m) | % of the maximum used until now | % of the whole pool |
+| scenario (engines until 4.11.0, but for the two rows with `jst1`) | the level it names | mean torque (N·m) | % of the maximum used until now | % of the whole pool |
 |---|---|---|---|---|
 | A7 | — | 84.5 | 46.8 | 24.4 |
 | A11 (plateau, seed 1) | 30% | 5.40 | 28.5 | 10.5 |
@@ -1333,12 +1339,12 @@ level by less than 2 points.
 | A13 (peak, seed 1) | 20% | 3.73 | 19.7 | 7.3 |
 | A14 | 10% | 24.5 | 13.6 | 7.1 |
 | A15 | 30% | 63.7 | 35.3 | 18.4 |
-| A16; A17; A18 | 5; 10; 20% | 7.8; 17.3; 35.8 | 4.3; 9.6; 19.8 | 2.2; 5.0; 10.3 |
+| A16; A17; A18 (`jst1`) | 5; 10; 20% | 7.7; 17.4; 35.7 | 4.4; 10.0; 20.6 | 2.2; 4.9; 10.0 |
 | A20 (peak, seed 1) | 20% | 5.13 | 19.4 | 19.5 |
 | A22 (plateau, by its command) | 30% | 59.5 | 30.0 | 31.1 |
 | A23, of its own maximum | 5% | 6.9 | 5.0 | 4.9 |
 | A24, of its own maximum (peak, seed 1) | 20% | 2.10 | 19.8 | 20.6 |
-| A25; A26; A27, the continuous membrane | 5; 10; 20% | 7.8; 17.5; 35.6 | 4.3; 9.7; 19.7 | 2.2; 5.0; 10.2 |
+| A25; A26; A27, the continuous membrane (`jst1`) | 5; 10; 20% | 7.7; 17.5; 35.5 | 4.5; 10.1; 20.5 | 2.2; 4.9; 10.0 |
 | A28 | 30% | 59.3 to 61.1 | 29.9 to 30.8 | 31.0 to 31.9 |
 | A29 | 20% | 5.5 to 5.7 | 20.8 to 21.7 | 20.9 to 21.8 |
 | A42 | 30% | 60.5 to 61.9 | 30.5 to 31.2 | 31.6 to 32.3 |

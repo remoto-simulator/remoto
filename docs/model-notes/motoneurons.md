@@ -933,7 +933,7 @@ same as now), measured as in section 17. One row is one run, seed 1:
 |---|---|---|---|---:|---|---:|---|---|
 | none (A13, section 17) | 62.5 | 1 | 19.7 | 104 | 0 / 0 | 74 | −0.13 [−0.67, 0.46] | 5.4 / 5.2 / 14.3 |
 | `gammaCa` 0.25 | 0 | 1.396 | 20.2 | 108 | 0 / 0 | 94 | −0.04 [−0.90, 0.91] | 5.1 / 4.5 / 13.8 |
-| continuous kinetics, the persistent sodium ×2, `gammaCa` 0 (until 4.11.0; being measured again) | 62.5 | 0.726 | 20.0 | 102 | 0 / 0 | 81 | −0.14 [−0.88, 0.69] | 6.2 / 5.8 / 20.4 |
+| continuous kinetics, the persistent sodium ×2, `gammaCa` 0 (engine `jst1`) | 62.5 | 0.408 | 19.6 | 103 | 7 / 7 | 87 | −0.19 [−0.75, 0.52] | 6.9 / 6.3 / 18.4 |
 | `THRESHOLDCA` ×0.75, `gammaCa` 1 | 62.5 | 0.394 | 19.8 | 107 | 21 / 62 | 81 | 1.62 [1.32, 2.07] | 11.8 / 9.8 / 14.2 |
 | `THRESHOLDCA` ×0.75, `gammaCa` 1 | 0 | 1.190 | 19.8 | 107 | 0 / 0 | 90 | 2.49 [2.20, 2.87] | 11.8 / 9.0 / 14.1 |
 | `THRESHOLDCA` ×0.75, `gammaCa` 2 | 0 | 1.160 | 20.2 | 106 | 0 / 0 | 80 | 3.92 [3.70, 4.36] | 15.8 / 11.3 / 17.7 |
@@ -965,8 +965,10 @@ the soma and 3.5 to 5.7 in the dendrite, against 5.0 to 6.8 and 5.3 to 6.5.
 - **The base of the command has to go with it.** At the base of 62.5 spikes/s the current keeps 62
   of the 107 units firing after the triangle and brings 21 in before it. At a base of 0 none do. A
   base of 0 alone, with the `THRESHOLDCA` of the tables, gives no ΔF.
-- **The persistent sodium by itself gives none in isolation** (engine `jst1`). The run of the pool, with a peak rate of 20.4 spikes/s, does not
-  test it: it is of an engine until 4.11.0, in which this current was 1e8 times too small. It is being made again.
+- **The persistent sodium by itself gives none**, in isolation or in the pool (engine `jst1`; in the pool, one run at seed 1). The five runs of
+  the search for k, with peaks of 20 to 47% of the maximal torque, have medians from −0.36 to 0.02 spikes/s. The same peak takes a k
+  of 0.408, and took 0.726 until 4.11.0, when this current was 1e8 times too small. Seven units now fire at the base of the command, before and
+  after the triangle, and none did. How much of the two comes from the sodium, and how much from the other changes of the engine, was not measured.
 - **Less neuromodulation, the ageing hypothesis of issue #96.** Halving `gammaCa` (2 to 1, seed 1)
   takes ΔF from 3.9 to 2.5 spikes/s and the peak rate from 17.7 to 14.1. That is the direction of
   the older adults (2.5, and 13.0 to 13.4 against 15.3), with rates that are not theirs.
