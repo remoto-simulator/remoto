@@ -1,0 +1,64 @@
+/* The table of the parameters of the scenarios (guide/scenarios/, section "parameters"), written by
+   assets/parameters.js. The colours, the type and the shapes are those of site.css. */
+
+.pm-form { display: grid; gap: .8rem; margin: 1.6rem 0 0; padding: 1.1rem 1.3rem 1.2rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; }
+.pm-pick { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: .5rem .9rem; }
+.pm-pick label { font: 600 .72rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.pm-pick select { width: 100%; min-width: 0; padding: .5rem .6rem; font: inherit; font-size: 1rem; color: var(--ink); background: #fff; border: 1px solid var(--ink-3); border-radius: 2px; }
+.pm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.pm-button { font: 600 .74rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; padding: .55rem .8rem; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 2px; }
+.pm-button:hover { background: var(--ink); color: var(--paper); }
+.pm-out { font-size: 1.1rem; padding: .45rem .7rem; }
+.pm-check { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-size: .97rem; color: var(--ink); }
+.pm-check input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--blue); }
+.pm-status { min-height: 1.5rem; margin: 1rem 0 0; font: 600 .84rem/1.5 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pm-none { max-width: 58rem; margin: 1.6rem 0 0; padding: 1rem 1.3rem; border-left: 3px solid var(--amber); background: var(--sheet); color: var(--ink-2); }
+
+.pm-table { font-size: .92rem; }
+.pm-table td, .pm-table tbody th { padding-top: .45rem; padding-bottom: .45rem; }
+.pm-table .pm-h { white-space: normal; min-width: 7rem; vertical-align: bottom; }
+.pm-h b { display: block; font-size: .84rem; color: var(--ink); }
+.pm-h span { display: block; max-width: 20rem; font: 400 .84rem/1.35 var(--text); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.pm-table tbody .pm-t { padding-top: 1.3rem; font: 600 .74rem/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); border-bottom-color: var(--ink-3); white-space: normal; }
+.pm-t small { font-size: 1em; font-weight: 400; color: var(--ink-3); }
+.pm-table tbody .pm-n { font-weight: 400; white-space: normal; min-width: 11rem; color: var(--ink); }
+.pm-n small { display: block; font-size: .84rem; line-height: 1.4; color: var(--ink-3); }
+.pm-s { white-space: nowrap; font-family: var(--display); font-size: 1.05rem; }
+.pm-s sub { font-size: .68em; line-height: 0; }
+.pm-u { white-space: nowrap; color: var(--ink-2); }
+.pm-v { font-variant-numeric: lining-nums tabular-nums; overflow-wrap: break-word; min-width: 5rem; }
+.pm-place { display: block; }
+.pm-w { font-size: .9rem; color: var(--ink-2); min-width: 9rem; }
+.pm-idle { color: var(--ink-3); }
+.pm-idle small { margin-left: .5rem; font-size: .8rem; white-space: nowrap; }
+.pm-idle sup { line-height: 0; margin-left: .1rem; }
+/* a row that differs, when the others are in sight too: the edge and the weight, not the colour alone */
+.pm-table tr.pm-d .pm-v { font-weight: 600; }
+.pm-table tr.pm-d > :first-child { box-shadow: -.5rem 0 0 var(--paper), -.7rem 0 0 var(--amber); }
+.pm-wrap { padding-left: .7rem; margin-left: -.7rem; }
+.pm-long span, .pm-w details span { display: block; max-height: 14rem; overflow: auto; margin-top: .4rem; font-size: .88rem; line-height: 1.5; font-weight: 400; }
+.pm-table summary { cursor: pointer; color: var(--blue); }
+
+.pm-screen { border-top: 1px solid var(--rule); }
+.pm-screen:last-child { border-bottom: 1px solid var(--rule); }
+.pm-screen > summary { cursor: pointer; padding: .8rem 0; }
+.pm-screen > summary b { font-weight: 600; color: var(--ink); }
+.pm-screen > summary span { margin-left: .8rem; font: 500 .78rem/1.5 var(--mono); color: var(--ink-3); }
+.pm-screen .tbl-wrap { margin-top: 0; }
+.pm-screen > div { padding-bottom: 1.6rem; }
+.pm-notes { margin: .8rem 0 0; padding-left: 1.4rem; max-width: 58rem; font-size: .88rem; line-height: 1.5; color: var(--ink-2); }
+.pm-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 700px) {
+  /* one scenario fits the screen of a phone; more of them scroll inside their own box */
+  .tbl-wrap .pm-table { min-width: 0; font-size: .86rem; }
+  .pm-table td, .pm-table th { padding-right: .6rem; }
+  .pm-table tbody .pm-n { min-width: 7.5rem; }
+  .pm-table .pm-h { min-width: 5.5rem; }
+  .pm-v { min-width: 4.5rem; }
+}
+@media (max-width: 560px) {
+  .pm-pick { grid-template-columns: minmax(0, 1fr) auto; }
+  .pm-pick label { grid-column: 1 / -1; }
+}
+@media print { .pm-form { display: none; } }

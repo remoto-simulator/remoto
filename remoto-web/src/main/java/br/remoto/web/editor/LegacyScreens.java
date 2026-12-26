@@ -7,6 +7,7 @@ import br.remoto.web.editor.LegacyScreen.Part;
 import br.remoto.web.editor.LegacyScreen.SelectorDef;
 import br.remoto.web.editor.ScreenView.Layout;
 import br.remoto.web.i18n.Messages;
+import br.remoto.core.model.joint.PositionTaskAnkle;
 import br.remoto.core.model.neuron.Temperature;
 import br.remoto.core.model.neuron.PersistentCalcium;
 import br.remoto.core.model.receptor.MileusnicSpindle;
@@ -1521,6 +1522,13 @@ public final class LegacyScreens {
         };
     }
 
+    /** The shape of the signal that modulates the frequency of the train of a nerve. */
+    private static Field nerveModulation() {
+        return Field.choice("Modulation", "cdSignal", "none", "none", "constant", "constant", "ramp", "ramp",
+                "sine", "sine", "random", "random", "trapezoid", "trapezoid", "triangle", "triangle",
+                "stochastic", "stochastic");
+    }
+
     /** stimulation.jsp / StimulationAction. */
     private static LegacyScreen nerveStimulation() {
         // The distances count from the electrode, on the skin over the nerve: the title says where
@@ -1541,9 +1549,7 @@ public final class LegacyScreens {
                         Field.number("Stop", "ms", "tfin"),
                         Field.number("Intensity", "mA", "amp").between(0.0, null),
                         Field.number("Frequency", "Hz", "freq").between(0.0, null),
-                        Field.choice("Modulation", "cdSignal", "none", "none", "constant", "constant", "ramp", "ramp",
-                                "sine", "sine", "random", "random", "trapezoid", "trapezoid", "triangle", "triangle",
-                                "stochastic", "stochastic"),
+                        nerveModulation(),
                         Field.number("Width", null, "width").between(0.0, null)))
                 .showingFirst("Active", "Start", "Stop", "Intensity", "Frequency", "Modulation", "Width");
         Part order = confPart(null, List.of(Field.choice("Motor-unit recruitment order", "recruitmentOrderFES",
@@ -1874,6 +1880,7 @@ public final class LegacyScreens {
                     case "jointAngle" -> "Ankle angle [deg]";
                     case "gammaDynamic" -> "Gamma dynamic [spikes/s]";
                     case "gammaStatic" -> "Gamma static [spikes/s]";
+                    case "jointTorque" -> "Torque on the foot [N·m]";
                     default -> "Signal";
                 },
                 List.of(Field.choice("Modulation", "cdSignal", shapes),
@@ -1990,6 +1997,48 @@ public final class LegacyScreens {
                                 + " by a space, the points by \";\"), linearly interpolated: any trajectory.",
                         WIDTH_NOTE,
                         SETTINGS_NOTE));
+    }
+
+    /**
+     * What the engine reads and no screen edits, for the screen of the same subject: it is written in
+     * the file of the scenario only, and the table of the parameters (issue #225) shows it with the
+     * others, or it would hide what makes two scenarios differ. {@code ScenarioParametersTest} finds
+     * the settings of the public scenarios that are neither on a screen nor here.
+     */
+    static Optional<LegacyScreen> onlyInTheFile(String screen) {
+        List<Part> parts = switch (screen) {
+            // the train of the original has a modulating signal of its own (TINI, TFIN, AMP, FREQ and
+            // DELAY of the table NERVE), of which the screen has the shape and the width
+            case "stimulation" -> List.of(new Part("Modulation of the stimulus (only in the file of the scenario)",
+                    Layout.LIST, (conf, sel) -> conf.getNerves(), item -> ((NerveVO) item).getCdNerve(),
+                    modulated(Field.number("Start", "ms", "modulating_tini"),
+                            Field.number("Stop", "ms", "modulating_tfin"),
+                            Field.number("Peak", "Hz", "modulating_amp"),
+                            Field.number("Frequency", "Hz", "modulating_freq"),
+                            Field.number("Delay", "ms", "delay"))));
+            case "joint" -> List.of(
+                    confPart("Foot of the position task (only in the file of the scenario)", List.of(
+                            Field.number("Stiffness of the joint", "N·m/rad", "positionJointStiffness")
+                                    .byDefault(PositionTaskAnkle.ORIGINAL_JOINT_ELASTICITY),
+                            Field.number("Viscosity of the joint", "N·m·s/rad", "positionJointViscosity")
+                                    .byDefault(PositionTaskAnkle.ORIGINAL_JOINT_VISCOSITY),
+                            Field.number("Inertia of the foot", "kg·m²", "positionJointInertia")
+                                    .byDefault(PositionTaskAnkle.ORIGINAL_FOOT_INERTIA)))
+                            .onlyWith(byJoint(), "position"),
+                    signalPart("External torque on the foot (only in the file of the scenario)",
+                            conf -> List.of(conf.getJointTorqueSignal())).onlyWith(byJoint(), "position"));
+            default -> List.of();
+        };
+        return parts.isEmpty() ? Optional.empty() : Optional.of(new LegacyScreen(screen, null, null, List.of(), parts,
+                (conf, sel, items) -> { }, List.of()));
+    }
+
+    /** The fields of the modulating signal of a nerve, which the engine does not read without one. */
+    private static List<Field> modulated(Field... fields) {
+        Field shape = nerveModulation();
+        String[] signals = shape.options().stream().map(Field.Option::value).filter(v -> !v.equals(ReMoto.none))
+                .toArray(String[]::new);
+        return java.util.Arrays.stream(fields).map(f -> f.onlyWith(ModelChoice.ofItem(shape), signals)).toList();
     }
 
     /** musculotendon.jsp / MusculotendonAction. */

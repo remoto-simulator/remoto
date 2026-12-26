@@ -45,6 +45,11 @@ public final class LegacyEditor {
         return screen(screenId).view(conf, selection);
     }
 
+    /** What goes with a screen and no screen edits ({@link LegacyScreens#onlyInTheFile}), to be shown. */
+    java.util.Optional<ScreenView> onlyInTheFile(String screenId) {
+        return LegacyScreens.onlyInTheFile(screenId).map(s -> s.view(conf, Map.of()));
+    }
+
     /** The types of a pool that the engine builds (ACTIVE, QUANTITY above zero). */
     public java.util.Set<String> presentTypes(String pool) {
         return LegacyScreens.presentTypes(conf, pool);

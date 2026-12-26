@@ -59,6 +59,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The guide shows every parameter of a public scenario, and compares up to four of them side by side** (issue #225; page
+  *Scenarios*, section *Parameters*). Each parameter has its name, unit and value, read from the scenario by the screens of the editor.
+  The comparison opens with what differs, says which values the engine does not use in that scenario and why, has an address of its own
+  to share, and is saved as CSV. The same table is at `GET /api/scenarios/public/{id}/parameters`.
+  - It also shows what no screen of the editor has, and only the file of the scenario keeps: the foot and the external torque of the
+    position task, which the three scenarios of clonus use, and the modulation of the stimulus of a nerve.
 - **The motoneuron with the pulse membrane as a cell of the NEURON simulator, and the comparison of the two** (issue #218;
   `python/neuron`; `MODEL-NOTES.md`, section 2.3). The rheobase and the input resistance are the same. What
   differed came from the step of ReMoto, and is corrected in this release (engine suffix `evt1`, above).

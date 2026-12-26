@@ -22,8 +22,11 @@
   <link rel="icon" href="../../assets/remoto-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
   <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/parameters.css">
   <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
   <script src="../../assets/site.js" defer></script>
+  <!-- the table of the parameters, written by the script with the values of the simulator (issue #225) -->
+  <script src="../../assets/parameters.js" defer></script>
   <!-- the language the page opens in (assets/lang.js) -->
   <script src="../../assets/lang.js" data-here="en" data-other="../pt/scenarios/"></script>
 </head>
@@ -83,6 +86,7 @@
   <nav class="indice" aria-label="On this page">
     <b>On this page</b>
     <span>
+      <a href="#parameters">Parameters</a>
       <a href="#contraction">A Contraction</a>
       <a href="#reflexes">B Reflexes</a>
       <a href="#command">C Command</a>
@@ -200,6 +204,28 @@
             compares the clone with people yet.</p>
           <p>Almost everything in the model starts switched off (<a href="../models/#read">see
               Models</a>): each entry below says what is switched on in that scenario.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="parameters">
+      <div class="sec-no"><b>&middot;</b>Parameters</div>
+      <div class="sec-body">
+        <h2>What each scenario is made of</h2>
+        <div class="prose">
+          <p class="lead">Choose a scenario to see everything it is made of, each parameter with its name, unit and value, or up to four to read side by side what differs between them.</p>
+          <p>The values are those of the version of ReMoto online, read from the scenario itself through the screens of the
+            editor, and nothing here is copied by hand. A parameter marked <i>no effect</i> is in the file, and the
+            models chosen in that scenario do not use it. The equations are in <a href="../models/">The models</a>.</p>
+          <p>Three comparisons to begin with:</p>
+          <ul>
+            <li><a href="?compare=legacy-force-task,legacy-force-task-demyelinated#parameters">a healthy subject and a demyelinated one in the same force task</a>;</li>
+            <li><a href="?compare=h-reflex-m-wave,h-reflex-spasticity#parameters">the H reflex and the H reflex with spasticity</a>;</li>
+            <li><a href="?compare=delta-f-ta,delta-f-ta-ageing#parameters">the tibialis anterior before and after ageing</a>.</li>
+          </ul>
+        </div>
+        <div id="pm">
+          <noscript><p>The table needs JavaScript. Without it, the JSON file of each scenario, linked from its entry below, has the same values.</p></noscript>
         </div>
       </div>
     </section>

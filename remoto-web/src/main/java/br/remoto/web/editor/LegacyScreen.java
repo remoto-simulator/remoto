@@ -197,6 +197,15 @@ public final class LegacyScreen {
         return notes;
     }
 
+    /**
+     * Whether a block of a screen with a selector of pools is of all of them: its title says so, and
+     * the screen of every pool shows and edits the same values.
+     */
+    boolean shared(int part) {
+        String title = parts.get(part).title();
+        return title != null && (title.endsWith("(all pools)") || title.endsWith("(all muscles)"));
+    }
+
     /** Seleção efetiva: o que veio do pedido, se for uma opção válida, ou o padrão do Action original. */
     public Map<String, String> selection(Configuration conf, Map<String, String> requested) {
         Map<String, String> selection = new LinkedHashMap<>();

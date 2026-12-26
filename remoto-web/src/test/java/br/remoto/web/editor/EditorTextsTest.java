@@ -189,6 +189,8 @@ class EditorTextsTest {
                 for (Map<String, String> selecao : selecoes(editor, item.id())) {
                     recolhe(todos, item.id(), editor.view(item.id(), selecao));
                 }
+                // what the table of the parameters adds to the screen (issue #225)
+                editor.onlyInTheFile(item.id()).ifPresent(v -> recolhe(todos, item.id() + "-file", v));
             }
         }
         // the options of the section of imported spike trains (issue #106), which has a row only

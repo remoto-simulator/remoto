@@ -22,8 +22,11 @@
   <link rel="icon" href="../../../assets/remoto-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
   <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/parameters.css">
   <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
   <script src="../../../assets/site.js" defer></script>
+  <!-- o quadro dos parâmetros, escrito pelo script com os valores do simulador (issue #225) -->
+  <script src="../../../assets/parameters.js" defer></script>
   <!-- the language the page opens in (assets/lang.js) -->
   <script src="../../../assets/lang.js" data-here="pt" data-other="../../scenarios/"></script>
 </head>
@@ -83,6 +86,7 @@
   <nav class="indice" aria-label="Nesta página">
     <b>Nesta página</b>
     <span>
+      <a href="#parameters">Parâmetros</a>
       <a href="#contraction">A Contração</a>
       <a href="#reflexes">B Reflexos</a>
       <a href="#command">C Comando</a>
@@ -195,6 +199,28 @@
             <a href="../validity/">matriz de validade</a> compara o clone com pessoas ainda.</p>
           <p>Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
             verbete abaixo diz o que está ligado naquele cenário.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="parameters">
+      <div class="sec-no"><b>&middot;</b>Parâmetros</div>
+      <div class="sec-body">
+        <h2>O que compõe cada cenário</h2>
+        <div class="prose">
+          <p class="lead">Escolha um cenário para ver tudo o que o compõe, cada parâmetro com o nome, a unidade e o valor, ou até quatro para ler lado a lado o que muda entre eles.</p>
+          <p>Os valores são os da versão do ReMoto que está no ar, lidos do próprio cenário pelas telas do editor, e nada
+            aqui é copiado à mão. Um parâmetro marcado <i>sem efeito</i> está no arquivo, e os modelos escolhidos
+            naquele cenário não o usam. As equações estão em <a href="../models/">Os modelos</a>.</p>
+          <p>Três comparações para começar:</p>
+          <ul>
+            <li><a href="?compare=legacy-force-task,legacy-force-task-demyelinated#parameters">um sujeito saudável e um desmielinizado na mesma tarefa de força</a>;</li>
+            <li><a href="?compare=h-reflex-m-wave,h-reflex-spasticity#parameters">o reflexo H e o reflexo H com espasticidade</a>;</li>
+            <li><a href="?compare=delta-f-ta,delta-f-ta-ageing#parameters">o tibial anterior antes e depois do envelhecimento</a>.</li>
+          </ul>
+        </div>
+        <div id="pm">
+          <noscript><p>O quadro precisa de JavaScript. Sem ele, o arquivo JSON de cada cenário, no verbete dele abaixo, tem os mesmos valores.</p></noscript>
         </div>
       </div>
     </section>
