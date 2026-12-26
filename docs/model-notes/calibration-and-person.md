@@ -20,7 +20,7 @@ notes, so a section cited here and not found here is in the
   ankle (sections 37.1 to 37.3). Version 2 is chosen as a whole: five of its values hold most of the
   comparisons with people (section 37.9).
 - The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
-  of 2027-03-26 (section 42).
+  (section 42). Its target date is 2027-01-15, by the note of 2026-12-26 on the date, in section 42.5.
 
 **What it changes for who uses the model**
 
@@ -1053,8 +1053,8 @@ the maximal contraction and the commands found again) give:
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
-On 2027-03-26 one frozen model of the ankle is compared with data that took no part in its tuning (issue
-#187). This section says beforehand which data are still new, what is measured, against which people, and
+On 2027-01-15, the target date (2027-03-26 until the note of 2026-12-26 in section 42.5), one frozen model of the ankle
+is compared with data that took no part in its tuning (issue #187). This section says beforehand which data are still new, what is measured, against which people, and
 what counts as a hit. Its date is that of the commit that put it on `master`. No number of ReMoto was
 computed for it, and none is given here.
 
@@ -1695,3 +1695,8 @@ built with the version of the profile that is tested, and this one says how. It 
 **2026-12-26, the engine was not read by a second person.** Before the tag nobody else reads the code of the engine against its sources,
 and the gate runs with this limit. What was done is the comparison of the pulse motoneuron, alone, with the same cell in the NEURON
 simulator (section 2.3), and the automated tests of the repository. No measure of the list was run.
+
+**2026-12-26, the date of the gate.** The target goes from 2027-03-26 to 2027-01-15, because the work went faster than planned. The reason is not a
+result of the model: no measure of the list was run. What sets the day is the condition, and not the calendar. The gate runs when this protocol is on
+`master` and the tag of release 4.12.0 holds what section 42.3 asks to be frozen, with version 2 of the profile. If that comes later, the gate comes
+later. The list, the people, the rules and the reserve of the data stay as they are.
