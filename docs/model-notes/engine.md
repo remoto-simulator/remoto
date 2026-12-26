@@ -135,8 +135,8 @@ writes the whole table with `-Dremoto.step.survey=FILE`.
 
 **Until engine `nap1` the continuous membrane had no persistent sodium (issue #221).** Its conductance was 1e8
 times smaller than its density asks for: the area of the soma, in cm², was multiplied as if it were in
-µm². The numbers of this section say with which engine they were measured. Those of the public scenarios
-with the continuous membrane were measured again.
+µm². In this section, a number of this membrane that does not name engine `nap1` or a later one was measured
+without that current.
 
 Error of the default step, 0.05 ms, against 0.00625 ms (range over the three units and the two
 levels):
@@ -288,7 +288,7 @@ is now another realization and the numbers here do not repeat bit for bit.
   the standard deviations is 1.73 (1.63 to 1.83) against 1.86 (1.53 to 2.13) at 0.05 ms, the CV of
   the soleus 2.82 times against 2.76, and the mean angles stay equal. The steps are compared by
   their means, not paired: a change of step changes the draws of a seed (section 2.2).
-- **The two membranes cost the same.** `legacy-position-task` at seed 1, one run at a time with
+- **The two membranes cost the same, before `jst1`** (now the continuous one takes about 12% longer, section 43.2). `legacy-position-task` at seed 1, one run at a time with
   8 threads on an otherwise idle machine (Intel Core i5-10210U, Java 25.0.2, `-Xmx8g`), twice each:
   471 and 499 s with pulses, 488 and 475 s with the continuous membrane, about 40 times real time.
   The repeated runs gave byte-identical results; their manifests differ only in the id and the
