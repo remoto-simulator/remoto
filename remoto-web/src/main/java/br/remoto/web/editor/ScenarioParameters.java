@@ -7,9 +7,7 @@ import br.remoto.web.i18n.Messages;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -70,7 +68,6 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
 
     /** "Soma threshold [mV]": the unit is what is between the brackets at the end. */
     private static final Pattern UNIT = Pattern.compile("(.*\\S)\\s*\\[([^\\[\\]]+)]");
-    private static final String ALL = "all";
     private static final String RANGE = " – ";
 
     /** The parameters of a scenario, in the language of the request. */
@@ -80,8 +77,7 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
         List<Screen> screens = new ArrayList<>();
         for (LegacyScreens.MenuGroup group : LegacyScreens.menu()) {
             for (LegacyScreens.MenuItem item : group.items()) {
-                List<Block> blocks = new ArrayList<>();
-                read(editor, item.id(), 0, new LinkedHashMap<>(), blocks);
+                List<Block> blocks = blocks(editor, item.id());
                 editor.onlyInTheFile(item.id()).ifPresent(view -> {
                     for (int p = 0; p < view.sections().size(); p++) {
                         blocks.add(new Block(item.id() + "/file/p" + p, view.sections().get(p).title(), List.of(),
@@ -100,45 +96,23 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
                 new ParameterSummary(editor, scenario).topics(), screens);
     }
 
-    /** The blocks of a screen for each choice of its selectors, from the {@code depth}-th on. */
-    private static void read(LegacyEditor editor, String screen, int depth, Map<String, String> chosen,
-                             List<Block> blocks) {
-        ScreenView view = editor.view(screen, chosen);
-        if (depth < view.selectors().size()) {
-            ScreenView.Selector selector = view.selectors().get(depth);
-            // "active" and "all" are two readings of the same list: only the whole one is read
-            boolean whole = selector.options().stream().anyMatch(o -> o.value().equals(ALL));
-            for (Field.Option option : selector.options()) {
-                if (!whole || option.value().equals(ALL)) {
-                    Map<String, String> next = new LinkedHashMap<>(chosen);
-                    next.put(selector.name(), option.value());
-                    read(editor, screen, depth + 1, next, blocks);
+    /** The blocks of a screen for each choice of its selectors. */
+    private static List<Block> blocks(LegacyEditor editor, String screen) {
+        List<Block> blocks = new ArrayList<>();
+        for (ScreenVisit visit : ScreenVisit.of(editor, screen)) {
+            for (int p = 0; p < visit.view().sections().size(); p++) {
+                ScreenView.Section section = visit.view().sections().get(p);
+                boolean shared = visit.shared(p);
+                List<Parameter> parameters = parameters(section);
+                // a block that says "all pools" is on the screen of every pool, and here once
+                if (parameters.isEmpty() || shared && !visit.first()) {
+                    continue;
                 }
+                blocks.add(new Block(screen + "/" + (shared ? "" : String.join("/", visit.chosen().values())) + "/p" + p,
+                        section.title(), shared ? List.of() : visit.place(), visit.off() && !shared, parameters));
             }
-            return;
         }
-        List<String> place = new ArrayList<>();
-        boolean off = false;
-        boolean first = true;
-        for (ScreenView.Selector selector : view.selectors()) {
-            if (selector.selected().equals(ALL)) {
-                continue;
-            }
-            place.add(selector.options().stream().filter(o -> o.value().equals(selector.selected()))
-                    .map(Field.Option::label).findFirst().orElse(selector.selected()));
-            off |= selector.mark() != null && !selector.marked().contains(selector.selected());
-            first &= selector.options().get(0).value().equals(selector.selected());
-        }
-        for (int p = 0; p < view.sections().size(); p++) {
-            boolean shared = LegacyScreens.find(screen).orElseThrow().shared(p);
-            List<Parameter> parameters = parameters(view.sections().get(p));
-            // a block that says "all pools" is on the screen of every pool, and here once
-            if (parameters.isEmpty() || shared && !first) {
-                continue;
-            }
-            blocks.add(new Block(screen + "/" + (shared ? "" : String.join("/", chosen.values())) + "/p" + p,
-                    view.sections().get(p).title(), shared ? List.of() : place, off && !shared, parameters));
-        }
+        return blocks;
     }
 
     private static List<Parameter> parameters(ScreenView.Section section) {

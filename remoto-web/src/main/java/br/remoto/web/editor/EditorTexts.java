@@ -38,6 +38,15 @@ public final class EditorTexts {
     /** Idiomas com dicionário; o inglês é o próprio texto do código. */
     private static final Map<String, Map<String, String>> DICTIONARIES = new ConcurrentHashMap<>();
 
+    /**
+     * The key of each text already looked up. A page with every parameter of a scenario asks for the
+     * same few hundred labels thousands of times, and working the key out was most of the time to
+     * make it (issue #227).
+     */
+    private static final Map<String, String> KEYS = new ConcurrentHashMap<>();
+    /** Texts come from the code, and a few from a scenario of a person: those must not pile up. */
+    private static final int KEYS_KEPT = 5_000;
+
     private EditorTexts() {
     }
 
@@ -53,8 +62,17 @@ public final class EditorTexts {
             return english;
         }
         Map<String, String> dictionary = of(LocaleContextHolder.getLocale().getLanguage());
-        String translated = dictionary.get(key(english));
-        return translated == null ? english : translated;
+        if (dictionary.isEmpty()) {
+            return english;
+        }
+        String key = KEYS.get(english);
+        if (key == null) {
+            key = key(english);
+            if (KEYS.size() < KEYS_KEPT) {
+                KEYS.put(english, key);
+            }
+        }
+        return dictionary.getOrDefault(key, english);
     }
 
     /**

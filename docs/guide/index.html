@@ -392,6 +392,12 @@
             a screen or clicking <b>Run this scenario</b> without saving warns you so changes are not lost. When a
             value hits a model bound (or when an active nerve stimulus extends <i>Duration</i> to cover its stop time),
             a notice shows exactly what was adjusted on save.</p>
+          <p><b>All parameters</b>, at the top of the menu, has every parameter of the scenario in one page, in twelve
+            functional blocks, from the simulation to what is recorded, with a single <b>Save</b>. Find a parameter by
+            its name, muscle or unit, change what you need in any block, and check the list of what changes before
+            saving. If one value is refused, nothing is saved, and the page takes you to it. The fields without effect in
+            the scenario, such as those of cells it does not have, stay hidden until you ask for them. Each table has a
+            link to its own screen, where the diagrams are.</p>
           <p>Five editor screens include interactive or live diagrams: <i>Scenario</i> draws the whole circuit (fading
             elements that are off and dashing unconnected fibers); <i>Synapses - connections</i> plots the saved
             connectivity graph with clickable arrows; <i>Nerve Stimulation</i> shows the electrode position on PTN/CPN;
@@ -503,7 +509,7 @@
           </li>
           <li>
             <h3>Save, run and verify</h3>
-            <p>Click <b>Save</b> on every screen you edit, then <b>Run this scenario</b>. Check the circuit diagram on
+            <p>Click <b>Save</b> on every screen you edit, or once in <i>All parameters</i>, then <b>Run this scenario</b>. Check the circuit diagram on
               <i>Scenario</i> or the pathway graph on <i>Synapses - connections</i> after saving to confirm your paths
               are wired up.</p>
           </li>
@@ -514,8 +520,8 @@
             <li><b>Zero cells or tract switched off:</b> almost every element starts off (<a href="models/#read">how
                 scenarios declare elements in Models</a>); verify <i>Neural Elements</i>, <i>Descending Commands</i> and
               the active flags in <i>Synapses - connections</i>.</li>
-            <li><b>Changed values without clicking Save:</b> each editor screen saves independently &mdash; unsaved
-              edits are not included when you click <b>Run this scenario</b>.</li>
+            <li><b>Changed values without clicking Save:</b> each editor screen saves independently, and only <i>All
+                parameters</i> saves everything at once &mdash; unsaved edits are not included when you click <b>Run this scenario</b>.</li>
             <li><b>Proprioceptors silent or zero force:</b> spindles need the Hill muscle, or the inverted pendulum or the
               position task with any muscle model (<i>Parameters &rarr; Muscles and EMG</i> and <i>Joint</i>), and the <i>Distributed-Moments Model</i>,
               kept only for compatibility, always gives zero force.</li>

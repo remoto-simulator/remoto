@@ -393,6 +393,12 @@
             tela ou clicar em <b>Rodar este cenário</b> sem salvar exibe aviso para que você não perca alterações. Quando
             um valor excede os limites do modelo (ou quando um pulso de nervo ativo estende a <i>Duração</i> para
             cobrir o tempo de fim), aparece um resumo mostrando o que foi ajustado ao salvar.</p>
+          <p><b>Todos os parâmetros</b>, no alto do menu, traz todos os parâmetros do cenário numa página, em doze blocos
+            funcionais, da simulação ao que se registra, com um único <b>Salvar</b>. Procure um parâmetro pelo nome, pelo
+            músculo ou pela unidade, mude o que precisar em qualquer bloco e confira a lista do que muda antes de salvar.
+            Se um valor for recusado, nada é salvo, e a página leva você até ele. Os campos sem efeito no cenário, como os
+            de células que ele não tem, ficam escondidos até você pedir. Cada tabela tem um link para a sua tela, onde
+            estão os esquemas.</p>
           <p>Cinco telas trazem esquemas ou gráficos integrados: <i>Cenário</i> desenha a estrutura completa (esmaecendo
             o que está desligado e tracejando fibras sem conexão); <i>Sinapses - conexões</i> mostra o grafo das vias do
             cenário salvo com setas clicáveis; <i>Estimulação do nervo</i> desenha o eletrodo sobre PTN/CPN e as
@@ -505,7 +511,8 @@
           </li>
           <li>
             <h3>Salvar, rodar e conferir</h3>
-            <p>Clique em <b>Salvar</b> em cada tela alterada e depois em <b>Rodar este cenário</b>. Depois de salvar,
+            <p>Clique em <b>Salvar</b> em cada tela alterada, ou uma vez só em <i>Todos os parâmetros</i>, e depois em
+              <b>Rodar este cenário</b>. Depois de salvar,
               confira o esquema de <i>Cenário</i> ou o grafo de <i>Sinapses - conexões</i> para garantir que as vias estão
               ligadas.</p>
           </li>
@@ -516,8 +523,8 @@
             <li><b>Células zeradas ou via desligada:</b> quase tudo começa desligado (<a href="models/#read">como os
                 cenários declaram elementos em Modelos</a>); confira <i>Elementos neurais</i>,
               <i>Comandos descendentes</i> e as marcas de <i>ativo</i> em <i>Sinapses - conexões</i>.</li>
-            <li><b>Alterou o campo e não clicou em Salvar:</b> cada tela grava separadamente &mdash; mudanças não salvas
-              não entram quando você clica em <b>Rodar este cenário</b>.</li>
+            <li><b>Alterou o campo e não clicou em Salvar:</b> cada tela grava separadamente, e só <i>Todos os
+                parâmetros</i> grava tudo de uma vez &mdash; mudanças não salvas não entram quando você clica em <b>Rodar este cenário</b>.</li>
             <li><b>Proprioceptores mudos ou força zerada:</b> fusos exigem o músculo de Hill, ou o pêndulo invertido ou a
               tarefa de posição com qualquer modelo de músculo (<i>Parâmetros &rarr; Músculos e EMG</i> e <i>Articulação</i>), e o <i>Modelo de momentos
                 distribuídos</i>, mantido só por compatibilidade, deixa a força em zero.</li>
