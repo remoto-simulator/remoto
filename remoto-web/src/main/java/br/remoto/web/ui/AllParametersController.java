@@ -171,6 +171,14 @@ class AllParametersController {
             EditorController.adjustedValues(before, a.screen(), a.chosen(), a.form(), edited.saved())
                     .forEach(line -> out.add(a.where().isEmpty() ? line : a.where() + ": " + line));
         }
+        if (edited.applied().stream().anyMatch(a -> a.screen().equals("network"))) {
+            // the neuron recorded follows the number of neurons, by default or when there are fewer than its number
+            Map<String, String> now = new LinkedHashMap<>();
+            AllParameters.of(open(edited.scenario())).recorded().forEach(c -> now.put(c.name(), c.value()));
+            AllParameters.of(open(before)).recorded().stream()
+                    .filter(c -> !changes.containsKey(c.name()) && !c.value().equals(now.get(c.name())))
+                    .forEach(c -> out.add(Messages.msg("editor.all.adjusted.recorded", c.label(), c.value(), now.get(c.name()))));
+        }
         if (!changes.containsKey(DURATION) && edited.saved().durationMs() != before.durationMs()) {
             out.add(Messages.msg("editor.adjusted.duration", Field.formatNumber(before.durationMs()),
                     Field.formatNumber(edited.saved().durationMs())));
