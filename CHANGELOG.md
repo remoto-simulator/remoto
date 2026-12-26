@@ -107,6 +107,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **The editor says that the velocity of the axons by type has no effect when the pool has the truncated Gaussian** (issue #225). The
+  engine draws the velocities from the Gaussian, and the fields by type looked as if they counted. No result changes.
 - **The exports of `pyremoto` to Neo and NWB took the integration step as the sampling interval of every series**, and the
   engine keeps the force, the torque, the joint angle and the other series of the muscles and the joint at about 20 kHz. With a
   step below 0.05 ms those series came out with a time axis too short, and no warning: half as long at 0.025 ms, a tenth in

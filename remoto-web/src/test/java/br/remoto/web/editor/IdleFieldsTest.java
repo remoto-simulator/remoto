@@ -486,6 +486,35 @@ class IdleFieldsTest {
         }
     }
 
+    /**
+     * The velocity by type under the truncated Gaussian, which is a text and not a model choice, and so
+     * is not in {@link #declared()}: with the Gaussian the field is dimmed and moves nothing, and
+     * without it the field counts.
+     */
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"motoneuron, MN", "sensory, AF"})
+    void theVelocityByTypeCountsOnlyWithoutTheTruncatedGaussian(String screen, String category) {
+        for (boolean gaussian : List.of(true, false)) {
+            LegacyConfig config = small(conf -> {
+                for (Object o : conf.getNeuronTypes(ReMoto.SOL, category)) {
+                    if (gaussian) {
+                        ((NeuronVO) o).setVelocityDistribution(50, 4, 40, 60);
+                    }
+                }
+            });
+            LegacyEditor editor = LegacyEditor.open(config, DURATION_MS, STEP_MS);
+            Map<String, String> pool = Map.of("pool", ReMoto.SOL);
+            ScreenView.Cell velocity = editor.view(screen, pool).sections().stream()
+                    .flatMap(s -> s.rows().stream()).flatMap(r -> r.cells().stream())
+                    .filter(c -> c.name().endsWith(".axonVelocity1")).findFirst().orElseThrow();
+            Target target = new Target(screen, pool, "", velocity.label(), velocity.name(), velocity.value(),
+                    List.of(), velocity.range());
+            assertThat(velocity.idle() != null).as("dimmed, with the Gaussian: %s", gaussian).isEqualTo(gaussian);
+            assertThat(changed(outputs(config, null), outputs(edited(config, target), null)).isEmpty())
+                    .as("%s: moves nothing, with the Gaussian: %s", screen, gaussian).isEqualTo(gaussian);
+        }
+    }
+
     /** One number of a screen: where it is and what the form sends to change it. */
     private record Target(String screen, Map<String, String> selection, String section, String label, String name,
                           String value, List<Field.Option> options, Field.Range range) {

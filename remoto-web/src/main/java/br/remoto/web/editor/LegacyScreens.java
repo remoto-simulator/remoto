@@ -731,7 +731,7 @@ public final class LegacyScreens {
                                 .onlyWith(byMotoneuron(), ReMoto.mnModelContinuous)
                                 .because("editor.why.mn.slowPotassiumActivation"),
                         Field.number("Axon threshold", "mA", "axonThreshold1", "axonThreshold2"),
-                        Field.number("Axon conduction velocity", "m/s", "axonVelocity1", "axonVelocity2"),
+                        axonVelocity(),
                         Field.number("Membrane specific capacitance", "µF/cm²", "cm"),
                         Field.number("Cytoplasm resistivity", "Ωcm", "ri")));
         Part geometry = new Part("Geometric parameters", Layout.MATRIX,
@@ -1071,13 +1071,23 @@ public final class LegacyScreens {
                                 + " the results; by default, the first interneuron of each type."));
     }
 
+    /**
+     * The velocity of the axons of a type, from the first cell to the last. The truncated Gaussian of
+     * the same screen (issue #86) replaces it: NeuronFactory takes the value of the Gaussian instead.
+     */
+    private static Field axonVelocity() {
+        return Field.number("Axon conduction velocity", "m/s", "axonVelocity1", "axonVelocity2")
+                .neverReadFor(item -> ((NeuronVO) item).getVelocityDistribution() != null,
+                        "editor.why.axonVelocity");
+    }
+
     /** sensory.jsp / NeuronAction (task=AF). */
     private static LegacyScreen sensoryFibers() {
         Part part = new Part(null, Layout.MATRIX,
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.AF),
                 item -> ((NeuronVO) item).getType(),
                 List.of(Field.number("Axon threshold", "mA", "axonThreshold1", "axonThreshold2"),
-                        Field.number("Axon conduction velocity", "m/s", "axonVelocity1", "axonVelocity2")));
+                        axonVelocity()));
         Part order = new Part("Receptor-driven firing", Layout.MATRIX,
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.AF),
                 item -> ((NeuronVO) item).getType(),
