@@ -104,7 +104,7 @@
     <section class="sec" id="read">
       <div class="sec-no"><b>&middot;</b>How to read</div>
       <div class="sec-body">
-        <h2>Reading the list, and this page</h2>
+        <h2>Reading the list and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
             integration step and its random seed. Those below are public and read-only (how <b>Run</b>, <b>Edit</b>
@@ -115,93 +115,46 @@
             <a href="../#run">quick guide</a>.</p>
           <p>The text of each entry opens with two sentences: what the scenario shows, and what to look at in the
             results. The details come after them: the parameters, the measurements, the comparisons and the sources.</p>
-          <p>Where the scenarios come from is part of what they are:</p>
+          <p>The scenarios come from five places:</p>
         </div>
-        <dl class="sheet">
+        <dl class="sheet single">
           <div>
             <dt>Original database</dt>
-            <dd><b>3 + 16 scenarios:</b> the first three were the public scenarios of the old site and the next sixteen
-              were recovered from its database, exported with the original configuration numbers cited in the
-              papers. The number is beside the text of the scenario and in the <a href="#names">table of names</a>.</dd>
+            <dd><b>19 scenarios</b> of the old site: the 3 public ones and 16 recovered from its database. The number cited
+              in the papers is in the entry and in the <a href="#names">table of names</a>.</dd>
           </div>
           <div>
             <dt>projectFR</dt>
-            <dd><b>16 scenarios:</b> examples of <a href="https://github.com/rnwatanabe/projectFR" target="_blank" rel="noopener">projectFR</a>, the Fortran version
-              of ReMoto: the design of each experiment is the one of the example, with the model parameters of ReMoto
-              in Java on top of configuration 24.</dd>
+            <dd><b>16 scenarios</b> with the experiments of
+              <a href="https://github.com/rnwatanabe/projectFR" target="_blank" rel="noopener">projectFR</a>, the Fortran version, and
+              the parameters of ReMoto in Java.</dd>
           </div>
           <div>
             <dt>ReMoto_AIDP</dt>
-            <dd><b>6 scenarios:</b> the force and position tasks of <a href="https://github.com/oliveiramarina/ReMoto_AIDP" target="_blank" rel="noopener">ReMoto_AIDP</a>,
-              the Fortran version for demyelinating diseases, with healthy (S0) and demyelinated subjects (S1 and
-              S2).</dd>
+            <dd><b>6 scenarios</b> of <a href="https://github.com/oliveiramarina/ReMoto_AIDP" target="_blank" rel="noopener">ReMoto_AIDP</a>, the
+              version for demyelinating diseases: force and position tasks in a healthy subject (S0) and in two
+              demyelinated ones (S1 and S2).</dd>
           </div>
           <div>
-            <dt>The others</dt>
-            <dd><b>Scenarios</b> built for this version. Six on top of configuration 24: <i>Ankle stretch
-              reflex</i>, <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> and <i>Conditioned H
-              reflex</i> (for teaching tasks not covered in the old database), and <i>H reflex with loss of Ia
-              afferents</i> and <i>Fatigue of the medial gastrocnemius under stimulation</i>, for mechanisms the
-              original does not have. Three more on top of the same configuration,
-              <i>Trapezoidal contraction of the tibialis anterior</i>, <i>Trapezoidal contraction of the triceps
-              surae</i> and <i>Triangular contraction of the tibialis anterior</i>, the contractions with which the
-              recruitment threshold and the ΔF of motor units are measured in people. And one on top of
-              configuration 17,
-              <i>Bistability and self-sustained firing</i>, the first to use the motoneuron with continuous kinetics.
-              One on top of the descending command of projectFR, <i>Descending command with common input
-              (imported spike trains)</i>, whose tract fires trains made outside ReMoto, one on top of
-              its muscle spindle, <i>Muscle spindle on passive stretch</i>, whose ankle follows the stretches
-              recorded in the cat by Blum et al. (2017), and one on top of its ankle impedance, <i>Ankle position
-              perturbations</i>, whose ankle follows the perturbations of position recorded in people by van 't
-              Veld et al. (2021). And six on top of the
-              tasks of the three subjects of ReMoto_AIDP, <i>Position task (S0) with the continuous
-              membrane</i>, <i>Position task (S1) with the continuous membrane</i>, <i>Position task (S2) with
-              the continuous membrane</i>, <i>Force task (S0) with the continuous membrane</i>, <i>Force task
-              (S1) with the continuous membrane</i> and <i>Force task (S2) with the continuous membrane</i>: the
-              same tasks with that motoneuron and the command recalibrated for it. And one on top of the
-              position task of S0, <i>Ankle clonus</i>, at rest with a less stiff joint and an external torque on
-              the foot, the push and the held torque of the clinical test of clonus. And four for the tasks of the
-              <a href="../teaching/#task-5">teaching guide</a> in health and disease: <i>Supramaximal M wave,
-              healthy</i> and <i>Supramaximal M wave after motoneuron loss</i>, on top of <i>H-reflex and M-wave
-              curve (calibrated)</i>, <i>Ankle clonus test, healthy gain</i>, on top of <i>Ankle clonus</i>, and
-              <i>H-reflex and M-wave curve, doubled Ia gain (spasticity model)</i>, on top of <i>H-reflex and
-              M-wave curve, Ia afferents (calibrated)</i>.</dd>
+            <dt>ReMoto 4</dt>
+            <dd><b>Built for this version</b>, with what the others lacked, such as fatigue, loss of Ia afferents, clonus,
+              trapezoidal and triangular contractions, and the tasks of the <a href="../teaching/">teaching guide</a>.</dd>
           </div>
           <div>
             <dt>Calibrated</dt>
-            <dd><b>Scenarios</b> written from a legacy one: clones of public scenarios with what the
-              calibration of this version already reproduces, the original left as it is. Each is written by
-              <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
-              <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
-              two agree. Of the first twenty-one, A41 and A42, three on top of <i>Force variability</i> (A14, A15 and A23), eleven on top of <i>Trapezoidal
-              contraction of the triceps surae</i> (A16 to A18, A21, A22, A25 to A27, which are A16 to A18
-              with the continuous membrane, A28, A41 and A42), two on top of <i>Trapezoidal contraction of the tibialis
-              anterior</i> (A19 and A29), two on top of <i>Triangular contraction of the
-              tibialis anterior</i> (A20 and A24), four on top of <i>H-reflex and M-wave curve</i> (B11 to B14)
-              and one on top of <i>Position task (S0, healthy)</i> (G13). The other two come with the calibrated profile of the ankle
-              (issue #170, section 37.6 of MODEL-NOTES.md): E18 is E8 with its command found again for the same
-              torque, and E19 is E9 with its Ia gain doubled over the profile. No row of the
-              <a href="../validity/">validity matrix</a> measures them yet, and they are marked <i>updated, not
-              compared</i>. Thirty-five more clones with that profile, never compared with people, were withdrawn
-              after release 4.9.0, the last one that has them
-              (<a href="https://github.com/remoto-simulator/remoto/issues/195" target="_blank" rel="noopener">issue #195</a>):
-              asking for one answers with the scenario it was written from, which is the one to use instead.</dd>
+            <dd><b>Clones of one of the others</b> with what the calibration of this version already reproduces. The
+              original stays as it was, and the file cited in the entry gives the source of each change.</dd>
           </div>
         </dl>
         <div class="prose">
-          <p class="mt-14"><b>Calibrated and legacy.</b> In each theme below, as in the list of the simulator, the
-            calibrated scenarios come first. Those whose id starts with <code>legacy-</code> are under
-            <i>Legacy</i>: they keep the parameters of the model as published, and the recalibration against data from people found that those values do not reproduce
-            people in several rows of the <a href="../validity/">validity matrix</a>. They are kept, unchanged, to validate the published work
-            that used them. <b>A new study starts from the calibrated scenarios</b>, whose parameters are all as
-            correct as they can be made today. A calibrated scenario has its file of differences in
-            <code>scenarios/calibrated/</code>, with the source of each change, except B15, B16 and B17, which have
-            the parameters of B11 and B12; one written with the values of the model is legacy, however new. The codes do not
-            change: A14 is A14 wherever it appears. The themes C, D, F and H have no calibrated scenario yet.
-            Not every legacy scenario will get a clone: the next ones will be those of the recommended scenarios, or
-            with a row in the validity matrix (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).
-            The mark <i>updated, not compared</i> means that no row of the <a href="../validity/">validity matrix</a>
-            compares the clone with people yet.</p>
+          <p class="mt-14"><b>A new study starts from the calibrated scenarios.</b> They come first in each theme, and
+            their parameters are as correct as they can be made today. The mark <i>updated, not compared</i> means that
+            no row of the <a href="../validity/">validity matrix</a> compares that scenario with people yet. The themes
+            C, D, F and H have no calibrated scenario yet
+            (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).</p>
+          <p><b>The legacy ones are there to validate the work already published with them.</b> Their id starts with
+            <code>legacy-</code>, and they keep the values of the model as published. In several rows of the validity
+            matrix, those values do not reproduce people.</p>
           <p>Almost everything in the model starts switched off (<a href="../models/#read">see
               Models</a>): each entry below says what is switched on in that scenario.</p>
         </div>

@@ -104,7 +104,7 @@
     <section class="sec" id="read">
       <div class="sec-no"><b>&middot;</b>Como ler</div>
       <div class="sec-body">
-        <h2>Lendo a lista, e esta página</h2>
+        <h2>Lendo a lista e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
             passo de integração e a semente dos sorteios. Os que estão abaixo são públicos e só de leitura (como funcionam
@@ -115,88 +115,46 @@
             <a href="../#run">guia rápido</a>.</p>
           <p>O texto de cada verbete abre com duas frases: o que o cenário mostra e o que olhar nos resultados. Os
             detalhes vêm depois delas: os parâmetros, as medidas, as comparações e as fontes.</p>
-          <p>De onde vêm os cenários faz parte do que eles são:</p>
+          <p>Os cenários vêm de cinco lugares:</p>
         </div>
-        <dl class="sheet">
+        <dl class="sheet single">
           <div>
             <dt>Banco original</dt>
-            <dd><b>3 + 16 cenários:</b> os três primeiros eram os cenários públicos do site antigo e os dezesseis
-              seguintes foram recuperados do banco de dados dele, exportados com os números originais citados nos
-              artigos. O número está ao lado do texto do cenário e na <a href="#names">tabela de nomes</a>.</dd>
+            <dd><b>19 cenários</b> do site antigo: os 3 públicos e 16 recuperados do banco de dados dele. O número citado
+              nos artigos está no verbete e na <a href="#names">tabela de nomes</a>.</dd>
           </div>
           <div>
             <dt>projectFR</dt>
-            <dd><b>16 cenários:</b> exemplos do <a href="https://github.com/rnwatanabe/projectFR" target="_blank" rel="noopener">projectFR</a>, a versão em Fortran do
-              ReMoto: o desenho de cada experimento é o do exemplo, com os parâmetros dos modelos do ReMoto em Java
-              sobre a configuração 24.</dd>
+            <dd><b>16 cenários</b> com os experimentos do
+              <a href="https://github.com/rnwatanabe/projectFR" target="_blank" rel="noopener">projectFR</a>, a versão em Fortran, e
+              os parâmetros do ReMoto em Java.</dd>
           </div>
           <div>
             <dt>ReMoto_AIDP</dt>
-            <dd><b>6 cenários:</b> as tarefas de força e de posição do
-              <a href="https://github.com/oliveiramarina/ReMoto_AIDP" target="_blank" rel="noopener">ReMoto_AIDP</a>, a versão em Fortran para doenças
-              desmielinizantes, com o sujeito saudável (S0) e os dois desmielinizados (S1 e S2).</dd>
+            <dd><b>6 cenários</b> do <a href="https://github.com/oliveiramarina/ReMoto_AIDP" target="_blank" rel="noopener">ReMoto_AIDP</a>, a
+              versão para doenças desmielinizantes: tarefas de força e de posição num sujeito saudável (S0) e em dois
+              desmielinizados (S1 e S2).</dd>
           </div>
           <div>
-            <dt>Os outros</dt>
-            <dd><b>Cenários</b> montados para esta versão. Seis sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
-              (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i> e a
-              <i>Fadiga do gastrocnêmio medial na estimulação</i>, para mecanismos que o original não tem. Mais três sobre a mesma configuração, <i>Contração em trapézio do
-              tibial anterior</i>, <i>Contração em trapézio do tríceps sural</i> e <i>Contração em triângulo do
-              tibial anterior</i>, as contrações com que se medem, nas pessoas, o limiar de recrutamento e o ΔF
-              das unidades motoras. E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o primeiro a usar o motoneurônio de cinética contínua.
-              Um sobre o comando descendente do projectFR, <i>Comando descendente com entrada comum (trens
-              importados)</i>, cujo trato dispara trens feitos fora do ReMoto, um sobre o fuso muscular
-              do projectFR, <i>Fuso muscular no estiramento passivo</i>, cujo tornozelo segue os estiramentos
-              registrados no gato por Blum et al. (2017), e um sobre a sua impedância do tornozelo,
-              <i>Perturbações de posição do tornozelo</i>, cujo tornozelo segue as perturbações de posição
-              registradas em pessoas por van 't Veld et al. (2021). E seis sobre as tarefas dos três
-              sujeitos do ReMoto_AIDP, <i>Tarefa de posição (S0) com a membrana contínua</i>, <i>Tarefa de
-              posição (S1) com a membrana contínua</i>, <i>Tarefa de posição (S2) com a membrana contínua</i>,
-              <i>Tarefa de força (S0) com a membrana contínua</i>, <i>Tarefa de força (S1) com a membrana
-              contínua</i> e <i>Tarefa de força (S2) com a membrana contínua</i>: as mesmas tarefas com esse
-              motoneurônio e o comando recalibrado para ele. E um sobre a tarefa de posição do S0, <i>Clônus do
-              tornozelo</i>, em repouso com uma articulação menos rígida e um torque externo no pé, o empurrão e o
-              torque mantido do teste clínico do clônus. E quatro para as tarefas do
-              <a href="../teaching/#task-5">roteiro didático</a> na saúde e na doença: <i>Onda M supramáxima,
-              saudável</i> e <i>Onda M supramáxima após perda de motoneurônios</i>, sobre a <i>Curva do reflexo H e
-              da onda M (calibrada)</i>, <i>Teste do clônus do tornozelo, ganho saudável</i>, sobre o <i>Clônus do
-              tornozelo</i>, e <i>Curva do reflexo H e da onda M, ganho Ia dobrado (modelo de espasticidade)</i>,
-              sobre a <i>Curva do reflexo H e da onda M, aferentes Ia (calibrada)</i>.</dd>
+            <dt>ReMoto 4</dt>
+            <dd><b>Montados para esta versão</b>, com o que faltava nos outros, como fadiga, perda de aferentes Ia, clônus,
+              contrações em trapézio e em triângulo, e as tarefas do <a href="../teaching/">roteiro didático</a>.</dd>
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>Cenários</b> escritos a partir de um legado: clones de cenários públicos com o que a
-              calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
-              <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
-              <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
-              batem. Dos primeiros vinte e um, do A41 e do A42, três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), onze em cima de <i>Contração em
-              trapézio do tríceps sural</i> (A16 a A18, A21, A22, A25 a A27, que são o A16 a A18 com a membrana
-              contínua, A28, A41 e A42), dois em cima de <i>Contração em trapézio do tibial anterior</i>
-              (A19 e A29), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
-              de <i>Curva do reflexo H e da onda M</i> (B11 a B14) e um em cima de <i>Tarefa de posição (S0,
-              saudável)</i> (G13). Os outros dois vêm com o perfil calibrado do tornozelo (issue
-              #170, seção 37.6 do MODEL-NOTES.md): o E18 é o E8 com o comando reajustado para o mesmo torque, e o E19 é
-              o E9 com o ganho Ia dobrado sobre o perfil. Nenhuma linha da <a href="../validity/">matriz de validade</a>
-              os mede ainda, e eles vêm marcados <i>atualizado, não comparado</i>. Outros trinta e cinco clones com
-              esse perfil, nunca comparados com pessoas, foram retirados depois da versão 4.9.0, a última que os tem
-              (<a href="https://github.com/remoto-simulator/remoto/issues/195" target="_blank" rel="noopener">issue #195</a>):
-              quem pede um deles recebe como resposta o cenário de que ele foi escrito, que é o que se usa no lugar.</dd>
+            <dd><b>Clones de um dos outros</b> com o que a calibração desta versão já reproduz. O original fica como
+              estava, e o arquivo citado no verbete dá a fonte de cada mudança.</dd>
           </div>
         </dl>
         <div class="prose">
-          <p class="mt-14"><b>Calibrados e legados.</b> Em cada tema abaixo, como na lista do simulador, os cenários
-            calibrados vêm primeiro. Os que têm o id começado por <code>legacy-</code> ficam em <i>Legados</i>:
-            mantêm os parâmetros do modelo como foram publicados, e a recalibração contra dados de pessoas achou que esses valores não reproduzem as pessoas em
-            várias linhas da <a href="../validity/">matriz de validade</a>. Eles continuam aqui, sem mudança, para validar as pesquisas publicadas
-            que os usaram. <b>Uma pesquisa nova parte dos cenários calibrados</b>, cujos parâmetros estão todos o mais
-            corretos que se sabe fazer hoje. Um cenário calibrado tem o seu arquivo de diferenças em
-            <code>scenarios/calibrated/</code>, com a fonte de cada mudança, menos o B15, o B16 e o B17, que têm os
-            parâmetros do B11 e do B12; um escrito com os valores do modelo é legado, por mais novo que seja. Os códigos não mudam: o
-            A14 é o A14 onde quer que apareça. Os temas C, D, F e H ainda não têm cenário calibrado.
-            Nem todo cenário legado vai ganhar um clone: os próximos serão os dos cenários recomendados, ou com linha
-            na matriz de validade (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).
-            A marca <i>atualizado, não comparado</i> quer dizer que nenhuma linha da
-            <a href="../validity/">matriz de validade</a> compara o clone com pessoas ainda.</p>
+          <p class="mt-14"><b>Uma pesquisa nova parte dos cenários calibrados.</b> Eles vêm primeiro em cada tema, e os
+            parâmetros deles são os mais corretos que se sabe fazer hoje. A marca <i>atualizado, não comparado</i> quer
+            dizer que nenhuma linha da <a href="../validity/">matriz de validade</a> compara aquele cenário com pessoas
+            ainda. Os temas C, D, F e H ainda não têm calibrados
+            (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).</p>
+          <p><b>Os legados servem para validar as pesquisas já publicadas com eles.</b> Têm o id começado por
+            <code>legacy-</code> e mantêm os valores do modelo como foram publicados. Em várias linhas da matriz de
+            validade, esses valores não reproduzem as pessoas.</p>
           <p>Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
             verbete abaixo diz o que está ligado naquele cenário.</p>
         </div>
