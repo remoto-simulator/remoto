@@ -39,11 +39,22 @@ python python/gate/predict.py write --out ../gate-runs           # predictions.j
 python python/gate/compare.py ../gate-runs/predictions.json --deposited https://doi.org/... --sha256 ...
 ```
 
-It writes `comparison.json` and `comparison.md`: the value of each model in each measure, the hits, the verdict of each
+Two machines can share the work, both with the jar of the release (`--jar remoto-cli-4.12.0.jar`), since a jar built on each
+would have another SHA-256. Each one does `run` and `write` with its own `--measures`, and the parts make one file:
+
+```sh
+python python/gate/predict.py write --out ../gate-runs --measures 2 3 6 --jar ../remoto-cli-4.12.0.jar   # predictions-part-2-3-6.json
+python python/gate/predict.py join PART PART --out ../gate --jar ../remoto-cli-4.12.0.jar                # predictions.json
+```
+
+`join` refuses parts of another version, a value that is missing and one that is there twice. Measure 5 reads the runs of 4, and
+9 and 11 those of 7: they go together.
+
+`compare.py` writes `comparison.json` and `comparison.md`: the value of each model in each measure, the hits, the verdict of each
 group, the distances in interquartile ranges, and in how many measures the calibrated model is closer.
 
-`plan` counts about 11,000 simulated seconds, with half a step counted twice: up to some 31 hours with five runs together on a
-desktop computer of 2024. More than half is the search of the maximum of the comparator, slower for the rates of its tract, up to
+`plan` counts about 10,000 simulated seconds, with half a step counted twice: up to some 25 hours with five runs together on a
+desktop computer of 2024. Half of it is the search of the maximum of the comparator, slower for the rates of its tract, up to
 2000 spikes/s, and shorter when the pool fires whole before that. Every run is kept as it ends, so that a run that is stopped goes
 on from there, with any number of jobs. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
 changes or without a tag, a folder with the runs of another version, and any version of the profile but the one that the

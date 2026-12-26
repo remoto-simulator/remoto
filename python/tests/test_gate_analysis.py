@@ -728,6 +728,28 @@ def test_the_predictions_and_their_comparison(filled, tmp_path, monkeypatch, cap
     assert "another version of the analysis" in capsys.readouterr().err
 
 
+def test_the_parts_of_two_machines_make_one_file(filled, tmp_path, monkeypatch):
+    out, values = filled
+    monkeypatch.setattr(experiment, "predictions", lambda lab, measures: [v for v in values.values() if v.measure in measures])
+    version = {"tag": "v0", "commit": "0" * 40, "jar_sha256": "1"}
+    offline = MadeUp(out, offline=True)
+    first = predict.write(offline, version, [6, 3, 2])
+    second = predict.write(offline, version, [1, 4, 5, 7, 8, 9, 10, 11, 12])
+    assert first.name == "predictions-part-2-3-6.json"
+    whole = json.loads(predict.write(offline, version).read_text(encoding="utf-8"))
+    path = predict.join([second, first], version, tmp_path)
+    joined = json.loads(path.read_text(encoding="utf-8"))
+    assert path.name == "predictions.json" and joined["values"] == whole["values"]
+    assert joined["parts"][1] == {"measures": [2, 3, 6], "written": joined["parts"][1]["written"],
+                                  "sha256": hashlib.sha256(first.read_bytes()).hexdigest()}
+    for parts, why in (([first], "108 values are missing and 0"), ([first, second, first], "0 values are missing and 36")):
+        with pytest.raises(predict.NotReady, match=why):
+            predict.join(parts, version, tmp_path / "no")
+    with pytest.raises(predict.NotReady, match=r"another version \(jar_sha256\)"):
+        predict.join([first, second], {**version, "jar_sha256": "2"}, tmp_path / "no")
+    assert not (tmp_path / "no").exists()
+
+
 def _made(change=None):
     """Predictions in which the calibrated model is the median of the people, and the other one 1 range above it."""
     rows = {}

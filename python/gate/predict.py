@@ -4,8 +4,10 @@
     python predict.py plan                           what will run, and how long it takes
     python predict.py run   --out FOLDER [--jobs 5]  runs what is missing; it can be stopped and run again
     python predict.py write --out FOLDER             writes FOLDER/predictions.json, with its SHA-256
+    python predict.py join PART PART --out FOLDER    writes it from the parts of two machines
 
-``run`` and ``write`` need the tag of the gate: a checkout at a tag, with no change in it, and the jar built from it.
+On two machines, each does ``run`` and ``write`` with its own ``--measures``, which leaves a part, and with the same jar.
+``run``, ``write`` and ``join`` need the tag of the gate: a checkout at a tag, with no change in it, and the jar built from it.
 Neither this program nor what it imports has a value of people. The one that compares is ``compare.py``, which is
 run after the file is deposited (section 42.5 of ``docs/model-notes/calibration-and-person.md``).
 """
@@ -147,8 +149,8 @@ def cost() -> list[tuple[str, float, float]]:
     pair = c.pairs(c.base(c.CALIBRATED, 10), 1.0).duration_ms / 1000.0
     of = {"triceps surae": c.TRICEPS, "tibialis anterior": c.TIBIALIS}
     return [("maximal contractions of the calibrated model, about 30 runs each", len(full) * 30 * 2.5, PACE),
-            *((f"maximal contractions of the comparator, {name}, up to 220 runs each",
-               sum(v.muscles == of[name] for v in full.values()) * 220 * 2.5, pace) for name, pace in SEARCH_PACE.items()),
+            *((f"maximal contractions of the comparator, {name}, up to 150 runs each",
+               sum(v.muscles == of[name] for v in full.values()) * 150 * 2.5, pace) for name, pace in SEARCH_PACE.items()),
             ("commands: constant ones, and about 2 trials in seed 1 and 1 more in five",
              len(c.MODELS) * (len(full) * 8 * 2.5 + search * (2 + 5)), PACE),
             ("contractions measured", each * search - len(c.MODELS) * search * len(c.SEEDS), PACE),
@@ -176,31 +178,56 @@ def plan(jobs: int) -> None:
 
 
 def write(lab: Lab, version: dict[str, Any], measures: Sequence[int] = c.MEASURES) -> Path:
-    """The file of the predictions. It raises while a run is missing."""
+    """The file of the predictions, or a part of it when not every measure is asked for. It raises while a run is missing."""
     missing = experiment.run(lab, measures)
     if missing:
         raise NotReady(f"{len(missing)} runs are missing, such as {missing[0]}: finish `predict.py run` first")
-    values = experiment.predictions(lab, measures)
+    values = [asdict(v) for v in experiment.predictions(lab, measures)]
+    part = "" if set(measures) == set(c.MEASURES) else "-part-" + "-".join(str(k) for k in sorted(measures))
+    return _predictions(lab.out / f"predictions{part}.json", version, values)
+
+
+def _predictions(path: Path, version: dict[str, Any], values: list[dict[str, Any]], **more: Any) -> Path:
     data = {"format": FORMAT, "protocol": "docs/model-notes/calibration-and-person.md, section 42", **version,
-            "written": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "written": datetime.now(timezone.utc).isoformat(timespec="seconds"), **more,
             "seeds": list(c.SEEDS), "step_factors": list(c.STEP_FACTORS),
-            "values": [asdict(v) for v in sorted(values, key=lambda v: (v.measure, v.model, -v.step_factor, v.seed))]}
-    path = lab.out / "predictions.json"
+            "values": sorted(values, key=lambda v: (v["measure"], v["model"], -v["step_factor"], v["seed"]))}
     _write(path, lambda file: file.write(_json(data)))
     return path
+
+
+def join(parts: Sequence[Path], version: dict[str, Any], out: Path) -> Path:
+    """The file of the predictions from its parts. It raises unless they are all of this version, with every value once."""
+    values, said = [], []
+    for path in parts:
+        raw = path.read_bytes()
+        data = json.loads(raw)
+        changed = [k for k in version if data.get(k) != version[k]]
+        if changed:
+            raise NotReady(f"{path} is of another version ({', '.join(changed)})")
+        values += data["values"]
+        said.append({"measures": sorted({v["measure"] for v in data["values"]}), "written": data["written"],
+                     "sha256": hashlib.sha256(raw).hexdigest()})
+    found = sorted((v["model"], v["measure"], v["step_factor"], v["seed"]) for v in values)
+    asked = sorted(experiment._asked(c.MEASURES, c.MODELS))
+    if found != asked:
+        raise NotReady(f"the parts do not make the whole: {len(set(asked) - set(found))} values are missing and "
+                       f"{len(found) - len(set(found))} are there twice")
+    return _predictions(out / "predictions.json", version, values, parts=said)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["check", "plan", "run", "write"])
+    parser.add_argument("what", choices=["check", "plan", "run", "write", "join"])
+    parser.add_argument("parts", type=Path, nargs="*", help="the files to join")
     parser.add_argument("--out", type=Path, help="the folder of the runs")
     parser.add_argument("--jobs", type=int, default=5, help="simulations at the same time (default: 5)")
     parser.add_argument("--jar", type=Path, help="remoto-cli.jar built from the tag (default: that of this checkout)")
     parser.add_argument("--java", default=os.environ.get("REMOTO_JAVA", "java"), help="java 25 or newer")
     parser.add_argument("--measures", type=int, nargs="+", choices=c.MEASURES, default=c.MEASURES,
-                        help="run only these now (default: all)")
+                        help="run or write only these now (default: all)")
     args = parser.parse_args(argv)
     jar = args.jar or c.REPO / "remoto-cli" / "target" / "remoto-cli.jar"
     try:
@@ -218,9 +245,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         out = args.out.resolve()
         if out.is_relative_to(c.REPO):
             raise NotReady("the folder of the runs must be outside the checkout, which has to stay as the tag has it")
-        _same_folder(out, version)
-        if args.what == "write":
-            path = write(Lab(out, offline=True), version)
+        if args.what != "join":
+            _same_folder(out, version)
+        if args.what in ("write", "join"):
+            path = join(args.parts, version, out) if args.what == "join" else write(Lab(out, offline=True), version, args.measures)
             failed = [v for v in json.loads(path.read_text(encoding="utf-8"))["values"]
                       if (v["why"] or "").startswith(experiment.DEFECT)]
             for v in failed:
@@ -230,7 +258,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             if failed:
                 print(f"{len(failed)} values are missing by a defect of the analysis: read them before depositing the file.")
                 return 3
-            print("Deposit this file before running compare.py.")
+            print("Deposit this file before running compare.py." if path.name == "predictions.json" else
+                  "This is a part: join it with the others.")
             return 0
         start, lock = time.monotonic(), threading.Lock()
 
