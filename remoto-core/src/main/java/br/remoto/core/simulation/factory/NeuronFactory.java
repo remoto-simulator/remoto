@@ -383,14 +383,15 @@ public class NeuronFactory
 	 * where the type starts or ends in the pool, so the default runs along the pool (engine
 	 * {@code gnp1}, issue #79). Before it, the ends were 0.00043 and 0.00067 S/cm² in every type,
 	 * fixed here: 0.43 and 0.67 in the settings, divided by 1000, are those very doubles. From S/cm²
-	 * the conductance in uS is {@code value * area / 100}. (The configuration's gmax is S/cm² times
-	 * 1e-5, which is what makes {@code gmax * 1e6 * area} come out in nS.)
+	 * and an area in cm² the conductance in uS is {@code value * area * 1e6} (engine {@code nap1}, issue #221); it
+	 * was {@code value * area / 100}, the conversion of an area in µm², 1e8 times too small. (The
+	 * configuration's gmax is in mS/cm², which is what makes {@code gmax * 1e6 * area} come out in nS.)
 	 *
 	 * @param type     the type of the motoneuron (S, FR or FF), with the two ends of its persistent sodium
 	 * @param first    the position of the first motoneuron of the type in the pool, counted from 0
 	 * @param poolSize the motoneurons of the pool, S, FR and FF
 	 * @param bias     where this neuron sits in its type, 0 at the first and 1 at the last
-	 * @param areaSoma the soma area in µm², the same one the other conductances were scaled by
+	 * @param areaSoma the soma area in cm², the same one the other conductances were scaled by
 	 */
 	private static void continuousConductances(ContinuousMotoneuronMembrane c, NeuronVO pattern,
 			NeuronVO type, int first, int poolSize, double bias, double areaSoma)
@@ -407,7 +408,7 @@ public class NeuronFactory
 		if( Double.isNaN( to ) )
 			to = NeuronVO.persistentSodiumAlongThePool( first + Math.max( type.getQuantity() - 1, 0 ), poolSize );
 		double gNap = Gradient.linear( from / 1000, to / 1000, bias );
-		c.setGNapBar( gNap * areaSoma / 100 );
+		c.setGNapBar( gNap * areaSoma * 1e6 );
 
 		// The half-activation of the slow potassium, from the first to the last of the type (issue #90).
 		// With the two ends equal, the default, the interpolation returns that very value

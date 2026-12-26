@@ -22,6 +22,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
+import static org.assertj.core.api.Assertions.withinPercentage;
 
 /**
  * The somatic persistent sodium of the continuous-kinetics membrane, per type of motoneuron
@@ -30,7 +31,10 @@ import static org.assertj.core.api.Assertions.within;
  *
  * <p>The last motoneuron of a type and the first of the next have the same soma: the geometry of
  * the types is joined at their boundary. So the ratio of their persistent sodium conductances is the
- * ratio of the two densities, which is how these tests read the gradient without the soma area.
+ * ratio of the two densities, which is how these tests read the gradient without the soma area. A
+ * ratio does not see a factor common to every motoneuron: {@link #theConductanceIsTheDensityTimesTheSomaArea}
+ * and {@link #theFastAndThePersistentSodiumShareTheSoma} read the value itself, and fail in the engines
+ * before {@code nap1}, in which every conductance was 1e8 times too small (issue #221).
  */
 class PersistentSodiumTest {
 
@@ -53,6 +57,32 @@ class PersistentSodiumTest {
         assertThat(ends(motoneuron(conf, ReMoto.S))).containsExactly(0.43, along(799));
         assertThat(ends(motoneuron(conf, ReMoto.FR))).containsExactly(along(800), along(849));
         assertThat(ends(motoneuron(conf, ReMoto.FF))).containsExactly(along(850), 0.67);
+    }
+
+    /**
+     * The conductance (uS) is the density (mS/cm²) times the lateral area of the soma of the table (a
+     * cylinder, µm): 0.43 mS/cm² in the 77.5 by 77.5 µm of the first S is 0.081 uS.
+     */
+    @Test
+    void theConductanceIsTheDensityTimesTheSomaArea() throws Exception {
+        Map<String, List<Double>> g = conductances(Map.of());
+        NeuronVO s = motoneuron(LegacyConfigurations.load(config(Map.of())), ReMoto.S);
+        double um2ToCm2 = 1e-8;
+        double mSToUS = 1e3;
+
+        assertThat(first(g, ReMoto.S)).isCloseTo(
+                0.43 * mSToUS * Math.PI * s.getDsoma1() * s.getLsoma1() * um2ToCm2, withinPercentage(1e-6));
+        assertThat(last(g, ReMoto.S)).isCloseTo(
+                along(799) * mSToUS * Math.PI * s.getDsoma2() * s.getLsoma2() * um2ToCm2, withinPercentage(1e-6));
+        assertThat(first(g, ReMoto.S)).isCloseTo(0.0811, within(0.0001));
+    }
+
+    /** Both sodium currents are of the soma, so their conductances are in the ratio of their densities, 0.43 to 30 mS/cm². */
+    @Test
+    void theFastAndThePersistentSodiumShareTheSoma() throws Exception {
+        ContinuousMotoneuronMembrane first = membranes(Map.of()).get(ReMoto.S).get(0);
+
+        assertThat(first.gNapBar() / first.gNaBar()).isCloseTo(0.43 / 30, within(1e-9));
     }
 
     /** The default written out in the settings gives the very conductances of a scenario without them. */
@@ -180,6 +210,15 @@ class PersistentSodiumTest {
 
     /** The persistent sodium conductance (uS) of the motoneurons of the soleus, type by type, in order. */
     private static Map<String, List<Double>> conductances(Map<String, Object> sodium) throws Exception {
+        Map<String, List<Double>> g = new LinkedHashMap<>();
+        membranes(sodium).forEach((type, membranes) ->
+                g.put(type, membranes.stream().map(ContinuousMotoneuronMembrane::gNapBar).toList()));
+        return g;
+    }
+
+    /** The membranes of the motoneurons of the soleus, type by type, in order. */
+    private static Map<String, List<ContinuousMotoneuronMembrane>> membranes(Map<String, Object> sodium)
+            throws Exception {
         Configuration conf = LegacyConfigurations.load(config(sodium));
         assertThat(conf.getCdMotoneuronModel()).isEqualTo(ReMoto.mnModelContinuous);
         Neuron[][] neurons = new Neuron[conf.getJointVO().getNumNuclei() + 1][];
@@ -198,12 +237,12 @@ class PersistentSodiumTest {
             }
         }
         soleus.sort(Comparator.comparingInt(Neuron::getIndex));
-        Map<String, List<Double>> g = new LinkedHashMap<>();
+        Map<String, List<ContinuousMotoneuronMembrane>> byType = new LinkedHashMap<>();
         for (Motoneuron mn : soleus) {
-            g.computeIfAbsent(mn.getType(), t -> new ArrayList<>())
-                    .add(((ContinuousMotoneuronMembrane) mn.membrane()).gNapBar());
+            byType.computeIfAbsent(mn.getType(), t -> new ArrayList<>())
+                    .add((ContinuousMotoneuronMembrane) mn.membrane());
         }
-        assertThat(g.keySet()).containsExactlyInAnyOrder(ReMoto.S, ReMoto.FR, ReMoto.FF);
-        return g;
+        assertThat(byType.keySet()).containsExactlyInAnyOrder(ReMoto.S, ReMoto.FR, ReMoto.FF);
+        return byType;
     }
 }

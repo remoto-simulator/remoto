@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.12.0. Software version on `master`: `4.12.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1`.
 
 ### Results changed
 
@@ -49,6 +49,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     `legacy-spindle-sinusoidal-stretch` and `legacy-stretch-reflex`. The other 62 are the same as with `evt1` alone, bit for bit.
   - In `legacy-stretch-reflex` the soleus has 13% more Ia spikes before the stretch and its motoneurons fire 4.6% more in it (five
     seeds). In `legacy-position-task` its motoneurons fire 42% more from 0.3 to 1.2 s, with 7.6% more force (four seeds).
+- **The motoneuron membrane with continuous kinetics has its persistent sodium current** (engine suffix `nap1`, issue #221;
+  `MODEL-NOTES.md`, sections 2.1, 10 and 17.1). Its conductance was 1e8 times too small, so the current was absent from 4.1.0 to 4.11.0.
+  The pulse membrane, the default, does not have this current, and every scenario with it is the same.
+  - Every run with `cdMotoneuronModel` `mnModelContinuous` changes, and has to be repeated to be compared with new ones. Ten of the
+    90 public scenarios have it: `legacy-bistability`, the three `constant-command-triceps-*-mvc-continuous`, and
+    `legacy-force-task` and `legacy-position-task` in their three `-continuous` versions.
+  - The motoneurons fire more under the same input: units 1 and 401 of the soleus of `legacy-bistability`, alone, under 2 nA with
+    `gammaCa` 0.3, go from 35 to 38 and from 25 to 29 spikes/s. A command calibrated with this membrane has to be calibrated again.
 - **With a step above 0.05 ms, the force, the torque, the joint angle and the other series of the muscles, the tendons, the
   receptors and the joint have a sample per step** (engine suffix `dec1`). They came out with the first sample only, and the
   run ended with success: in `legacy-force-task` at 0.1 ms, 62 of its 108 series.
