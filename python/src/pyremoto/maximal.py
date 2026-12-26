@@ -211,7 +211,8 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
     for the tibialis anterior), or the list of the tracts in a scenario with one for each muscle, which
     then all run at the same rate. The grid goes from ``from_hz`` to ``to_hz`` in steps of ``step_hz``. It is
     walked first in strides of four steps with the first seed, up to a rate with 95% of the units active,
-    and then with every seed, four steps at a time, from the step after the stride before it. So a pool
+    and then four steps at a time, from the step after the stride before it, with as many seeds as make most
+    of them, and with the others only at a rate that can still be the one. So a pool
     whole at a rate below that would be missed, if its units fell silent at a higher one. A pool already
     whole at ``from_hz`` may be whole below it too: a warning says so, and the grid has to start lower.
 
@@ -259,11 +260,15 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
                     start = strides[near - 1] + 1 if near > 0 else 0
                     break
             command = None
+            most = len(seeds) // 2 + 1
             for at in range(start, len(grid), _COARSE):
                 rates = grid[at:at + _COARSE]
-                list(measure([(rate, seed) for rate in rates for seed in seeds]))
-                command = next((rate for rate in rates
-                                if 2 * sum(done[rate, seed].whole for seed in seeds) > len(seeds)), None)
+                first = list(measure([(rate, seed) for rate in rates for seed in seeds[:most]]))
+                # with too few of the first seeds whole, the others cannot make most of them
+                rates = [rate for i, rate in enumerate(rates)
+                         if sum(r.whole for r in first[i * most:(i + 1) * most]) + len(seeds) - most >= most]
+                list(measure([(rate, seed) for rate in rates for seed in seeds[most:]]))
+                command = next((rate for rate in rates if sum(done[rate, seed].whole for seed in seeds) >= most), None)
                 if command is not None:
                     break
         finally:

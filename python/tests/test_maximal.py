@@ -1,5 +1,6 @@
 """The maximal contraction: the rule that finds its command, the units it counts, and the levels in % of it."""
 
+import itertools
 import math
 import warnings
 from contextlib import nullcontext
@@ -64,6 +65,21 @@ def test_a_first_seed_that_comes_late_does_not_hide_the_command(pool):
     assert maximal_contraction("maximal-contraction-ta", "TA", tract="CM_flex").command_hz == 400
     # and a first seed never whole does not hide it either
     assert maximal_contraction("maximal-contraction-ta", "TA", tract="CM_flex", to_hz=475).command_hz == 400
+
+
+@pytest.mark.parametrize("n", [1, 2, 3, 4, 5])
+def test_the_seeds_that_cannot_change_the_answer_are_not_run(pool, n):
+    seeds, most = range(1, n + 1), n // 2 + 1
+    for late in itertools.product((400, 475), repeat=n):
+        pool.whole_from = dict(zip(seeds, late))
+        pool.asked.clear()
+        found = maximal_contraction("maximal-contraction-ta", "TA", tract="CM_flex", seeds=seeds)
+        # the definition, with every seed at every rate of the grid
+        assert found.command_hz == next(rate for rate in range(100, 1001, 25) if 2 * sum(rate >= x for x in late) > n)
+        assert [r.seed for r in found.at_command] == list(seeds)
+        assert len(pool.asked) == len(set(pool.asked))
+        # at 350 no seed fires whole: the last ones have nothing to decide
+        assert {seed for rate, seed in pool.asked if rate == 350} <= set(seeds[:most])
 
 
 def test_the_command_does_not_depend_on_how_many_run_at_once(pool):
