@@ -137,6 +137,8 @@
         <!-- the cells come ready, with their fields (FieldHtml): the page has thousands -->
         <tr th:each="r : ${sec.rows}">
           <th scope="row"><th:block th:text="${r.label}">parameter</th:block>
+            <a th:if="${sec.equation(r) != null}" class="equacao" th:href="|#{equations.guide.url}#${sec.equation(r)}|"
+               target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a>
             <small class="faixa" th:if="${!#lists.isEmpty(r.cells) and r.cells[0].range() != null}"
                    th:text="${r.cells[0].range().text()}">range</small></th>
           <th:block th:utext="${tudo.cells(sec, r, g.fixed)}"></th:block>
@@ -152,7 +154,9 @@
         <th:block th:each="r : ${sec.rows}">
           <th:block th:if="${r.header}"><tr th:replace="~{editor-lista :: divisao(${sec}, ${r.label})}"></tr></th:block>
           <tr th:unless="${r.header}" th:classappend="${r.endsGroup} ? 'fim-de-grupo'">
-            <th scope="row" th:text="${r.label}">item</th>
+            <th scope="row"><th:block th:text="${r.label}">item</th:block>
+              <a th:if="${sec.equation(r) != null}" class="equacao" th:href="|#{equations.guide.url}#${sec.equation(r)}|"
+                 target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a></th>
             <th:block th:utext="${tudo.cells(sec, r, g.fixed)}"></th:block>
           </tr>
         </th:block>

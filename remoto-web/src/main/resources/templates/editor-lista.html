@@ -10,6 +10,8 @@
 <tr th:fragment="cabecalho(sec)" th:with="primeira=${#lists.isEmpty(sec.rows.?[!header]) ? null : sec.rows.?[!header][0]}">
   <th scope="col" th:text="${sec.rowHeader}"></th>
   <th scope="col" th:each="i : ${sec.order}"><th:block th:text="${sec.headers[i]}">campo</th:block>
+    <a th:if="${sec.equation(i) != null}" class="equacao" th:href="|#{equations.guide.url}#${sec.equation(i)}|"
+       target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a>
     <small class="faixa" th:if="${primeira != null and primeira.cells[i].range() != null}"
            th:text="${primeira.cells[i].range().text()}">faixa</small></th></tr>
 
@@ -18,7 +20,9 @@
 </tr>
 
 <tr th:fragment="linha(sec, r)" th:classappend="${r.endsGroup} ? 'fim-de-grupo' : ''">
-  <th scope="row" th:text="${r.label}">item</th>
+  <th scope="row"><th:block th:text="${r.label}">item</th:block>
+    <a th:if="${sec.equation(r) != null}" class="equacao" th:href="|#{equations.guide.url}#${sec.equation(r)}|"
+       target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a></th>
   <td th:each="i : ${sec.order}"><th:block
       th:replace="~{editor-campo :: campo(${r.cells[i]},
           ${sec.groupProperty != null and #strings.endsWith(r.cells[i].name(), '.' + sec.groupProperty)})}"></th:block><sup

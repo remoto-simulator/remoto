@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>As equações e os parâmetros do ReMoto</title>
+  <meta name="description"
+    content="Cada equação que o simulador calcula, bloco a bloco, com a fonte, e cada parâmetro de um cenário com a unidade, o valor e a equação em que entra.">
+  <meta name="theme-color" content="#1f5f99">
+  <meta property="og:title" content="As equações e os parâmetros do ReMoto">
+  <meta property="og:description"
+    content="Cada equação que o simulador calcula, bloco a bloco, com a fonte, e cada parâmetro de um cenário com a unidade, o valor e a equação em que entra.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en">
+  <link rel="canonical" href="./">
+  <link rel="alternate" hreflang="pt-BR" href="./">
+  <link rel="alternate" hreflang="en" href="../../equations/">
+  <link rel="alternate" hreflang="x-default" href="../../equations/">
+  <link rel="icon" href="../../../favicon.ico" sizes="any">
+  <link rel="icon" href="../../../assets/remoto-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/equations.css">
+  <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
+  <script src="../../../assets/site.js" defer></script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../../assets/lang.js" data-here="pt" data-other="../../equations/"></script>
+</head>
+
+<body id="top">
+  <a class="skip" href="#read">Ir para o conteúdo</a>
+
+  <header class="top">
+    <a class="brand" href="../../../pt/" aria-label="ReMoto, site do projeto">
+      <img src="../../../assets/remoto-icon.svg" width="28" height="28" alt="">
+      <span><i>Re</i>Moto</span>
+    </a>
+    <nav aria-label="ReMoto">
+      <a class="lugar keep" href="../../../pt/" aria-current="true">Documentação</a>
+      <a class="sim keep" href="../../../simulator/pt/">Simulador</a>
+      <a class="api" href="../../../simulator/swagger-ui.html" title="Descrição OpenAPI da API REST (Swagger UI)">API</a>
+      <a class="gh" href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <span class="lang" role="group" aria-label="Idioma">
+      <a class="keep" href="../../equations/" hreflang="en" data-lang="en" lang="en">EN</a><i
+        aria-hidden="true">&middot;</i><a class="keep" href="./" hreflang="pt-BR" data-lang="pt"
+        aria-current="page">PT</a>
+    </span>
+  </header>
+  <nav class="secoes" aria-label="Guia">
+    <a href="../">Guia rápido</a>
+    <a href="../scenarios/">Os cenários</a>
+    <a href="../simulation/">Por dentro da simulação</a>
+    <a href="../models/">Os modelos</a>
+    <a href="../equations/" aria-current="page">Equações e parâmetros</a>
+    <a href="../validity/">Matriz de validade</a>
+    <a href="../scripting/">Fora do navegador</a>
+    <a href="../glossary/">Glossário</a>
+    <a href="../teaching/">Roteiro didático</a>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-in">
+      <p class="eyebrow">
+        <svg width="92" height="22" viewBox="0 0 92 22" aria-hidden="true">
+          <path class="trace" d="M1 14H34L39 2 45 20 49 14H91" fill="none" stroke="#1f5f99" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Guia &middot; </span><span>Equações e parâmetros</span>
+      </p>
+      <h1>Cada equação, <span class="hl">cada parâmetro</span>.</h1>
+      <p class="lede">O que o simulador calcula, bloco a bloco, e em qual equação entra cada parâmetro de um cenário. <a href="../models/">Os modelos</a> conta o mesmo em palavras.</p>
+      <p class="cta">
+        <a class="btn primary" href="../../../simulator/pt/">Abrir o simulador</a>
+      </p>
+    </div>
+  </div>
+
+  <nav class="indice" aria-label="Nesta página">
+    <b>Nesta página</b>
+    <span>
+      <a href="#read">Como ler</a>
+      <a href="#pool">Núcleo</a>
+      <a href="#passive">Membrana passiva</a>
+      <a href="#pulse">Membrana de pulsos</a>
+      <a href="#continuous">Membrana contínua</a>
+      <a href="#interneuron">Interneurônios</a>
+      <a href="#synapse">Sinapse</a>
+      <a href="#command">Comando descendente</a>
+      <a href="#signal">Sinais e corrente</a>
+      <a href="#axon">Axônio</a>
+      <a href="#nerve">Estímulo do nervo</a>
+      <a href="#loss">Perda e reinervação</a>
+      <a href="#spindle">Fuso muscular</a>
+      <a href="#tendon-organ">Órgão tendinoso</a>
+      <a href="#twitch">Abalo</a>
+      <a href="#hill">Músculo do tipo Hill</a>
+      <a href="#tendon">Tendão</a>
+      <a href="#emg">EMG</a>
+      <a href="#ankle">Tornozelo</a>
+      <a href="#other">Sem equação</a>
+    </span>
+  </nav>
+  <main>
+
+    <section class="sec" id="read">
+      <div class="sec-no"><b>&middot;</b>Como ler</div>
+      <div class="sec-body">
+        <h2>Uma equação, a sua fonte, os seus parâmetros</h2>
+        <div class="prose">
+      <p>As equações são as que o motor executa. Onde elas diferem do trabalho de onde vêm, o bloco diz. A tabela de cada bloco tem os parâmetros das suas equações, com os nomes do editor, e no editor o sinal <b><i>ƒ</i></b> ao lado de um parâmetro abre a linha dele aqui.</p>
+      <ul>
+        <li><b>Valor</b>: o ReMoto não tem um conjunto único de valores padrão, já que um cenário novo é uma cópia de um público. Os valores são os do <a href="../scenarios/#legacy-full-model">Modelo completo</a>: por tipo de unidade no sóleo, da primeira à última, ou o menor e o maior de uma lista. Uma escolha que as tabelas dele não guardam tem o valor de um arquivo que não a diz.</li>
+        <li><b>Chave no arquivo</b>: onde o arquivo do cenário o guarda. <code>TABELA.COLUNA</code> fica em <code>legacy.tables</code>, e <code>settings</code>, em <code>legacy</code>; o <code>*</code> está no lugar do músculo, do tipo de célula, do nervo ou da sinapse.</li>
+        <li><b>Conta com</b>: as escolhas de modelo sem as quais o motor não lê o parâmetro. Um traço quer dizer que ele sempre lê.</li>
+        <li>O tempo é em ms, os potenciais em mV a partir do repouso e os números com ponto decimal, como no editor, a menos que um bloco diga outra coisa.</li>
+      </ul>
+        </div>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Onde está aqui cada bloco de “Todos os parâmetros”"><table><caption>Onde está aqui cada bloco de “Todos os parâmetros”</caption>
+        <thead><tr><th scope="col">No editor</th><th scope="col">Aqui</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Simulação e sujeito</th><td><a href="#axon">Axônio</a>, <a href="#other">Sem equação</a></td></tr>
+        <tr><th scope="row">Células da rede</th><td><a href="#pool">Núcleo</a>, <a href="#other">Sem equação</a></td></tr>
+        <tr><th scope="row">Estimulação</th><td><a href="#nerve">Estímulo do nervo</a>, <a href="#axon">Axônio</a>, <a href="#signal">Sinais e corrente</a></td></tr>
+        <tr><th scope="row">Comando descendente</th><td><a href="#command">Comando descendente</a>, <a href="#signal">Sinais e corrente</a></td></tr>
+        <tr><th scope="row">Motoneurônios</th><td><a href="#passive">Membrana passiva</a>, <a href="#pulse">Membrana de pulsos</a>, <a href="#continuous">Membrana contínua</a>, <a href="#axon">Axônio</a>, <a href="#loss">Perda e reinervação</a></td></tr>
+        <tr><th scope="row">Interneurônios</th><td><a href="#interneuron">Interneurônios</a>, <a href="#pulse">Membrana de pulsos</a></td></tr>
+        <tr><th scope="row">Aferentes e receptores</th><td><a href="#spindle">Fuso muscular</a>, <a href="#tendon-organ">Órgão tendinoso</a>, <a href="#axon">Axônio</a>, <a href="#loss">Perda e reinervação</a></td></tr>
+        <tr><th scope="row">Sinapses e vias reflexas</th><td><a href="#synapse">Sinapse</a></td></tr>
+        <tr><th scope="row">Músculo e força</th><td><a href="#twitch">Abalo</a>, <a href="#hill">Músculo do tipo Hill</a>, <a href="#tendon">Tendão</a></td></tr>
+        <tr><th scope="row">EMG</th><td><a href="#emg">EMG</a></td></tr>
+        <tr><th scope="row">Tornozelo</th><td><a href="#ankle">Tornozelo</a>, <a href="#signal">Sinais e corrente</a></td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="pool">
+      <div class="sec-no"><b>1</b>Núcleo</div>
+      <div class="sec-body eq-body">
+        <h2>Da primeira célula à última</h2>
+      <p>Muitos parâmetros têm dois valores, “de” e “até”: o da primeira célula de um tipo e o da última. A célula <math><mi>i</mi></math> das <math><mi>n</mi></math> do seu tipo, contada a partir de 0, tem</p>
+      <div class="eq">
+        <math display="block"><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.5em"/><msub><mi>p</mi><mn>1</mn></msub><mo>+</mo><mrow><mo>(</mo><msub><mi>p</mi><mn>2</mn></msub><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><mo>)</mo></mrow><mo>⁢</mo><mfrac><mi>i</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>)</mo></mrow></math>
+      </div>
+      <p>Nos motoneurônios e nas unidades motoras, os tipos S, FR e FF são uma sequência só: onde um tipo termina e o seguinte começa, os dois usam a média dos dois valores, <math><mrow><mo>(</mo><msub><mi>p</mi><mrow><mn>2</mn><mo>,</mo><mi>S</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mn>1</mn><mo>,</mo><mi>FR</mi></mrow></msub><mo>)</mo></mrow><mo>/</mo><mn>2</mn></math>. Um núcleo com um tipo só, ou um valor igual nas duas pontas, não muda.</p>
+      <p>Um parâmetro com coeficiente de variação <math><mi>CV</mi></math> recebe depois um sorteio em cada célula, de uma distribuição normal com média <math><msub><mi>p</mi><mi>i</mi></msub></math> e desvio padrão <math><mi>CV</mi><mo>⁢</mo><msub><mi>p</mi><mi>i</mi></msub></math>. As células de um núcleo ficam ao longo da medula em</p>
+      <div class="eq">
+        <math display="block"><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mrow><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo>)</mo></mrow><mo>⁢</mo><mfrac><mi>i</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></math>
+      </div>
+      <p>com <math><mi>N</mi></math> as células do núcleo inteiro. A distância entre duas células entra no peso de <a href="#synapse">algumas sinapses</a>.</p>
+      <p class="eq-src">Fonte: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>. A média na fronteira entre os tipos é do programa.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: Da primeira célula à última"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="network-quantity"><td><math><mi>n</mi></math></td><th scope="row">Quantidade</th><td>—</td><td>50 – 800</td><td><code>NEURON_TYPE.<wbr>QUANTITY</code></td><td>—</td></tr>
+        <tr id="network-initial"><td><math><msub><mi>x</mi><mn>1</mn></msub></math></td><th scope="row">Inicial</th><td>mm</td><td>0 – 50</td><td><code>MISCELLANEOUS.<wbr>xIni*</code></td><td>—</td></tr>
+        <tr id="network-final"><td><math><msub><mi>x</mi><mn>2</mn></msub></math></td><th scope="row">Final</th><td>mm</td><td>10 – 57</td><td><code>MISCELLANEOUS.<wbr>xEnd*</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="passive">
+      <div class="sec-no"><b>2</b>Membrana passiva</div>
+      <div class="sec-body eq-body">
+        <h2>O motoneurônio: tamanho e membrana passiva</h2>
+      <p>Soma e dendrito são dois cilindros. O tamanho deles e três propriedades específicas dão a capacitância <math><mi>C</mi></math>, a fuga <math><msub><mi>g</mi><mi>L</mi></msub></math>, o acoplamento <math><msub><mi>g</mi><mi>c</mi></msub></math> entre os dois e a resistência de entrada <math><msub><mi>R</mi><mi>N</mi></msub></math>. Com comprimentos em cm:</p>
+      <div class="eq">
+        <math display="block"><mi>A</mi><mo>=</mo><mi>π</mi><mo>⁢</mo><mi>d</mi><mo>⁢</mo><mi>l</mi></math>
+        <math display="block"><mi>C</mi><mo>=</mo><msub><mi>C</mi><mi>m</mi></msub><mo>⁢</mo><mi>A</mi></math>
+        <math display="block"><msub><mi>g</mi><mi>L</mi></msub><mo>=</mo><mfrac><mi>A</mi><msub><mi>R</mi><mi>m</mi></msub></mfrac></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>g</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>2</mn><mrow><msub><mi>r</mi><mi>s</mi></msub><mo>+</mo><msub><mi>r</mi><mi>d</mi></msub></mrow></mfrac></math>
+        <math display="block"><mi>r</mi><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>⁢</mo><mi>l</mi></mrow><mrow><mi>π</mi><mo>⁢</mo><msup><mrow><mo>(</mo><mi>d</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>R</mi><mi>N</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>g</mi><mrow><mi>L</mi><mo>,</mo><mi>s</mi></mrow></msub><mo>+</mo><mfrac><mrow><msub><mi>g</mi><mrow><mi>L</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>⁢</mo><msub><mi>g</mi><mi>c</mi></msub></mrow><mrow><msub><mi>g</mi><mrow><mi>L</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>+</mo><msub><mi>g</mi><mi>c</mi></msub></mrow></mfrac></mrow></mfrac></math>
+      </div>
+      <p>O índice <math><mi>s</mi></math> é o soma e <math><mi>d</mi></math>, o dendrito. Uma célula maior tem mais capacitância e mais fuga, e por isso precisa de mais corrente para chegar ao limiar.</p>
+      <p class="eq-src">Fonte: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O motoneurônio: tamanho e membrana passiva"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="motoneuron-dsoma"><td><math><msub><mi>d</mi><mi>s</mi></msub></math></td><th scope="row">Diâmetro do soma</th><td>µm</td><td>S 77.5 – 82.5; FR 82.5 – 87.5; FF 87.5 – 112.5</td><td><code>NEURON_TYPE.<wbr>D_SOMA1</code>, <code>NEURON_TYPE.<wbr>D_SOMA2</code></td><td>—</td></tr>
+        <tr id="motoneuron-lsoma"><td><math><msub><mi>l</mi><mi>s</mi></msub></math></td><th scope="row">Comprimento do soma</th><td>µm</td><td>S 77.5 – 82.5; FR 82.5 – 87.5; FF 87.5 – 112.5</td><td><code>NEURON_TYPE.<wbr>L_SOMA1</code>, <code>NEURON_TYPE.<wbr>L_SOMA2</code></td><td>—</td></tr>
+        <tr id="motoneuron-ddend"><td><math><msub><mi>d</mi><mi>d</mi></msub></math></td><th scope="row">Diâmetro do dendrito</th><td>µm</td><td>S 41.5 – 62.5; FR 62.5 – 83.5; FF 83.5 – 92.5</td><td><code>NEURON_TYPE.<wbr>D_DEND1</code>, <code>NEURON_TYPE.<wbr>D_DEND2</code></td><td>—</td></tr>
+        <tr id="motoneuron-ldend"><td><math><msub><mi>l</mi><mi>d</mi></msub></math></td><th scope="row">Comprimento do dendrito</th><td>µm</td><td>S 5519 – 6789; FR 6789 – 8058; FF 8058 – 10578</td><td><code>NEURON_TYPE.<wbr>L_DEND1</code>, <code>NEURON_TYPE.<wbr>L_DEND2</code></td><td>—</td></tr>
+        <tr id="motoneuron-rm-soma"><td><math><msub><mi>R</mi><mrow><mi>m</mi><mo>,</mo><mi>s</mi></mrow></msub></math></td><th scope="row">Resistência específica do soma</th><td>Ωcm²</td><td>S 1150 – 1050; FR 1050 – 950; FF 950 – 650</td><td><code>NEURON_TYPE.<wbr>RM_SOMA1</code>, <code>NEURON_TYPE.<wbr>RM_SOMA2</code></td><td>—</td></tr>
+        <tr id="motoneuron-rm-dend"><td><math><msub><mi>R</mi><mrow><mi>m</mi><mo>,</mo><mi>d</mi></mrow></msub></math></td><th scope="row">Resistência específica do dendrito</th><td>Ωcm²</td><td>S 14350 – 10650; FR 10650 – 6950; FF 6950 – 6050</td><td><code>NEURON_TYPE.<wbr>RM_DEND1</code>, <code>NEURON_TYPE.<wbr>RM_DEND2</code></td><td>—</td></tr>
+        <tr id="motoneuron-cm"><td><math><msub><mi>C</mi><mi>m</mi></msub></math></td><th scope="row">Capacitância específica da membrana</th><td>µF/cm²</td><td>1</td><td><code>NEURON_TYPE.<wbr>CM</code></td><td>—</td></tr>
+        <tr id="motoneuron-ri"><td><math><msub><mi>R</mi><mi>i</mi></msub></math></td><th scope="row">Resistividade do citoplasma</th><td>Ωcm</td><td>70</td><td><code>NEURON_TYPE.<wbr>RI</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="pulse">
+      <div class="sec-no"><b>3</b>Membrana de pulsos</div>
+      <div class="sec-body eq-body">
+        <h2>O motoneurônio: membrana ativa com pulsos</h2>
+      <p>É a membrana do programa original. Os potenciais <math><mi>V</mi></math> são medidos a partir do repouso e ficam entre −16 e 120 mV.</p>
+      <div class="eq">
+        <math display="block"><msub><mi>C</mi><mi>s</mi></msub><mo>⁢</mo><mfrac><msub><mrow><mi mathvariant="normal">d</mi><mi>V</mi></mrow><mi>s</mi></msub><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Na</mi></msub><mo>⁢</mo><msup><mi>m</mi><mn>3</mn></msup><mo>⁢</mo><mi>h</mi><mo>⁢</mo><mrow><mo>(</mo><msub><mi>E</mi><mi>Na</mi></msub><mo>−</mo><msub><mi>V</mi><mi>s</mi></msub><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Kf</mi></msub><mo>⁢</mo><msup><mi>n</mi><mn>4</mn></msup><mo>+</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Ks</mi></msub><mo>⁢</mo><msup><mi>q</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>⁢</mo><mrow><mo>(</mo><msub><mi>E</mi><mi>K</mi></msub><mo>−</mo><msub><mi>V</mi><mi>s</mi></msub><mo>)</mo></mrow></math>
+        <math display="block"><mspace width="1.5em"/><mo>−</mo><msub><mi>g</mi><mrow><mi>L</mi><mo>,</mo><mi>s</mi></mrow></msub><mo>⁢</mo><msub><mi>V</mi><mi>s</mi></msub><mo>+</mo><msub><mi>g</mi><mi>c</mi></msub><mo>⁢</mo><mrow><mo>(</mo><msub><mi>V</mi><mi>d</mi></msub><mo>−</mo><msub><mi>V</mi><mi>s</mi></msub><mo>)</mo></mrow><mo>+</mo><msub><mi>I</mi><mrow><mi>syn</mi><mo>,</mo><mi>s</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>inj</mi><mo>,</mo><mi>s</mi></mrow></msub></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>C</mi><mi>d</mi></msub><mo>⁢</mo><mfrac><msub><mrow><mi mathvariant="normal">d</mi><mi>V</mi></mrow><mi>d</mi></msub><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>γ</mi><mo>⁢</mo><msub><mi>k</mi><mi>p</mi></msub><mo>⁢</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Ca</mi></msub><mo>⁢</mo><mi>p</mi><mo>⁢</mo><mrow><mo>(</mo><msub><mi>E</mi><mi>Ca</mi></msub><mo>−</mo><msub><mi>V</mi><mi>d</mi></msub><mo>)</mo></mrow><mo>−</mo><msub><mi>g</mi><mrow><mi>L</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>⁢</mo><msub><mi>V</mi><mi>d</mi></msub></math>
+        <math display="block"><mspace width="1.5em"/><mo>+</mo><msub><mi>g</mi><mi>c</mi></msub><mo>⁢</mo><mrow><mo>(</mo><msub><mi>V</mi><mi>s</mi></msub><mo>−</mo><msub><mi>V</mi><mi>d</mi></msub><mo>)</mo></mrow><mo>+</mo><msub><mi>I</mi><mrow><mi>syn</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>inj</mi><mo>,</mo><mi>d</mi></mrow></msub></math>
+      </div>
+      <p><math><msub><mi>I</mi><mi>syn</mi></msub></math> é a corrente das <a href="#synapse">sinapses</a> e <math><msub><mi>I</mi><mi>inj</mi></msub></math>, a <a href="#signal">corrente injetada</a>. Cada condutância máxima é o valor da tabela vezes a área: a do soma para o sódio e os dois potássios, a do dendrito para o cálcio. O sódio toma a condutância, <math><mi>E</mi></math> e <math><msub><mi>T</mi><mi>peak</mi></msub></math> da linha da ativação, gNaM; da linha da inativação, gNaH, só contam <math><mi>α</mi></math> e <math><mi>β</mi></math>.</p>
+      <div class="eq">
+        <math display="block"><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mo>=</mo><msub><mi>g</mi><mi>max</mi></msub><mo>⁢</mo><mi>A</mi></math>
+      </div>
+      <p>Quando <math><msub><mi>V</mi><mi>s</mi></msub></math> cruza o limiar <math><msub><mi>V</mi><mi>th</mi></msub></math> no instante <math><msub><mi>t</mi><mn>0</mn></msub></math>, as taxas das comportas viram um pulso de duração <math><msub><mi>T</mi><mi>peak</mi></msub></math>. Com <math><msub><mi>x</mi><mn>0</mn></msub></math> o valor da comporta no início de cada fase, <math><mi>m</mi></math>, <math><mi>n</mi></math>, <math><mi>q</mi></math> e <math><mi>p</mi></math> seguem</p>
+      <div class="eq">
+        <math display="block"><mi>x</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mrow><mn>1</mn><mo>+</mo><mrow><mo>(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>α</mi><mo>⁢</mo><mrow><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo>)</mo></mrow></mrow></msup></mrow></mtd><mtd><mtext>durante o pulso</mtext></mtd></mtr><mtr><mtd><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mo>⁢</mo><mrow><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo>−</mo><msub><mi>T</mi><mi>peak</mi></msub><mo>)</mo></mrow></mrow></msup></mrow></mtd><mtd><mtext>depois dele</mtext></mtd></mtr></mtable></mrow></math>
+      </div>
+      <p>e <math><mi>h</mi></math> faz o contrário: cai com <math><mi>β</mi></math> durante o pulso e se recupera com <math><mi>α</mi></math> depois dele. O instante do disparo é interpolado dentro do passo, e não há outro disparo antes de terminar o período refratário <math><msub><mi>t</mi><mi>ref</mi></msub></math>.</p>
+      <h3>A corrente persistente de cálcio</h3>
+      <p>A comporta <math><mi>p</mi></math> do dendrito abre pelo potencial do <em>soma</em>, com um limiar <math><msub><mi>V</mi><mi>Ca</mi></msub></math> próprio. Na regra do original, acima desse limiar o pulso é invertido a cada chamada feita mais de 0.05 ms depois da última. Na regra sustentada, o canal fica aberto enquanto <math><msub><mi>V</mi><mi>s</mi></msub></math> está acima de</p>
+      <div class="eq">
+        <math display="block"><msub><mi>V</mi><mi>Ca</mi></msub><mo>=</mo><msub><mi>V</mi><mi>th</mi></msub><mo>−</mo><mi>δ</mi></math>
+      </div>
+      <p>em que <math><mi>δ</mi></math> vai linearmente de 5.2 a 4.4 mV ao longo das unidades S, de 4.4 a 4.2 mV nas FR e de 4.2 a 4.0 mV nas FF, e o limiar da tabela não é lido. Com <math><mi>γ</mi><mo>=</mo><mn>0</mn></math> não há corrente de cálcio, qualquer que seja a regra. Um cenário novo traz a regra sustentada escrita no arquivo; um arquivo que não a diz fica com a original.</p>
+      <p class="eq-src">Fontes: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>; os pulsos, <a href="https://doi.org/10.1162/neco.1997.9.3.503" target="_blank" rel="noopener">Destexhe, 1997</a>; a corrente de cálcio e a regra sustentada, <a href="https://doi.org/10.1007/s10827-012-0398-4" target="_blank" rel="noopener">Elias, Chaud &amp; Kohn, 2012</a>. As equações são integradas com um método implícito de quarta ordem (Lobatto IIIC), o dendrito antes do soma. A inversão da regra original é do programa, não do artigo.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O motoneurônio: membrana ativa com pulsos"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="motoneuron-cd-motoneuron-model"><td>—</td><th scope="row">Modelo de membrana</th><td>—</td><td>Canais de pulso (original)</td><td><code>settings.<wbr>cdMotoneuronModel</code></td><td>—</td></tr>
+        <tr id="conductance-gmax"><td><math><msub><mi>g</mi><mi>max</mi></msub></math></td><th scope="row">Condutância máxima</th><td>mS/cm²</td><td>0 – 37.5</td><td><code>MARKOV_TYPE.<wbr>GMAX</code></td><td>—</td></tr>
+        <tr id="conductance-e"><td><math><mi>E</mi></math></td><th scope="row">Potencial de equilíbrio</th><td>mV</td><td>-10 – 140</td><td><code>MARKOV_TYPE.<wbr>E</code></td><td>em parte dos casos: Modelo de membrana: Canais de pulso (original)</td></tr>
+        <tr id="conductance-alpha"><td><math><mi>α</mi></math></td><th scope="row">Valor de pico de alfa</th><td>1/ms</td><td>0 – 22</td><td><code>MARKOV_TYPE.<wbr>ALPHA</code></td><td>em parte dos casos: Modelo de membrana: Canais de pulso (original)</td></tr>
+        <tr id="conductance-beta"><td><math><mi>β</mi></math></td><th scope="row">Valor de pico de beta</th><td>1/ms</td><td>0 – 13</td><td><code>MARKOV_TYPE.<wbr>BETA</code></td><td>em parte dos casos: Modelo de membrana: Canais de pulso (original)</td></tr>
+        <tr id="conductance-tpeak"><td><math><msub><mi>T</mi><mi>peak</mi></msub></math></td><th scope="row">Tempo até o pico</th><td>ms</td><td>0 – 0.6</td><td><code>MARKOV_TYPE.<wbr>TPEAK</code></td><td>em parte dos casos: Modelo de membrana: Canais de pulso (original); Corrente persistente de cálcio: No limiar da tabela (original)</td></tr>
+        <tr id="motoneuron-threshold"><td><math><msub><mi>V</mi><mi>th</mi></msub></math></td><th scope="row">Limiar do soma</th><td>mV</td><td>S 12.35 – 16.45; FR 16.45 – 19.3; FF 19.3 – 20.9</td><td><code>NEURON_TYPE.<wbr>THRESHOLD1</code>, <code>NEURON_TYPE.<wbr>THRESHOLD2</code></td><td>Modelo de membrana: Canais de pulso (original)</td></tr>
+        <tr id="constant-threshold-std"><td><math><msub><mi>CV</mi><mi>th</mi></msub></math></td><th scope="row">Coeficiente de variação do limiar do motoneurônio</th><td>—</td><td>0.01</td><td><code>MISCELLANEOUS.<wbr>thresholdSTD</code></td><td>Modelo de membrana: Canais de pulso (original)</td></tr>
+        <tr id="motoneuron-persistent-calcium"><td>—</td><th scope="row">Corrente persistente de cálcio</th><td>—</td><td>No limiar da tabela (original)</td><td><code>settings.<wbr>persistentCalcium</code></td><td>Modelo de membrana: Canais de pulso (original)</td></tr>
+        <tr id="motoneuron-threshold-ca"><td><math><msub><mi>V</mi><mi>Ca</mi></msub></math></td><th scope="row">Limiar do canal de Ca⁺⁺ do dendrito</th><td>mV</td><td>S 2.5 – 3; FR 3 – 8; FF 8 – 8.5</td><td><code>NEURON_TYPE.<wbr>THRESHOLDCA1</code>, <code>NEURON_TYPE.<wbr>THRESHOLDCA2</code></td><td>Modelo de membrana: Canais de pulso (original). Corrente persistente de cálcio: No limiar da tabela (original)</td></tr>
+        <tr id="constant-threshold-ca-std"><td><math><msub><mi>CV</mi><mi>Ca</mi></msub></math></td><th scope="row">Coeficiente de variação do limiar de tensão do canal de cálcio</th><td>—</td><td>0.01</td><td><code>MISCELLANEOUS.<wbr>thresholdCaSTD</code></td><td>Modelo de membrana: Canais de pulso (original)</td></tr>
+        <tr id="constant-gamma-ca"><td><math><mi>γ</mi></math></td><th scope="row">Nível de neuromodulação (valor no intervalo [0,1])</th><td>—</td><td>0</td><td><code>MISCELLANEOUS.<wbr>gammaCa</code></td><td>—</td></tr>
+        <tr id="motoneuron-persistent-modulation"><td><math><msub><mi>k</mi><mi>p</mi></msub></math></td><th scope="row">Fator das correntes persistentes</th><td>—</td><td>1</td><td><code>settings.<wbr>persistentModulation.<wbr>*</code></td><td>—</td></tr>
+        <tr id="constant-mn-soma-refractory-period"><td><math><msub><mi>t</mi><mi>ref</mi></msub></math></td><th scope="row">Período refratário absoluto do soma do motoneurônio</th><td>ms</td><td>5</td><td><code>MISCELLANEOUS.<wbr>mnSomaRefractoryPeriod</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="continuous">
+      <div class="sec-no"><b>4</b>Membrana contínua</div>
+      <div class="sec-body eq-body">
+        <h2>O motoneurônio: membrana ativa com cinética contínua</h2>
+      <p>Os mesmos dois compartimentos, propriedades passivas, condutâncias máximas e potenciais de equilíbrio, com comportas que seguem o potencial em vez de pulsos, e uma corrente persistente de sódio no soma:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>C</mi><mi>s</mi></msub><mo>⁢</mo><mfrac><msub><mrow><mi mathvariant="normal">d</mi><mi>V</mi></mrow><mi>s</mi></msub><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mrow><mo>(</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Na</mi></msub><mo>⁢</mo><msup><mi>m</mi><mn>3</mn></msup><mo>⁢</mo><mi>h</mi><mo>+</mo><msub><mi>k</mi><mi>p</mi></msub><mo>⁢</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>NaP</mi></msub><mo>⁢</mo><msup><mi>p</mi><mn>3</mn></msup><mo>)</mo></mrow><mo>⁢</mo><mrow><mo>(</mo><msub><mi>E</mi><mi>Na</mi></msub><mo>−</mo><msub><mi>V</mi><mi>s</mi></msub><mo>)</mo></mrow></math>
+        <math display="block"><mspace width="1.5em"/><mo>+</mo><mrow><mo>(</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Kf</mi></msub><mo>⁢</mo><msup><mi>n</mi><mn>4</mn></msup><mo>+</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Ks</mi></msub><mo>⁢</mo><msup><mi>r</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>⁢</mo><mrow><mo>(</mo><msub><mi>E</mi><mi>K</mi></msub><mo>−</mo><msub><mi>V</mi><mi>s</mi></msub><mo>)</mo></mrow><mo>−</mo><msub><mi>g</mi><mrow><mi>L</mi><mo>,</mo><mi>s</mi></mrow></msub><mo>⁢</mo><msub><mi>V</mi><mi>s</mi></msub></math>
+        <math display="block"><mspace width="1.5em"/><mo>+</mo><msub><mi>g</mi><mi>c</mi></msub><mo>⁢</mo><mrow><mo>(</mo><msub><mi>V</mi><mi>d</mi></msub><mo>−</mo><msub><mi>V</mi><mi>s</mi></msub><mo>)</mo></mrow><mo>+</mo><msub><mi>I</mi><mrow><mi>syn</mi><mo>,</mo><mi>s</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>inj</mi><mo>,</mo><mi>s</mi></mrow></msub></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>C</mi><mi>d</mi></msub><mo>⁢</mo><mfrac><msub><mrow><mi mathvariant="normal">d</mi><mi>V</mi></mrow><mi>d</mi></msub><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>γ</mi><mo>⁢</mo><msub><mi>k</mi><mi>p</mi></msub><mo>⁢</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Ca</mi></msub><mo>⁢</mo><mi>L</mi><mo>⁢</mo><mrow><mo>(</mo><msub><mi>E</mi><mi>Ca</mi></msub><mo>−</mo><msub><mi>V</mi><mi>d</mi></msub><mo>)</mo></mrow><mo>−</mo><msub><mi>g</mi><mrow><mi>L</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>⁢</mo><msub><mi>V</mi><mi>d</mi></msub></math>
+        <math display="block"><mspace width="1.5em"/><mo>+</mo><msub><mi>g</mi><mi>c</mi></msub><mo>⁢</mo><mrow><mo>(</mo><msub><mi>V</mi><mi>s</mi></msub><mo>−</mo><msub><mi>V</mi><mi>d</mi></msub><mo>)</mo></mrow><mo>+</mo><msub><mi>I</mi><mrow><mi>syn</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>inj</mi><mo>,</mo><mi>d</mi></mrow></msub></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>α</mi><mi>x</mi></msub><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo>)</mo></mrow><mo>−</mo><msub><mi>β</mi><mi>x</mi></msub><mo>⁢</mo><mi>x</mi><mspace width="0.5em"/><mtext>para</mtext><mspace width="0.5em"/><mi>x</mi><mo>=</mo><mi>m</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>p</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>r</mi></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>L</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>L</mi><mi>∞</mi></msub><mo>−</mo><mi>L</mi></mrow><mn>60</mn></mfrac><mo>,</mo><mspace width="1.5em"/><msub><mi>L</mi><mi>∞</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mrow><mo>(</mo><msub><mi>V</mi><mi>d</mi></msub><mo>−</mo><mn>5</mn><mo>)</mo></mrow></mrow></msup></mrow></mfrac></math>
+      </div>
+      <p>As taxas, em 1/ms, com <math><mi>V</mi><mo>=</mo><msub><mi>V</mi><mi>s</mi></msub></math> em mV e <math><mi>u</mi><mo>⁡</mo><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>k</mi><mo>)</mo></mrow><mo>=</mo><mi>x</mi><mo>/</mo><mrow><mo>(</mo><msup><mi>e</mi><mrow><mi>x</mi><mo>/</mo><mi>k</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math>:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>α</mi><mi>m</mi></msub><mo>=</mo><mn>0.64</mn><mo>⁢</mo><mi>u</mi><mo>⁡</mo><mrow><mo>(</mo><mn>15</mn><mo>−</mo><mi>V</mi><mo>,</mo><mn>4</mn><mo>)</mo></mrow><mo>,</mo><mspace width="1.5em"/><msub><mi>β</mi><mi>m</mi></msub><mo>=</mo><mn>0.56</mn><mo>⁢</mo><mi>u</mi><mo>⁡</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mn>40</mn><mo>,</mo><mn>5</mn><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>α</mi><mi>h</mi></msub><mo>=</mo><mn>0.928</mn><mo>⁢</mo><msup><mi>e</mi><mrow><mrow><mo>(</mo><mn>17</mn><mo>−</mo><mi>V</mi><mo>)</mo></mrow><mo>/</mo><mn>18</mn></mrow></msup><mo>,</mo><mspace width="1.5em"/><msub><mi>β</mi><mi>h</mi></msub><mo>=</mo><mfrac><mn>9</mn><mrow><msup><mi>e</mi><mrow><mrow><mo>(</mo><mn>40</mn><mo>−</mo><mi>V</mi><mo>)</mo></mrow><mo>/</mo><mn>5</mn></mrow></msup><mo>+</mo><mn>1</mn></mrow></mfrac></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>α</mi><mi>p</mi></msub><mo>=</mo><mn>0.64</mn><mo>⁢</mo><mi>u</mi><mo>⁡</mo><mrow><mo>(</mo><mn>5</mn><mo>−</mo><mi>V</mi><mo>,</mo><mn>4</mn><mo>)</mo></mrow><mo>,</mo><mspace width="1.5em"/><msub><mi>β</mi><mi>p</mi></msub><mo>=</mo><mn>0.56</mn><mo>⁢</mo><mi>u</mi><mo>⁡</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mn>30</mn><mo>,</mo><mn>5</mn><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>α</mi><mi>n</mi></msub><mo>=</mo><mn>0.08</mn><mo>⁢</mo><mi>u</mi><mo>⁡</mo><mrow><mo>(</mo><mn>15</mn><mo>−</mo><mi>V</mi><mo>,</mo><mn>7</mn><mo>)</mo></mrow><mo>,</mo><mspace width="1.5em"/><msub><mi>β</mi><mi>n</mi></msub><mo>=</mo><mn>2</mn><mo>⁢</mo><msup><mi>e</mi><mrow><mrow><mo>(</mo><mn>10</mn><mo>−</mo><mi>V</mi><mo>)</mo></mrow><mo>/</mo><mn>40</mn></mrow></msup></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>α</mi><mi>r</mi></msub><mo>=</mo><mfrac><mn>3.5</mn><mrow><msup><mi>e</mi><mrow><mrow><mo>(</mo><msub><mi>V</mi><mi>r</mi></msub><mo>−</mo><mi>V</mi><mo>)</mo></mrow><mo>/</mo><mn>4</mn></mrow></msup><mo>+</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="1.5em"/><msub><mi>β</mi><mi>r</mi></msub><mo>=</mo><mn>0.05</mn></math>
+      </div>
+      <p>O disparo é o cruzamento de 40 mV para cima, fora do período refratário, e o seguinte só conta depois que o soma volta para baixo de 20 mV. Os limiares <math><msub><mi>V</mi><mi>th</mi></msub></math> e <math><msub><mi>V</mi><mi>Ca</mi></msub></math> e as taxas e durações dos pulsos não são lidos.</p>
+      <p class="eq-src">Fonte: os mecanismos <code>napp.mod</code> e <code>caL.mod</code> do MyoGen, <a href="https://doi.org/10.1038/s41467-026-79273-3" target="_blank" rel="noopener">Sîmpetru et al., 2026</a>, com o conjunto de valores que ele chama de NERLab. O ReMoto acrescenta o fator <math><msub><mi>k</mi><mi>p</mi></msub></math> e a detecção do disparo, e integra as oito variáveis juntas por Runge-Kutta de quarta ordem, com três partes por passo durante um potencial de ação. Os interneurônios têm sempre os pulsos.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O motoneurônio: membrana ativa com cinética contínua"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="motoneuron-persistent-sodium"><td><math><msub><mi>g</mi><mi>NaP</mi></msub></math></td><th scope="row">Condutância do sódio persistente do soma</th><td>mS/cm²</td><td>S 0.43 – 0.6433; FR 0.6436 – 0.6567; FF 0.6569 – 0.67</td><td><code>settings.<wbr>persistentSodium.<wbr>*.<wbr>from</code>, <code>settings.<wbr>persistentSodium.<wbr>*.<wbr>to</code></td><td>Modelo de membrana: Cinética contínua (Na persistente e Ca)</td></tr>
+        <tr id="motoneuron-slow-potassium-activation"><td><math><msub><mi>V</mi><mi>r</mi></msub></math></td><th scope="row">Potencial de ativação do potássio lento</th><td>mV</td><td>55</td><td><code>settings.<wbr>slowPotassiumActivation.<wbr>*.<wbr>from</code>, <code>settings.<wbr>slowPotassiumActivation.<wbr>*.<wbr>to</code></td><td>Modelo de membrana: Cinética contínua (Na persistente e Ca)</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="interneuron">
+      <div class="sec-no"><b>5</b>Interneurônios</div>
+      <div class="sec-body eq-body">
+        <h2>Os interneurônios e as células de Renshaw</h2>
+      <p>Um compartimento, com os canais e os pulsos do soma do motoneurônio e sem cálcio:</p>
+      <div class="eq">
+        <math display="block"><mi>C</mi><mo>⁢</mo><mfrac><mrow><mi mathvariant="normal">d</mi><mi>V</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Na</mi></msub><mo>⁢</mo><msup><mi>m</mi><mn>3</mn></msup><mo>⁢</mo><mi>h</mi><mo>⁢</mo><mrow><mo>(</mo><msub><mi>E</mi><mi>Na</mi></msub><mo>−</mo><mi>V</mi><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Kf</mi></msub><mo>⁢</mo><msup><mi>n</mi><mn>4</mn></msup><mo>+</mo><msub><mover accent="true"><mi>g</mi><mo>¯</mo></mover><mi>Ks</mi></msub><mo>⁢</mo><msup><mi>q</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>⁢</mo><mrow><mo>(</mo><msub><mi>E</mi><mi>K</mi></msub><mo>−</mo><mi>V</mi><mo>)</mo></mrow></math>
+        <math display="block"><mspace width="1.5em"/><mo>−</mo><msub><mi>g</mi><mi>L</mi></msub><mo>⁢</mo><mi>V</mi><mo>+</mo><msub><mi>I</mi><mi>syn</mi></msub><mo>+</mo><msub><mi>I</mi><mi>inj</mi></msub></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mi>C</mi><mo>=</mo><msub><mi>C</mi><mi>m</mi></msub><mo>⁢</mo><mi>A</mi><mo>,</mo><mspace width="1.5em"/><msub><mi>g</mi><mi>L</mi></msub><mo>=</mo><mfrac><mi>A</mi><msub><mi>R</mi><mi>m</mi></msub></mfrac><mo>,</mo><mspace width="1.5em"/><msub><mi>R</mi><mi>N</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>g</mi><mi>L</mi></msub></mfrac></math>
+      </div>
+      <p>O limiar vai linearmente da primeira célula à última. Uma célula de Renshaw também pode disparar sozinha, por uma fonte de intervalos sorteados de uma distribuição normal com média <math><mn>1000</mn><mo>/</mo><mi>f</mi></math> ms e desvio padrão <math><mi>CV</mi></math> vezes essa média.</p>
+      <p class="eq-src">Fonte: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>. As condutâncias de cada tipo de interneurônio estão nas linhas da <a href="#pulse">membrana de pulsos</a>.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: Os interneurônios e as células de Renshaw"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="interneuron-total-area"><td><math><mi>A</mi></math></td><th scope="row">Área total</th><td>μm²</td><td>IaIn 84500; IbIn 84500; RC 19000; gII 84500</td><td><code>NEURON_TYPE.<wbr>TOTAL_AREA</code></td><td>—</td></tr>
+        <tr id="interneuron-cm"><td><math><msub><mi>C</mi><mi>m</mi></msub></math></td><th scope="row">Capacitância específica da membrana</th><td>μF/cm²</td><td>1</td><td><code>NEURON_TYPE.<wbr>CM</code></td><td>—</td></tr>
+        <tr id="interneuron-rm-soma"><td><math><msub><mi>R</mi><mi>m</mi></msub></math></td><th scope="row">Resistência específica</th><td>Ωcm²</td><td>IaIn 6280; IbIn 6280; RC 760; gII 6280</td><td><code>NEURON_TYPE.<wbr>RM_SOMA1</code></td><td>—</td></tr>
+        <tr id="interneuron-threshold"><td><math><msub><mi>V</mi><mi>th</mi></msub></math></td><th scope="row">Limiar</th><td>mV</td><td>IaIn 10 – 20; IbIn 10 – 20; RC 5 – 15; gII 10 – 20</td><td><code>NEURON_TYPE.<wbr>THRESHOLD1</code>, <code>NEURON_TYPE.<wbr>THRESHOLD2</code></td><td>—</td></tr>
+        <tr id="constant-in-rc-soma-refractory-period"><td><math><msub><mi>t</mi><mrow><mi>ref</mi><mo>,</mo><mi>RC</mi></mrow></msub></math></td><th scope="row">Período refratário absoluto da célula de Renshaw</th><td>ms</td><td>1</td><td><code>MISCELLANEOUS.<wbr>inRcSomaRefractoryPeriod</code></td><td>—</td></tr>
+        <tr id="constant-in-ia-soma-refractory-period"><td><math><msub><mi>t</mi><mrow><mi>ref</mi><mo>,</mo><mi>Ia</mi></mrow></msub></math></td><th scope="row">Período refratário absoluto do interneurônio Ia</th><td>ms</td><td>5</td><td><code>MISCELLANEOUS.<wbr>inIaSomaRefractoryPeriod</code></td><td>—</td></tr>
+        <tr id="constant-in-ib-soma-refractory-period"><td><math><msub><mi>t</mi><mrow><mi>ref</mi><mo>,</mo><mi>Ib</mi></mrow></msub></math></td><th scope="row">Período refratário absoluto do interneurônio Ib</th><td>ms</td><td>5</td><td><code>MISCELLANEOUS.<wbr>inIbSomaRefractoryPeriod</code></td><td>—</td></tr>
+        <tr id="constant-g-ii-soma-refractory-period"><td><math><msub><mi>t</mi><mrow><mi>ref</mi><mo>,</mo><mi>II</mi></mrow></msub></math></td><th scope="row">Período refratário absoluto do interneurônio do grupo II</th><td>ms</td><td>5</td><td><code>MISCELLANEOUS.<wbr>gIISomaRefractoryPeriod</code></td><td>—</td></tr>
+        <tr id="constant-spontaneous-rc-mean"><td><math><mi>f</mi></math></td><th scope="row">Taxa de disparo espontâneo das RCs — média</th><td>Hz</td><td>7</td><td><code>MISCELLANEOUS.<wbr>spontaneousRC_mean</code></td><td>—</td></tr>
+        <tr id="constant-spontaneous-rc-cv"><td><math><mi>CV</mi></math></td><th scope="row">Taxa de disparo espontâneo das RCs — coeficiente de variação</th><td>—</td><td>0.3</td><td><code>MISCELLANEOUS.<wbr>spontaneousRC_cv</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="synapse">
+      <div class="sec-no"><b>6</b>Sinapse</div>
+      <div class="sec-body eq-body">
+        <h2>A sinapse</h2>
+      <p>Um disparo que chega abre um pulso de transmissor de concentração <math><msub><mi>T</mi><mi>max</mi></msub></math> e duração <math><msub><mi>T</mi><mi>peak</mi></msub></math>, que liga uma fração <math><mi>r</mi></math> dos receptores:</p>
+      <div class="eq">
+        <math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>r</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>α</mi><mo>⁢</mo><mi>T</mi><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo>)</mo></mrow><mo>−</mo><mi>β</mi><mo>⁢</mo><mi>r</mi></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>r</mi><mi>∞</mi></msub><mo>=</mo><mfrac><mrow><mi>α</mi><mo>⁢</mo><msub><mi>T</mi><mi>max</mi></msub></mrow><mrow><mi>α</mi><mo>⁢</mo><msub><mi>T</mi><mi>max</mi></msub><mo>+</mo><mi>β</mi></mrow></mfrac><mo>,</mo><mspace width="1.5em"/><msub><mi>τ</mi><mi>on</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>α</mi><mo>⁢</mo><msub><mi>T</mi><mi>max</mi></msub><mo>+</mo><mi>β</mi></mrow></mfrac><mo>,</mo><mspace width="1.5em"/><msub><mi>τ</mi><mi>off</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>β</mi></mfrac></math>
+      </div>
+      <p>Durante o pulso, <math><mi>r</mi></math> vai para <math><msub><mi>r</mi><mi>∞</mi></msub></math> com <math><msub><mi>τ</mi><mi>on</mi></msub></math>, e depois cai a 0 com <math><msub><mi>τ</mi><mi>off</mi></msub></math>. Um segundo disparo durante o pulso só o prolonga. A corrente de todas as sinapses de um tipo sobre um compartimento é</p>
+      <div class="eq">
+        <math display="block"><msub><mi>I</mi><mi>syn</mi></msub><mo>=</mo><mrow><mo>(</mo><mi>E</mi><mo>−</mo><mi>V</mi><mo>)</mo></mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>j</mi></msub><mo>⁢</mo><msub><mi>g</mi><mi>j</mi></msub><mo>⁢</mo><msub><mi>r</mi><mi>j</mi></msub><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>
+      </div>
+      <p>com <math><msub><mi>g</mi><mi>j</mi></msub><mo>=</mo><msub><mi>g</mi><mi>max</mi></msub></math>, a menos que a sinapse tenha uma dinâmica. Cada par de células é ligado se um número sorteado entre 0 e 1 fica abaixo da conectividade <math><mi>c</mi></math>, e o disparo leva o atraso <math><mi>d</mi></math>. A cinética é a do tipo da célula que recebe; um <math><mi>E</mi></math> acima de 0 torna a sinapse excitatória. Só os motoneurônios têm um dendrito para escolher.</p>
+      <h3>Peso pela distância</h3>
+      <div class="eq">
+        <math display="block"><mi>w</mi><mo>=</mo><mfrac><mi>D</mi><mrow><mi>D</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac></math>
+      </div>
+      <p><math><mi>x</mi></math> é a distância entre as duas células, em mm. Entre as células de Renshaw e os motoneurônios, <math><mi>D</mi></math> é o fator de decaimento de todos os núcleos, a menos que a sinapse tenha um decaimento próprio acima de 0, e não há sinapse se <math><mi>w</mi><mo>&lt;</mo><mn>0.01</mn></math>. Nas outras, <math><mi>w</mi><mo>=</mo><mn>1</mn></math>, a menos que tenham um decaimento acima de 0.</p>
+      <h3>Depressão e facilitação</h3>
+      <p>Cada disparo muda a condutância pela variação <math><mi>v</mi></math>, em %, para baixo na depressão e para cima na facilitação, e entre os disparos ela se recupera com a constante de tempo <math><mi>τ</mi></math>:</p>
+      <div class="eq">
+        <math display="block"><msup><mi>g</mi><mo>+</mo></msup><mo>=</mo><mi>g</mi><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>±</mo><mfrac><mi>v</mi><mn>100</mn></mfrac><mo>)</mo></mrow></math>
+        <math display="block"><mi>g</mi><mo>⁡</mo><mrow><mo>(</mo><mi>Δt</mi><mo>)</mo></mrow><mo>=</mo><msup><mi>g</mi><mo>+</mo></msup><mo>+</mo><mrow><mo>(</mo><msub><mi>g</mi><mi>max</mi></msub><mo>−</mo><msup><mi>g</mi><mo>+</mo></msup><mo>)</mo></mrow><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>Δt</mi><mo>/</mo><mi>τ</mi></mrow></msup><mo>)</mo></mrow></math>
+      </div>
+      <p>Uma depressão pode ter um segundo componente, rápido, com <math><msub><mi>τ</mi><mi>f</mi></msub></math> e <math><msub><mi>v</mi><mi>f</mi></msub></math> próprios, que multiplica o primeiro.</p>
+      <h3>Inibição pré-sináptica</h3>
+      <p>Cada disparo da origem, de <math><mi>n</mi></math> neurônios, soma <math><mi>G</mi><mo>/</mo><mi>n</mi></math> a uma inibição <math><mi>P</mi></math> depois da latência <math><mi>ℓ</mi></math>, e <math><mi>P</mi></math> decai com <math><msub><mi>τ</mi><mi>P</mi></msub></math>. A liberação nos terminais das aferentes sobre os motoneurônios é multiplicada por</p>
+      <div class="eq">
+        <math display="block"><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>−</mo><mo>∑</mo><mi>P</mi><mo>)</mo></mrow></math>
+      </div>
+      <p class="eq-src">Fontes: a cinética, <a href="https://doi.org/10.1162/neco.1994.6.1.14" target="_blank" rel="noopener">Destexhe, Mainen &amp; Sejnowski, 1994</a>; a soma sobre as sinapses, <a href="https://doi.org/10.1162/neco.1996.8.3.501" target="_blank" rel="noopener">Lytton, 1996</a>; as conexões, <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>; a depressão, <a href="https://doi.org/10.1152/jn.1977.40.1.95" target="_blank" rel="noopener">Capek &amp; Esplin, 1977</a>; o componente rápido, <a href="https://doi.org/10.1523/jneurosci.17-20-07926.1997" target="_blank" rel="noopener">Varela et al., 1997</a>. A inibição pré-sináptica é um ganho sobre a liberação escolhido para o ReMoto, não a equação de um artigo.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: A sinapse"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="markov-alpha"><td><math><mi>α</mi></math></td><th scope="row">Taxa direta</th><td>1/ms</td><td>0.5</td><td><code>MARKOV_TYPE.<wbr>ALPHA</code></td><td>—</td></tr>
+        <tr id="markov-beta"><td><math><mi>β</mi></math></td><th scope="row">Taxa inversa</th><td>1/ms</td><td>0.07 – 2.5</td><td><code>MARKOV_TYPE.<wbr>BETA</code></td><td>—</td></tr>
+        <tr id="markov-tmax"><td><math><msub><mi>T</mi><mi>max</mi></msub></math></td><th scope="row">Transmissor</th><td>mM</td><td>1</td><td><code>MARKOV_TYPE.<wbr>TMAX</code></td><td>—</td></tr>
+        <tr id="markov-tpeak"><td><math><msub><mi>T</mi><mi>peak</mi></msub></math></td><th scope="row">Tempo até o pico</th><td>ms</td><td>0.2 – 3</td><td><code>MARKOV_TYPE.<wbr>TPEAK</code></td><td>—</td></tr>
+        <tr id="markov-e"><td><math><mi>E</mi></math></td><th scope="row">Potencial de reversão</th><td>mV</td><td>-16 – 70</td><td><code>MARKOV_TYPE.<wbr>E</code></td><td>—</td></tr>
+        <tr id="synapse-gmax"><td><math><msub><mi>g</mi><mi>max</mi></msub></math></td><th scope="row">Condutância máxima</th><td>nS</td><td>15 – 6000</td><td><code>CONDUCTANCE_TYPE.<wbr>GMAX</code></td><td>—</td></tr>
+        <tr id="synapse-connectivity"><td><math><mi>c</mi></math></td><th scope="row">Conectividade</th><td>%</td><td>0 – 100</td><td><code>CONDUCTANCE_TYPE.<wbr>CONNECTIVITY</code></td><td>—</td></tr>
+        <tr id="synapse-delay"><td><math><mi>d</mi></math></td><th scope="row">Atraso de transmissão</th><td>ms</td><td>0.3 – 5</td><td><code>CONDUCTANCE_TYPE.<wbr>DELAY</code></td><td>—</td></tr>
+        <tr id="synapse-compartment"><td>—</td><th scope="row">Compartimento</th><td>—</td><td>soma, dendrito</td><td><code>CONDUCTANCE_TYPE.<wbr>COMPARTMENT</code></td><td>—</td></tr>
+        <tr id="synapse-distance-decay"><td><math><mi>D</mi></math></td><th scope="row">Decaimento com a distância</th><td>mm²</td><td>0</td><td><code>settings.<wbr>synapseDistanceDecay.<wbr>*</code></td><td>—</td></tr>
+        <tr id="constant-declining-rc-to-mn"><td><math><msub><mi>D</mi><mrow><mi>RC</mi><mo>,</mo><mi>MN</mi></mrow></msub></math></td><th scope="row">Fator de decaimento da sinapse RC-MN</th><td>—</td><td>0.22</td><td><code>MISCELLANEOUS.<wbr>decliningRCtoMN</code></td><td>—</td></tr>
+        <tr id="constant-declining-mn-to-rc"><td><math><msub><mi>D</mi><mrow><mi>MN</mi><mo>,</mo><mi>RC</mi></mrow></msub></math></td><th scope="row">Fator de decaimento da sinapse MN-RC</th><td>—</td><td>0.01</td><td><code>MISCELLANEOUS.<wbr>decliningMNtoRC</code></td><td>—</td></tr>
+        <tr id="dynamics-dynamic-type"><td>—</td><th scope="row">Tipo</th><td>—</td><td>nenhum, Depressora</td><td><code>SYNAPTIC_DYNAMICS.<wbr>DYNAMIC_TYPE</code></td><td>—</td></tr>
+        <tr id="dynamics-variation"><td><math><mi>v</mi></math></td><th scope="row">Variação</th><td>%</td><td>11 – 50</td><td><code>SYNAPTIC_DYNAMICS.<wbr>VARIATION</code></td><td>—</td></tr>
+        <tr id="dynamics-tau"><td><math><mi>τ</mi></math></td><th scope="row">Constante de tempo</th><td>ms</td><td>200 – 1500</td><td><code>SYNAPTIC_DYNAMICS.<wbr>TAU</code></td><td>—</td></tr>
+        <tr id="file-fast-depression-tau"><td><math><msub><mi>τ</mi><mi>f</mi></msub></math></td><th scope="row">Constante de tempo da depressão rápida</th><td>ms</td><td>0</td><td><code>settings.<wbr>fastDepressionTau</code></td><td>—</td></tr>
+        <tr id="file-fast-depression-variation"><td><math><msub><mi>v</mi><mi>f</mi></msub></math></td><th scope="row">Variação da depressão rápida</th><td>%</td><td>0</td><td><code>settings.<wbr>fastDepressionVariation</code></td><td>—</td></tr>
+        <tr id="synapse-source"><td>—</td><th scope="row">Origem</th><td>—</td><td>nenhum</td><td><code>settings.<wbr>presynapticInhibition.<wbr>*.<wbr>source</code></td><td>—</td></tr>
+        <tr id="synapse-gain"><td><math><mi>G</mi></math></td><th scope="row">Ganho</th><td>—</td><td>0</td><td><code>settings.<wbr>presynapticInhibition.<wbr>*.<wbr>gain</code></td><td>—</td></tr>
+        <tr id="synapse-latency"><td><math><mi>ℓ</mi></math></td><th scope="row">Latência</th><td>ms</td><td>5</td><td><code>settings.<wbr>presynapticInhibition.<wbr>*.<wbr>latency</code></td><td>—</td></tr>
+        <tr id="synapse-tau"><td><math><msub><mi>τ</mi><mi>P</mi></msub></math></td><th scope="row">Constante de tempo</th><td>ms</td><td>100</td><td><code>settings.<wbr>presynapticInhibition.<wbr>*.<wbr>tau</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="command">
+      <div class="sec-no"><b>7</b>Comando descendente</div>
+      <div class="sec-body eq-body">
+        <h2>O comando descendente</h2>
+      <p>Cada axônio de um trato é uma fonte de disparos independente das outras. O seu intervalo médio, ou a sua taxa média, segue um <a href="#signal">sinal</a> <math><mi>s</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>. Com o alvo ISI e com o alvo taxa:</p>
+      <div class="eq">
+        <math display="block"><mi>μ</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0.5</mn><mo>,</mo><mspace width="0.5em"/><msub><mi>μ</mi><mn>0</mn></msub><mo>+</mo><mi>s</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>)</mo></mrow></math>
+        <math display="block"><mi>μ</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1000</mn><mrow><mn>1000</mn><mo>/</mo><msub><mi>μ</mi><mn>0</mn></msub><mo>+</mo><mi>s</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow></mfrac><mspace width="0.5em"/><mtext>entre</mtext><mspace width="0.5em"/><mn>0.5</mn><mspace width="0.5em"/><mtext>e</mtext><mspace width="0.5em"/><mn>2000</mn></math>
+      </div>
+      <p>em ms, com <math><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>μ</mi></math> a taxa. A média <math><msub><mi>μ</mi><mn>0</mn></msub></math> é lida como número inteiro de ms; com 0, o trato dispara só pelo sinal, e fica em silêncio fora dele. A distribuição diz quando o axônio dispara:</p>
+      <ul>
+        <li><b>Poisson</b>: a cada passo, com probabilidade <math><mi>λ</mi><mo>⁢</mo><mi>Δt</mi></math>.</li>
+        <li><b>Gama</b>: quando a integral da taxa desde o último disparo chega a um número sorteado de uma distribuição gama com média 1 e ordem <math><mi>k</mi></math>, que é o campo Desvio padrão. O coeficiente de variação dos intervalos é <math><mn>1</mn><mo>/</mo><msqrt><mi>k</mi></msqrt></math> com taxa constante.</li>
+        <li><b>Gaussiana</b>: intervalos de uma distribuição normal com média <math><mi>μ</mi></math> e desvio padrão <math><mi>σ</mi></math>, que então é o campo Desvio padrão.</li>
+      </ul>
+      <p>A ordem <math><mi>k</mi></math> pode mudar com o tempo, por pontos ligados por retas. Os trens importados tomam o lugar dos sorteios. O ruído sináptico é uma fonte de Poisson própria de cada motoneurônio e célula de Renshaw, com a condutância e, como peso, a conectividade da sua linha de sinapses.</p>
+      <p>Sobre os motoneurônios, as sinapses dos tratos podem pesar mais nas células maiores, com <math><msub><mi>R</mi><mrow><mi>N</mi><mo>,</mo><mn>0</mn></mrow></msub></math> a resistência de entrada da última unidade S, e cada uma pode ter um atraso a mais, sorteado entre 0 e <math><msub><mi>d</mi><mi>s</mi></msub></math>:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>1</mn><mo>,</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>R</mi><mrow><mi>N</mi><mo>,</mo><mn>0</mn></mrow></msub><msub><mi>R</mi><mrow><mi>N</mi><mo>,</mo><mi>i</mi></mrow></msub></mfrac><mo>)</mo></mrow><mi>a</mi></msup><mo>)</mo></mrow></math>
+      </div>
+      <p class="eq-src">Fonte: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>. O peso pelo tamanho, a dispersão dos atrasos, a ordem no tempo e os trens importados são do ReMoto.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O comando descendente"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="input-quantity"><td><math><mi>n</mi></math></td><th scope="row">Axônios</th><td>—</td><td>100 – 400</td><td><code>NEURON_TYPE.<wbr>QUANTITY</code></td><td>—</td></tr>
+        <tr id="input-distribution"><td>—</td><th scope="row">Distribuição</th><td>—</td><td>Poisson</td><td><code>NEURON_TYPE.<wbr>DISTRIBUTION</code></td><td>—</td></tr>
+        <tr id="input-mean"><td><math><msub><mi>μ</mi><mn>0</mn></msub></math></td><th scope="row">Média do ISI</th><td>ms</td><td>12 – 100</td><td><code>NEURON_TYPE.<wbr>MEAN</code></td><td>—</td></tr>
+        <tr id="input-std"><td><math><mi>k</mi><mo>,</mo><mspace width="0.5em"/><mi>σ</mi></math></td><th scope="row">Desvio padrão</th><td>—</td><td>0</td><td><code>settings.<wbr>tractStd.<wbr>*</code></td><td>—</td></tr>
+        <tr id="input-mod-type"><td>—</td><th scope="row">Alvo</th><td>—</td><td>ISI</td><td><code>DESCENDING_COMMANDS.<wbr>MOD_TYPE</code></td><td>—</td></tr>
+        <tr id="input-order-series"><td><math><mi>k</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math></td><th scope="row">Pontos: tempo [ms] e ordem</th><td>—</td><td>—</td><td><code>settings.<wbr>tractOrderSeries.<wbr>*</code></td><td>—</td></tr>
+        <tr id="input-trains"><td>—</td><th scope="row">Trens</th><td>—</td><td>—</td><td><code>settings.<wbr>tractSpikeTrains.<wbr>*</code></td><td>—</td></tr>
+        <tr id="noise-mean"><td><math><msub><mi>μ</mi><mn>0</mn></msub></math></td><th scope="row">Média do ISI</th><td>ms</td><td>1 – 20</td><td><code>NEURON_TYPE.<wbr>MEAN</code></td><td>—</td></tr>
+        <tr id="motoneuron-tract-size-weight"><td><math><mi>a</mi></math></td><th scope="row">Expoente do peso dos tratos pelo tamanho</th><td>—</td><td>0</td><td><code>settings.<wbr>tractSizeWeight.<wbr>*</code></td><td>—</td></tr>
+        <tr id="input-synaptic-delay-spread"><td><math><msub><mi>d</mi><mi>s</mi></msub></math></td><th scope="row">Dispersão dos atrasos</th><td>ms</td><td>0</td><td><code>settings.<wbr>tractSynapticDelay.<wbr>*</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="signal">
+      <div class="sec-no"><b>8</b>Sinais e corrente</div>
+      <div class="sec-body eq-body">
+        <h2>Sinais no tempo e a corrente injetada</h2>
+      <p>Uma família de sinais <math><mi>s</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math> modula o comando descendente, a corrente injetada, a frequência do estímulo do nervo, o comando fusimotor, o ângulo imposto e o torque externo no pé. Os campos são os mesmos em todos, e contam onde conta o que eles modulam. A unidade do pico <math><mi>A</mi></math> é a do que se modula: ms ou disparos/s, nA, Hz, disparos/s, graus, N·m. Fora do intervalo de <math><msub><mi>t</mi><mn>1</mn></msub></math> a <math><msub><mi>t</mi><mn>2</mn></msub></math> o sinal é 0; dentro, com <math><mi>u</mi><mo>=</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>1</mn></msub></math>:</p>
+      <div class="eq">
+        <math display="block"><mtext>constante:</mtext><mspace width="0.5em"/><mi>s</mi><mo>=</mo><mi>A</mi></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mtext>seno:</mtext><mspace width="0.5em"/><mi>s</mi><mo>=</mo><mi>A</mi><mo>⁢</mo><mspace width="0.17em"/><mi>sin</mi><mo>⁡</mo><mrow><mo>(</mo><mn>2</mn><mo>⁢</mo><mi>π</mi><mo>⁢</mo><mi>f</mi><mo>⁢</mo><mfrac><mrow><mi>t</mi><mo>−</mo><mi>φ</mi></mrow><mn>1000</mn></mfrac><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mtext>AM:</mtext><mspace width="0.5em"/><mi>s</mi><mo>=</mo><mi>A</mi><mo>⁢</mo><mspace width="0.17em"/><mi>sin</mi><mo>⁡</mo><mrow><mo>(</mo><mn>2</mn><mo>⁢</mo><mi>π</mi><mo>⁢</mo><mi>f</mi><mo>⁢</mo><mfrac><mrow><mi>t</mi><mo>−</mo><mi>φ</mi></mrow><mn>1000</mn></mfrac><mo>)</mo></mrow><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>m</mi><mo>⁢</mo><mspace width="0.17em"/><mi>sin</mi><mo>⁡</mo><mrow><mo>(</mo><mn>2</mn><mo>⁢</mo><mi>π</mi><mo>⁢</mo><msub><mi>f</mi><mi>m</mi></msub><mo>⁢</mo><mfrac><mi>t</mi><mn>1000</mn></mfrac><mo>)</mo></mrow><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mtext>rampa:</mtext><mspace width="0.5em"/><mi>s</mi><mo>=</mo><mi>A</mi><mo>⁢</mo><mspace width="0.17em"/><mi>min</mi><mo>⁡</mo><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mfrac><mi>u</mi><mi>W</mi></mfrac><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mtext>triângulo:</mtext><mspace width="0.5em"/><mi>s</mi><mo>=</mo><mi>A</mi><mo>⁢</mo><mfrac><mi>u</mi><mi>W</mi></mfrac><mspace width="0.5em"/><mtext>até</mtext><mspace width="0.5em"/><mi>W</mi><mo>,</mo><mspace width="0.5em"/><mtext>depois</mtext><mspace width="0.5em"/><mi>A</mi><mo>⁢</mo><mrow><mo>(</mo><mn>2</mn><mo>−</mo><mfrac><mi>u</mi><mi>W</mi></mfrac><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mtext>trapézio:</mtext><mspace width="0.5em"/><mi>s</mi><mo>=</mo><mi>A</mi><mo>⁢</mo><mfrac><mi>u</mi><mi>W</mi></mfrac><mo>,</mo><mspace width="0.5em"/><mtext>depois</mtext><mspace width="0.5em"/><mi>A</mi><mo>,</mo><mspace width="0.5em"/><mtext>e de</mtext><mspace width="0.5em"/><mn>2</mn><mo>⁢</mo><mi>W</mi><mspace width="0.5em"/><mtext>em diante</mtext><mspace width="0.5em"/><mi>A</mi><mo>⁢</mo><mrow><mo>(</mo><mn>3</mn><mo>−</mo><mfrac><mi>u</mi><mi>W</mi></mfrac><mo>)</mo></mrow></math>
+      </div>
+      <p>O sinal quadrado dá <math><mi>A</mi></math> nos primeiros <math><mi>W</mi></math> ms de cada período <math><mn>1000</mn><mo>/</mo><mi>f</mi></math>; o aleatório sorteia a cada passo um número entre 0 e <math><mi>A</mi></math>, e o estocástico, um número gama de ordem <math><mi>W</mi></math> e escala <math><mi>A</mi></math>; a série liga os seus pontos por retas. Depois de 120 s, o seno perde 7, como no programa original. O triângulo e o trapézio passam para baixo de 0 se o intervalo for maior que eles (<math><mn>2</mn><mo>⁢</mo><mi>W</mi></math> e <math><mn>3</mn><mo>⁢</mo><mi>W</mi></math>).</p>
+      <p>A corrente injetada em todas as células de um tipo, no soma ou no dendrito, é</p>
+      <div class="eq">
+        <math display="block"><msub><mi>I</mi><mi>inj</mi></msub><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>I</mi><mi>max</mi></msub><mo>+</mo><mi>s</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>
+      </div>
+      <p class="eq-src">Fonte: o programa original, <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>; o seno AM, a série e os sinais do ângulo, do comando fusimotor e do torque foram acrescentados depois.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: Sinais no tempo e a corrente injetada"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="signal-shape"><td>—</td><th scope="row">Modulação / Sinal modulante</th><td>—</td><td>nenhum</td><td><code>NERVE.<wbr>CD_SIGNAL</code>, <code>INJECTED_CURRENT.<wbr>CD_SIGNAL</code>, <code>DESCENDING_COMMANDS.<wbr>CD_SIGNAL</code>, <code>settings.<wbr>gammaDynamicSignal.<wbr>shape</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>shape</code>, <code>settings.<wbr>jointAngleSignal.<wbr>shape</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>shape</code></td><td>—</td></tr>
+        <tr id="signal-start"><td><math><msub><mi>t</mi><mn>1</mn></msub></math></td><th scope="row">Início</th><td>ms</td><td>0</td><td><code>NERVE.<wbr>TINI</code>, <code>INJECTED_CURRENT.<wbr>TINI</code>, <code>DESCENDING_COMMANDS.<wbr>TINI</code>, <code>settings.<wbr>gammaDynamicSignal.<wbr>tini</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>tini</code>, <code>settings.<wbr>jointAngleSignal.<wbr>tini</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>tini</code></td><td>—</td></tr>
+        <tr id="signal-stop"><td><math><msub><mi>t</mi><mn>2</mn></msub></math></td><th scope="row">Fim</th><td>ms</td><td>0</td><td><code>NERVE.<wbr>TFIN</code>, <code>INJECTED_CURRENT.<wbr>TFIN</code>, <code>DESCENDING_COMMANDS.<wbr>TFIN</code>, <code>settings.<wbr>gammaDynamicSignal.<wbr>tfin</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>tfin</code>, <code>settings.<wbr>jointAngleSignal.<wbr>tfin</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>tfin</code></td><td>—</td></tr>
+        <tr id="signal-peak"><td><math><mi>A</mi></math></td><th scope="row">Pico</th><td>Hz, nA</td><td>0</td><td><code>NERVE.<wbr>AMP</code>, <code>INJECTED_CURRENT.<wbr>AMP</code>, <code>DESCENDING_COMMANDS.<wbr>AMP</code>, <code>settings.<wbr>gammaDynamicSignal.<wbr>amp</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>amp</code>, <code>settings.<wbr>jointAngleSignal.<wbr>amp</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>amp</code></td><td>—</td></tr>
+        <tr id="signal-frequency"><td><math><mi>f</mi></math></td><th scope="row">Frequência</th><td>Hz</td><td>0</td><td><code>NERVE.<wbr>FREQ</code>, <code>INJECTED_CURRENT.<wbr>FREQ</code>, <code>DESCENDING_COMMANDS.<wbr>FREQ</code>, <code>settings.<wbr>gammaDynamicSignal.<wbr>freq</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>freq</code>, <code>settings.<wbr>jointAngleSignal.<wbr>freq</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>freq</code></td><td>—</td></tr>
+        <tr id="signal-delay"><td><math><mi>φ</mi></math></td><th scope="row">Atraso</th><td>ms</td><td>0</td><td><code>NERVE.<wbr>DELAY</code>, <code>INJECTED_CURRENT.<wbr>DELAY</code>, <code>DESCENDING_COMMANDS.<wbr>DELAY</code>, <code>settings.<wbr>gammaDynamicSignal.<wbr>delay</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>delay</code>, <code>settings.<wbr>jointAngleSignal.<wbr>delay</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>delay</code></td><td>—</td></tr>
+        <tr id="signal-width"><td><math><mi>W</mi></math></td><th scope="row">Largura</th><td>ms</td><td>0</td><td><code>NERVE.<wbr>WIDTH</code>, <code>INJECTED_CURRENT.<wbr>WIDTH</code>, <code>DESCENDING_COMMANDS.<wbr>WIDTH</code>, <code>settings.<wbr>gammaDynamicSignal.<wbr>width</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>width</code>, <code>settings.<wbr>jointAngleSignal.<wbr>width</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>width</code></td><td>—</td></tr>
+        <tr id="signal-modulating-frequency"><td><math><msub><mi>f</mi><mi>m</mi></msub></math></td><th scope="row">Frequência da modulante</th><td>Hz</td><td>0 – 1</td><td><code>settings.<wbr>gammaDynamicSignal.<wbr>modFreq</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>modFreq</code>, <code>settings.<wbr>jointAngleSignal.<wbr>modFreq</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>modFreq</code></td><td>—</td></tr>
+        <tr id="signal-modulating-factor"><td><math><mi>m</mi></math></td><th scope="row">Fator de modulação</th><td>—</td><td>0 – 0.5</td><td><code>settings.<wbr>gammaDynamicSignal.<wbr>modFactor</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>modFactor</code>, <code>settings.<wbr>jointAngleSignal.<wbr>modFactor</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>modFactor</code></td><td>—</td></tr>
+        <tr id="signal-points"><td>—</td><th scope="row">Pontos: tempo [ms] e valor / Pontos da série: tempo [ms] e valor</th><td>—</td><td>—</td><td><code>settings.<wbr>tractSeries.<wbr>*</code>, <code>settings.<wbr>gammaDynamicSignal.<wbr>points</code>, <code>settings.<wbr>gammaStaticSignal.<wbr>points</code>, <code>settings.<wbr>jointAngleSignal.<wbr>points</code>, <code>settings.<wbr>jointTorqueSignal.<wbr>points</code></td><td>—</td></tr>
+        <tr id="injected-current-imax"><td><math><msub><mi>I</mi><mi>max</mi></msub></math></td><th scope="row">Amplitude</th><td>nA</td><td>0</td><td><code>INJECTED_CURRENT.<wbr>IMAX</code></td><td>—</td></tr>
+        <tr id="injected-current-compartment"><td>—</td><th scope="row">Compartimento do neurônio</th><td>—</td><td>soma</td><td><code>INJECTED_CURRENT.<wbr>COMPARTMENT</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="axon">
+      <div class="sec-no"><b>9</b>Axônio</div>
+      <div class="sec-body eq-body">
+        <h2>O axônio: condução, bloqueio, onda F e fasciculações</h2>
+      <p>Um disparo leva, sobre uma distância <math><mi>L</mi></math> em m a uma velocidade <math><mi>v</mi></math> em m/s, uma latência em ms arredondada ao passo:</p>
+      <div class="eq">
+        <math display="block"><mi>ℓ</mi><mo>=</mo><mn>1000</mn><mo>⁢</mo><mfrac><mi>L</mi><mi>v</mi></mfrac></math>
+      </div>
+      <p>Entre o soma e o estímulo, <math><mi>L</mi></math> é a distância até a entrada na medula, e entre o estímulo e o músculo, a distância até a placa motora. O tamanho <math><mi>k</mi></math> da pessoa multiplica as duas distâncias uma vez, ao salvar a tela. A temperatura <math><mi>T</mi></math> da pele muda cada velocidade em 1.1 m/s por °C nos axônios motores e 1.7 nos sensoriais:</p>
+      <div class="eq">
+        <math display="block"><mi>v</mi><mo>⁡</mo><mrow><mo>(</mo><mi>T</mi><mo>)</mo></mrow><mo>=</mo><mi>v</mi><mo>+</mo><mi>q</mi><mo>⁢</mo><mrow><mo>(</mo><mi>T</mi><mo>−</mo><mn>32</mn><mo>)</mo></mrow></math>
+      </div>
+      <p>As velocidades vão linearmente ao longo de cada tipo, com um <math><mi>CV</mi></math>, ou são sorteadas de uma distribuição normal cortada num mínimo e num máximo e depois ordenadas. Dois disparos que se encontram num axônio se anulam, e um axônio não dispara de novo antes de terminar o seu período refratário.</p>
+      <p>Uma fração <math><mi>b</mi></math> dos axônios, os mais lentos, pode ser bloqueada: nada passa. No arquivo, um trecho entre duas distâncias da placa motora restringe o bloqueio a ele e multiplica ali a velocidade dos outros axônios por um fator.</p>
+      <p><b>Onda F</b>: cada disparo antidrômico que chega ao soma manda outro de volta, com probabilidade <math><msub><mi>P</mi><mi>F</mi></msub></math>, 1 ms depois. A referência não é um parâmetro do modelo: ela só escreve um valor publicado na probabilidade. <b>Fasciculações</b>: cada motoneurônio dispara sozinho em intervalos de uma distribuição exponencial com média <math><mn>1000</mn><mo>/</mo><msub><mi>f</mi><mi>a</mi></msub></math> ms, no terminal do axônio no músculo ou no soma.</p>
+      <p class="eq-src">Fontes: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>; a temperatura, Halar, DeLisa e Brozovich (1980); a onda F, <a href="https://doi.org/10.1002/mus.880070509" target="_blank" rel="noopener">Kimura et al., 1984</a> e <a href="https://doi.org/10.1136/jnnp.41.1.45" target="_blank" rel="noopener">Schiller &amp; Stålberg, 1978</a>.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O axônio: condução, bloqueio, onda F e fasciculações"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="motoneuron-axon-velocity"><td><math><mi>v</mi></math></td><th scope="row">Velocidade de condução do axônio</th><td>m/s</td><td>S 44 – 51; FR 51 – 52; FF 52 – 53</td><td><code>NEURON_TYPE.<wbr>AXON_VELOCITY1</code>, <code>NEURON_TYPE.<wbr>AXON_VELOCITY2</code></td><td>—</td></tr>
+        <tr id="sensory-axon-velocity"><td><math><mi>v</mi></math></td><th scope="row">Velocidade de condução do axônio</th><td>m/s</td><td>Ia 62 – 67; Ib 56 – 62; II 30 – 35</td><td><code>NEURON_TYPE.<wbr>AXON_VELOCITY1</code>, <code>NEURON_TYPE.<wbr>AXON_VELOCITY2</code></td><td>—</td></tr>
+        <tr id="constant-axon-velocity-std"><td><math><msub><mi>CV</mi><mi>v</mi></msub></math></td><th scope="row">Coeficiente de variação da velocidade do axônio</th><td>—</td><td>0</td><td><code>MISCELLANEOUS.<wbr>axonVelocitySTD</code></td><td>—</td></tr>
+        <tr id="motoneuron-velocity-gaussian"><td>—</td><th scope="row">Média, DP, mínimo e máximo</th><td>m/s</td><td>—</td><td><code>settings.<wbr>axonVelocityDistribution.<wbr>*</code></td><td>—</td></tr>
+        <tr id="sensory-velocity-gaussian"><td>—</td><th scope="row">Média, DP, mínimo e máximo</th><td>m/s</td><td>—</td><td><code>settings.<wbr>axonVelocityDistribution.<wbr>*</code></td><td>—</td></tr>
+        <tr id="stimulation-stimulus-spinal-entry"><td><math><msub><mi>L</mi><mi>spinal</mi></msub></math></td><th scope="row">Distância até a entrada na medula</th><td>m</td><td>0.6 – 0.66</td><td><code>NERVE.<wbr>STIMULUS_SPINAL_ENTRY</code></td><td>—</td></tr>
+        <tr id="stimulation-stimulus-end-plate"><td><math><msub><mi>L</mi><mi>plate</mi></msub></math></td><th scope="row">Distância até a placa motora</th><td>m</td><td>0.14 – 0.2</td><td><code>NERVE.<wbr>STIMULUS_END_PLATE</code></td><td>—</td></tr>
+        <tr id="stimulation-distance-scale"><td><math><mi>k</mi></math></td><th scope="row">Tamanho da pessoa em relação ao sujeito do cenário (1,70 m)</th><td>—</td><td>1</td><td><code>NERVE.<wbr>STIMULUS_SPINAL_ENTRY</code>, <code>NERVE.<wbr>STIMULUS_END_PLATE</code></td><td>—</td></tr>
+        <tr id="stimulation-skin-temperature"><td><math><mi>T</mi></math></td><th scope="row">Temperatura da pele</th><td>°C</td><td>32</td><td><code>settings.<wbr>skinTemperature</code></td><td>—</td></tr>
+        <tr id="constant-mn-axon-refractory-period"><td><math><msub><mi>t</mi><mi>ref</mi></msub></math></td><th scope="row">Período refratário absoluto do axônio motor</th><td>ms</td><td>5</td><td><code>MISCELLANEOUS.<wbr>mnAxonRefractoryPeriod</code></td><td>—</td></tr>
+        <tr id="constant-af-axon-refractory-period"><td><math><msub><mi>t</mi><mi>ref</mi></msub></math></td><th scope="row">Período refratário absoluto do axônio sensorial</th><td>ms</td><td>5</td><td><code>MISCELLANEOUS.<wbr>afAxonRefractoryPeriod</code></td><td>—</td></tr>
+        <tr id="motoneuron-blocked-axons"><td><math><mi>b</mi></math></td><th scope="row">Fração bloqueada do núcleo</th><td>—</td><td>0</td><td><code>settings.<wbr>axonConductionBlock.<wbr>*</code></td><td>—</td></tr>
+        <tr id="file-axon-segment"><td>—</td><th scope="row">Trecho do axônio: início, fim e fator da velocidade</th><td>m, m, —</td><td>—</td><td><code>settings.<wbr>axonSegment.<wbr>*.<wbr>from</code>, <code>settings.<wbr>axonSegment.<wbr>*.<wbr>to</code>, <code>settings.<wbr>axonSegment.<wbr>*.<wbr>velocityFactor</code></td><td>—</td></tr>
+        <tr id="motoneuron-recurrent-discharge"><td><math><msub><mi>P</mi><mi>F</mi></msub></math></td><th scope="row">Probabilidade da descarga recorrente</th><td>—</td><td>0</td><td><code>settings.<wbr>recurrentDischarge.<wbr>*</code></td><td>—</td></tr>
+        <tr id="motoneuron-recurrent-reference"><td>—</td><th scope="row">Referência da probabilidade</th><td>—</td><td>Outro valor</td><td><code>settings.<wbr>recurrentDischarge.<wbr>*</code></td><td>—</td></tr>
+        <tr id="motoneuron-fasciculation-rate"><td><math><msub><mi>f</mi><mi>a</mi></msub></math></td><th scope="row">Taxa das fasciculações de cada motoneurônio</th><td>Hz</td><td>0</td><td><code>settings.<wbr>fasciculationRate.<wbr>*</code></td><td>—</td></tr>
+        <tr id="motoneuron-fasciculation-origin"><td>—</td><th scope="row">Origem das fasciculações</th><td>—</td><td>O terminal do axônio, no músculo</td><td><code>settings.<wbr>fasciculationOrigin.<wbr>*</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="nerve">
+      <div class="sec-no"><b>10</b>Estímulo do nervo</div>
+      <div class="sec-body eq-body">
+        <h2>O estímulo elétrico de um nervo</h2>
+      <p>Pulsos de intensidade <math><msub><mi>I</mi><mn>0</mn></msub></math> vêm de <math><msub><mi>t</mi><mn>1</mn></msub></math> a <math><msub><mi>t</mi><mn>2</mn></msub></math> com o período</p>
+      <div class="eq">
+        <math display="block"><mfrac><mn>1000</mn><mrow><mi>f</mi><mo>+</mo><mi>s</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mrow></mfrac></math>
+      </div>
+      <p>em ms, com <math><mi>s</mi></math> um <a href="#signal">sinal</a>. O nervo fibular comum (CPN) chega ao tibial anterior, e o tibial posterior (PTN), ao sóleo e aos dois gastrocnêmios. Um axônio de limiar <math><mi>θ</mi></math> dispara, fora do período refratário, por uma de três regras.</p>
+      <p><b>Por corrente</b>, a do original:</p>
+      <div class="eq">
+        <math display="block"><mi>I</mi><mo>&gt;</mo><mi>θ</mi></math>
+      </div>
+      <p><b>Por carga, com vazamento</b>: uma corrente <math><mi>y</mi></math> segue o estímulo com a constante de tempo <math><mi>τ</mi></math>, e <math><mi>θ</mi></math> é o limiar de um pulso de 1 ms:</p>
+      <div class="eq">
+        <math display="block"><mi>τ</mi><mo>⁢</mo><mfrac><mrow><mi mathvariant="normal">d</mi><mi>y</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>I</mi><mo>−</mo><mi>y</mi><mo>,</mo><mspace width="1.5em"/><mfrac><mi>y</mi><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mi>τ</mi></mrow></msup></mrow></mfrac><mo>&gt;</mo><mi>θ</mi></math>
+      </div>
+      <p>Um pulso de largura <math><mi>W</mi></math> precisa então de <math><mi>θ</mi><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mi>τ</mi></mrow></msup><mo>)</mo></mrow><mo>/</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>W</mi><mo>/</mo><mi>τ</mi></mrow></msup><mo>)</mo></mrow></math>, a curva de Lapicque. <b>Por um nó de Ranvier</b>: o axônio tem os canais de um nó humano e do seu internó, o estímulo é escalado para que um pulso de 1 ms em <math><mi>θ</mi></math> fique no limiar, e as taxas dos canais mudam com a temperatura <math><msub><mi>T</mi><mi>n</mi></msub></math>.</p>
+      <p>Nas três, o limiar pode mudar de um estímulo para outro, com <math><mi>z</mi></math> um sorteio normal padrão:</p>
+      <div class="eq">
+        <math display="block"><mi>θ</mi><mo>′</mo><mo>=</mo><mi>θ</mi><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>σ</mi><mo>⁢</mo><mi>z</mi><mo>)</mo></mrow></math>
+      </div>
+      <p>Os passos de um pulso são contados a partir do início, como no original, ou pela largura. No arquivo, um segundo pulso pode seguir cada um depois de um intervalo.</p>
+      <p class="eq-src">Fontes: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>; o nó, <a href="https://doi.org/10.1113/jphysiol.2011.225573" target="_blank" rel="noopener">Howells et al., 2012</a>; a flutuação, <a href="https://doi.org/10.1113/jphysiol.2004.068726" target="_blank" rel="noopener">Hales, Lin &amp; Bostock, 2004</a>.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O estímulo elétrico de um nervo"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="stimulation-amp"><td><math><msub><mi>I</mi><mn>0</mn></msub></math></td><th scope="row">Intensidade</th><td>mA</td><td>0 – 12</td><td><code>NERVE.<wbr>PEAK</code></td><td>—</td></tr>
+        <tr id="stimulation-freq"><td><math><mi>f</mi></math></td><th scope="row">Frequência</th><td>Hz</td><td>0 – 1</td><td><code>NERVE.<wbr>FREQUENCY</code></td><td>—</td></tr>
+        <tr id="stimulation-tini"><td><math><msub><mi>t</mi><mn>1</mn></msub></math></td><th scope="row">Início</th><td>ms</td><td>0 – 1000</td><td><code>NERVE.<wbr>START</code></td><td>—</td></tr>
+        <tr id="stimulation-tfin"><td><math><msub><mi>t</mi><mn>2</mn></msub></math></td><th scope="row">Fim</th><td>ms</td><td>0 – 1001</td><td><code>NERVE.<wbr>STOP</code></td><td>—</td></tr>
+        <tr id="stimulation-threshold-model"><td>—</td><th scope="row">Limiar do axônio</th><td>—</td><td>Por corrente (original)</td><td><code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>thresholdModel</code></td><td>—</td></tr>
+        <tr id="motoneuron-axon-threshold"><td><math><mi>θ</mi></math></td><th scope="row">Limiar do axônio</th><td>mA</td><td>S 18 – 12.4; FR 12.4 – 12.2; FF 12.2 – 12</td><td><code>NEURON_TYPE.<wbr>AXON_THRESHOLD1</code>, <code>NEURON_TYPE.<wbr>AXON_THRESHOLD2</code></td><td>—</td></tr>
+        <tr id="sensory-axon-threshold"><td><math><mi>θ</mi></math></td><th scope="row">Limiar do axônio</th><td>mA</td><td>Ia 18 – 9; Ib 16 – 10; II 36 – 18</td><td><code>NEURON_TYPE.<wbr>AXON_THRESHOLD1</code>, <code>NEURON_TYPE.<wbr>AXON_THRESHOLD2</code></td><td>—</td></tr>
+        <tr id="constant-axon-threshold-std"><td><math><msub><mi>CV</mi><mi>θ</mi></msub></math></td><th scope="row">Coeficiente de variação do limiar do axônio</th><td>—</td><td>0.05</td><td><code>MISCELLANEOUS.<wbr>axonThresholdSTD</code></td><td>—</td></tr>
+        <tr id="stimulation-pulse-width"><td><math><mi>W</mi></math></td><th scope="row">Largura do pulso</th><td>ms</td><td>1</td><td><code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>pulseWidth</code></td><td>Limiar do axônio: Por carga, com vazamento ou Nó de Ranvier</td></tr>
+        <tr id="stimulation-pulse-steps"><td>—</td><th scope="row">Passos de cada pulso</th><td>—</td><td>Pelo tempo desde o início dele (original)</td><td><code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>pulseSteps</code></td><td>Limiar do axônio: Por carga, com vazamento ou Nó de Ranvier</td></tr>
+        <tr id="stimulation-tau-motor"><td><math><mi>τ</mi></math></td><th scope="row">Constante de tempo, axônios motores</th><td>ms</td><td>0.45</td><td><code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>tauMotor</code></td><td>Limiar do axônio: Por carga, com vazamento</td></tr>
+        <tr id="stimulation-tau-sensory"><td><math><mi>τ</mi></math></td><th scope="row">Constante de tempo, axônios sensoriais</th><td>ms</td><td>0.65</td><td><code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>tauSensory</code></td><td>Limiar do axônio: Por carga, com vazamento</td></tr>
+        <tr id="stimulation-node-temperature"><td><math><msub><mi>T</mi><mi>n</mi></msub></math></td><th scope="row">Temperatura dos nós</th><td>°C</td><td>36</td><td><code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>temperature</code></td><td>Limiar do axônio: Nó de Ranvier</td></tr>
+        <tr id="stimulation-threshold-fluctuation"><td><math><mi>σ</mi></math></td><th scope="row">Flutuação do limiar</th><td>—</td><td>0</td><td><code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>thresholdFluctuation</code></td><td>—</td></tr>
+        <tr id="file-second-pulse"><td>—</td><th scope="row">Segundo pulso: intervalo e intensidade</th><td>ms, mA</td><td>—</td><td><code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>secondPulseInterval</code>, <code>settings.<wbr>nerveStimulus.<wbr>*.<wbr>secondPulsePeak</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="loss">
+      <div class="sec-no"><b>11</b>Perda e reinervação</div>
+      <div class="sec-body eq-body">
+        <h2>Perda de motoneurônios e fibras, e reinervação</h2>
+      <p>Uma fração dos motoneurônios de um núcleo, ou das fibras aferentes de um tipo, pode ser perdida, a partir das maiores. Uma célula perdida nunca dispara. As unidades que ficam podem adotar uma fração <math><mi>ρ</mi></math> das fibras musculares das perdidas. Com <math><mi>M</mi></math> a força máxima de uma unidade, o pico do abalo vezes a razão tetania/abalo, cada unidade que fica tem a força e o potencial de ação multiplicados por</p>
+      <div class="eq">
+        <math display="block"><mi>c</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo>⁢</mo><mfrac><mrow><munder><mo>∑</mo><mtext>perdidas</mtext></munder><mi>M</mi></mrow><mrow><munder><mo>∑</mo><mtext>mantidas</mtext></munder><mi>M</mi></mrow></mfrac></math>
+      </div>
+      <p>Pela regra dos vizinhos, cada unidade perdida dá <math><mi>ρ</mi><mo>⁢</mo><mi>M</mi></math> a oito unidades sorteadas entre as que ficam, em partes de 0.35, 0.35, 0.1, 0.1, 0.03, 0.03, 0.02 e 0.02 da maior para a menor, e cada unidade tem um fator próprio.</p>
+      <p class="eq-src">Fonte da regra dos vizinhos: <a href="https://doi.org/10.1088/1741-2552/acfe9d" target="_blank" rel="noopener">Sleutjes et al., 2023</a>. Lá os vizinhos são pelo território; aqui são sorteados do núcleo inteiro.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: Perda de motoneurônios e fibras, e reinervação"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="motoneuron-motoneuron-loss"><td>—</td><th scope="row">Fração perdida do núcleo</th><td>—</td><td>0</td><td><code>settings.<wbr>motoneuronLoss.<wbr>*</code></td><td>—</td></tr>
+        <tr id="sensory-afferent-loss"><td>—</td><th scope="row">Fração perdida das fibras</th><td>—</td><td>0</td><td><code>settings.<wbr>afferentLoss.<wbr>*</code></td><td>—</td></tr>
+        <tr id="motoneuron-reinnervation"><td><math><mi>ρ</mi></math></td><th scope="row">Fração reinervada das fibras dos motoneurônios perdidos</th><td>—</td><td>0</td><td><code>settings.<wbr>reinnervation.<wbr>*</code></td><td>—</td></tr>
+        <tr id="motoneuron-reinnervation-rule"><td>—</td><th scope="row">Regra da reinervação</th><td>—</td><td>O mesmo fator em todas as unidades</td><td><code>settings.<wbr>reinnervationRule.<wbr>*</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="spindle">
+      <div class="sec-no"><b>12</b>Fuso muscular</div>
+      <div class="sec-body eq-body">
+        <h2>O fuso muscular e as fibras aferentes</h2>
+      <p>O fuso de Mileusnic tem três fibras intrafusais, bag1, bag2 e chain, comandadas pelas taxas fusimotoras dinâmica (<math><msub><mi>γ</mi><mi>d</mi></msub></math>) e estática (<math><msub><mi>γ</mi><mi>s</mi></msub></math>). Cada taxa é a sua constante mais um <a href="#signal">sinal</a>, e nunca abaixo de 0. O tempo é em s, e o comprimento <math><mi>L</mi></math> é o do fascículo sobre o comprimento ótimo.</p>
+      <div class="eq">
+        <math display="block"><mn>0.149</mn><mo>⁢</mo><msub><mover accent="true"><mi>f</mi><mo>˙</mo></mover><mn>1</mn></msub><mo>=</mo><mfrac><msubsup><mi>γ</mi><mi>d</mi><mn>2</mn></msubsup><mrow><msubsup><mi>γ</mi><mi>d</mi><mn>2</mn></msubsup><mo>+</mo><msup><mn>60</mn><mn>2</mn></msup></mrow></mfrac><mo>−</mo><msub><mi>f</mi><mn>1</mn></msub><mo>,</mo><mspace width="1.5em"/><mn>0.205</mn><mo>⁢</mo><msub><mover accent="true"><mi>f</mi><mo>˙</mo></mover><mn>2</mn></msub><mo>=</mo><mfrac><msubsup><mi>γ</mi><mi>s</mi><mn>2</mn></msubsup><mrow><msubsup><mi>γ</mi><mi>s</mi><mn>2</mn></msubsup><mo>+</mo><msup><mn>60</mn><mn>2</mn></msup></mrow></mfrac><mo>−</mo><msub><mi>f</mi><mn>2</mn></msub></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><msubsup><mi>γ</mi><mi>s</mi><mn>2</mn></msubsup><mrow><msubsup><mi>γ</mi><mi>s</mi><mn>2</mn></msubsup><mo>+</mo><msup><mn>90</mn><mn>2</mn></msup></mrow></mfrac></math>
+      </div>
+      <p>Em cada fibra, a tensão <math><mi>T</mi></math> segue o comprimento, com <math><mi>K</mi><mo>=</mo><mn>10.4649</mn></math>, <math><msub><mi>K</mi><mi>P</mi></msub><mo>=</mo><mn>0.15</mn></math>, <math><mi>M</mi><mo>=</mo><mn>0.0002</mn></math>, <math><mi>σ</mi></math> a velocidade da região polar e <math><mi>C</mi><mo>=</mo><mn>1</mn></math> no alongamento e 0.42 no encurtamento:</p>
+      <div class="eq">
+        <math display="block"><mi>σ</mi><mo>=</mo><mover accent="true"><mi>L</mi><mo>˙</mo></mover><mo>−</mo><mfrac><mover accent="true"><mi>T</mi><mo>˙</mo></mover><mi>K</mi></mfrac><mo>,</mo><mspace width="1.5em"/><mi>P</mi><mo>=</mo><mi>L</mi><mo>−</mo><mn>0.04</mn><mo>−</mo><mfrac><mi>T</mi><mi>K</mi></mfrac></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mfrac><mi>M</mi><mi>K</mi></mfrac><mo>⁢</mo><mover accent="true"><mi>T</mi><mo>¨</mo></mover><mo>=</mo><mi>C</mi><mo>⁢</mo><mi>β</mi><mo>⁢</mo><mspace width="0.17em"/><mi>sgn</mi><mo>⁡</mo><mrow><mo>(</mo><mi>σ</mi><mo>)</mo></mrow><mo>⁢</mo><msup><mrow><mo>|</mo><mi>σ</mi><mo>|</mo></mrow><mn>0.3</mn></msup><mo>⁢</mo><mrow><mo>|</mo><mrow><mi>P</mi><mo>−</mo><mn>0.46</mn></mrow><mo>|</mo></mrow></math>
+        <math display="block"><mspace width="1.5em"/><mo>+</mo><msub><mi>K</mi><mi>P</mi></msub><mo>⁢</mo><mrow><mo>(</mo><mi>P</mi><mo>−</mo><mn>0.76</mn><mo>)</mo></mrow><mo>+</mo><mi>M</mi><mo>⁢</mo><mover accent="true"><mi>L</mi><mo>¨</mo></mover><mo>+</mo><mi>Γ</mi><mo>−</mo><mi>T</mi></math>
+      </div>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Viscosidade e força de cada fibra"><table class="eq-const"><caption>Viscosidade e força de cada fibra</caption>
+        <thead><tr><th scope="col">Fibra</th><th scope="col"><math><mi>β</mi></math></th><th scope="col"><math><mi>Γ</mi></math></th></tr></thead>
+        <tbody>
+        <tr><th scope="row">bag1</th><td class="num"><math><mn>0.0605</mn><mo>+</mo><mn>0.2592</mn><mo>⁢</mo><msub><mi>f</mi><mn>1</mn></msub></math></td><td class="num"><math><mn>0.0289</mn><mo>⁢</mo><msub><mi>f</mi><mn>1</mn></msub></math></td></tr>
+        <tr><th scope="row">bag2</th><td class="num"><math><mn>0.0822</mn><mo>−</mo><mn>0.046</mn><mo>⁢</mo><msub><mi>f</mi><mn>2</mn></msub></math></td><td class="num"><math><mn>0.0636</mn><mo>⁢</mo><msub><mi>f</mi><mn>2</mn></msub></math></td></tr>
+        <tr><th scope="row">chain</th><td class="num"><math><mn>0.0822</mn><mo>−</mo><mn>0.069</mn><mo>⁢</mo><msub><mi>f</mi><mi>c</mi></msub></math></td><td class="num"><math><mn>0.0954</mn><mo>⁢</mo><msub><mi>f</mi><mi>c</mi></msub></math></td></tr>
+        </tbody></table></div>
+      <p>Com “Nenhuma” na massa das fibras, <math><mi>M</mi><mo>=</mo><mn>0</mn></math> e a equação é resolvida para <math><mi>T</mi></math> a cada passo. As terminações primárias respondem ao estiramento da região sensorial, e as secundárias, também ao da região polar:</p>
+      <div class="eq">
+        <math display="block"><mi>a</mi><mo>=</mo><mi>G</mi><mo>⁢</mo><mspace width="0.17em"/><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mfrac><mi>T</mi><mi>K</mi></mfrac><mo>−</mo><mn>0.0023</mn><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mi>b</mi><mo>=</mo><msub><mi>G</mi><mi>II</mi></msub><mo>⁢</mo><mspace width="0.17em"/><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.5em"/><mn>0.7</mn><mo>⁢</mo><mrow><mo>(</mo><mfrac><mi>T</mi><mi>K</mi></mfrac><mo>−</mo><mn>0.0023</mn><mo>)</mo></mrow><mo>+</mo><mn>0.0158</mn><mo>⁢</mo><mrow><mo>(</mo><mi>P</mi><mo>−</mo><mn>0.89</mn><mo>)</mo></mrow><mo>)</mo></mrow></math>
+      </div>
+      <p><math><mi>G</mi></math> é <math><msub><mi>G</mi><mn>1</mn></msub></math> na bag1 e <math><msub><mi>G</mi><mn>2</mn></msub></math> na bag2. A taxa da Ia é o maior entre <math><msub><mi>a</mi><mn>1</mn></msub></math> e <math><msub><mi>a</mi><mn>2</mn></msub><mo>+</mo><msub><mi>a</mi><mi>c</mi></msub></math> mais 0.156 vezes o menor, e a da II é <math><msub><mi>b</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mi>c</mi></msub></math>. Com a fibra chain do original, <math><msub><mi>a</mi><mi>c</mi></msub><mo>=</mo><msub><mi>b</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></math>; com a da fonte, ela tem os ganhos da bag2.</p>
+      <p>O fuso de Prochazka não tem comando fusimotor nem parâmetros, com <math><mover accent="true"><mi>L</mi><mo>˙</mo></mover></math> em 1/s:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>r</mi><mi>Ia</mi></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.5em"/><mn>80</mn><mo>⁢</mo><mspace width="0.17em"/><mi>sgn</mi><mo>⁡</mo><mrow><mo>(</mo><mover accent="true"><mi>L</mi><mo>˙</mo></mover><mo>)</mo></mrow><mo>⁢</mo><msup><mrow><mo>|</mo><mover accent="true"><mi>L</mi><mo>˙</mo></mover><mo>|</mo></mrow><mn>0.6</mn></msup><mo>+</mo><mn>250</mn><mo>⁢</mo><mrow><mo>(</mo><mi>L</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mo>+</mo><mn>15</mn><mo>)</mo></mrow></math>
+        <math display="block"><msub><mi>r</mi><mi>II</mi></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.5em"/><mn>250</mn><mo>⁢</mo><mrow><mo>(</mo><mi>L</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mo>+</mo><mn>8</mn><mo>)</mo></mrow></math>
+      </div>
+      <h3>Do receptor aos disparos</h3>
+      <p>A fibra <math><mi>i</mi></math> das <math><mi>n</mi></math> do seu tipo dispara enquanto a taxa <math><mi>r</mi></math> do receptor está acima de <math><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mn>50</mn><mo>⁢</mo><mi>i</mi><mo>/</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math> disparos/s, quando a integral de</p>
+      <div class="eq">
+        <math display="block"><mi>r</mi><mo>−</mo><msub><mi>r</mi><mi>i</mi></msub><mo>+</mo><mi>N</mi><mo>⁡</mo><mrow><mo>(</mo><mn>5</mn><mo>,</mo><mn>0.5</mn><mo>)</mo></mrow></math>
+      </div>
+      <p>desde o último disparo chega a um número sorteado de uma distribuição gama com média 1 e ordem <math><mi>k</mi></math>. A ordem 0 quer dizer a do original: 25 para a Ia, 30 para a Ib e, para a II, 400 no primeiro intervalo e 25 nos outros.</p>
+      <p class="eq-src">Fontes: <a href="https://doi.org/10.1152/jn.00868.2005" target="_blank" rel="noopener">Mileusnic et al., 2006</a>; <a href="https://doi.org/10.1016/S0079-6123(08)62850-2" target="_blank" rel="noopener">Prochazka, 1999</a>. O programa calcula o fuso com o músculo do tipo Hill ou com uma articulação que se move, e o comprimento do fascículo só muda com o primeiro; com os outros músculos, fica em 1. No artigo a fibra chain conta, e a massa das fibras é a da primeira opção.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O fuso muscular e as fibras aferentes"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="proprioceptors-cd-spindle-model"><td>—</td><th scope="row">Modelo</th><td>—</td><td>Mileusnic</td><td><code>settings.<wbr>cdSpindleModel</code></td><td>Modelo de músculo: Modelo do tipo Hill; ou Modelo de articulação: Pêndulo invertido ou Tarefa de posição</td></tr>
+        <tr id="proprioceptors-gamma-dynamic"><td><math><msub><mi>γ</mi><mi>d</mi></msub></math></td><th scope="row">Gama dinâmico</th><td>spikes/s</td><td>0</td><td><code>settings.<wbr>gammaDynamic</code></td><td>Modelo: Mileusnic. Modelo de músculo: Modelo do tipo Hill; ou Modelo de articulação: Pêndulo invertido ou Tarefa de posição</td></tr>
+        <tr id="proprioceptors-gamma-static"><td><math><msub><mi>γ</mi><mi>s</mi></msub></math></td><th scope="row">Gama estático</th><td>spikes/s</td><td>0</td><td><code>settings.<wbr>gammaStatic</code></td><td>Modelo: Mileusnic. Modelo de músculo: Modelo do tipo Hill; ou Modelo de articulação: Pêndulo invertido ou Tarefa de posição</td></tr>
+        <tr id="proprioceptors-primary-bag1-gain"><td><math><msub><mi>G</mi><mn>1</mn></msub></math></td><th scope="row">Ganho da atividade aferente primária da fibra bag1</th><td>—</td><td>7000</td><td><code>settings.<wbr>primaryBag1Gain</code></td><td>Modelo: Mileusnic. Modelo de músculo: Modelo do tipo Hill; ou Modelo de articulação: Pêndulo invertido ou Tarefa de posição</td></tr>
+        <tr id="proprioceptors-primary-bag2-and-chain-gain"><td><math><msub><mi>G</mi><mn>2</mn></msub></math></td><th scope="row">Ganho da atividade aferente primária das fibras bag2 e chain</th><td>—</td><td>3800</td><td><code>settings.<wbr>primaryBag2AndChainGain</code></td><td>Modelo: Mileusnic. Modelo de músculo: Modelo do tipo Hill; ou Modelo de articulação: Pêndulo invertido ou Tarefa de posição</td></tr>
+        <tr id="proprioceptors-secondary-bag2-and-chain-gain"><td><math><msub><mi>G</mi><mi>II</mi></msub></math></td><th scope="row">Ganho da atividade aferente secundária das fibras bag2 e chain</th><td>—</td><td>3000</td><td><code>settings.<wbr>secondaryBag2AndChainGain</code></td><td>Modelo: Mileusnic. Modelo de músculo: Modelo do tipo Hill; ou Modelo de articulação: Pêndulo invertido ou Tarefa de posição</td></tr>
+        <tr id="proprioceptors-spindle-chain"><td>—</td><th scope="row">Fibra chain</th><td>—</td><td>Não dá nada às aferentes (original)</td><td><code>settings.<wbr>spindleChain</code></td><td>Modelo: Mileusnic. Modelo de músculo: Modelo do tipo Hill; ou Modelo de articulação: Pêndulo invertido ou Tarefa de posição</td></tr>
+        <tr id="proprioceptors-spindle-mass"><td><math><mi>M</mi></math></td><th scope="row">Massa das fibras intrafusais</th><td>—</td><td>A da fonte (original)</td><td><code>settings.<wbr>spindleMass</code></td><td>Modelo: Mileusnic. Modelo de músculo: Modelo do tipo Hill; ou Modelo de articulação: Pêndulo invertido ou Tarefa de posição</td></tr>
+        <tr id="sensory-gamma-order"><td><math><mi>k</mi></math></td><th scope="row">Ordem gama</th><td>—</td><td>0</td><td><code>settings.<wbr>afferentGammaOrder.<wbr>*</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="tendon-organ">
+      <div class="sec-no"><b>13</b>Órgão tendinoso</div>
+      <div class="sec-body eq-body">
+        <h2>O órgão tendinoso de Golgi</h2>
+      <p>A força <math><mi>F</mi></math> do músculo, em N, dá uma resposta estática, e um filtro no tempo (em s) faz com que ela se adapte:</p>
+      <div class="eq">
+        <math display="block"><mi>R</mi><mo>=</mo><mn>60</mn><mo>⁢</mo><mspace width="0.17em"/><mi>ln</mi><mo>⁡</mo><mrow><mo>(</mo><mfrac><mi>F</mi><mn>4</mn></mfrac><mo>+</mo><mn>1</mn><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mi>r</mi><mo>⁡</mo><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><mn>40</mn><mo>⁢</mo><mfrac><mrow><mn>1.7</mn><mo>⁢</mo><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>2.58</mn><mo>⁢</mo><mi>s</mi><mo>+</mo><mn>0.4</mn></mrow><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>2.2</mn><mo>⁢</mo><mi>s</mi><mo>+</mo><mn>0.4</mn></mrow></mfrac><mo>⁢</mo><mi>R</mi><mo>⁡</mo><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></math>
+      </div>
+      <p>A taxa de cada fibra Ib é <math><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mi>r</mi><mo>)</mo></mrow></math> dividido pelo número de fibras Ib ativas, e vira disparos como nas <a href="#spindle">fibras aferentes</a>. Há um modelo só, sem nada para mudar.</p>
+      <p class="eq-src">Fontes: <a href="https://doi.org/10.1114/1.1432692" target="_blank" rel="noopener">Lin &amp; Crago, 2002</a>; os ganhos, <a href="https://doi.org/10.1371/journal.pcbi.1003944" target="_blank" rel="noopener">Elias, Watanabe &amp; Kohn, 2014</a>. O editor chama o modelo de Crago.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O órgão tendinoso de Golgi"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="proprioceptors-cd-gto-model"><td>—</td><th scope="row">Modelo</th><td>—</td><td>Crago</td><td>—</td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="twitch">
+      <div class="sec-no"><b>14</b>Abalo</div>
+      <div class="sec-body eq-body">
+        <h2>O abalo de uma unidade motora</h2>
+      <p>Cada disparo que chega ao músculo soma um abalo. Com <math><msub><mi>Δ</mi><mi>j</mi></msub></math> o tempo desde o disparo <math><mi>j</mi></math> e <math><msub><mi>T</mi><mi>c</mi></msub></math> o tempo até o pico, o sistema de segunda ordem soma</p>
+      <div class="eq">
+        <math display="block"><mi>f</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mfrac><msub><mi>Δ</mi><mi>j</mi></msub><msub><mi>T</mi><mi>c</mi></msub></mfrac><mo>⁢</mo><msup><mi>e</mi><mrow><mn>1</mn><mo>−</mo><msub><mi>Δ</mi><mi>j</mi></msub><mo>/</mo><msub><mi>T</mi><mi>c</mi></msub></mrow></msup></math>
+      </div>
+      <p>e a soma satura, de modo que a tetania de uma unidade de pico <math><mi>P</mi></math> é <math><mi>η</mi><mo>⁢</mo><mi>P</mi></math>:</p>
+      <div class="eq">
+        <math display="block"><mi>S</mi><mo>=</mo><mfrac><mn>2</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>b</mi><mo>⁢</mo><mi>f</mi></mrow></msup></mrow></mfrac><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="1.5em"/><mi>F</mi><mo>=</mo><mi>c</mi><mo>⁢</mo><mi>k</mi><mo>⁢</mo><mi>η</mi><mo>⁢</mo><mi>P</mi><mo>⁢</mo><mi>S</mi></math>
+      </div>
+      <p><math><mi>c</mi></math> é o fator da <a href="#loss">reinervação</a> e <math><mi>k</mi></math>, a capacidade que a fadiga deixa; os dois são 1 sem elas. A força do músculo é a soma das suas unidades, e não depende do comprimento.</p>
+      <h3>O abalo de Raikova e Aladjov</h3>
+      <p>Com <math><msub><mi>T</mi><mi>h</mi></msub></math> o tempo de meia relaxação, outra forma, com a mesma saturação:</p>
+      <div class="eq">
+        <math display="block"><mi>f</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mi>q</mi><mo>⁢</mo><msubsup><mi>Δ</mi><mi>j</mi><mi>m</mi></msubsup><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>κ</mi><mo>⁢</mo><msub><mi>Δ</mi><mi>j</mi></msub></mrow></msup></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mi>κ</mi><mo>=</mo><mfrac><mrow><mi>ln</mi><mo>⁡</mo><mn>2</mn></mrow><mrow><msub><mi>T</mi><mi>h</mi></msub><mo>−</mo><msub><mi>T</mi><mi>c</mi></msub><mo>−</mo><msub><mi>T</mi><mi>c</mi></msub><mo>⁢</mo><mspace width="0.17em"/><mi>ln</mi><mo>⁡</mo><mrow><mo>(</mo><msub><mi>T</mi><mi>h</mi></msub><mo>/</mo><msub><mi>T</mi><mi>c</mi></msub><mo>)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="1.5em"/><mi>m</mi><mo>=</mo><mi>κ</mi><mo>⁢</mo><msub><mi>T</mi><mi>c</mi></msub><mo>,</mo><mspace width="1.5em"/><mi>q</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>κ</mi><mo>⁢</mo><msub><mi>T</mi><mi>c</mi></msub><mo>⁢</mo><mrow><mo>(</mo><mi>ln</mi><mo>⁡</mo><msub><mi>T</mi><mi>c</mi></msub><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow></msup></math>
+      </div>
+      <h3>Fadiga</h3>
+      <div class="eq">
+        <math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>k</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mi>ν</mi><mo>⁢</mo><mfrac><mi>S</mi><mn>1000</mn></mfrac><mo>,</mo><mspace width="1.5em"/><mi>k</mi><mo>≥</mo><mn>0</mn></math>
+      </div>
+      <p>sem recuperação. O tempo até o pico cresce quando a capacidade cai, por <math><mn>1</mn><mo>+</mo><mn>0.379</mn><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>k</mi><mo>)</mo></mrow></math>, exceto no abalo de Raikova.</p>
+      <p class="eq-src">Fontes: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>; <a href="https://doi.org/10.1016/S0021-9290(02)00031-3" target="_blank" rel="noopener">Raikova &amp; Aladjov, 2002</a>; a fadiga, <a href="https://doi.org/10.1371/journal.pcbi.1005581" target="_blank" rel="noopener">Potvin &amp; Fuglevand, 2017</a>. O modelo de momentos distribuídos do editor não calcula força.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O abalo de uma unidade motora"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="motorunit-cd-muscle-model"><td>—</td><th scope="row">Modelo de músculo</th><td>—</td><td>Sistema de segunda ordem criticamente amortecido</td><td><code>settings.<wbr>cdMuscleModel</code></td><td>—</td></tr>
+        <tr id="motorunit-twitch-tension"><td><math><mi>P</mi></math></td><th scope="row">Pico do abalo</th><td>N</td><td>S 0.03 – 1.9; FR 1.9 – 2.5; FF 2.5 – 3</td><td><code>MOTORUNIT_TYPE.<wbr>TWITCH_TENSION1</code>, <code>MOTORUNIT_TYPE.<wbr>TWITCH_TENSION2</code></td><td>Modelo de músculo: Sistema de segunda ordem criticamente amortecido ou Modelo de Raikova-Aladjov ou Modelo do tipo Hill</td></tr>
+        <tr id="motorunit-contraction-time"><td><math><msub><mi>T</mi><mi>c</mi></msub></math></td><th scope="row">Tempo até o pico do abalo</th><td>ms</td><td>S 170 – 140; FR 125 – 105; FF 96 – 86</td><td><code>MOTORUNIT_TYPE.<wbr>TAU_FORCE1</code>, <code>MOTORUNIT_TYPE.<wbr>TAU_FORCE2</code></td><td>Modelo de músculo: Sistema de segunda ordem criticamente amortecido ou Modelo de Raikova-Aladjov ou Modelo do tipo Hill</td></tr>
+        <tr id="motorunit-tw-tet"><td><math><mi>η</mi></math></td><th scope="row">Razão tetania/abalo</th><td>—</td><td>S 2.97 – 4.08; FR 4.08 – 6.71; FF 6.71 – 8.73</td><td><code>settings.<wbr>motorUnitForce.<wbr>*</code></td><td>Modelo de músculo: Sistema de segunda ordem criticamente amortecido ou Modelo do tipo Hill</td></tr>
+        <tr id="motorunit-b"><td><math><mi>b</mi></math></td><th scope="row">Fator de saturação</th><td>—</td><td>S 0.7 – 0.5; FR 0.5 – 0.3; FF 0.3 – 0.23</td><td><code>settings.<wbr>motorUnitForce.<wbr>*</code></td><td>Modelo de músculo: Sistema de segunda ordem criticamente amortecido ou Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-twitch-tension-raikova"><td><math><mi>P</mi></math></td><th scope="row">Pico</th><td>N</td><td>S 0.03 – 1.9; FR 1.9 – 2.5; FF 2.5 – 3</td><td><code>settings.<wbr>motorUnitRaikova.<wbr>*</code></td><td>Modelo de músculo: Modelo de Raikova-Aladjov ou Modelo do tipo Hill. Ativação: Abalo de Raikova-Aladjov (ReMoto_AIDP); ou Modelo de músculo: Modelo de Raikova-Aladjov</td></tr>
+        <tr id="musculotendon-contraction-time-raikova"><td><math><msub><mi>T</mi><mi>c</mi></msub></math></td><th scope="row">Tempo até o pico</th><td>ms</td><td>S 170 – 140; FR 125 – 105; FF 96 – 84</td><td><code>settings.<wbr>motorUnitRaikova.<wbr>*</code></td><td>Modelo de músculo: Modelo de Raikova-Aladjov ou Modelo do tipo Hill. Ativação: Abalo de Raikova-Aladjov (ReMoto_AIDP); ou Modelo de músculo: Modelo de Raikova-Aladjov</td></tr>
+        <tr id="musculotendon-half-relaxation-time-raikova"><td><math><msub><mi>T</mi><mi>h</mi></msub></math></td><th scope="row">Tempo de meia relaxação</th><td>ms</td><td>S 310 – 260; FR 245 – 180; FF 170 – 125</td><td><code>settings.<wbr>motorUnitRaikova.<wbr>*</code></td><td>Modelo de músculo: Modelo de Raikova-Aladjov ou Modelo de momentos distribuídos (sem força) ou Modelo do tipo Hill. Ativação: Abalo de Raikova-Aladjov (ReMoto_AIDP); ou Modelo de músculo: Modelo de Raikova-Aladjov ou Modelo de momentos distribuídos (sem força)</td></tr>
+        <tr id="motorunit-fatigability"><td><math><mi>ν</mi></math></td><th scope="row">Fadigabilidade</th><td>1/s</td><td>0</td><td><code>settings.<wbr>muscleFatigue.<wbr>*</code></td><td>Modelo de músculo: Sistema de segunda ordem criticamente amortecido ou Modelo de Raikova-Aladjov ou Modelo do tipo Hill</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="hill">
+      <div class="sec-no"><b>15</b>Músculo do tipo Hill</div>
+      <div class="sec-body eq-body">
+        <h2>O músculo do tipo Hill</h2>
+      <p>A ativação das fibras lentas, <math><msub><mi>a</mi><mi>S</mi></msub></math>, e a das rápidas, <math><msub><mi>a</mi><mi>F</mi></msub></math> (FR e FF juntas), são as partes que elas dão da força máxima de todas as unidades:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>a</mi><mi>S</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>S</mi></munder><mi>c</mi><mo>⁢</mo><mi>k</mi><mo>⁢</mo><mi>η</mi><mo>⁢</mo><mi>P</mi><mo>⁢</mo><mi>S</mi></mrow><mrow><munder><mo>∑</mo><mtext>todas</mtext></munder><mi>c</mi><mo>⁢</mo><mi>η</mi><mo>⁢</mo><mi>P</mi></mrow></mfrac></math>
+      </div>
+      <p>Com <math><mi>l</mi></math> o comprimento sobre o ótimo, <math><mi>v</mi></math> a velocidade em comprimentos ótimos por segundo (positiva no alongamento) e <math><mi>α</mi></math> a penação:</p>
+      <div class="eq">
+        <math display="block"><mfrac><mi>F</mi><msub><mi>F</mi><mi>max</mi></msub></mfrac><mo>=</mo><mfrac><msup><mi>e</mi><mrow><mn>2</mn><mo>⁢</mo><msub><mi>K</mi><mi>p</mi></msub><mo>⁢</mo><mrow><mo>(</mo><mi>l</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow></msup><msup><mi>e</mi><msub><mi>K</mi><mi>p</mi></msub></msup></mfrac><mo>+</mo><mi>B</mi><mo>⁢</mo><mi>v</mi><mo>+</mo><msub><mi>a</mi><mi>S</mi></msub><mo>⁢</mo><msub><mi>L</mi><mi>S</mi></msub><mo>⁢</mo><msub><mi>V</mi><mi>S</mi></msub><mo>+</mo><msub><mi>a</mi><mi>F</mi></msub><mo>⁢</mo><msub><mi>L</mi><mi>F</mi></msub><mo>⁢</mo><msub><mi>V</mi><mi>F</mi></msub></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mi>sin</mi><mo>⁡</mo><mi>α</mi><mo>=</mo><mfrac><mrow><mi>sin</mi><mo>⁡</mo><msub><mi>α</mi><mn>0</mn></msub></mrow><mi>l</mi></mfrac></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>L</mi><mi>x</mi></msub><mo>=</mo><mi>exp</mi><mo>⁡</mo><mrow><mo>(</mo><mo>−</mo><msup><mrow><mo>|</mo><mfrac><mrow><msup><mi>l</mi><mi>β</mi></msup><mo>−</mo><mn>1</mn></mrow><mi>ω</mi></mfrac><mo>|</mo></mrow><mi>ρ</mi></msup><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>V</mi><mi>x</mi></msub><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mfrac><mrow><msub><mi>V</mi><mi>m</mi></msub><mo>−</mo><mi>v</mi></mrow><mrow><msub><mi>V</mi><mi>m</mi></msub><mo>+</mo><mi>v</mi><mo>⁢</mo><mrow><mo>(</mo><msub><mi>c</mi><mn>0</mn></msub><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mo>⁢</mo><mi>l</mi><mo>)</mo></mrow></mrow></mfrac></mtd><mtd><mrow><mi>v</mi><mo>≤</mo><mn>0.1</mn></mrow></mtd></mtr><mtr><mtd><mfrac><mrow><msub><mi>b</mi><mi>v</mi></msub><mo>−</mo><mrow><mo>(</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mo>⁢</mo><mi>l</mi><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><mo>⁢</mo><msup><mi>l</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>⁢</mo><mi>v</mi></mrow><mrow><msub><mi>b</mi><mi>v</mi></msub><mo>+</mo><mi>v</mi></mrow></mfrac></mtd><mtd><mrow><mi>v</mi><mo>&gt;</mo><mn>0.1</mn></mrow></mtd></mtr></mtable></mrow></math>
+      </div>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Constantes dos dois tipos de fibra"><table class="eq-const"><caption>Constantes dos dois tipos de fibra</caption>
+        <thead><tr><th scope="col">Fibras</th><th scope="col"><math><mi>β</mi></math></th><th scope="col"><math><mi>ω</mi></math></th><th scope="col"><math><mi>ρ</mi></math></th><th scope="col"><math><msub><mi>V</mi><mi>m</mi></msub></math></th><th scope="col"><math><msub><mi>c</mi><mn>0</mn></msub></math></th><th scope="col"><math><msub><mi>c</mi><mn>1</mn></msub></math></th><th scope="col"><math><msub><mi>a</mi><mn>0</mn></msub></math></th><th scope="col"><math><msub><mi>a</mi><mn>1</mn></msub></math></th><th scope="col"><math><msub><mi>a</mi><mn>2</mn></msub></math></th><th scope="col"><math><msub><mi>b</mi><mi>v</mi></msub></math></th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Lentas (S)</th><td class="num">2.3</td><td class="num">1.12</td><td class="num">1.62</td><td class="num">−7.88</td><td class="num">5.88</td><td class="num">0</td><td class="num">−4.7</td><td class="num">8.41</td><td class="num">−5.34</td><td class="num">0.35</td></tr>
+        <tr><th scope="row">Rápidas (F)</th><td class="num">1.55</td><td class="num">0.75</td><td class="num">2.12</td><td class="num">−9.15</td><td class="num">−5.70</td><td class="num">9.18</td><td class="num">−1.53</td><td class="num">0</td><td class="num">0</td><td class="num">0.69</td></tr>
+        </tbody></table></div>
+      <p>A massa se move entre o tendão e o músculo. No original e na versão Fortran:</p>
+      <div class="eq">
+        <math display="block"><msub><mover accent="true"><mi>l</mi><mo>¨</mo></mover><mi>m</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>F</mi><mi>T</mi></msub><mo>⁢</mo><mspace width="0.17em"/><mi>cos</mi><mo>⁡</mo><mi>α</mi><mo>−</mo><mi>F</mi><mo>⁢</mo><mspace width="0.17em"/><msup><mi>cos</mi><mn>2</mn></msup><mo>⁡</mo><mi>α</mi></mrow><mi>M</mi></mfrac><mo>,</mo><mspace width="1.5em"/><msub><mover accent="true"><mi>l</mi><mo>¨</mo></mover><mi>m</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>F</mi><mi>T</mi></msub><mo>−</mo><mi>F</mi><mo>⁢</mo><mspace width="0.17em"/><mi>cos</mi><mo>⁡</mo><mi>α</mi></mrow><mrow><mi>M</mi><mo>⁢</mo><mspace width="0.17em"/><mi>cos</mi><mo>⁡</mo><mi>α</mi></mrow></mfrac></math>
+      </div>
+      <p>com <math><msub><mi>F</mi><mi>T</mi></msub></math> a força do <a href="#tendon">tendão</a>, por um passo de Euler semi-implícito. No início, <math><mi>l</mi></math> é 0.970 no sóleo, 1.010 no MG, 1.048 no LG e 1.239 no TA.</p>
+      <h3>Duas forças só no arquivo</h3>
+      <p>Uma rigidez de curto alcance, com <math><msub><mi>l</mi><mi>r</mi></msub></math> um comprimento de referência que segue <math><mi>l</mi></math> com a constante de tempo <math><msub><mi>τ</mi><mi>r</mi></msub></math> e nunca fica mais de <math><msub><mi>l</mi><mi>c</mi></msub></math> atrás dele, e uma compressão abaixo do comprimento <math><msub><mi>l</mi><mi>k</mi></msub></math>. Sobre <math><msub><mi>F</mi><mi>max</mi></msub></math>, elas somam</p>
+      <div class="eq">
+        <math display="block"><mi>Γ</mi><mo>⁢</mo><mrow><mo>(</mo><msub><mi>a</mi><mi>S</mi></msub><mo>⁢</mo><msub><mi>L</mi><mi>S</mi></msub><mo>+</mo><msub><mi>a</mi><mi>F</mi></msub><mo>⁢</mo><msub><mi>L</mi><mi>F</mi></msub><mo>)</mo></mrow><mo>⁢</mo><mrow><mo>(</mo><mi>l</mi><mo>−</mo><msub><mi>l</mi><mi>r</mi></msub><mo>)</mo></mrow></math>
+        <math display="block"><mo>−</mo><mrow><mo>(</mo><msub><mi>a</mi><mi>S</mi></msub><mo>+</mo><msub><mi>a</mi><mi>F</mi></msub><mo>)</mo></mrow><mo>⁢</mo><msub><mi>s</mi><mi>k</mi></msub><mo>⁢</mo><mrow><mo>(</mo><msup><mi>e</mi><mrow><msub><mi>r</mi><mi>k</mi></msub><mo>⁢</mo><mrow><mo>(</mo><msub><mi>l</mi><mi>k</mi></msub><mo>−</mo><mi>l</mi><mo>)</mo></mrow></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math>
+      </div>
+      <p class="eq-src">Fontes: <a href="https://doi.org/10.1016/S0165-0270(00)00258-2" target="_blank" rel="noopener">Cheng, Brown &amp; Loeb, 2000</a>, com as constantes das fibras humanas do Virtual Muscle; <a href="https://doi.org/10.1023/A:1005585030764" target="_blank" rel="noopener">Brown, Cheng &amp; Loeb, 1999</a>; a rigidez de curto alcance, <a href="https://doi.org/10.1016/j.jbiomech.2017.02.008" target="_blank" rel="noopener">De Groote, Allen &amp; Ting, 2017</a>. A fonte não tem uma mola paralela desta forma: ela é do programa original. A versão Fortran é a do ReMoto_AIDP.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O músculo do tipo Hill"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="musculotendon-optimal-length"><td><math><msub><mi>l</mi><mn>0</mn></msub></math></td><th scope="row">Comprimento ótimo</th><td>m</td><td>0.049 – 0.068</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>OPTIMAL_LENGTH</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-maximum-muscle-force"><td><math><msub><mi>F</mi><mi>max</mi></msub></math></td><th scope="row">Força máxima do músculo</th><td>N</td><td>606 – 3586</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>MAXIMUM_MUSCLE_FORCE</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-muscle-mass"><td><math><mi>M</mi></math></td><th scope="row">Massa</th><td>Kg</td><td>0.119 – 0.526</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>MUSCLE_MASS</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-pennation-angle"><td><math><msub><mi>α</mi><mn>0</mn></msub></math></td><th scope="row">Ângulo de penação</th><td>deg</td><td>9.6 – 28.3</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>PENNATION_ANGLE</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-viscosity-coeficient"><td><math><mi>B</mi></math></td><th scope="row">Coeficiente de viscosidade</th><td>F0.s/L0M</td><td>0.005</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>VISCOSITY_COEFICIENT</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-elastic-coeficient-of-parallel-element"><td><math><msub><mi>K</mi><mi>p</mi></msub></math></td><th scope="row">Coeficiente elástico (elemento paralelo)</th><td>F0/L0M</td><td>5</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>ELASTIC_COEF_PARALLEL</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-hill-activation"><td>—</td><th scope="row">Ativação</th><td>—</td><td>Abalo de segunda ordem (original)</td><td><code>settings.<wbr>hillActivation.<wbr>*</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-hill-acceleration"><td>—</td><th scope="row">Aceleração</th><td>—</td><td>Do original</td><td><code>settings.<wbr>hillAcceleration.<wbr>*</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="file-short-range-stiffness"><td><math><mi>Γ</mi><mo>,</mo><mspace width="0.5em"/><msub><mi>l</mi><mi>c</mi></msub><mo>,</mo><mspace width="0.5em"/><msub><mi>τ</mi><mi>r</mi></msub></math></td><th scope="row">Rigidez de curto alcance: ganho, estiramento crítico e relaxação</th><td>—, —, ms</td><td>—</td><td><code>settings.<wbr>hillShortRangeStiffness.<wbr>*</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="file-compression"><td><math><msub><mi>s</mi><mi>k</mi></msub><mo>,</mo><mspace width="0.5em"/><msub><mi>r</mi><mi>k</mi></msub><mo>,</mo><mspace width="0.5em"/><msub><mi>l</mi><mi>k</mi></msub></math></td><th scope="row">Compressão em comprimentos curtos: força, taxa e comprimento</th><td>—</td><td>—</td><td><code>settings.<wbr>hillCompression.<wbr>*</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="tendon">
+      <div class="sec-no"><b>16</b>Tendão</div>
+      <div class="sec-body eq-body">
+        <h2>O tendão</h2>
+      <p>O tendão fica com o que resta do comprimento <math><msub><mi>L</mi><mi>MT</mi></msub></math> do músculo com o seu tendão, que vem do <a href="#ankle">ângulo da articulação</a>. Com <math><msub><mi>l</mi><mi>m</mi></msub></math> o comprimento das fibras em m e <math><msub><mi>l</mi><mrow><mn>0</mn><mo>⁢</mo><mi>T</mi></mrow></msub><mo>=</mo><mn>1.033</mn><mo>⁢</mo><msub><mi>l</mi><mi>s</mi></msub></math>:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>l</mi><mi>T</mi></msub><mo>=</mo><msub><mi>L</mi><mi>MT</mi></msub><mo>−</mo><msub><mi>l</mi><mi>m</mi></msub><mo>⁢</mo><mspace width="0.17em"/><mi>cos</mi><mo>⁡</mo><mi>α</mi></math>
+      </div>
+      <div class="eq">
+        <math display="block"><msub><mi>F</mi><mi>T</mi></msub><mo>=</mo><msub><mi>F</mi><mi>max</mi></msub><mo>⁢</mo><msub><mi>c</mi><mi>T</mi></msub><mo>⁢</mo><msub><mi>k</mi><mi>T</mi></msub><mo>⁢</mo><mspace width="0.17em"/><mi>ln</mi><mo>⁡</mo><mrow><mo>(</mo><msup><mi>e</mi><mrow><mrow><mo>(</mo><msub><mi>l</mi><mi>T</mi></msub><mo>/</mo><msub><mi>l</mi><mrow><mn>0</mn><mo>⁢</mo><mi>T</mi></mrow></msub><mo>−</mo><msub><mi>l</mi><mi>r</mi></msub><mo>)</mo></mrow><mo>/</mo><msub><mi>k</mi><mi>T</mi></msub></mrow></msup><mo>+</mo><mn>1</mn><mo>)</mo></mrow></math>
+      </div>
+      <p>Acima de <math><msub><mi>l</mi><mi>r</mi></msub></math>, a força é uma reta de inclinação <math><msub><mi>c</mi><mi>T</mi></msub></math>, e <math><msub><mi>k</mi><mi>T</mi></msub></math> arredonda o começo dela.</p>
+      <p class="eq-src">Fonte: <a href="https://doi.org/10.1016/S0165-0270(00)00258-2" target="_blank" rel="noopener">Cheng, Brown &amp; Loeb, 2000</a>. Os nomes do editor são os do programa original, e dois deles estão trocados: na equação, o campo chamado rigidez, <math><msub><mi>k</mi><mi>T</mi></msub></math>, dá a curvatura, e o chamado curvatura, <math><msub><mi>c</mi><mi>T</mi></msub></math>, a rigidez.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O tendão"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="musculotendon-slack-tendon-length"><td><math><msub><mi>l</mi><mi>s</mi></msub></math></td><th scope="row">Comprimento frouxo do tendão</th><td>m</td><td>0.241 – 0.41</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>SLACK_TENDON_LENGTH</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-c-t"><td><math><msub><mi>c</mi><mi>T</mi></msub></math></td><th scope="row">Curvatura da região de pé do tendão</th><td>-</td><td>27.8</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>C_T</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-k-t"><td><math><msub><mi>k</mi><mi>T</mi></msub></math></td><th scope="row">Rigidez do tendão</th><td>F0/L0T</td><td>0.0047</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>K_T</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        <tr id="musculotendon-lr-t"><td><math><msub><mi>l</mi><mi>r</mi></msub></math></td><th scope="row">Comprimento no início da região linear</th><td>L0T</td><td>0.964</td><td><code>HILL_TYPE_MUSCULOTENDON_PARAMETERS.<wbr>LR_T</code></td><td>Modelo de músculo: Modelo do tipo Hill</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="emg">
+      <div class="sec-no"><b>17</b>EMG</div>
+      <div class="sec-body eq-body">
+        <h2>O eletromiograma</h2>
+      <p>Cada disparo de uma unidade soma um potencial de ação de amplitude <math><mi>A</mi></math> e fator de duração <math><mi>λ</mi></math>, numa de duas formas. Com <math><mi>u</mi><mo>=</mo><mrow><mo>(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo>−</mo><mn>3</mn><mo>⁢</mo><mi>λ</mi><mo>)</mo></mrow><mo>/</mo><mi>λ</mi></math>:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>φ</mi><mn>1</mn></msub><mo>=</mo><msqrt><mrow><mn>2</mn><mo>⁢</mo><mi>e</mi></mrow></msqrt><mo>⁢</mo><mi>u</mi><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></msup><mo>,</mo><mspace width="1.5em"/><msub><mi>φ</mi><mn>2</mn></msub><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mo>⁢</mo><msup><mi>u</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></msup></math>
+      </div>
+      <p>Sem outra fração, as unidades pares têm a primeira e as ímpares, a segunda. As curvas da versão Fortran são <math><mn>1.19</mn><mo>⁢</mo><mi>u</mi><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></msup></math> e <math><mn>0.69</mn><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mo>⁢</mo><msup><mi>u</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></msup></math>, sorteadas para cada unidade, com <math><mi>A</mi></math> e <math><mi>λ</mi></math> dispersos em 5%.</p>
+      <p>Cada unidade tem um lugar na secção do músculo, um círculo cujo diâmetro é a espessura <math><mi>H</mi></math>, sob uma pele de espessura <math><mi>h</mi></math>. O lugar é predefinido, sorteado ou numa linha sob o eletrodo, como diz a distribuição. A sua distância <math><mi>x</mi></math> até o eletrodo, em mm, torna o potencial menor e mais longo:</p>
+      <div class="eq">
+        <math display="block"><mi>A</mi><mo>′</mo><mo>=</mo><mi>c</mi><mo>⁢</mo><mi>A</mi><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi><mo>/</mo><msub><mi>τ</mi><mi>a</mi></msub></mrow></msup><mo>,</mo><mspace width="1.5em"/><mi>λ</mi><mo>′</mo><mo>=</mo><mi>λ</mi><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>c</mi><mi>e</mi></msub><mo>⁢</mo><mi>x</mi><mo>)</mo></mrow></math>
+      </div>
+      <p>com <math><mi>c</mi></math> o fator da <a href="#loss">reinervação</a>. O EMG da tela de resultados soma ruído e passa uma banda de 50 a 1000 Hz, com <math><mi>U</mi></math> um número sorteado entre 0 e 1 a cada passo:</p>
+      <div class="eq">
+        <math display="block"><mtext>EMG</mtext><mo>=</mo><mtext>BP</mtext><mo>⁡</mo><mrow><mo>(</mo><mi>e</mi><mo>+</mo><mi>ν</mi><mtext>média</mtext><mo>⁡</mo><mrow><mo>(</mo><mrow><mo>|</mo><mi>e</mi><mo>|</mo></mrow><mo>)</mo></mrow><mo>⁢</mo><mi>U</mi><mo>)</mo></mrow></math>
+      </div>
+      <p>O eletrodo sobre um músculo também pode captar uma fração <math><mi>κ</mi></math> do EMG <math><msub><mi>e</mi><mi>j</mi></msub></math> de cada um dos outros:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>e</mi><mi>i</mi></msub><mo>+</mo><munder><mo>∑</mo><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></munder><msub><mi>κ</mi><mi>ij</mi></msub><mo>⁢</mo><msub><mi>e</mi><mi>j</mi></msub></math>
+      </div>
+      <p class="eq-src">Fontes: <a href="https://doi.org/10.1007/s10827-008-0092-8" target="_blank" rel="noopener">Cisi &amp; Kohn, 2008</a>; as formas, <a href="https://doi.org/10.1109/10.335863" target="_blank" rel="noopener">Lo Conte, Merletti &amp; Sandri, 1994</a>; a atenuação e o alargamento, <a href="https://doi.org/10.1007/bf00201021" target="_blank" rel="noopener">Fuglevand et al., 1992</a> e <a href="https://doi.org/10.1016/1050-6411(92)90004-3" target="_blank" rel="noopener">Hermens et al., 1992</a>; o crosstalk, <a href="https://doi.org/10.1016/0013-4694(88)90169-1" target="_blank" rel="noopener">De Luca &amp; Merletti, 1988</a>. A unidade da atenuação no editor é 1/mm, mas o motor divide a distância por ela, que assim funciona como um comprimento em mm.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: O eletromiograma"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="motorunit-cd-emg-model"><td>—</td><th scope="row">Modelo de MUAP</th><td>—</td><td>Hermite-Rodriguez</td><td>—</td><td>—</td></tr>
+        <tr id="motorunit-amp-emg"><td><math><mi>A</mi></math></td><th scope="row">Fator de escala do MUAP (A MUAP)</th><td>mV</td><td>S 0.003 – 0.19; FR 0.19 – 0.25; FF 0.25 – 0.3</td><td><code>MOTORUNIT_TYPE.<wbr>AMP_EMG1</code>, <code>MOTORUNIT_TYPE.<wbr>AMP_EMG2</code></td><td>—</td></tr>
+        <tr id="motorunit-lambda-emg"><td><math><mi>λ</mi></math></td><th scope="row">Fator de duração do MUAP (λ MUAP)</th><td>ms</td><td>S 0.8 – 0.7; FR 0.7 – 0.6; FF 0.6 – 0.5</td><td><code>MOTORUNIT_TYPE.<wbr>DUR_EMG1</code>, <code>MOTORUNIT_TYPE.<wbr>DUR_EMG2</code></td><td>—</td></tr>
+        <tr id="motorunit-muap-model"><td>—</td><th scope="row">Versão das curvas</th><td>—</td><td>Do original</td><td><code>settings.<wbr>muapModel.<wbr>*</code></td><td>—</td></tr>
+        <tr id="motorunit-muap-first-order-fraction"><td>—</td><th scope="row">Fração da curva de 1ª ordem</th><td>—</td><td>0.5</td><td><code>settings.<wbr>muapFirstOrderFraction.<wbr>*</code></td><td>—</td></tr>
+        <tr id="motorunit-mu-distribution"><td>—</td><th scope="row">Distribuição das unidades motoras numa secção do músculo</th><td>—</td><td>predefinida</td><td><code>settings.<wbr>muDistribution</code></td><td>—</td></tr>
+        <tr id="constant-thickness"><td><math><mi>H</mi></math></td><th scope="row">Espessura média do músculo SOL / Espessura média do músculo MG / Espessura média do músculo LG / Espessura média do músculo TA</th><td>mm</td><td>17 – 18.8</td><td><code>MISCELLANEOUS.<wbr>thickness*</code></td><td>—</td></tr>
+        <tr id="constant-skin-layer"><td><math><mi>h</mi></math></td><th scope="row">Espessura da camada de pele</th><td>mm</td><td>1.5</td><td><code>MISCELLANEOUS.<wbr>skinLayer</code></td><td>—</td></tr>
+        <tr id="constant-tau-attenuation"><td><math><msub><mi>τ</mi><mi>a</mi></msub></math></td><th scope="row">Constante da atenuação da amplitude do MUAP</th><td>1/mm</td><td>5</td><td><code>MISCELLANEOUS.<wbr>tauAttenuation</code></td><td>—</td></tr>
+        <tr id="constant-cte-enlargement"><td><math><msub><mi>c</mi><mi>e</mi></msub></math></td><th scope="row">Constante do alargamento da duração do MUAP</th><td>1/mm</td><td>0.1</td><td><code>MISCELLANEOUS.<wbr>cteEnlargement</code></td><td>—</td></tr>
+        <tr id="constant-noise-emg"><td><math><mi>ν</mi></math></td><th scope="row">Relação ruído/EMG</th><td>—</td><td>0.7</td><td><code>MISCELLANEOUS.<wbr>noiseEMG</code></td><td>—</td></tr>
+        <tr id="motorunit-fraction"><td><math><mi>κ</mi></math></td><th scope="row">Fração no eletrodo</th><td>—</td><td>0</td><td><code>settings.<wbr>emgCrosstalk.<wbr>*</code></td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="ankle">
+      <div class="sec-no"><b>18</b>Tornozelo</div>
+      <div class="sec-body eq-body">
+        <h2>A articulação do tornozelo</h2>
+      <p>O comprimento <math><msub><mi>L</mi><mi>MT</mi></msub></math> e o braço de momento <math><mi>r</mi></math> de cada músculo são polinômios de quarto grau no ângulo <math><mi>θ</mi></math> do tornozelo, em graus. Uma escala <math><mi>s</mi></math> do braço muda também o comprimento, já que um é a derivada do outro. O torque é a soma dos quatro músculos:</p>
+      <div class="eq">
+        <math display="block"><mi>r</mi><mo>′</mo><mo>=</mo><mi>s</mi><mo>⁢</mo><mi>r</mi><mo>⁡</mo><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>,</mo><mspace width="1.5em"/><mi>L</mi><mo>′</mo><mo>=</mo><mi>L</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mi>s</mi><mo>⁢</mo><mrow><mo>(</mo><mi>L</mi><mo>⁡</mo><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>−</mo><mi>L</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>)</mo></mrow></math>
+      </div>
+      <div class="eq">
+        <math display="block"><mi>τ</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>F</mi><mi>j</mi></msub><mo>⁢</mo><mi>r</mi><msub><mo>′</mo><mi>j</mi></msub></math>
+      </div>
+      <p>Os coeficientes só existem para o joelho em 0°; qualquer outro ângulo do joelho dá comprimento e braço 0. O que o torque faz depende do modelo de articulação, com <math><mi>θ</mi></math> em rad:</p>
+      <ul>
+        <li><b>Isométrica</b>: <math><mi>θ</mi><mo>=</mo><msub><mi>θ</mi><mn>0</mn></msub></math>.</li>
+        <li><b>Ângulo imposto</b>: <math><mi>θ</mi><mo>=</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><mi>s</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>, com um <a href="#signal">sinal</a>.</li>
+        <li><b>Pêndulo invertido</b>: um corpo de <math><mi>m</mi><mo>=</mo><mn>60</mn></math> kg com o centro a <math><mi>h</mi><mo>=</mo><mn>0.85</mn></math> m, sobre duas pernas, a partir de 1 s:</li>
+      </ul>
+      <div class="eq">
+        <math display="block"><mfrac><mn>4</mn><mn>3</mn></mfrac><mo>⁢</mo><mi>m</mi><mo>⁢</mo><msup><mi>h</mi><mn>2</mn></msup><mo>⁢</mo><mover accent="true"><mi>θ</mi><mo>¨</mo></mover><mo>=</mo><mi>m</mi><mo>⁢</mo><mi>g</mi><mo>⁢</mo><mi>h</mi><mo>⁢</mo><mspace width="0.17em"/><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo>+</mo><mn>2</mn><mo>⁢</mo><mi>τ</mi><mo>−</mo><mn>5.81</mn><mo>⁢</mo><mover accent="true"><mi>θ</mi><mo>˙</mo></mover><mo>−</mo><mn>0.65</mn><mo>⁢</mo><mi>m</mi><mo>⁢</mo><mi>g</mi><mo>⁢</mo><mi>h</mi><mo>⁢</mo><mi>θ</mi><mo>+</mo><mi>N</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mn>0.05</mn><mo>)</mo></mrow></math>
+      </div>
+      <ul>
+        <li><b>Tarefa de posição</b>: o pé sustenta uma carga que é uma fração <math><mi>q</mi></math> de um torque máximo de 79 N·m, a partir de 1 s, com <math><msub><mi>τ</mi><mi>e</mi></msub></math> um torque externo, só no arquivo:</li>
+      </ul>
+      <div class="eq">
+        <math display="block"><mi>J</mi><mo>⁢</mo><mover accent="true"><mi>θ</mi><mo>¨</mo></mover><mo>=</mo><mi>τ</mi><mo>+</mo><mn>79</mn><mo>⁢</mo><mi>q</mi><mo>⁢</mo><mspace width="0.17em"/><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>−</mo><mi>B</mi><mo>⁢</mo><mover accent="true"><mi>θ</mi><mo>˙</mo></mover><mo>−</mo><mi>K</mi><mo>⁢</mo><mi>θ</mi><mo>+</mo><msub><mi>τ</mi><mi>e</mi></msub></math>
+      </div>
+      <p class="eq-src">Fontes: os polinômios, ajustados em <a href="https://doi.org/10.1371/journal.pcbi.1003944" target="_blank" rel="noopener">Elias, Watanabe &amp; Kohn, 2014</a> à perna de <a href="https://doi.org/10.1007/s10439-009-9852-5" target="_blank" rel="noopener">Arnold et al., 2010</a>; o pêndulo, <a href="https://doi.org/10.1371/journal.pcbi.1003944" target="_blank" rel="noopener">Elias, Watanabe &amp; Kohn, 2014</a>; a tarefa de posição, <a href="https://doi.org/10.1152/jn.00221.2004" target="_blank" rel="noopener">Maurer &amp; Peterka, 2005</a>.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: A articulação do tornozelo"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="joint-cd-joint-model"><td>—</td><th scope="row">Modelo de articulação</th><td>—</td><td>Isométrica</td><td><code>settings.<wbr>cdJointModel</code></td><td>—</td></tr>
+        <tr id="joint-joint-angle"><td><math><msub><mi>θ</mi><mn>0</mn></msub></math></td><th scope="row">Ângulo inicial do tornozelo</th><td>deg</td><td>0</td><td><code>settings.<wbr>jointAngle</code></td><td>—</td></tr>
+        <tr id="joint-knee-angle"><td>—</td><th scope="row">Ângulo do joelho</th><td>deg</td><td>0</td><td><code>settings.<wbr>kneeAngle</code></td><td>—</td></tr>
+        <tr id="musculotendon-moment-arm-scale"><td><math><mi>s</mi></math></td><th scope="row">Escala do braço de momento</th><td>—</td><td>1</td><td><code>settings.<wbr>momentArmScale.<wbr>*</code></td><td>—</td></tr>
+        <tr id="joint-percentage-of-mvc"><td><math><mi>q</mi></math></td><th scope="row">Carga da tarefa de posição (fração da CVM)</th><td>—</td><td>0.15</td><td><code>settings.<wbr>percentageOfMVC</code></td><td>Modelo de articulação: Tarefa de posição</td></tr>
+        <tr id="joint-position-joint-inertia"><td><math><mi>J</mi></math></td><th scope="row">Inércia do pé</th><td>kg·m²</td><td>0.007247</td><td><code>settings.<wbr>positionJoint.<wbr>inertia</code></td><td>Modelo de articulação: Tarefa de posição</td></tr>
+        <tr id="joint-position-joint-viscosity"><td><math><mi>B</mi></math></td><th scope="row">Viscosidade da articulação</th><td>N·m·s/rad</td><td>1.1</td><td><code>settings.<wbr>positionJoint.<wbr>viscosity</code></td><td>Modelo de articulação: Tarefa de posição</td></tr>
+        <tr id="joint-position-joint-stiffness"><td><math><mi>K</mi></math></td><th scope="row">Rigidez da articulação</th><td>N·m/rad</td><td>320</td><td><code>settings.<wbr>positionJoint.<wbr>stiffness</code></td><td>Modelo de articulação: Tarefa de posição</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="other">
+      <div class="sec-no"><b>19</b>Sem equação</div>
+      <div class="sec-body eq-body">
+        <h2>Parâmetros que não entram em equação</h2>
+      <p>Eles dizem o que é simulado, por quanto tempo e o que é guardado.</p>
+      <ul>
+        <li><b>Passo e duração</b>: <math><mi>Δt</mi></math> é o passo de todas as equações desta página, e a simulação termina na duração.</li>
+        <li><b>Ativo</b>: uma célula, trato, fonte de ruído, corrente, nervo ou sinapse que não está ativa não é criada, e conta como se não existisse.</li>
+        <li><b>Sinais guardados</b>: as células cujos potenciais e correntes são gravados. Eles não mudam a simulação.</li>
+        <li><b>Sementes</b>: a semente da simulação inicia todos os sorteios. Com uma semente do sujeito, esta inicia os sorteios das células, das conexões e das unidades, e a outra, só o que muda de uma tentativa para a seguinte. O nome e a descrição de um cenário não mudam nada.</li>
+        <li><b>Ordem de recrutamento</b>: tem uma opção só, em que os limiares dos axônios vão linearmente ao longo do núcleo.</li>
+      </ul>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Parâmetros: Parâmetros que não entram em equação"><table class="eq-table">
+        <thead><tr><th scope="col">Símbolo</th><th scope="col">Parâmetro</th><th scope="col">Unidade</th><th scope="col">Valor</th><th scope="col">Chave no arquivo</th><th scope="col">Conta com</th></tr></thead>
+        <tbody>
+        <tr id="start-step"><td><math><mi>Δt</mi></math></td><th scope="row">Passo de tempo</th><td>ms</td><td>0.05</td><td><code>stepMs</code>, <code>CONFIGURATION.<wbr>STEP</code></td><td>—</td></tr>
+        <tr id="start-duration"><td>—</td><th scope="row">Duração</th><td>ms</td><td>2000</td><td><code>durationMs</code>, <code>CONFIGURATION.<wbr>TFIN</code></td><td>—</td></tr>
+        <tr id="file-seed"><td>—</td><th scope="row">Semente</th><td>—</td><td>—</td><td><code>seed</code></td><td>—</td></tr>
+        <tr id="file-subject-seed"><td>—</td><th scope="row">Semente do sujeito</th><td>—</td><td>—</td><td><code>settings.<wbr>subjectSeed</code></td><td>—</td></tr>
+        <tr id="network-active"><td>—</td><th scope="row">Ativo</th><td>—</td><td>sim</td><td><code>NEURON_TYPE.<wbr>ACTIVE</code></td><td>—</td></tr>
+        <tr id="input-active"><td>—</td><th scope="row">Ativo</th><td>—</td><td>sim</td><td><code>NEURON_TYPE.<wbr>ACTIVE</code></td><td>—</td></tr>
+        <tr id="noise-active"><td>—</td><th scope="row">Ativo</th><td>—</td><td>não</td><td><code>NEURON_TYPE.<wbr>ACTIVE</code></td><td>—</td></tr>
+        <tr id="injected-current-active"><td>—</td><th scope="row">Ativo</th><td>—</td><td>não</td><td><code>INJECTED_CURRENT.<wbr>ACTIVE</code></td><td>—</td></tr>
+        <tr id="stimulation-active"><td>—</td><th scope="row">Ativo</th><td>—</td><td>não, sim</td><td><code>NERVE.<wbr>ACTIVE</code></td><td>—</td></tr>
+        <tr id="synapse-active"><td>—</td><th scope="row">Ativo</th><td>—</td><td>sim, não</td><td><code>CONDUCTANCE_TYPE.<wbr>ACTIVE</code></td><td>—</td></tr>
+        <tr id="motoneuron-index-store-vm1"><td>—</td><th scope="row">Índice dos MNs com sinais guardados (1)</th><td>—</td><td>1</td><td><code>settings.<wbr>storedNeurons.<wbr>*</code></td><td>—</td></tr>
+        <tr id="motoneuron-index-store-vm2"><td>—</td><th scope="row">Índice dos MNs com sinais guardados (2)</th><td>—</td><td>S 400; FR 25; FF 25</td><td><code>settings.<wbr>storedNeurons.<wbr>*</code></td><td>—</td></tr>
+        <tr id="interneuron-index-store-vm1"><td>—</td><th scope="row">Índice dos INs com sinais guardados</th><td>—</td><td>1</td><td><code>settings.<wbr>storedNeurons.<wbr>*</code></td><td>—</td></tr>
+        <tr id="stimulation-recruitment-order-fes"><td>—</td><th scope="row">Ordem de recrutamento das unidades motoras</th><td>—</td><td>Linear</td><td>—</td><td>—</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="in">
+      <div>
+        <a class="brand" href="../../../pt/"><img src="../../../assets/remoto-icon.svg" width="28" height="28"
+            alt=""><span><i>Re</i>Moto</span></a>
+        <p>Um simulador científico dos núcleos motores da medula espinhal e de seus nervos e músculos, desenvolvido no
+          Laboratório de Engenharia Biomédica (LEB) da Universidade de São Paulo.</p>
+      </div>
+      <div>
+        <h2>Projeto</h2>
+        <p><a href="../../../simulator/pt/">Simulador online</a><br>
+          <a href="../../../pt/">Site do projeto</a><br>
+          <a href="../">Guia rápido</a><br>
+          <a href="../../../downloads/ReMoto-manual-pt.pdf" download>Manual de uso (PDF)</a><br>
+          <a href="https://notebook.google.com/notebook/767500da-52a7-422a-873e-f523984ec7ab" target="_blank" rel="noopener" title="Abre no Google e pede uma conta do Google">Gemini Notebook do ReMoto</a><br>
+          <a href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">Código-fonte</a>
+        </p>
+      </div>
+      <div>
+        <h2>Licença</h2>
+        <p>Distribuído sob a <a href="https://github.com/remoto-simulator/remoto/blob/master/LICENSE" target="_blank" rel="noopener">licença MIT</a>.<br>
+          &copy; 2006&ndash;2026 os contribuidores do ReMoto.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

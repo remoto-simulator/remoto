@@ -521,7 +521,7 @@ public final class LegacyScreen {
         return order;
     }
 
-    private static ScreenView.Cell cell(Configuration conf, int p, int i, Object item, Part part, Field field,
+    private ScreenView.Cell cell(Configuration conf, int p, int i, Object item, Part part, Field field,
                                         Field.Accessor accessor, int span, Map<String, String> typed) {
         String name = name(p, i, accessor);
         // a field of real numbers shows a whole value with a decimal place, "0.0", and so do its limits
@@ -555,7 +555,7 @@ public final class LegacyScreen {
         String label = part.labelOf(item) + " — " + field.labelWithUnit() + suffix;
         return new ScreenView.Cell(name, value, selected, field.kind(), translated(options), span, label,
                 field.range() == null ? null : field.range().forReal(real), idle(conf, item, field), false,
-                live(conf, p, i, item, field), field.radios());
+                live(conf, p, i, item, field), field.radios(), ParameterEquations.id(id, item, accessor.name()));
     }
 
     private static final tools.jackson.databind.json.JsonMapper JSON = tools.jackson.databind.json.JsonMapper.builder().build();
@@ -645,8 +645,7 @@ public final class LegacyScreen {
             for (ScreenView.Cell c : row.cells()) {
                 boolean decides = c.kind() == Field.Kind.CHOICE
                         && choices.contains(c.name().substring(c.name().lastIndexOf('.') + 1));
-                cells.add(decides ? new ScreenView.Cell(c.name(), c.value(), c.selected(), c.kind(), c.options(),
-                        c.span(), c.label(), c.range(), c.idle(), true, c.live(), c.radios()) : c);
+                cells.add(decides ? c.deciding() : c);
             }
             rows.add(new ScreenView.Row(row.label(), row.header(), row.endsGroup(), cells));
         }

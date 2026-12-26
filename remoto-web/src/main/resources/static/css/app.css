@@ -1087,6 +1087,10 @@ label.nome-curva { cursor: pointer; min-height: 28px; }
 .ajustes-salvos p { margin: 0 0 4px; font-weight: 600; }
 .ajustes-salvos ul { margin: 0; padding-left: 20px; }
 .tabela-editor .faixa { display: block; font-weight: 400; font-size: .75rem; color: var(--suave); }
+/* the link from a parameter to its row on the page of the equations, in the guide (issue #228) */
+.tabela-editor .equacao { display: inline-block; min-width: 24px; line-height: 24px; text-align: center;
+  font-family: Georgia, serif; font-style: italic; font-weight: 400; text-decoration: none; color: var(--suave); }
+.tabela-editor .equacao:hover, .tabela-editor .equacao:focus-visible { text-decoration: underline; color: inherit; }
 .tabela-editor input.fora-da-faixa { border-color: var(--erro); background: var(--erro-clara); }
 /* a value the save refused, whatever the kind of field (issue #72, S28) */
 #form-tela .fora-da-faixa { border-color: var(--erro); background: var(--erro-clara); }

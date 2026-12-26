@@ -32,6 +32,7 @@ class GuideConsistencyTest {
             "guide/scenarios/index.html",
             "guide/simulation/index.html",
             "guide/models/index.html",
+            "guide/equations/index.html",
             "guide/scripting/index.html",
             "guide/glossary/index.html",
             "guide/teaching/index.html");
@@ -41,6 +42,7 @@ class GuideConsistencyTest {
             "guide/pt/scenarios/index.html",
             "guide/pt/simulation/index.html",
             "guide/pt/models/index.html",
+            "guide/pt/equations/index.html",
             "guide/pt/scripting/index.html",
             "guide/pt/glossary/index.html",
             "guide/pt/teaching/index.html");

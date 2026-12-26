@@ -261,9 +261,9 @@ public record AllParameters(List<Topic> topics, List<String> reasons, CalciumNot
             String missing = row.header() ? null : absent.apply(row);
             String heading = group;
             rows.add(new ScreenView.Row(plain(row.label()), row.header(), row.endsGroup(), row.cells().stream()
-                    .map(c -> new ScreenView.Cell(prefix + c.name(), c.value(), c.selected(), c.kind(), c.options(),
-                            c.span(), (where.isEmpty() ? "" : where + ": ") + (twice.contains(c.label()) ? heading : "")
-                            + withoutValue(plain(c.label())), c.range(), missing != null ? missing : c.idle(), c.decides(), null, c.radios()))
+                    .map(c -> c.elsewhere(prefix + c.name(), (where.isEmpty() ? "" : where + ": ")
+                            + (twice.contains(c.label()) ? heading : "") + withoutValue(plain(c.label())),
+                            missing != null ? missing : c.idle()))
                     .toList()));
         }
         return new ScreenView.Section(section.title(), section.layout(), section.headers(), section.paired(), rows,

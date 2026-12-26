@@ -236,7 +236,7 @@ class AllParametersTest {
     @Test
     void theHtmlOfAFieldEscapesWhatWasTyped() {
         ScreenView.Cell text = new ScreenView.Cell("input/p2.i0.rateSeries", "\"><script>x</script>", null, Field.Kind.TEXT,
-                List.of(), 1, "Rate & time <s>", null, null, false, null, false);
+                List.of(), 1, "Rate & time <s>", null, null, false, null, false, "row");
         assertThat(FieldHtml.of(text, null, false)).isEqualTo("<input name=\"input/p2.i0.rateSeries\" autocomplete=\"off\""
                 + " type=\"text\" class=\"texto\" value=\"&quot;&gt;&lt;script&gt;x&lt;/script&gt;\""
                 + " aria-label=\"Rate &amp; time &lt;s&gt;\">");
@@ -245,12 +245,12 @@ class AllParametersTest {
     @Test
     void theHtmlOfAFieldSaysItsRangeItsChoiceAndWhyItDoesNotCount() {
         ScreenView.Cell number = new ScreenView.Cell("n", "3.0", null, Field.Kind.NUMBER, List.of(), 1, "Number",
-                new Field.Range(0.0, 5.0, true, false), "why", false, null, false);
+                new Field.Range(0.0, 5.0, true, false), "why", false, null, false, "row");
         assertThat(FieldHtml.of(number, 4, false)).contains("data-parado=\"4\"", "data-min=\"0.0\"", "data-max=\"5.0\"",
                 "data-min-exclusiva=\"sim\"", "value=\"3.0\"").doesNotContain("disabled");
         assertThat(FieldHtml.of(number, null, true)).contains(" disabled").doesNotContain("data-parado");
         ScreenView.Cell choice = new ScreenView.Cell("c", "b", "b", Field.Kind.CHOICE,
-                List.of(new Field.Option("a", "First"), new Field.Option("b", "Second")), 1, "Choice", null, null, true, null, false);
+                List.of(new Field.Option("a", "First"), new Field.Option("b", "Second")), 1, "Choice", null, null, true, null, false, "row");
         assertThat(FieldHtml.of(choice, null, false)).contains("data-decide=\"sim\"", "<option value=\"a\">First</option>",
                 "<option value=\"b\" selected>Second</option>");
     }

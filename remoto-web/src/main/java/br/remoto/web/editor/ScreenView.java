@@ -54,6 +54,24 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
                           List<Integer> order, String groupProperty, String rowHeader) {
 
         /**
+         * The equation of a column of a list ({@link Cell#equation}), or {@code null} when the parameter is
+         * not one for the whole column but one for each row ({@link #equation(Row)}).
+         */
+        public String equation(int column) {
+            List<String> of = rows.stream().filter(r -> !r.header()).map(r -> r.cells().get(column).equation())
+                    .distinct().limit(2).toList();
+            return of.size() == 1 ? of.get(0) : null;
+        }
+
+        /** The equation of the parameter that a row is, or {@code null} when the row is an item of a list. */
+        public String equation(Row row) {
+            if (row.header() || row.cells().isEmpty() || layout == Layout.LIST && (headers.size() > 1 || equation(0) != null)) {
+                return null;
+            }
+            return row.cells().get(0).equation();
+        }
+
+        /**
          * The note of a section whose fields are all without effect for the same reason, shown once
          * under its title instead of on every row; {@code null} otherwise.
          */
@@ -120,10 +138,22 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
      *                 back to normal as the combo changes, before the save. {@code null} for a field
      *                 that counts under any choice
      * @param radios   CHOICE: the options as radio buttons instead of a list ({@link Field#asRadios})
+     * @param equation the id of the row of the parameter on the page of the equations of the guide
+     *                 ({@link ParameterEquations})
      */
     public record Cell(String name, String value, String selected, Field.Kind kind, List<Field.Option> options,
                        int span, String label, Field.Range range, String idle, boolean decides, String live,
-                       boolean radios) {
+                       boolean radios, String equation) {
+
+        /** This cell under another name, label and reason of having no effect, outside its screen. */
+        Cell elsewhere(String name, String label, String idle) {
+            return new Cell(name, value, selected, kind, options, span, label, range, idle, decides, null, radios, equation);
+        }
+
+        /** This cell, as a choice that fields of its screen depend on. */
+        Cell deciding() {
+            return new Cell(name, value, selected, kind, options, span, label, range, idle, true, live, radios, equation);
+        }
 
         /** How a screen reader announces the field: its label, and why it has no effect when it has none. */
         public String spoken() {

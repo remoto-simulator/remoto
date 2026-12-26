@@ -56,11 +56,11 @@ function decode(s) {
 
 const text = (html) => decode(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
-/** The page without what is not its content: code, styles, figures, menus, header and footer. */
+/** The page without what is not its content: code, styles, figures, formulas, menus, header and footer. */
 function content(html) {
   return html
     .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<(script|style|svg|nav|header|footer|template|noscript)\b[\s\S]*?<\/\1>/gi, ' ');
+    .replace(/<(script|style|svg|nav|header|footer|template|noscript|math)\b[\s\S]*?<\/\1>/gi, ' ');
 }
 
 // ---------------------------------------------------------------- the site
