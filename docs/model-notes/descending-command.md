@@ -23,6 +23,8 @@ notes, so a section cited here and not found here is in the
   in every seed; the same command does not at 10 and 50% (section 41).
 - The gamma order of the tract is inside the range of the pyramidal tract neurons of monkeys (section
   26.1).
+- An axon of the tract has a limit of 100 spikes/s in a contraction that is held, the rate of the fastest neurons of
+  monkeys; the means of the populations go from 31 to 62. Many scenarios are above it (section 26.4).
 
 **What it changes for who uses the model**
 
@@ -519,7 +521,7 @@ range] across the PTNs:
 - **The rate is not that of the tract.** The PTNs fire at 18 spikes/s during the hold (13 to 24 in
   the middle half); an axon of the tract of A11 fires at 122 to 193 spikes/s for 10 to 50% MVC
   (section 23). Matching the order does not match the rate, and how many neurons an axon of a tract
-  stands for is a choice of the model, not checked here.
+  stands for is a choice of the model, not checked here. Section 26.4 sets the limit of that rate.
 - **After MPTP** the rate falls to 12.6 spikes/s and the order from the LV to 3.6, in 63 PTNs.
 - **The condition.** Two monkeys, the arm (the wrist of Leu, the elbow of Venus), the hold before a
   movement, with no load that the files give (the torque of Leu is NaN in every file before MPTP):
@@ -770,6 +772,72 @@ of the search are beside those of the grid:
 No default of the model was changed. The grid is a search on one level and one seed, and the check
 of its best command at four levels and three seeds is against the same people: a fit, not a test on
 data held out of it.
+
+### 26.4 The highest rate of a descending axon: the limit of the command
+
+Written on 2026-12-26 for issue #230, from the literature alone and **before any run of that issue**.
+
+**The limit is 100 spikes/s in each axon of the tract, in a contraction that is held.** In a burst of some tens of milliseconds
+it is 200. The maximal contraction of section 46.1 is held, so its limit is 100.
+
+**What kind of number it is.** 100 spikes/s is the rate of the *fastest single neurons* in a hold, and not that of the population.
+Every axon of a tract of ReMoto has the same mean rate, so the rate of the tract is also the mean of its population, and
+the means of the populations recorded go from 31 to 62. The limit is therefore generous: above it the model has no support, and
+below it the rate can still be too high. For this the runs of issue #230 also say what each pool does at **50 spikes/s**, a rate of
+the grid of section 46.1 among those means.
+
+| source | what was recorded | number | spikes/s |
+|---|---|---|---|
+| Glover and Baker (2022) | two monkeys pull 0.5 to 6 kg with one arm; the authors take the highest load, near the weight of the body, for probably near-maximal; brief pulls, with no hold | mean of the population, at its peak, highest load: 65 and 27 pyramidal tract neurons | 31 and 36 |
+| | | the same, 34 and 16 cells of the reticular formation | 44 to 46 |
+| | | peak of the mean response of one pyramidal tract neuron | most below 100, the highest 180 |
+| Cheney, Fetz and Mewes (1991) | corticomotoneuronal (CM) cells of monkeys that hold a torque of the wrist | mean of the extension cells at 0.1 N·m, an intermediate load | 62 |
+| Fetz and Cheney (1987), figure 4, from Cheney and Fetz (1980) | the same task, each cell at several torques | the highest rate of one cell in the hold | 92 |
+| Fetz and Cheney (1990), figure 20-4 | the same task | a tonic cell in the hold | about 100 |
+| Lemon and Kraskov (2019), a review | natural movements | most frequent rate of a pyramidal neuron | "typically below 100" |
+| section 26.1 | two monkeys hold a position, with no load | median of 97 neurons; the highest | 18; 43.5 |
+
+The numbers of the figures were read by eye. The reticular cells of one of the two monkeys were not recorded at 6 kg, and count at the highest load they have.
+
+- **A stronger contraction does not need a faster cortex.** In Glover and Baker the peak rate follows the force in 43 of 92 pyramidal tract
+  neurons, up in 22 and down in 21, and the mean of the population hardly changes. In the reticular formation it follows it in 21 of 46 cells,
+  up in 20. Some CM cells are nearly silent in a power grip that uses their muscles more than the precision grip in which they fire (Muir and Lemon, 1983,
+  in Cheney et al., 1991).
+- **The burst.** 180 spikes/s is a peak smoothed over some tens of milliseconds; 200 is that, rounded up.
+- **Electrical stimulation is not the limit.** It drives these neurons at about 600 spikes/s, which they rarely do in a natural
+  movement (Lemon and Kraskov, 2019). The limit is what they do, and not what they can be made to do.
+
+**How many axons reach a motoneuron, and how strong each one is.** Tapia et al. (2022) divide the potential that the whole pyramidal tract evokes in
+a motoneuron of the arm of the monkey, 0.7 to 3.5 mV, by that of one axon, 25 to 120 µV (Asanuma et al., 1979): **6 to 140 corticospinal axons with
+a direct connection**. Fetz and Cheney (1987), from other sizes of the same two potentials, give 10 to 50. The 120 of ReMoto are inside the first range, near the
+top, and above the second. Tapia et al. warn that the division has errors, and also find that these axons are not enough:
+their own model needs 13,000 impulses/s on each motoneuron for a brief burst of EMG, and at least 60% of the drive from the reticular formation to give the
+reaction times of the monkeys. At the limit a motoneuron of ReMoto receives 120 × 100 = 12,000 impulses/s, against the 36,000 and 54,000 at which the
+triceps surae and the tibialis anterior with version 2 of the ankle profile fire whole (300 and 450 spikes/s, section 42.5).
+
+**What the runs of issue #230 have to respect**, decided before them:
+
+1. A pool reaches its maximum under the limit if it fires whole, by the rule of section 46.1, at 100 spikes/s or less. If only at more than 50, the notes say so.
+2. More than 140 axons on a motoneuron are no longer the direct corticospinal axons alone. They stand also for the reticulospinal and the other descending axons, and
+   for the interneurons they drive, whose number on a motoneuron none of these sources gives.
+3. A stronger synapse keeps the potential of one axon within 25 to 120 µV, measured in the model before it is used.
+4. The rates of the units are read beside those of people, as in section 46.2: a pool whole at rates that no person reaches is not solved.
+
+**What it already says of the scenarios.** The limit is not only about the maximum. The tract of A11 fires at 122 to 193 spikes/s for 10 to 50% of the maximum of
+its time (section 23), and that of the triceps surae with the ankle profile at 100 and 142 for 10 and 30% (section 46.6). The published scenarios stay as they are.
+
+**What is not known.**
+
+- **No recording in a person.** None was found of a corticospinal neuron of a person in a strong contraction. All the numbers above are of monkeys.
+- **Not the leg.** The neurons are of the arm and the hand. Asanuma et al. (1979) followed axons to the lumbar motor nuclei of the monkey, but only the summary
+  was read, and the 25 to 120 µV are as Tapia et al. cite them.
+- **Not a maximal contraction that is held.** The strongest one recorded is brief, and those that are held are of moderate loads.
+- **The fast axons are over-represented.** Recordings find mostly the neurons with thick axons (Firmin et al., 2014, summary): the rate of the many thin ones is not known.
+- *Provisional:* the round numbers 100 and 200, and 50 as the second reading.
+
+Sources: Glover and Baker, J Neurosci 42:3150; Tapia, Tohyama, Poll and Baker, J Neurosci 42:7634; Lemon and Kraskov, Brain Neurosci Adv 3 (2019);
+Cheney, Fetz and Mewes, Prog Brain Res 87:213; Fetz and Cheney, in *Motor Areas of the Cerebral Cortex* (Ciba Foundation Symposium 132, 1987) and in *The Segmental
+Motor System* (1990); Asanuma et al., Exp Brain Res 34:73; Firmin et al., J Neurophysiol 112:1229.
 
 ## 38. The descending command on the calibrated pools: the coherence of people
 
