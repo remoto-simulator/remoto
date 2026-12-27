@@ -18,6 +18,11 @@ identifiers below are those of `master`.
 To be released as 4.14.0. Software version on `master`: `4.14.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1`.
 
+### Changed
+
+- **The model notes have the rule of version 4 of the calibrated profile of the ankle** (issue #237; section 37.11), written before any run of it and accepted by the maintainer on 2026-12-27:
+  which constants may move and how far, the tolerance of each measure, the order of the steps, and what is done when two measures cannot both be met. Version 3 stays the profile of the scenarios until version 4 is complete. No result of the simulator changes.
+
 ## 4.13.0 (2026-12-27, 5:45 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25698060](https://doi.org/10.5281/zenodo.25698060).
