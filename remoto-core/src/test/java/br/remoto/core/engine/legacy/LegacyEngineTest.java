@@ -88,8 +88,8 @@ class LegacyEngineTest {
     /**
      * O export lê o arquivo do banco sem o HSQLDB; os cenários públicos com um número na origem foram
      * exportados por ele. Depois, só a descrição pode ter sido escrita à mão; nos
-     * {@link #GAMMA_AS_POISSON}, os tratos gama passaram a Poisson; nos {@link #SETTINGS_ADDED}
-     * entrou um settings; e nos {@link #TITLE_RENAMED} o título mudou.
+     * {@link #GAMMA_AS_POISSON}, os tratos gama passaram a Poisson; em todos entrou a regra da corrente
+     * persistente de cálcio no settings, e nos {@link #SETTINGS_ADDED} mais um; e nos {@link #TITLE_RENAMED} o título mudou.
      */
     @ParameterizedTest
     @MethodSource("publishedConfigurations")
@@ -114,11 +114,10 @@ class LegacyEngineTest {
         if (GAMMA_AS_POISSON.contains(id)) {
             assertThat(gammaTractsAsPoisson(exported)).isNotEmpty();
         }
-        if (SETTINGS_ADDED.containsKey(id)) {
-            Map<?, ?> legacy = (Map<?, ?>) published.get("legacy");
-            assertThat(legacy.get("settings")).isEqualTo(SETTINGS_ADDED.get(id));
-            legacy.remove("settings");
-        }
+        // the database has no settings: the public files have the rule of the persistent calcium current (issue #226), and some one more
+        Map<String, Object> settings = new java.util.HashMap<>(SETTINGS_ADDED.getOrDefault(id, Map.of()));
+        settings.put("persistentCalcium", "sustained");
+        assertThat(((Map<?, ?>) published.get("legacy")).remove("settings")).isEqualTo(settings);
 
         assertThat(exported).usingRecursiveComparison().isEqualTo(published);
     }

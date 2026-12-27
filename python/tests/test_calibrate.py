@@ -4,6 +4,7 @@ The search runs here on a stand-in for the simulator, a formula from the command
 so that these tests need no engine; ``test_engine.py`` runs a short one on the engine itself.
 """
 
+import copy
 import math
 import sys
 from pathlib import Path
@@ -184,9 +185,9 @@ def test_a_rate_that_follows_a_signal_cannot_be_set():
 
 
 def test_what_is_not_given_stays_and_the_pools_can_be_chosen(soleus):
-    original = _tract(soleus)
+    original, settings = _tract(soleus), copy.deepcopy(soleus.data["legacy"].get("settings"))
     set_descending_command(soleus, connectivity=0.6, nuclei=["SOL"])
-    assert _tract(soleus) == original and "settings" not in soleus.data["legacy"]
+    assert _tract(soleus) == original and soleus.data["legacy"].get("settings") == settings
     after = _connectivity(soleus)
     assert {k[0]: v for k, v in after.items() if "-MN " in k[1]} == {"SOL": 60.0, "MG": 30, "LG": 30}
 

@@ -49,6 +49,7 @@ final class Ia880Examples {
      */
     private static ScenarioEdit.Example rampMedialGastrocnemius(Scenario base) {
         ScenarioEdit c = new ScenarioEdit(base);
+        c.settings.put("persistentCalcium", "sustained"); // written in the public scenarios (issue #226)
         c.active("MG:S=300", "MG:FR=150", "MG:FF=150");
         for (String type : new String[] {"S", "FR", "FF"}) {
             c.injectedRamp("MG", type, "S", 20, 0, 6000, 4000);
@@ -79,6 +80,7 @@ final class Ia880Examples {
      */
     private static ScenarioEdit.Example conditionedHReflex(Scenario base) {
         ScenarioEdit c = new ScenarioEdit(base);
+        c.settings.put("persistentCalcium", "sustained"); // written in the public scenarios (issue #226)
         c.active("SOL:S=800", "SOL:FR=50", "SOL:FF=50", "SOL:Ia=400", "LG:Ia=160", "TA:Ia=280", "IN_ext:IaIn=350");
         c.nerve("PTN", 20, 25, 13, 0);
         c.nerve("CPN", 20, 25, 15, 0);
