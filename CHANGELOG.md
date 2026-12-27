@@ -40,6 +40,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The model notes say why the soleus has no second reflex 10 ms after a first one** (issue #210; section 15.4). In the motoneuron one slow potassium conductance
+  sets both the firing rate of a contraction and the time before a second discharge. A slower opening with a larger conductance gives the same rate and the same
+  time, in an S, an FR and an FF unit alone. The second reflex is absent with the continuous membrane and at half the step as well. The firing rates prevail: the profile
+  of the ankle keeps its conductance, and the row of the recurrent inhibition stays *does not reproduce*. `SlowPotassiumSurveyTest` writes the grid. No result of the simulator changes.
+
 - **Version 3 of the calibrated profile of the ankle** (issue #230; section 37.10 of the model notes). The tracts have 1200 axons in the triceps surae and 1800 in the tibialis anterior, instead of 400: 360 on each motoneuron, an effective number,
   chosen for the model to reach its maximal force with each axon at 100 spikes/s and not at 300 and 450. The maximal torques stay (111 and 27 N·m). Two comparisons with people are lost by little, and the
   notes say which.

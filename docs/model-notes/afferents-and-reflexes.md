@@ -2370,7 +2370,8 @@ the highest seed. H1 is that of 5.1, 5.3, 5.6, 6 and 10 mA.
   contraction asked for six times the conductance of the database (section 15.3), and a second discharge at
   10 ms asks for half of it. One conductance does not give both, so the recovery after a single spike and
   the rate in a steady firing probably need separate parts in the model. That is a change of the motoneuron,
-  and not of this issue.
+  and not of this issue. Issue #210 tried the parameters that exist, and the continuous membrane, and none gives both
+  (section 15.4 of [Motoneurons](motoneurons.md)).
 - **So this measure says nothing of the strength of the Renshaw cells of the profile.** In people most of
   the motoneurons of a small H1 fire again 10 ms later. The model needs that before it can be compared by
   this protocol.

@@ -8,7 +8,7 @@ notes, so a section cited here and not found here is in the
 
 **What was found**
 
-- The units of ReMoto are recruited early: their median threshold is a fifth of the level of the
+- The units are recruited early: their median threshold is a fifth of the level of the
   contraction, against a third or more in people. How much of that comes from the decomposition is
   not known (section 15).
 - In the tibialis anterior the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz in people, and
@@ -17,20 +17,20 @@ notes, so a section cited here and not found here is in the
   10.2 Hz, but fire 4 to 20 Hz faster than theirs on the plateau (section 46.4).
 - In the soleus and the medial gastrocnemius the rate rises too steeply with the force, and at the level of
   people the units of A12 fire 6 to 15 Hz faster than theirs. A stronger afterhyperpolarization, in the
-  clone A22, lowers that slope (sections 15.3 and 46.4).
-- With `gammaCa` 0, the default, the pulse membrane has no persistent current and no ΔF. In the tables the
+  clone A22, lowers that slope, and no `gKQ` allows a second discharge 10 ms later (sections 15.3, 15.4 and 46.4).
+- With `gammaCa` 0, the pulse membrane has no persistent current and no ΔF. In the tables the
   calcium current turns on far below the spike, and no `gammaCa` gives one (sections 17 and 17.1).
-- With `persistentCalcium` `"sustained"`, the rule of its article, and `gammaCa` 0.30, ΔF is
-  about 3 spikes/s, against 4.2 in young people, and the units come in and leave at the rates of people. No
+- With `persistentCalcium` `"sustained"` and `gammaCa` 0.30, ΔF is
+  3 spikes/s, against 4.2 in young people, and the units come in and leave at the rates of people. No
   scenario has it yet (section 17.2).
-- The equations of the continuous membrane come from the MyoGen simulator; the source of their
-  constants is not known (section 43). At 0.05 ms its spikes are within 0.04 ms of those of NEURON (section 43.2).
+- The equations of the continuous membrane come from the MyoGen simulator; their
+  constants have no known source (section 43). At 0.05 ms its spikes are within 0.04 ms of those of NEURON (section 43.2).
 - The spike thresholds come from the cat; the rheobase is 1.6 to 1.8 times that of 2008 (section 43.1).
 
 **What it changes for who uses the model**
 
 - Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. To have the
-  current, use `persistentCalcium` `"sustained"` (new scenarios have it), `gammaCa` 0.30 and a command that starts from 0.
+  current, use `persistentCalcium` `"sustained"`, `gammaCa` 0.30 and a command that starts from 0.
 - For the rate coding of the triceps surae, start from A22, not A12.
 - Compare rates with people only over units chosen by their criterion (section 15).
 - A recruitment threshold in % of the maximum depends on the maximum: section 46, in
@@ -686,6 +686,82 @@ afferents are off, as in A12. The tract was not varied in the triceps surae; in 
 its noise moves the start more than the slope (section 15.2). The maximal torque of the clone is
 still above that of people (section 23.8). Sections 11, 21 and 23.5 keep A12 and its levels. No
 default of the model changes: A12 and A21 keep the `gKQ` of configuration 24.
+
+### 15.4 One slow potassium conductance does not give the rate and the second discharge (issue #210)
+
+**What is asked.** Two measures of people ask for opposite values of the `GMAX` of `gKQ` in the soleus. The rates of a contraction ask for six times that of
+configuration 24, the value of the profile of the ankle (section 15.3). A second reflex 10 ms after a small first one (Bussel and Pierrot-Deseilligny, 1977) asks
+for about half of it (section 45.2 of [Afferents and reflexes](afferents-and-reflexes.md)). The conductance is `GMAX·q²`, and one spike opens 35% of it. Issue
+#210 asks whether a slower opening (`ALPHA`), with a larger `GMAX` to keep the rate, gives both; and whether the continuous membrane does. The answer to both is no.
+Measured on the engine of release 4.13.0, with version 3 of the profile where the pool is run.
+
+**One unit alone.** `SlowPotassiumSurveyTest` (`-Dremoto.gkq.alpha.survey=FILE`) builds the units 125, 275 and 325 of A11, the middle S, FR and FF units, as section
+15.3 does, with the `ALPHA` and the `GMAX` of the three rows of `gKQ` scaled: `ALPHA` by 1, 1/2, 1/4, 1/8 and 1/16, `GMAX` by 0.5 to 32. The steady rate is read at 1.2,
+2 and 3 times the rheobase. For the second discharge, a current pulse of 1 ms in the soma, 1.5 times the smallest that fires the unit at rest, is followed by a second
+one: the table has the shortest interval, in steps of 0.5 ms, at which the unit fires again, for a second pulse of the same size and for one twice as large. With the
+`ALPHA` of configuration 24:
+
+| `GMAX` × | S unit: rate at 1.2, 2 and 3 × the rheobase (Hz) | shortest interval, same pulse; twice as large (ms) | FR unit: rate (Hz) | shortest interval (ms) | FF unit: rate (Hz) | shortest interval (ms) |
+|---:|---|---|---|---|---|---|
+| 0.5 | 21.0, 44.4, 76.8 | 16.0; 4.5 | 33.7, 81.0, 163.4 | 6.5; 4.5 | 51.8, 169.2, over 200 | 4.5; 4.5 |
+| 1, configuration 24 | 17.2, 31.1, 45.5 | 29.0; 4.5 | 26.9, 52.6, 82.6 | 16.5; 4.5 | 39.1, 89.1, 169.5 | 9.0; 4.5 |
+| 2 | 14.6, 23.9, 32.0 | 40.5; 15.5 | 22.4, 38.6, 53.9 | 25.0; 7.5 | 31.3, 59.2, 90.4 | 16.5; 4.5 |
+| 4 | 12.6, 19.2, 24.4 | 51.5; 26.5 | 19.2, 30.3, 39.5 | 33.0; 15.5 | 26.1, 43.8, 60.2 | 23.5; 9.0 |
+| 6, the profile | 11.7, 17.2, 21.4 | 58.0; 33.5 | 17.7, 26.8, 34.0 | 37.5; 20.5 | 23.7, 37.9, 49.9 | 27.5; 13.0 |
+| 8 | 11.1, 16.1, 19.6 | 63.0; 38.0 | 16.7, 24.8, 30.9 | 41.0; 23.5 | 22.2, 34.5, 44.5 | 30.5; 16.0 |
+
+An interval of 4.5 ms is the shortest that the pulse membrane allows after a spike, whatever the `gKQ`.
+
+- **With the `gKQ` of the profile the S unit does not fire again before 33 ms,** even with a second pulse twice as large. At 10 ms it fires again only with the
+  `GMAX` of configuration 24 or less, and then with the larger pulse alone.
+- **A slower opening with a larger `GMAX` is the same conductance again.** The sets below give, in each unit, the rate at 2 times the rheobase of the first row of
+  their group, the `GMAX` found by interpolation in the grid:
+
+| unit | `ALPHA` × | `GMAX` × | rate at 1.2, 2 and 3 × the rheobase (Hz) | shortest interval, same pulse; twice as large (ms) |
+|---|---:|---:|---|---|
+| S | 1 | 6 | 11.7, 17.2, 21.4 | 58.0; 33.5 |
+| S | 1/2 | 14.8 | 11.8, 17.2, 21.2 | 56.8; 31.8 |
+| S | 1 | 4 | 12.6, 19.2, 24.4 | 51.5; 26.5 |
+| S | 1/2 | 9.8 | 12.8, 19.2, 24.1 | 50.2; 25.2 |
+| S | 1/4 | 29.1 | 12.9, 19.2, 23.8 | 48.9; 23.9 |
+| FR | 1 | 6 | 17.6, 26.8, 34.0 | 37.5; 20.5 |
+| FR | 1/2 | 14.6 | 17.8, 26.8, 33.5 | 36.5; 19.4 |
+| FF | 1 | 6 | 23.7, 37.9, 49.9 | 27.5; 13.0 |
+| FF | 1/2 | 13.9 | 24.1, 37.9, 48.7 | 26.1; 11.6 |
+
+  At the same rate the shortest interval is 1 to 3 ms shorter, of 25 to 58 ms. With 1/8 and 1/16 of the `ALPHA` no `GMAX` up to 32 times brings the rate down to that of
+  the profile. The reason is in the equation: the conductance after one spike and the conductance that a train holds are both `GMAX` times the square of what a spike
+  opens, so a smaller opening and a larger `GMAX` cancel. `ALPHA` is therefore not moved, and the rule of version 4 (section 37.11 of
+  [Calibration and person](calibration-and-person.md)) gets no range for it.
+
+**In the pool, the recurrent protocol** (`python/examples/spinal_inhibition.py recurrent --renshaw off`, section 45.2), five seeds, with no Renshaw cell. The motoneurons
+of the first reflex that fire again with the supramaximal pulse, over those of the first reflex:
+
+| | first reflex over Mmax | its motoneurons | of them, that fire again |
+|---|---|---|---|
+| version 3 of the profile, step 0.05 ms | 0.09 to 0.50 | 266 to 645 | none in any seed |
+| the same at 0.025 ms | 0.08 to 0.51 | 245 to 646 | none in any seed |
+| with the continuous membrane (`cdMotoneuronModel` `mnModelContinuous`), 4.8 to 5.0 mA | 0.06 to 0.13 | 215 to 339 | 0 to 1% |
+| with the continuous membrane, 5.1 to 10 mA | 0.17 to 0.77 | 383 to 809 | 0 to 1% |
+| people | 0.08 to 0.12 | | the second reflex is 0.80 to 0.87 of the first |
+
+- **The second reflex does not come back with the continuous membrane,** nor at half the step. With that membrane the same current gives a first reflex about
+  twice as large, so three smaller currents were added.
+- **No set of the parameters that exist gives both measures,** so the pool was not run with another `gKQ`: step 3 of the issue asked for it only with a set that
+  passed in the unit alone.
+
+**What is decided.** The rates prevail, as the issue recommended: more rows of the validity matrix depend on them. The `gKQ` of the triceps surae stays at six times
+configuration 24, to be moved only by the search of version 4, inside its 4 to 8 times. The row of the recurrent inhibition stays *does not reproduce*, with this cause,
+and the protocol still says nothing of the strength of the Renshaw cells.
+
+**What a change of the model would need.** Two parts in the slow potassium current: one that a single spike opens little and that closes fast enough to leave the
+unit free 10 ms later, and one that adds up over a train and sets the rate. That is a new equation, with new constants, and these notes have no source for them:
+it would start from the afterhyperpolarization of a human or cat motoneuron after one spike and in a train, read in full. It is not proposed here as an option of the
+engine; it is recorded as what the measure of the Renshaw cells waits for.
+
+**What this does not show.** One unit of each type, with a current in the soma and no synapse: a synaptic volley in the dendrite was not tried in the unit alone,
+only in the pool. The `BETA`, the closing rate, was not varied here: section 15.3 shows that it scales the whole curve, the start too. The numbers of section 45.2
+with half the `GMAX` of the database were not run again. The tibialis anterior keeps the `gKQ` of configuration 24.
 
 ## 17. ΔF in a triangular contraction of the tibialis anterior
 
