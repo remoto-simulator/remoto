@@ -1859,3 +1859,13 @@ them (issue #237): a verdict on version 3 would not hold for the model that foll
 - **What was seen.** No measure of the list or of the reserves was run or read to decide it.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s. The reserved sources stay out of the
   issues of release 4.14.0.
+
+**2026-12-27, the reciprocal and the Ib inhibition come after the gate** (issues #211 and #215). The maintainer decided it on this day, after a review of the plan,
+so that the gate waits for less. In the scenarios of the list, those of the calibrated model and those of the comparator, only motoneurons, Ia fibres and
+descending tracts are on: no inhibitory interneuron and no Ib fibre. The two issues deal with pathways that are off in them, and change no measure of the list.
+
+- **What it takes the place of.** In the note above, the issues of release 4.14.0 that come before the gate are #210, #212, #213 and #217, and #237 after them.
+- **The check.** Each of the two, when it closes, shows that the scenarios of the list give the same output, bit for bit, with and without its change. If one
+  does not, the notes and the validity matrix say so.
+- **What was seen.** The tables of the scenarios, read on `master`. No measure of the list or of the reserves was run or read to decide it.
+- **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.
