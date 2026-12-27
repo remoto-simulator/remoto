@@ -19,12 +19,11 @@ notes, so a section cited here and not found here is in the
   noise of each motoneuron of its own gives the irregularity of people, but takes the coherence to
   chance (section 39). A weaker one gives a part of both only at the edges of the range of people, and
   not in every seed (section 40). With three quarters of the slow input common to the three muscles,
-  the triceps surae at 30% has the irregularity, the coherence and a force inside the range of people
-  in every seed; the same command does not at 10 and 50% (section 41).
+  the triceps surae at 30% has all three inside the range of people in every seed, but not at 10 and
+  50% (section 41).
 - The gamma order of the tract is inside the range of the pyramidal tract neurons of monkeys (section
   26.1).
-- An axon of the tract has a limit of 100 spikes/s in a contraction that is held, the rate of the fastest neurons of
-  monkeys; the means of the populations go from 31 to 62. Many scenarios are above it (section 26.4).
+- An axon has a limit of 100 spikes/s in a contraction that is held; many scenarios are above it (section 26.4).
 
 **What it changes for who uses the model**
 
