@@ -809,11 +809,11 @@ The numbers of the figures were read by eye. The reticular cells of one of the t
 
 **How many axons reach a motoneuron, and how strong each one is.** Tapia et al. (2022) divide the potential that the whole pyramidal tract evokes in
 a motoneuron of the arm of the monkey, 0.7 to 3.5 mV, by that of one axon, 25 to 120 µV (Asanuma et al., 1979): **6 to 140 corticospinal axons with
-a direct connection**. Fetz and Cheney (1987), from other sizes of the same two potentials, give 10 to 50. The 120 of ReMoto are inside the first range, near the
-top, and above the second. Tapia et al. warn that the division has errors, and also find that these axons are not enough:
+a direct connection**. Fetz and Cheney (1987), from other sizes of the same two potentials, give 10 to 50. ReMoto has about 120 in the
+triceps surae (30% of 400 axons) and 80 in the tibialis anterior (20%): inside the first range, and above the second. Tapia et al. warn that the division has errors, and also find that these axons are not enough:
 their own model needs 13,000 impulses/s on each motoneuron for a brief burst of EMG, and at least 60% of the drive from the reticular formation to give the
-reaction times of the monkeys. At the limit a motoneuron of ReMoto receives 120 × 100 = 12,000 impulses/s, against the 36,000 and 54,000 at which the
-triceps surae and the tibialis anterior with version 2 of the ankle profile fire whole (300 and 450 spikes/s, section 42.5).
+reaction times of the monkeys. At the limit a motoneuron of ReMoto receives 12,000 impulses/s in the triceps surae and 8,000 in the tibialis anterior. With version 2 of the
+ankle profile both pools fire whole at 36,000 (120 × 300 and 80 × 450 spikes/s, section 42.5).
 
 **What the runs of issue #230 have to respect**, decided before them:
 
