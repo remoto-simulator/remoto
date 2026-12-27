@@ -1141,7 +1141,7 @@ Sources: Brouwer and Ashby, Exp Brain Res 89:649; Örnung et al., Exp Brain Res 
 
 ### 37.11 The rule of version 4, written before the runs (issue #237)
 
-Written on 2026-12-27, before issue #210 chooses a value and before any run of release 4.14.0. *Proposed: it holds from the day the maintainer accepts it, and that date is then written here.*
+Written on 2026-12-27, before issue #210 chooses a value and before any run of release 4.14.0. The maintainer accepted it on 2026-12-27, as written here, and it holds from that day.
 
 Version 4 is the profile that the gate freezes (section 42.5). It is version 3 with what the issues of release 4.14.0 decide (#210, #217, #212 and #213), on the engine with the correction of issue #240, and then one search. This rule says which values may move,
 what they move for, what may not be lost, and when the search stops. `ankle.profile.json` changes only at the end, in issue #237.
