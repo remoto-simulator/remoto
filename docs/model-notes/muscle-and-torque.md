@@ -80,20 +80,73 @@ at the default step of 0.05 ms, from about 43% activation. The velocity now take
 implicitly, linearised, which is stable at any activation, and the exported force and acceleration
 are those of the state. `HillMuscleStabilityTest` pins it at the maximal command.
 
-**The force-velocity relation switches branch at 0.1 L0/s, and its sources switch at 0** (issue #240, not corrected yet). The two
-formulas meet at 0, where both are 1. Cheng, Brown and Loeb (2000, Table 1) and Elias (2013, equation 15) use that of the lengthening above
-0. The engine, and the Fortran ReMoto_AIDP, use that of the shortening up to 0.1. This section called it an open question until the reading
-of 2026-12-27 (issue #238).
+**The force-velocity relation switches formula at 0, as its sources do** (engine `hfv1`, issue #240). The two formulas meet at 0, where both
+are 1. Cheng, Brown and Loeb (2000, Table 1) and Elias (2013, equation 15) use that of the lengthening above 0. Until the engine `inj1` ReMoto used
+that of the shortening up to 0.1 L0/s, as the Fortran ReMoto_AIDP does. This section called it an open question until the reading of 2026-12-27
+(issue #238).
 
-- **The force of a slow lengthening is too low.** At 0.05 L0/s and the optimal length it is 1.045 of the isometric one in the slow fibres, and
-  1.079 in the source; at 1.1 of that length, 1.045 and 1.114. In the fast fibres it is 1.025 and 1.036.
-- **It jumps at 0.1.** In the slow fibres it goes from 1.094 to 1.140 at the optimal length, and to 1.202 at 1.1 of it.
-- **The muscle oscillates there.** The soleus alone with its tendon, at a constant activation of 0.30 and a step of 0.05 ms, stretched at 0.02
-  m/s: when the fibre passes 0.1 L0/s the acceleration reaches 131 m/s², alternating between steps. With the switch at 0 it stays under 0.6.
-- **In the network the effect is small.** `legacy-stretch-reflex` with version 3 of the ankle profile, a constant command and a stretch of 10° in 50 ms, seeds
+- **A slow lengthening had too little force.** Over the isometric force, before and now, which is what the sources give:
+
+  | velocity (L0/s) | slow fibres at the optimal length: before | now | slow fibres at 1.1 of it: before | now | fast fibres at the optimal length: before | now |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 0.02 | 1.018 | 1.034 | 1.018 | 1.049 | 1.010 | 1.015 |
+  | 0.05 | 1.045 | 1.079 | 1.045 | 1.114 | 1.025 | 1.036 |
+  | 0.10 | 1.094 | 1.140 | 1.094 | 1.202 | 1.051 | 1.067 |
+
+- **The jump at 0.1 is gone.** In the slow fibres the force went from 1.094 to 1.140 there at the optimal length, and to 1.202 at 1.1 of it. Now it has no jump at any
+  velocity. Its slope still changes at 0, as in the sources: in the slow fibres at the optimal length, from 0.87 to 1.80 per L0/s.
+- **The muscle no longer oscillates there.** The soleus alone with its tendon, at a constant activation of 0.30 and a step of 0.05 ms, stretched at 0.02 m/s: when the
+  fibre passed 0.1 L0/s the acceleration reached 131 m/s², alternating between steps. Now it stays at 0.59 or less, and does not alternate.
+- **Half the step gives the same.** The semi-implicit step takes the slope of the force at the start of each step, and that slope changes at 0. In the same ramp
+  at 0.025 ms the force of the tendon at the end is 1128.703 N, against 1128.708, and the largest acceleration is 0.59 m/s² at both steps.
+- **After a stretch the force takes about twice as long to relax.** The tendon then pulls the fibre, which lengthens slowly, now on the steeper formula. The soleus at
+  5% of activation, after a stretch of the musculotendon of 0.1 mm in 5 ms, without the short-range stiffness (section 25.1); the rise of the force of the tendon,
+  in N/mm:
+
+  | | end of the stretch | 20 ms | 50 ms | 100 ms | 200 ms | 500 ms |
+  |---|---:|---:|---:|---:|---:|---:|
+  | before | 103.7 | 46.1 | 15.7 | 5.6 | 4.3 | 4.3 |
+  | now | 108.4 | 71.4 | 40.1 | 17.3 | 6.0 | 4.3 |
+
+  The static value is the same. With the short-range stiffness held, the force 100 ms later is 98.9 N/mm before and now.
+- **`HillForceVelocitySwitchTest`** holds the values of the sources, the absence of a jump, the slow ramp and its half step. `HillShortRangeStiffnessTest` has the new
+  numbers of the small stretch.
+- **In the network of one scenario the effect is small.** `legacy-stretch-reflex` with version 3 of the ankle profile, a constant command and a stretch of 10° in 50 ms, seeds
   1 to 4, the switch at 0 against that at 0.1: the force of the soleus changes by 0.3% at most in any seed, before, during and after the stretch, and
   the spikes of its motoneurons by −2.8 to +0.5% during it. No change has the same sign in the four seeds. The shift of the EMG response could not be told from the
-  noise with one stretch per seed, and the public scenarios were not run.
+  noise with one stretch per seed.
+- **The 26 public scenarios with this muscle** were run at their full duration with the engine `inj1` and with `hfv1`, one run each, and their outputs compared file by file.
+  - **Two give the same, bit for bit:** `legacy-ankle-impedance` and `legacy-spindle-ramp-stretch`. Their muscles are never activated, and the relation multiplies
+    only the active force.
+  - **In eight no spike changes:** the six force tasks, `legacy-hill-muscle` and `legacy-spindle-sinusoidal-stretch`. In the force tasks the force of a tendon differs
+    by 0.4% at most at any instant, and the torque by 0.1%. In `legacy-hill-muscle` the mean force of the tendon of the soleus rises by 0.5%.
+  - **In sixteen the spikes change,** from the first lengthening of an active fibre on. After the first changed spike the network diverges, as it does with any change
+    of one bit, so one run before and one after differ by the engine and by that divergence together. The mean force of a tendon changes by 2.7% or less and
+    the spikes of the motoneurons by 1.5% or less, except in the three scenarios of clonus (up to 4.2% of the spikes) and in the 2 s of `legacy-full-model` (the force of the soleus, −6.3%;
+    the spikes, −10.7%). The torque is that of the muscles; the angle is its standard deviation, where the joint moves by itself; the spikes are those of the motoneurons of the four muscles:
+
+  | scenario | s | files that change | first difference (ms) | mean torque (N·m) | SD of the angle (°) | mean force of the tendons | spikes |
+  |---|---:|---:|---:|---:|---:|---|---:|
+  | `legacy-stretch-reflex` | 1.5 | 108 of 195 | 33 | −38.64 → −38.94 | fixed or imposed | SOL +0.9%, MG +0.1%, LG +0.6% | 14306 → 14236 (−0.5%) |
+  | `legacy-full-model` | 2 | 191 of 255 | 36 | −13.19 → −12.41 | 2.02 → 1.99 | SOL −6.3%, MG +0.1%, LG 0.0%, TA −1.0% | 2587 → 2310 (−10.7%) |
+  | `legacy-ia-feedback` | 5 | 44 of 55 | 35 | −26.27 → −26.36 | fixed or imposed | SOL +0.3% | 31763 → 31828 (+0.2%) |
+  | `clonus` | 6 | 125 of 200 | 228 | −1.17 → −1.14 | 2.83 → 2.66 | SOL −1.1%, MG +0.3%, LG +0.3%, TA −0.3% | 1678 → 1607 (−4.2%) |
+  | `legacy-clonus` | 6 | 125 of 201 | 250 | −3.17 → −3.24 | 3.38 → 3.42 | SOL +1.4%, MG −1.3%, LG −1.4%, TA +0.6% | 6214 → 6283 (+1.1%) |
+  | `legacy-clonus-healthy-gain` | 6 | 104 of 199 | 237 | 0.14 → 0.13 | 1.49 → 1.50 | SOL +0.4%, MG −0.1%, LG −0.1%, TA +0.1% | 595 → 608 (+2.2%) |
+  | `position-task-ageing` | 10.5 | 115 of 203 | 236 | −0.94 → −0.99 | 1.49 → 1.49 | SOL +1.0%, MG +0.3%, LG +2.7%, TA 0.0% | 20005 → 20068 (+0.3%) |
+  | `legacy-position-task` | 12 | 125 of 203 | 235 | −1.23 → −1.20 | 1.42 → 1.42 | SOL −0.8%, MG +1.0%, LG +0.5%, TA 0.0% | 32187 → 32115 (−0.2%) |
+  | `legacy-position-task-conduction-block` | 12 | 105 of 201 | 2069 | −1.11 → −1.12 | 1.42 → 1.43 | SOL +0.2%, MG 0.0%, LG 0.0%, TA 0.0% | 3644 → 3676 (+0.9%) |
+  | `legacy-position-task-conduction-block-continuous` | 12 | 105 of 201 | 2261 | −0.89 → −0.81 | 1.44 → 1.44 | SOL −1.8%, MG +0.1%, LG +0.1%, TA −0.1% | 3168 → 3135 (−1.0%) |
+  | `legacy-position-task-continuous` | 12 | 125 of 203 | 236 | −1.75 → −1.85 | 1.43 → 1.44 | SOL +2.0%, MG +0.8%, LG +1.3%, TA +0.1% | 30378 → 30557 (+0.6%) |
+  | `legacy-position-task-demyelinated` | 12 | 125 of 203 | 78 | −1.54 → −1.46 | 1.44 → 1.44 | SOL −1.7%, MG +0.3%, LG −0.9%, TA −0.1% | 33397 → 33213 (−0.6%) |
+  | `legacy-position-task-demyelinated-continuous` | 12 | 125 of 203 | 72 | −2.49 → −2.47 | 1.48 → 1.48 | SOL −0.4%, MG −0.2%, LG 0.0%, TA 0.0% | 34440 → 34205 (−0.7%) |
+  | `legacy-postural-control` | 12 | 175 of 233 | 36 | −19.58 → −19.58 | 42.81 → 42.82 | SOL −0.8%, MG +0.9%, LG +1.0%, TA 0.0% | 20193 → 20195 (0.0%) |
+  | `ankle-perturbations` | 22 | 122 of 199 | 35 | −7.87 → −7.94 | fixed or imposed | SOL +1.1%, MG 0.0%, LG +0.1%, TA +0.1% | 51157 → 51018 (−0.3%) |
+  | `legacy-ankle-perturbations` | 22 | 137 of 199 | 35 | −8.58 → −8.78 | fixed or imposed | SOL +2.6%, MG 0.0%, LG +0.1%, TA +0.5% | 39668 → 39102 (−1.4%) |
+
+- **What was not measured again.** The comparisons with people made in these scenarios are those of the engine that ran them, before `hfv1`: the stiffness and the reflex gain
+  of the ankle perturbations (section 25), the clonus, and the position and force tasks. The rows of the validity matrix keep the numbers of their runs. Issue #240 corrects the engine
+  and does not compare it with people again.
 
 **Read against the sources** (issue #238, 2026-12-27). The rest of the Hill type muscle and the tendon are equations 9 to 16 and Tables 4 to 6 of Elias (2013) and
 Table 1 of Cheng et al. (2000). As in that thesis, the acceleration leaves out the term of a pennate muscle in the square of the velocity, `v²·tan²α/l`:
