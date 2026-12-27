@@ -18,9 +18,10 @@ notes, so a section cited here and not found here is in the
   35).
 - The values the calibration measured one at a time were gathered in version 1 of a profile of the
   ankle (sections 37.1 to 37.3). Version 2 is chosen as a whole: five of its values hold most of the
-  comparisons with people (section 37.9).
+  comparisons with people (section 37.9). Version 3 has more descending axons, an effective number, so
+  that each fires at 100 spikes/s at the maximal force (section 37.10).
 - The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
-  (section 42). It waits for issue #230, and its date is not set, by the last note of section 42.5.
+  (section 42). It tests version 3, and its date is not set (section 42.5).
 
 **What it changes for who uses the model**
 
@@ -29,8 +30,8 @@ notes, so a section cited here and not found here is in the
 - A new study of the ankle can start from the profile (`"profile": "ankle"` in a diff of
   `scenarios/calibrated/`) or from a public clone that has it: E18, E19 (section 37.6) or A41
   (section 23.10).
-- `"ankle"` is version 2 of the profile. To repeat a result of version 1, use `"ankle-1"`. Section 37.9 says
-  what changed, and section 37.1 which values the profile leaves out.
+- `"ankle"` is version 3 of the profile. To repeat a result of version 1 or 2, use `"ankle-1"` or
+  `"ankle-2"`. Sections 37.9 and 37.10 say what changed, and 37.1 which values the profile leaves out.
 - Until the gate, do not compare ReMoto with a source of the list or of the reserves of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject
@@ -911,7 +912,7 @@ in the same gamma process, as in D5 and D8.
 ### 37.9 Version 2 (issue #202)
 
 Version 1 gathered values found one at a time. Version 2 is chosen as a whole, after the corrections of the engine
-of releases 4.11.0 and 4.12.0. It is the file `ankle.profile.json`, `"profile": "ankle"` in a diff. Version 1 is as it
+of releases 4.11.0 and 4.12.0. It is the file `ankle-2.profile.json`, `"profile": "ankle-2"` in a diff, and was `"ankle"` until version 3 (section 37.10). Version 1 is as it
 was, value for value, in `ankle-1.profile.json`, `"profile": "ankle-1"`: the three public scenarios made with it, E18,
 E19 and A41, name it and do not change, and it is the one to repeat a result of sections 37.1 to 37.8, 23 or 45.
 
@@ -1022,6 +1023,7 @@ step 0.05 ms, engine of commit `14f6e25d`.
 | the command of A42: coherence within SOL, GM and GL, and between GM and GL | 0.15, 0.25, 0.15; 0.125 | as above | the ten measures reproduce | **the GL at the lowest person, GM–GL below every person** |
 | the same runs: variation of the intervals, SD of the force (% MVC), rate of the SOL (spikes/s) | 0.115–0.118, 0.48, 9.8 | 0.11 to 0.17, 0.37 (0.21–1.00)*, 7.8 (to 10.3) | the rate above every person | **reproduces, the rate too** |
 
+
 In the lines with *, the numbers in parentheses are the lowest and the highest person, not the quartiles.
 
 **What is lost, and the value that causes it.** Every line that leaves people is of the triceps surae, and by little: the rate at
@@ -1050,6 +1052,87 @@ the maximal contraction and the commands found again) give:
 - In seed 1 the coherence between the GM and the GL is inside the range of people; the medians of the five seeds, in the table above, are below it.
 - **Half the step.** At 0.025 ms (seed 1) no line of the trapezoids and of the coherence changes side: the rates move by at most 0.04 spikes/s, the
   slopes by 0.01 and the coherences by 0.03. The ΔF of the TA is 3.08 spikes/s at the two steps.
+
+### 37.10 Version 3: more axons, each one slower (issue #230)
+
+Version 3 is version 2 with more axons in the two descending tracts, and nothing else. It is the file `ankle.profile.json`, `"profile": "ankle"`
+in a diff. Version 2 is as it was, value for value, in `ankle-2.profile.json`, `"profile": "ankle-2"`, and is the one to repeat a result of section 37.9.
+No public scenario uses version 2 or 3.
+
+| tract | axons, version 2 | version 3 | connectivity | axons on each motoneuron | rate that fires the whole pool, version 2 | version 3 |
+|---|---:|---:|---:|---|---:|---:|
+| `CM_ext`, triceps surae | 400 | 1200 | 30% | 120, now 360 | 300 spikes/s | 100 |
+| `CM_flex`, tibialis anterior | 400 | 1800 | 20% | 80, now 360 | 450 spikes/s | 100 |
+
+**Why.** The limit of a descending axon is 100 spikes/s in a contraction that is held (section 26.4), and version 2 reached its maximal force at 3 and 4.5 times that.
+The impulses that reach a motoneuron at the maximum are the same in the two versions, 36,000 per second (120 × 300, 80 × 450, 360 × 100): version 3 spreads the same
+command over more axons.
+
+**The 360 is an effective number, and not an anatomical count.** It was chosen for the model to reach its maximal force under the limit, in steps of half the number that
+version 2 has: with 300 on each motoneuron of the triceps surae and 320 on each of the tibialis anterior, the pool is not whole at 100 spikes/s in the five seeds.
+
+- **The axons represent the whole descending command:** cortex, brain stem and interneurons. The estimates of the axons that come straight from the cortex are 6 to 140
+  on a motoneuron, or 10 to 50 (section 26.4). The model does not tell the pathways apart, and gives them all the same rate, statistics and synapse.
+- **Less so the triceps surae.** The fast facilitation from the cortex is strong in every unit of the tibialis anterior of people, and rare and weak in the soleus and the medial gastrocnemius
+  (Brouwer and Ashby, 1992, summary; 34 people). There the 360 cannot be read as axons of the cortex.
+- **The size is not absurd.** A motoneuron of the cat has 50 to 140 thousand synaptic boutons (Örnung et al., 1998, summary). No source gives the number of descending axons and
+  interneurons behind them.
+- **The 1800 against the 1200 is no finding about the two muscles.** It comes from the connectivity of the original, 20 and 30%, and gives 360 to both. The connectivity itself is a known limit: an axon reaches 30 or 20% of
+  the motoneurons, against 2 of 18 in the only neuron of the monkey tested this way (section 26.4).
+- **100 spikes/s is still a high rate.** It is that of the fastest neurons, and the means of the populations recorded are 31 to 62. At 50 spikes/s neither pool of version 3 is whole; it takes 720 and
+  640 axons on each motoneuron.
+
+**How it was measured.** Versions 2 and 3 in the same scenarios, seeds 1 to 5 and engine, that of release 4.12.0, at 0.05 ms, with the command found again for each level. The numbers are medians of the five seeds. What
+counts as a change, and what would stop version 3, was written before the runs. The measures reserved for the gate (section 42.2) were not calculated.
+
+| measure | version 2 | version 3 | people |
+|---|---:|---:|---|
+| maximal torque of the triceps surae at 0° and 20° (N·m) | 109.9, 93.2 | 111.1, 94.2 | 89 to 114 and 120 to 154, estimated |
+| maximal torque of the TA at −15° and 0° (N·m) | 24.4, 26.5 | 25.0, 27.1 | 17.4 to 29.9 at −15° |
+| rate of the tract, triceps surae at 10 and 30% of the maximum (spikes/s) | 61, 98 | 20, 32 | 18 at rest in the monkey, 31 to 62 with force |
+| the same, TA at 5, 10 and 20% | 71, 92, 127 | 16, 20, 27 | as above |
+| rate of the S units of the SOL at 10 and 30% (spikes/s) | 7.7, 10.3 | 7.5, 10.3 | |
+| rate of the S units of the TA at 5, 10 and 20% (spikes/s) | 10.1, 12.0, 14.8 | 10.1, 11.3, 14.1 | |
+| variation of the intervals of the TA at 10 and 20% | 0.058, 0.047 | 0.077, 0.063 | no line; the triceps surae has 0.11 to 0.17 at 30% |
+| SD of the force of the triceps surae at 10 and 30%, constant command (% MVC) | 0.03, 0.09 | 0.04, 0.11 | 0.15 (0.14–0.17), 0.37 (0.30–0.42) |
+| the same at 30%, commands of A28 and A42 | 0.22, 0.48 | 0.22, 0.48 | 0.37 (0.21–1.00)* |
+| coherence from 1 to 5 Hz at 30%, command of A28: within SOL, GM and GL | 0.26, 0.35, 0.24 | 0.21, 0.30, 0.19 | 0.31 (0.08–0.41), 0.60 (0.24–0.80), 0.29 (0.15–0.55)* |
+| the same, between SOL–GM, SOL–GL and GM–GL | 0.120, 0.117, 0.124 | 0.115, 0.110, 0.115 | the lowest person 0.104, 0.115, 0.138* |
+| the command of A42: coherence within SOL, GM and GL, and between GM and GL | 0.15, 0.25, 0.15; 0.125 | 0.15, 0.25, 0.16; 0.123 | as above |
+| coherence of the TA at 20%, command of A29, 1–5 and 15–30 Hz | 0.46, 0.22 | 0.39, 0.20; with the slow part chosen again, 0.47 | 0.62 (0.44–0.69), 0.32 (0.13–0.38) |
+| ΔF of the TA at 20% (spikes/s) | 3.01 | 2.73 | 4.23 (3.36–4.98) |
+| rate at recruitment at 10, 30 and 50%, SOL (spikes/s) | 6.0, 6.5, 6.7 | 5.8, 6.3, 6.6 | 5.1–6.0, 6.7–7.9, 5.0–8.6* |
+| the same, GM | 6.0, 6.52, 6.7 | 5.9, 6.37, 6.7 | 5.7–7.5, 6.4–9.0, 7.0–10.0* |
+| plateau rate of the SOL at 10, 30 and 50% (spikes/s) | 7.3, 8.0, 8.7 | 7.1, 7.9, 8.7 | 5.6–8.6, 7.2–9.6, 7.9–10.0* |
+| slope of the rate against the force at 10, 30 and 50%, SOL (Hz per % MVC) | 0.47, 0.25, 0.19 | 0.39, 0.25, 0.20 | 0.13–0.68, 0.19–0.38, 0.15–0.45* |
+| median frequency of the EMG of the TA at 5, 10 and 20% (Hz) | 106.0, 112.5, 115.9 | 111.8, 112.5, 109.2 | 96.5 ± 15.2, 97.6 ± 18.0, 99.8 ± 19.6 |
+
+In the lines with *, the numbers in parentheses are the lowest and the highest person, not the quartiles.
+
+**What is lost.** The rule written before the runs lets no line of version 2 leave people, and two leave. So version 3 did **not** pass by the rule: the maintainer accepted it on 2026-12-27, knowing the two lines, and the
+rule was not changed.
+
+- **The rate at recruitment of the GM at 30% MVC**, from 6.52 to 6.37 spikes/s, with the lowest person at 6.4. It falls in each of the five seeds, by 0.05 to 0.21: small and real.
+- **The median frequency of the EMG of the TA at 5% MVC**, 111.84 Hz against a limit of 111.7 (one SD), with seeds 1 to 5, those of the rule. *Beside it,* and decided after seeing it: with seeds 6 to 10 too, the versions give 107.7 and 109.6, with a paired difference of
+  +0.07 ± 2.07 (mean ± SE). The ten seeds show no effect of the axons on it, and do not change the result of the five.
+
+**What moves without being lost:**
+
+- **The rate at recruitment falls in the six lines of the trapezoids**, SOL and GM at 10, 30 and 50%, by 0.01 to 0.14 spikes/s in the median of the paired differences. It is small, and always the same way. People are higher in five of the six.
+- The coherence between the SOL and the GL with the command of A28 goes from 0.117 to 0.110, below the lowest person (0.115), and by less than the 0.06 that counts. The ΔF of the TA falls from 3.01 to 2.73 spikes/s, farther from people, by less than the 0.40 that counts.
+
+**The slow part of the common command, chosen again in one scenario.** With version 3 the coherence of the TA from 1 to 5 Hz falls out of the quartiles of people, from 0.46 to 0.39, in the median of the five seeds. The slow part of the
+command of A29 (below 10 Hz) went from 2 to 2.5% of the rate, the first of the depths tried that gave back the value of version 2 in seed 1. Seeds 2 to 5, which chose nothing, give 0.49, 0.48, 0.46 and
+0.42. So this coherence is **fitted, and not a prediction**. The depth belongs to the task and not to the profile: a study with another
+command has to choose its own. The part from 15 to 30 Hz stays as it was.
+
+**What the lower rate does not solve.** A regular tract still gives a force that is too steady. At 10% MVC, with the tract at 20 spikes/s, the SD of the force is 0.04% with the gamma process of the scenario (order 7) and 0.17% with
+order 1. The regularity of the axons weighs as much as before (0.03 and 0.15% in version 2).
+
+**What does not change.** Five scenarios of the nerve and of the reflexes, with no tract on (`h-reflex-m-wave`, `h-reflex-depression`, `posterior-root-reflexes`, `clonus` and `legacy-h-reflex-conditioned`), give the same output, bit
+for bit, with the two versions. The rows of section 37.9 measured at rest hold for version 3 as they are.
+
+Sources: Brouwer and Ashby, Exp Brain Res 89:649; Örnung et al., Exp Brain Res 118:517.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
@@ -1749,3 +1832,14 @@ it takes the place of the search up to 2000 spikes/s of the note of 2026-12-26.
 - **When it was chosen.** With no prediction written, and nothing compared with the reserved measures. The torques above come from the runs of issue #230, and not
   from those of the run that was stopped.
 - **What does not change.** The list, the rule of the hit, and the definition of section 46.1 outside the gate.
+
+**2026-12-27, the gate tests version 3 of the profile** (issue #230, section 37.10). The next tag freezes version 3, in the place of version 2. It has 1200 and 1800 axons in the two tracts instead of 400, so that the pools fire whole at
+100 spikes/s and not at 300 and 450. No measure of the list was run or read to choose it.
+
+- **The tracts of the gastrocnemii** (measures 4 and 5). Their scenario has a tract for each muscle, copies of that of the soleus, and the profile names only that one. The copies get its 1200 axons.
+- **The search of a command.** The constant commands that start it are 20 spikes/s apart in a tract of 400 axons. With 3 and 4.5 times the axons they are as many times closer, so that the steps of the input stay the same, and the
+  search in the triangle of the tibialis anterior starts as many times lower. The comparator, with 400 axons, keeps its steps.
+- **The slow input of measure 6.** The slow part of the common input, below 10 Hz, is 1.25 times as deep in the calibrated model (2.5% of the rate, and not 2%), the depth chosen again in section 37.10 for the coherence of the *same*
+  scenario against a source already used. The comparator keeps the published one. Measures 4 and 5 keep theirs.
+- **What does not change.** The list, the intervals, the rule of the hit, the definition of the maximal contraction, the reserves, and the comparator at 250 spikes/s.
+- *Provisional,* as the readings of 2026-12-24.

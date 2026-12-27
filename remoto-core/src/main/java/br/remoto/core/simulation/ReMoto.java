@@ -393,6 +393,8 @@ public class ReMoto
 	public static final double minISImean = 0.1;
 	public static final int maxAmpCurrent = 1000;
 	public static final int maxNeuronsPerType = 1000;
+	/** The most axons of a descending tract. The ankle profile has 1200 and 1800 from version 3 on (issue #230). */
+	public static final int maxAxonsPerTract = 5000;
 	public static final int minCellsPerSlice = 1;
 
 	public static final int region1 = 1;	// LG: S, FR and Ins

@@ -22,7 +22,9 @@ seed: asking for all makes the command rise with the number of seeds, without a 
 
 The rates of the units come with it, because the rule says nothing about them: a pool can need rates
 that no person reaches to fire whole. They are to be read beside those of people at the maximal
-contraction of the same muscle.
+contraction of the same muscle. So is the rate of the tract, which is that of each of its axons: above
+100 spikes/s, the most that a descending neuron is known to sustain (section 26.4), a warning says so
+and the result stands.
 
 From the command line: ``python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex``.
 """
@@ -47,6 +49,8 @@ FROM_MS = 1500.0
 TO_MS = 2500.0
 STEP_HZ = 25.0
 SEEDS = (1, 2, 3, 4, 5)
+#: The most that a descending axon sustains in a contraction that is held, spikes/s (MODEL-NOTES.md, section 26.4).
+AXON_LIMIT_HZ = 100.0
 ACTIVE_SPIKES = 2
 _TYPES = {"S": 0, "FR": 1, "FF": 2}  # the order of recruitment, in which the types are given
 _COARSE = 4  # the grid is first walked in strides of this many steps, with one seed...
@@ -215,6 +219,7 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
     of them, and with the others only at a rate that can still be the one. So a pool
     whole at a rate below that would be missed, if its units fell silent at a higher one. A pool already
     whole at ``from_hz`` may be whole below it too: a warning says so, and the grid has to start lower.
+    Another warning says when the command found is above :data:`AXON_LIMIT_HZ`.
 
     ``parallel`` is the number of simulations at the same time, one thread each: the
     command and the torque are the same in any number. ``progress`` is called with each run as it ends. The scenario is not changed.
@@ -278,6 +283,10 @@ def maximal_contraction(scenario: Scenario | str | Path, muscles: Iterable[str],
         warnings.warn(f"every motoneuron of {muscles} is already active at {command:g} spikes/s, the first rate of "
                       "the grid: start lower (from_hz), since the maximal contraction is at the lowest rate that does it",
                       stacklevel=2)
+    if command is not None and command > AXON_LIMIT_HZ:
+        warnings.warn(f"the maximal contraction of {muscles} asks each axon of the tract for {command:g} spikes/s, and no descending "
+                      f"neuron is known to sustain more than some {AXON_LIMIT_HZ:g} (MODEL-NOTES.md, section 26.4): more axons, "
+                      "with the same connectivity, give about the same force at a lower rate", stacklevel=2)
     named = tract if isinstance(tract, str) else list(tract)
     return MaximalContraction(muscles, named, command, [done[k] for k in sorted(done)], version)
 

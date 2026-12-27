@@ -23,7 +23,8 @@ notes, so a section cited here and not found here is in the
   50% (section 41).
 - The gamma order of the tract is inside the range of the pyramidal tract neurons of monkeys (section
   26.1).
-- An axon has a limit of 100 spikes/s in a contraction that is held; many scenarios are above it (section 26.4).
+- An axon has a limit of 100 spikes/s in a hold; many scenarios are above it. The calibrated pools reach their
+  maximum at it with more axons (section 26.4).
 
 **What it changes for who uses the model**
 
@@ -843,6 +844,29 @@ its time (section 23), and that of the triceps surae with the ankle profile at 1
 - **The synapse of the model is already at the top of that range, or above it.** One spike of one axon, at rest (engine of 4.12.0, the smallest unit of each type and the one in the middle), gives
   156 and 116 µV in the S units, 89 and 70 in the FR and 55 and 42 in the FF of the published pools. With version 2 of the ankle profile the FR have 89 and 112 and the FF 141 and 138, by
   the weight by size. This is a fact about the model, and no reason to change the synapse here. It leaves no room for a stronger one: that candidate is out by rule 3.
+
+**2026-12-27, what the runs found.** The candidates ran at 0°, engine of 4.12.0, seeds 1 to 5, with a constant command. "Whole" is the rule of section 46.1 in the five seeds.
+
+| pool | axons on each motoneuron | rate (spikes/s) | seeds whole | units that fire (%) | torque (N·m) |
+|---|---:|---:|---:|---:|---:|
+| triceps surae, version 2 of the profile | 120 | 100 | 0 of 5 | 63.3 | 35.4 |
+| | 300 | 100 | 0 of 5 | 99.7 | 101.8 |
+| | **360** | **100** | **5 of 5** | 100 | 111.1 |
+| | 720 | 50 | 5 of 5 | 100 | 111.4 |
+| tibialis anterior, version 2 of the profile | 80 | 100 | 0 of 5 | 43.6 | 3.6 |
+| | 320 | 100 | 4 of 5 | 99.9 | 25.9 |
+| | **360** | **100** | **5 of 5** | 100 | 27.1 |
+| | 640 | 50 | 5 of 5 | 100 | 26.0 |
+| triceps surae, published | 480 | 100 | 0 of 5 | 82.2 | 210.2 |
+| tibialis anterior, published | 320 | 100 | 0 of 5 | 77.8 | 25.6 |
+
+- **What reaches the maximum under the limit is the number of axons.** With 360 on each motoneuron the calibrated pools fire whole at 100 spikes/s, with the maximal torque of version 2 (111 and 27 N·m, against 110 and 26). It is the
+  smallest number that does it in the five seeds, in steps of half of what each pool had. It became version 3 of the profile (section 37.10).
+- **The published pools do not,** even with four times the axons: their FR and FF units do not have the weight of the tract by size.
+- **By point 2 above, the 360 are an effective number.** They stand for the whole descending command, that is, cortex, brain stem and interneurons, and are not an anatomical count.
+- **By point 1, the notes say it: neither pool is whole at 50 spikes/s** with 360. It takes about twice as many.
+- **The tract at the weaker levels** fires at 20 and 32 spikes/s in the triceps surae, at 10 and 30% of the maximum, and at 16, 20 and 27 in the tibialis anterior, at 5, 10 and 20%.
+- **The editor and `pyremoto maximal` say when a tract passes the limit.** Neither refuses it.
 
 Sources: Glover and Baker, J Neurosci 42:3150; Tapia, Tohyama, Poll and Baker, J Neurosci 42:7634; Lemon and Kraskov, Brain Neurosci Adv 3 (2019);
 Cheney, Fetz and Mewes, Prog Brain Res 87:213; Fetz and Cheney, in *Motor Areas of the Cerebral Cortex* (Ciba Foundation Symposium 132, 1987) and in *The Segmental

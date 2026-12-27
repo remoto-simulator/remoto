@@ -168,7 +168,22 @@ def test_a_calibrated_scenario_is_its_task_with_the_profile():
     for name in names:
         other = _published(name)
         built._apply(other, built.profile(c.PROFILE), name, counted=False)
-        assert json.loads(c._with_profile(name))["legacy"] == other, name
+        ready = json.loads(c._with_profile(name))["legacy"]
+        if name == "coherence-triceps-30-mvc-noise":
+            # its tracts of the gastrocnemii are copies of that of the soleus, and take its axons
+            types = Scenario({"legacy": other}).table("NEURON_TYPE")
+            for tract in ("RBE_ext", "RBI_ext"):
+                assert types.set({"QUANTITY": 1200}, CD_NUCLEUS="DT", CD_NEURON_TYPE=tract) == 1
+        if name == "coherence-ta-20-mvc":
+            # the slow part of its command is 1.25 times as deep (section 37.10)
+            before, after = (np.array(x["settings"]["tractSeries"].pop("DT:CM_flex")) for x in (other, ready))
+            assert np.array_equal(before[:, 0], after[:, 0]) and after[:, 1].mean() == pytest.approx(before[:, 1].mean(), rel=1e-6)
+            slow = np.fft.rfftfreq(len(before), (before[1, 0] - before[0, 0]) / 1000) < 10
+            slow[0] = False
+            deep, shallow = (np.abs(np.fft.rfft(x[:, 1])) for x in (after, before))
+            assert np.linalg.norm(deep[slow]) == pytest.approx(1.25 * np.linalg.norm(shallow[slow]), rel=1e-3)
+            assert np.linalg.norm(deep[~slow][1:]) == pytest.approx(np.linalg.norm(shallow[~slow][1:]), rel=1e-3)
+        assert ready == other, name
     # what the profile changed in them: the recurrent discharge of the soleus was fit again with all of it (section 37.3)
     assert _published("h-reflex-m-wave")["settings"]["recurrentDischarge"] == {"SOL": 0.023}
     assert c.base(c.CALIBRATED, 9).settings["recurrentDischarge"] == {"SOL": 0.009, "TA": 0.002}
@@ -176,11 +191,11 @@ def test_a_calibrated_scenario_is_its_task_with_the_profile():
 
 @pytest.fixture
 def next_version(monkeypatch):
-    """A made-up version 2 of the profile: the calcium current that lasts, other twitches in the soleus, another depression,
+    """A made-up version of the profile: the calcium current that lasts, other twitches in the soleus, another depression,
     and no weight of the tract by size, which version 1 has. Its numbers are of nobody."""
     built = c.builder()
     data = json.loads(json.dumps(built.profile(c.PROFILE)))
-    data["version"] = 2
+    data["version"] = c.PROFILE_VERSION
     data["settings"]["persistentCalcium"] = "sustained"
     del data["settings"]["tractSizeWeight"]
     for change in data["tables"]:
@@ -195,7 +210,7 @@ def next_version(monkeypatch):
 
 
 def test_the_values_of_a_new_version_are_those_that_run(next_version):
-    assert predict.one_model()["version"] == 2
+    assert predict.one_model()["version"] == c.PROFILE_VERSION
     for measure in (1, 4):
         scenario = c.base(c.CALIBRATED, measure)
         twitches = {r["TWITCH_TENSION1"] for r in scenario.table("MOTORUNIT_TYPE").rows(CD_NUCLEUS="SOL")}
@@ -218,6 +233,24 @@ def test_a_triangle_starts_from_zero_where_the_current_lasts(next_version, coars
         found = experiment.Experiment(MadeUp(tmp_path / model), model).command(1)
         assert (found["points"][0], found["points"][-1]) == ([0, rest], [22000, rest])
         assert found["level_percent"] == pytest.approx(20, abs=1)
+
+
+def test_more_axons_ask_for_a_lower_command_and_as_many_steps_of_the_search(coarse, tmp_path):
+    assert c.times_the_axons(c.base(c.CALIBRATED, 1), c.TRICEPS) == c.times_the_axons(c.base(c.CALIBRATED, 4), c.TRICEPS) == 3
+    assert c.times_the_axons(c.base(c.CALIBRATED, 2), c.TIBIALIS) == 4.5
+    assert c.times_the_axons(c.base(c.COMPARATOR, 2), c.TIBIALIS) == c.times_the_axons(c.base(c.COMPARATOR, 4), c.TRICEPS) == 1
+    uneven = c.base(c.CALIBRATED, 4)
+    uneven.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="DT", CD_NEURON_TYPE="RBE_ext")
+    with pytest.raises(ValueError, match=r"different numbers of axons: \[400, 1200\]"):
+        c.times_the_axons(uneven, c.TRICEPS)
+    lab = {model: experiment.Experiment(MadeUp(tmp_path / model), model) for model in c.MODELS}
+    # the made-up torque follows the impulses, and not the rate
+    calibrated, comparator = (lab[model].command(6) for model in (c.CALIBRATED, c.COMPARATOR))
+    assert calibrated["size"] == pytest.approx(comparator["size"] / 4.5, rel=0.06)
+    rates, _ = lab[c.CALIBRATED]._map(6, 100.0, 20.0)
+    assert np.diff(rates) == pytest.approx(np.full(len(rates) - 1, 20 / 4.5))
+    # the triangle of the scenario is of a tract with its own axons, and is tried first at the same input
+    assert lab[c.CALIBRATED].command(2)["seed_1"][0][0] == pytest.approx(1 / 4.5, abs=1e-4)
 
 
 def test_the_posture():
@@ -453,7 +486,9 @@ class MadeUp(Lab):
                 rate = np.mean([np.interp(times, p[:, 0], p[:, 1]) for p in rates], axis=0)
                 # the anterior muscle pulls the other way
                 sign = 1.0 if "DT:CM_flex" in scenario.settings["tractSeries"] else -1.0
-                torque = sign * 0.1 * (1 + 0.001 * scenario.seed) * rate
+                # with more axons the same force takes a lower rate
+                axons = c.times_the_axons(scenario, c.TIBIALIS if sign > 0 else c.TRICEPS)
+                torque = sign * 0.1 * (1 + 0.001 * scenario.seed) * rate * axons
             else:
                 after = np.clip(times - 5, 0, None)
                 torque = -after * np.exp(-after / 110)
@@ -880,15 +915,15 @@ def test_the_calibrated_scenarios_must_be_of_one_model(monkeypatch):
             return Scenario(data)
         return one
 
-    two = {"name": "ankle", "version": 2}
-    monkeypatch.setattr(c, "base", base(lambda k: two))
-    assert predict.one_model() == two
-    monkeypatch.setattr(c, "base", base(lambda k: two if k != 6 else {"name": "ankle", "version": 1}))
+    last = {"name": "ankle", "version": 3}
+    monkeypatch.setattr(c, "base", base(lambda k: last))
+    assert predict.one_model() == last
+    monkeypatch.setattr(c, "base", base(lambda k: last if k != 6 else {"name": "ankle", "version": 1}))
     with pytest.raises(predict.NotReady, match="one frozen model"):
         predict.one_model()
-    monkeypatch.setattr(c, "base", base(lambda k: two if k != 6 else None))
+    monkeypatch.setattr(c, "base", base(lambda k: last if k != 6 else None))
     with pytest.raises(predict.NotReady, match="names no profile"):
         predict.one_model()
     monkeypatch.setattr(c, "base", base(lambda k: {"name": "ankle", "version": 1}))
-    with pytest.raises(predict.NotReady, match="tests version 2 of the profile, and ankle is version 1"):
+    with pytest.raises(predict.NotReady, match="tests version 3 of the profile, and ankle is version 1"):
         predict.one_model()

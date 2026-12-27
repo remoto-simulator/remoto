@@ -1,4 +1,4 @@
-"""Writes the scenario that cells.json comes from: maximal-contraction-triceps with the current version of the
+"""Writes the scenario that cells.json comes from: maximal-contraction-triceps with version 2 of the
 profile of the ankle (issue #202). The public scenario keeps version 1 of the profile.
 
     python scenario.py FILE.json
@@ -19,7 +19,7 @@ def text() -> str:
     calibrated = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(calibrated)
     diff = json.loads((calibrated.DIFFS / f"{ID}{calibrated.SUFFIX}").read_text(encoding="utf-8"))
-    return calibrated.build_text({**diff, "profile": "ankle"}, ID)
+    return calibrated.build_text({**diff, "profile": "ankle-2"}, ID)
 
 
 if __name__ == "__main__":

@@ -46,7 +46,7 @@ python REPOSITORY/python/neuron/measure.py neuron.json      # some minutes; --ce
 ```
 
 The values come from the scenario `maximal-contraction-triceps` with version 2 of the profile of the ankle
-(`scenarios/calibrated/profiles/ankle.profile.json`, issue #202), which `scenario.py` builds: the public scenario keeps version 1. Version 2 has the
+(`scenarios/calibrated/profiles/ankle-2.profile.json`, issue #202), which `scenario.py` builds: the public scenario keeps version 1. Version 2 has the
 calcium current of the rule `"sustained"` and `gammaCa` 0.3, as `protocol.json` does, and changes no value of these
 three motoneurons. So `neuron.json` is the same with the two versions.
 

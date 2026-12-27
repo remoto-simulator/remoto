@@ -57,7 +57,7 @@ group, the distances in interquartile ranges, and in how many measures the calib
 desktop computer of 2024. Every run is kept as it ends, so that a run that is stopped goes
 on from there, with any number of jobs. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
 changes or without a tag, a folder with the runs of another version, and any version of the profile but the one that the
-gate tests, version 2. The runs that the model itself stops, and the levels that it does not reach, are kept with the
+gate tests, version 3. The runs that the model itself stops, and the levels that it does not reach, are kept with the
 reason, as values that the model does not give; any other failure is an error, to be mended before going on. In measure 12
 the search of the command needs the five seeds, so a run of it that the model stops takes the value from all of them. A
 calculation that fails does not hold the file: its value is missing with the reason "defect of the analysis", and `write`
@@ -71,7 +71,9 @@ comparator: it was chosen after seeing the rates that its whole pool needs.
 
 | Measure | What is open | What the code does |
 |---|---|---|
-| all | the scenarios of the list have to be built with one version of the profile | it builds them: the original, the changes of the task (the command, the stimulus, the duration, which neurons are on), and then the profile. The files of `scenarios/` do not change. It refuses any version but 2 |
+| all | the scenarios of the list have to be built with one version of the profile | it builds them: the original, the changes of the task (the command, the stimulus, the duration, which neurons are on), and then the profile. The files of `scenarios/` do not change. It refuses any version but 3 |
+| all | the axons of version 3 of the profile (section 37.10). The profile names one tract for each group of muscles | in the scenario of measures 4 and 5 the tracts of the gastrocnemii are copies of that of the soleus, and get as many axons. The steps of the search of a command are of the same input, so with more axons they are of a lower rate |
+| 6 | the slow part of the common input, which the task had for the tract of 400 axons | 1.25 times as deep in the calibrated model, chosen again in the scenario of section 37.10; the comparator keeps its own |
 | all | how many seeds may give no value | the median needs 3 of the 5; with fewer, the model gives no value |
 | 1 to 6, 12 | the level "to within 1% of the maximal torque" | in seed 1 first, and then in the mean of the five seeds |
 | 1 to 6, 12 | the maximal torque of the comparator | that at 250 spikes/s, the rate of its publications (section 42.5, the note of 2026-12-27). Nothing is looked for, and the whole pool does not fire there: the predictions and the comparison say so |
@@ -80,8 +82,8 @@ comparator: it was chosen after seeing the rates that its whole pool needs.
 | 7 to 11 | the current at half the step | a multiple of a threshold, or a size of the reflex: it is found again at each step by the same rule |
 | 1 | which units count, and where their controls come from. The K largest units that fire of a whole pool come in last and almost together, so none of them has a control that starts 1 s before: there would be no value in any model that recruits by size | the 12 largest units that have a ΔF, each with its controls among all the units that fire |
 | 1 | the numbers of the support vector regression | those of Beauchamp et al. (2022, [doi:10.1088/1741-2552/ac4594](https://doi.org/10.1088/1741-2552/ac4594)): kernel of 1.6 s, regularization 370, margin of 1/11 of the interquartile range, the five rates at each end with five times the weight |
-| 1 | the command of the triangle | made as that of `delta-f-ta` (section 17): the torque of constant commands every 20 spikes/s, so that the torque and not the command is a triangle, from the 40 spikes/s of the scenario |
-| 1 to 3 | the base of the triangle with a persistent calcium current that lasts, if version 2 of the profile has it | zero, before and after. At the base of the scenario that current keeps units firing (sections 17 and 17.1). The comparator keeps its base |
+| 1 | the command of the triangle | made as that of `delta-f-ta` (section 17): the torque of constant commands every 20 spikes/s (in a tract of 400 axons), so that the torque and not the command is a triangle, from the 40 spikes/s of the scenario |
+| 1 to 3 | the base of the triangle with a persistent calcium current that lasts, if the profile has it | zero, before and after. At the base of the scenario that current keeps units firing (sections 17 and 17.1). The comparator keeps its base |
 | 1 to 3 | the level of a triangle | the largest mean torque over 500 ms |
 | 1 to 5 | when a unit fires | 10 spikes in the triangle, the least that the regression takes; 3 intervals in the 6 s of the hold |
 | 1 to 5 | whom the K largest units stand for. In a whole pool that recruits by size they are the last to come in, near the level of the contraction, and a recording has units from all of the range below it | what the rule says, except in 1. The result with every unit that fires is beside it, and does not count |

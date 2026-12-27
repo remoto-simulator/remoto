@@ -465,6 +465,8 @@ class EditorController {
             // Descending Commands: the tracts the spike trains of a CSV file can go to (issue #138)
             if (INPUT.equals(screen)) {
                 model.addAttribute("tratos", editor.tracts());
+                model.addAttribute("avisosTaxa", editor.tractRateNotices());
+                model.addAttribute("taxaLimite", br.remoto.web.editor.TractRateNotice.LIMIT);
                 model.addAttribute("maxEixos", TractTrainsCsv.MAX_AXONS);
                 model.addAttribute("maxDisparos", TractTrainsCsv.MAX_SPIKES);
             }

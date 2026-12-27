@@ -109,8 +109,19 @@ def test_a_pool_whole_from_the_start_of_the_grid_is_warned_about(pool):
     with pytest.warns(UserWarning, match="500 spikes/s, the first rate of the grid: start lower"):
         assert maximal_contraction("maximal-contraction-ta", "TA", tract="CM_flex", from_hz=500).command_hz == 500
     with warnings.catch_warnings():
-        warnings.simplefilter("error")
+        warnings.filterwarnings("error", message=".*the first rate of the grid")
+        warnings.filterwarnings("ignore", message=".*asks each axon of the tract")
         assert maximal_contraction("maximal-contraction-ta", "TA", tract="CM_flex", from_hz=375).command_hz == 400
+
+
+def test_a_command_above_what_an_axon_sustains_is_warned_about(pool):
+    with pytest.warns(UserWarning, match=r"asks each axon of the tract for 400 spikes/s.*more than some 100"):
+        assert maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex").command_hz == 400
+    pool.whole_from = dict.fromkeys(range(1, 6), 100)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        # at the limit there is nothing to say
+        assert maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", from_hz=25).command_hz == 100
 
 
 def test_a_pool_never_whole_has_no_maximum(pool):

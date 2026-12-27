@@ -388,8 +388,8 @@ public final class LegacyScreens {
                                 neu.setMean(ReMoto.minISImean);
                             }
                             // a tract with trains has as many axons as trains, whatever their number
-                            if (neu.getQuantity() > ReMoto.maxNeuronsPerType && !neu.hasSpikeTrains()) {
-                                neu.setQuantity(ReMoto.maxNeuronsPerType);
+                            if (neu.getQuantity() > ReMoto.maxAxonsPerTract && !neu.hasSpikeTrains()) {
+                                neu.setQuantity(ReMoto.maxAxonsPerTract);
                             }
                             ModulatingSignal signal = new ModulatingSignal();
                             signal.setAmp(neu.getAmp());
@@ -418,6 +418,12 @@ public final class LegacyScreens {
                     conf.setListNeuronTypes(items.get(1));
                 },
                 List.of("Only active tracts keep their modulating signal when the scenario is saved.",
+                        // what the axons stand for, and how fast one can fire (issue #230)
+                        "Axons: those of CM_ext and CM_flex stand for the whole descending command, that is, cortex,"
+                                + " brain stem and interneurons, and not only for the axons that come straight from the"
+                                + " cortex. Their number is an effective one, and not an anatomical count: in the calibrated"
+                                + " profile of the ankle it was chosen for the model to reach its maximal force. With more"
+                                + " axons, each one fires more slowly for the same force. At most " + ReMoto.maxAxonsPerTract + " axons per tract.",
                         // what Std, Peak and Width are, which their labels could not say (issue #72, S19)
                         "Std: with the Gaussian distribution, the standard deviation of the interval, in ms; with"
                                 + " the Gamma distribution, the order of the process; the Poisson distribution does"

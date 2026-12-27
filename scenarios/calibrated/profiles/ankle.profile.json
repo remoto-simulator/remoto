@@ -1,6 +1,6 @@
 {
   "name": "ReMoto ankle model",
-  "version": 2,
+  "version": 3,
   "status": "under test",
   "gate": {
     "motor pool": null,
@@ -8,7 +8,7 @@
     "H reflex": null,
     "stretch reflex": null
   },
-  "description": "One set of values for the four muscles of the ankle (SOL, MG, LG and TA), in any task, chosen together after the corrections of the engine (issue #202). Each value has its source (why) and its class: measured in people, from another model, or tuned here against people. The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario; with the persistent calcium current a command starts from 0. Version 1 is ankle-1.",
+  "description": "One set of values for the four muscles of the ankle (SOL, MG, LG and TA), in any task, chosen together after the corrections of the engine (issue #202), with a descending tract that reaches the maximal force without passing 100 spikes/s in each axon (issue #230). Each value has its source (why) and its class: measured in people, from another model, or tuned here against people. The axons of the tract stand for the whole descending command, that is, cortex, brain stem and interneurons, and their number is an effective one, not an anatomical count. The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario; with the persistent calcium current a command starts from 0. A command of version 2 has to be found again: each axon now fires three times (triceps surae) or four and a half times (tibialis anterior) more slowly for about the same torque. Versions 1 and 2 are ankle-1 and ankle-2.",
   "settings": {
     "muapModel": {
       "SOL": "fortran",
@@ -548,6 +548,30 @@
       },
       "class": "tuned here",
       "why": "the synapses of the Ia inhibitory interneurons on the motoneurons of the soleus, at 10 nS in place of 500, which silences the H reflex: the size at which the reciprocal inhibition at rest is near that of people (issue #201, MODEL-NOTES.md section 45.1)"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "QUANTITY": 1200
+      },
+      "why": "1200 axons, of which each motoneuron of the triceps surae receives 30%, that is, 360 (issue #230, MODEL-NOTES.md sections 26.4 and 37.10). The 360 are an effective number, chosen for the pool to fire whole at 100 spikes/s in each axon, where the 400 of version 2 (120 on a motoneuron) needed 300; they are not an anatomical count. They stand for the whole descending command, cortex, brain stem and interneurons: the sources give at most 140 axons with a direct connection from the cortex",
+      "class": "tuned here"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_flex"
+      },
+      "set": {
+        "QUANTITY": 1800
+      },
+      "why": "1800 axons, of which each motoneuron of the tibialis anterior receives 20%, that is, 360 (issue #230, MODEL-NOTES.md sections 26.4 and 37.10). The 360 are an effective number, chosen for the pool to fire whole at 100 spikes/s in each axon, where the 400 of version 2 (80 on a motoneuron) needed 450; they are not an anatomical count. They stand for the whole descending command, cortex, brain stem and interneurons: the sources give at most 140 axons with a direct connection from the cortex",
+      "class": "tuned here"
     }
   ],
   "chosen": {

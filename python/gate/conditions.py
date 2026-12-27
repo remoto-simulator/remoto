@@ -53,8 +53,14 @@ SCENARIOS = {
     11: ("h-reflex-m-wave", "legacy-h-reflex-m-wave"),
     12: ("legacy-stretch-reflex", "legacy-stretch-reflex"),
 }
-#: The profile of the calibrated model, and the version of it that the gate tests (issue #202).
-PROFILE, PROFILE_VERSION = "ankle", 2
+#: The profile of the calibrated model, and the version of it that the gate tests (issues #202 and #230).
+PROFILE, PROFILE_VERSION = "ankle", 3
+#: The axons of each tract in the scenarios as they are published. Version 3 of the profile has 3 and 4.5 times as many, and a
+#: command that gives about the same input is that many times lower.
+PUBLISHED_AXONS = 400
+#: How many times deeper the slow part of the common input is with version 3 of the profile, in the scenario of the tibialis
+#: anterior that has one: the depth chosen again for the coherence of its units (section 37.10).
+SLOW_INPUT, SLOW_BELOW_HZ = {"coherence-ta-20-mvc": 1.25}, 10.0
 #: What a calibrated scenario keeps of its own: the settings and the tables of its task. So are the rows of the
 #: tracts and of the noise, their synapses, and which neurons are on.
 TASK_SETTINGS = ("tractSeries", "tractStd")
@@ -195,8 +201,45 @@ def _with_profile(name: str) -> str:
         task["durationMs"] = diff["durationMs"]
     scenario, profile = json.loads(built.build_text(task, name)), built.profile(PROFILE)
     built._apply(scenario["legacy"], profile, f"{name} profile {PROFILE}", counted=False)
+    _same_axons(scenario["legacy"]["tables"]["NEURON_TYPE"])
+    if name in SLOW_INPUT:
+        series = scenario["legacy"]["settings"]["tractSeries"]
+        for tract in series:
+            series[tract] = deeper(series[tract], SLOW_INPUT[name])
     scenario["origin"]["model"] = built.model(profile)
     return built.dumps(scenario)
+
+
+def _same_axons(types: dict) -> None:
+    """In a scenario with a tract for each muscle of the triceps surae, those of the gastrocnemii are copies of that of the
+    soleus (section 11), so they have as many axons. The profile names only the tract of the soleus, because in the other
+    scenarios the names of the two stand for interneurons."""
+    kind, active, axons = (types["columns"].index(k) for k in ("CD_NEURON_TYPE", "ACTIVE", "QUANTITY"))
+    on = {row[kind]: row for row in types["rows"] if row[kind] in _TRACTS[TRICEPS] and row[active]}
+    if "CM_ext" in on:
+        for row in on.values():
+            row[axons] = on["CM_ext"][axons]
+
+
+def deeper(points: Sequence[Sequence[float]], gain: float) -> list[list[float]]:
+    """A command whose slow part, below 10 Hz, is ``gain`` times as deep around the same mean. The points are equally spaced."""
+    given = np.asarray(points, dtype=float)
+    mean, step_s = given[:, 1].mean(), (given[1, 0] - given[0, 0]) / 1000.0
+    if not np.allclose(np.diff(given[:, 0]), 1000.0 * step_s):
+        raise ValueError("the points of the command are not equally spaced")
+    parts = np.fft.rfft(given[:, 1] / mean - 1.0)
+    parts[np.fft.rfftfreq(len(given), step_s) < SLOW_BELOW_HZ] *= gain
+    rates = np.maximum(0.0, mean * (1.0 + np.fft.irfft(parts, len(given))))
+    return [[float(t), round(float(r), 4)] for t, r in zip(given[:, 0], rates)]
+
+
+def times_the_axons(scenario: Scenario, muscles: Sequence[str]) -> float:
+    """How many times the axons of the published scenarios the tracts of these muscles have."""
+    counts = {int(r["QUANTITY"]) for t in tracts(scenario, muscles)
+              for r in scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=t)}
+    if len(counts) != 1:
+        raise ValueError(f"the tracts of {list(muscles)} have different numbers of axons: {sorted(counts)}")
+    return counts.pop() / PUBLISHED_AXONS
 
 
 def tracts(scenario: Scenario, muscles: Sequence[str]) -> list[str]:

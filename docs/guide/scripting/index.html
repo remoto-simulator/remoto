@@ -1596,7 +1596,8 @@ found.percent(5.3)                         <span class="c"># the level of a torq
             whole. The result gives the median rate of the S, FR and FF units, to be read beside those of people at the
             maximal contraction of the same muscle. A scenario whose pool is not whole at any rate of the grid has no
             maximum, and the command says so. If the pool is already whole at the first rate, it warns you to start
-            lower, with <code>--from-hz</code>.</p>
+            lower, with <code>--from-hz</code>. It also warns when the tract of the maximum fires above 100 spikes/s, more than a
+            descending axon <a href="../models/#tract-axons">is known to sustain</a>.</p>
           <p class="mt-11">The result is a <code>MaximalContraction</code>, whose <code>runs</code> are every simulation of the
             search, each a <code>Contraction</code>. For one command of your own, <code>set_constant_command</code> writes it
             into a scenario and <code>measure_contraction</code> takes the torque, the forces and the units from the run.</p>

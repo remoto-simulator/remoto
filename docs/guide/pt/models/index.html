@@ -754,6 +754,19 @@
             axônios, que é a entrada comum ao núcleo. Cada disparo de um axônio chega a todos os motoneurônios que
             ele alcança depois do mesmo atraso, ali de 0,3&nbsp;ms. Um núcleo ou um tipo sem linha ativa não recebe
             nada do trato: no A5, o tibial anterior é comandado pelo CM_flex, que não dispara.</p>
+          <p id="tract-axons"><b>O que os axônios representam.</b> Os axônios de CM_ext e CM_flex representam o comando
+            descendente inteiro, isto é, córtex, tronco encefálico e interneurônios, e não só os axônios que vêm direto do
+            córtex. As estimativas publicadas dão de 6 a 140 destes em cada motoneurônio. O modelo não separa essas vias:
+            todos os axônios de um trato têm a mesma taxa, a mesma estatística e o mesmo tipo de sinapse. Na versão 3 do
+            perfil calibrado do tornozelo (seção 37.10 das notas do
+            modelo, em inglês), cada motoneurônio recebe cerca de 360 axônios, 30% de 1200 no tríceps sural e 20% de 1800 no
+            tibial anterior. O 360 é um número efetivo, escolhido para o modelo alcançar a força máxima, e não uma contagem
+            anatômica. Os cenários públicos ficam com os números com que foram publicados.</p>
+          <p><b>A que taxa um axônio pode disparar.</b> Os neurônios descendentes mais rápidos já registrados em uma contração
+            mantida disparam a cerca de 100 disparos/s, e até perto do dobro disso em uma salva de algumas dezenas de
+            milissegundos (seção 26.4 das notas do modelo). A tela <i>Comandos descendentes</i> avisa quando um trato do cenário
+            passa de 100, e o cenário roda do mesmo jeito. Para uma força parecida com uma taxa menor, aumente o número de
+            axônios e diminua a taxa na mesma proporção: com 3 vezes mais axônios, cada um dispara a um terço da taxa.</p>
           <p>Uma linha dá a mesma condutância máxima a todas as sinapses, qualquer que seja o tamanho da célula: ela
             não é escalada pela área da membrana. Por isso a mesma entrada despolariza mais um motoneurônio pequeno
             do que um grande. Ao longo do núcleo do sóleo do A5, o dendrito da última unidade tem cerca de quatro

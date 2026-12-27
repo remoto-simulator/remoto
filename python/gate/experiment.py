@@ -25,7 +25,8 @@ from pyremoto import Scenario
 UNITS = {1: ("SOL", 12), 2: ("TA", 17), 3: ("TA", 18), 4: ("SOL", 9), 5: ("MG", 9)}
 #: Section 42.4: the level is within 1% of the maximal torque.
 LEVEL_TOLERANCE = 0.01
-#: The first guess of a command comes from constant commands this far apart, in spikes/s (section 17).
+#: The first guess of a command comes from constant commands this far apart, in spikes/s (section 17), in a tract with the
+#: axons of the published scenarios. With more axons they are as many times closer, so that the input grows by the same steps.
 MAP_STEP_HZ, MAP_WINDOW, MAP_END = 20.0, (1500.0, 2500.0), 2500.0
 #: The currents tried are multiples of this (section 42.2, measure 7), in blocks of 10 mA, up to a current that no
 #: stimulator of people gives.
@@ -130,6 +131,8 @@ class Experiment:
             points, start = None, 1.0
             if contraction.kind == "triangle" and contraction.muscles == c.TIBIALIS:
                 points = c.own_triangle(scenario, contraction.muscles)
+                # its rates are those of the axons of the published scenario
+                start = 1.0 / c.times_the_axons(scenario, contraction.muscles)
             else:
                 rates, torques = self._map(measure, maximum, goal)
                 if contraction.kind == "triangle":
@@ -156,12 +159,12 @@ class Experiment:
         rates: list[float] = []
         torques: list[float] = []
         contraction, scenario = self._posture(measure)
-        first = MAP_STEP_HZ
+        step = first = MAP_STEP_HZ / c.times_the_axons(scenario, contraction.muscles)
         if contraction.kind == "triangle":
             first = 0.0 if c.triangle_from_zero(scenario) else \
                 max(c.rest_rate(scenario, t) for t in c.tracts(scenario, contraction.muscles))
         while not torques or torques[-1] < 1.25 * goal:
-            rate = first + MAP_STEP_HZ * len(rates)
+            rate = first + step * len(rates)
             if rate > 1000.0:
                 raise NoValue(f"no constant command up to 1000 spikes/s holds {goal:.3g} N·m")
             _, ready = self._posture(measure)

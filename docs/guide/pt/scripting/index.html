@@ -1592,7 +1592,8 @@ achado.percent(5.3)                        <span class="c"># o nível de um torq
             para disparar inteiro. O resultado dá a taxa mediana das unidades S, FR e FF, para ler ao lado das de pessoas na
             contração máxima do mesmo músculo. Um cenário cujo núcleo não fica inteiro em nenhuma taxa da grade não tem
             máximo, e o comando avisa. Se o núcleo já estiver inteiro na primeira taxa, ele avisa para começar mais baixo,
-            com <code>--from-hz</code>.</p>
+            com <code>--from-hz</code>. Ele também avisa quando o trato do máximo dispara acima de 100 disparos/s, mais do que
+            <a href="../models/#tract-axons">se sabe que um axônio descendente sustenta</a>.</p>
           <p class="mt-11">O resultado é uma <code>MaximalContraction</code>, cujas <code>runs</code> são todas as simulações da
             busca, cada qual uma <code>Contraction</code>. Para um comando seu, o <code>set_constant_command</code> o grava num
             cenário e o <code>measure_contraction</code> tira da corrida o torque, as forças e as unidades.</p>

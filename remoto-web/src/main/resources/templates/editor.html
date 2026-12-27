@@ -358,6 +358,14 @@
              class="aviso-calcio" th:hidden="${!avisoCalcio.shown()}">
             <th:block th:text="#{editor.calcium.level}">Este nível liga a corrente…</th:block>
             <a href="#aviso-calcio" th:text="#{editor.calcium.level.see}">Ver o aviso</a></p>
+          <!-- Descending Commands: a tract above the rate that a descending neuron sustains (TractRateNotice, issue
+               #230). It reads the scenario as saved, and stops nothing -->
+          <div th:if="${st.index == 0 and avisosTaxa != null and !avisosTaxa.isEmpty()}" id="aviso-taxa" class="aviso-calcio" role="status">
+            <p><strong th:text="#{editor.tractRate.title(${taxaLimite})}">Acima de 100 disparos/s em cada axônio.</strong>
+              <th:block th:each="a, i : ${avisosTaxa}"
+                        th:text="|#{editor.tractRate.tract(${a.tract()}, ${a.rate()})}${i.last ? '.' : ';'} |">CM_ext: 300 disparos/s.</th:block></p>
+            <p th:text="#{editor.tractRate.why(${taxaLimite})}">Nenhum neurônio descendente…</p>
+          </div>
         </section>
 
         <ul th:if="${!#lists.isEmpty(view.notes)}" class="notas" id="notas-tela"

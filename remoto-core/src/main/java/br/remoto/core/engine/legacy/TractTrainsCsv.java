@@ -44,10 +44,10 @@ import java.util.regex.Pattern;
 public final class TractTrainsCsv {
 
     /**
-     * The most axons a file may give a tract: the most cells of a type that the editor accepts
-     * ({@link ReMoto#maxNeuronsPerType}). The tracts of the original database have at most 400.
+     * The most axons a file may give a tract: the most that the editor accepts
+     * ({@link ReMoto#maxAxonsPerTract}). The tracts of the original database have at most 400.
      */
-    public static final int MAX_AXONS = ReMoto.maxNeuronsPerType;
+    public static final int MAX_AXONS = ReMoto.maxAxonsPerTract;
 
     /**
      * The most spikes a file may give a tract. Public scenario C9 has about 24 thousand in 329 kB,

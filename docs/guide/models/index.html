@@ -752,6 +752,19 @@
             which is the input common to the pool. Each spike of an axon reaches every motoneuron it contacts after
             the same delay, 0.3&nbsp;ms there. A pool or a type with no active line receives nothing from the tract:
             in A5 the tibialis anterior is driven by CM_flex, which does not fire.</p>
+          <p id="tract-axons"><b>What the axons stand for.</b> The axons of CM_ext and CM_flex represent the whole descending
+            command, that is, cortex, brain stem and interneurons, and not only the axons that come straight from the
+            cortex. Published estimates give 6 to 140 of those on a motoneuron. The model does not tell these
+            pathways apart: every axon of a tract has the same rate, statistics and kind of synapse. In version 3 of the
+            calibrated profile of the ankle (section 37.10 of the model
+            notes) each motoneuron receives about 360 axons, 30% of 1200 in the triceps surae and 20% of 1800 in the
+            tibialis anterior. The 360 is an effective number, chosen for the model to reach its maximal force, and not an
+            anatomical count. The public scenarios keep the numbers they were published with.</p>
+          <p><b>How fast an axon can fire.</b> The fastest descending neurons recorded in a contraction that is held fire at
+            about 100 spikes/s, and up to about twice that in a burst of some tens of milliseconds (section 26.4 of the model
+            notes). The <i>Descending Commands</i> screen says when a tract of the scenario goes above 100, and the scenario
+            runs all the same. For about the same force with a lower rate, raise the number of axons and lower the rate in the same
+            proportion: with 3 times as many axons, each one fires at a third of the rate.</p>
           <p>A line gives every synapse the same maximal conductance, whatever the size of the cell: it is not
             scaled by the area of the membrane. The same input therefore depolarizes a small motoneuron more than a
             large one. Along the soleus pool of A5, the dendrite of the last unit has about four times the area of

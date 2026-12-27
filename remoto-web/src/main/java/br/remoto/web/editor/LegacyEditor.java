@@ -160,6 +160,12 @@ public final class LegacyEditor {
                 .toList();
     }
 
+    /** The tracts whose axons are asked for more than a descending neuron sustains, for the screen Descending Commands (issue #230). */
+    public List<TractRateNotice> tractRateNotices() {
+        return LegacyScreens.tracts(conf).stream().map(n -> TractRateNotice.of(n, conf.getTFin()))
+                .filter(java.util.Objects::nonNull).toList();
+    }
+
     /**
      * The spike trains of a tract, one array of times (ms) per axon, or {@code null} when it has none.
      *
