@@ -249,6 +249,10 @@ public final class LegacyEngine implements SimulationEngine {
      *   drawn at each evaluation, and since {@code jst1} the number of evaluations depends on the state of the motoneuron, so
      *   a spike shifted the draws of the whole network. With the same peak the noise in the potential is 1.9 times that of
      *   4.11.0. It changes only the runs with such a current, which no public scenario has.</li>
+     *   <li>{@code hfv1}: the force-velocity relation of the Hill type muscle switches from the formula of the shortening
+     *   to that of the lengthening at 0, as its sources do, and not at 0.1 L0/s (issue #240). A fibre that lengthened
+     *   slowly had too little force, the force jumped at 0.1 and the muscle oscillated there. It changes the public
+     *   scenarios with the Hill type muscle, and no other.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -257,7 +261,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

@@ -79,10 +79,15 @@ class HillShortRangeStiffnessTest {
 
     /**
      * The rise of the tendon force over a stretch of 0.1 mm of the musculotendon in 5 ms, at the end
-     * of the stretch and 100 ms later: without the option, the force–velocity relation at the end,
-     * the static stiffness of the force–length relation, the parallel element and the tendon after;
-     * with it, the short-range stiffness on top, which a reference that does not relax keeps and a
-     * time constant of 100 ms lets go of in part.
+     * of the stretch, 100 ms later and 500 ms later: without the option, the force–velocity relation at
+     * the end, and the static stiffness of the force–length relation, the parallel element and the
+     * tendon at 500 ms; with it, the short-range stiffness on top, which a reference that does not relax
+     * keeps and a time constant of 100 ms lets go of in part.
+     *
+     * <p>Since the engine {@code hfv1} (issue #240) the fiber that the tendon pulls after the stretch
+     * lengthens on the formula of the lengthening, whose slope at 0 is twice that of the shortening. Without
+     * the option the force then takes about twice as long to relax: 100 ms later it is at 17.30 N/mm, where
+     * it was at 5.62, and the static 4.32 N/mm comes by 500 ms in both.
      */
     @Test
     void theRiseOfTheTendonForceOverASmallFastStretch() {
@@ -90,15 +95,17 @@ class HillShortRangeStiffnessTest {
         double[] without = rise(null, stretch);
         double[] with = rise(new double[] {GAMMA, CRITICAL, NO_RELAXATION}, stretch);
         double[] relaxing = rise(new double[] {GAMMA, CRITICAL, 100}, stretch);
-        System.out.printf(Locale.ROOT, "rise of the tendon force over 0.1 mm in 5 ms (N/mm), at the end and 100 ms later:"
-                + " without %.2f %.2f, with %.2f %.2f, with tau 100 ms %.2f %.2f%n",
-                without[0], without[1], with[0], with[1], relaxing[0], relaxing[1]);
+        System.out.printf(Locale.ROOT, "rise of the tendon force over 0.1 mm in 5 ms (N/mm), at the end, 100 ms and 500 ms later:"
+                + " without %.2f %.2f %.2f, with %.2f %.2f %.2f, with tau 100 ms %.2f %.2f %.2f%n",
+                without[0], without[1], without[2], with[0], with[1], with[2], relaxing[0], relaxing[1], relaxing[2]);
 
-        assertThat(without[1]).as("without, the static stiffness in series with the tendon").isCloseTo(5.62, within(0.06));
-        assertThat(with[1]).as("with, held: the short-range stiffness in series with the tendon").isCloseTo(98.91, within(1.0));
-        assertThat(relaxing[1]).as("with a time constant of 100 ms, in part let go").isCloseTo(87.59, within(0.9));
-        assertThat(without[0]).as("at the end of the stretch, without").isCloseTo(103.66, within(1.0));
-        assertThat(with[0]).as("at the end of the stretch, with").isCloseTo(106.65, within(1.0));
+        assertThat(without[2]).as("without, the static stiffness in series with the tendon").isCloseTo(4.32, within(0.05));
+        assertThat(without[1]).as("without, 100 ms later the force is still relaxing").isCloseTo(17.30, within(0.2));
+        assertThat(with[1]).as("with, held: the short-range stiffness in series with the tendon").isCloseTo(98.92, within(1.0));
+        assertThat(with[2]).as("with, still held 500 ms later").isCloseTo(98.82, within(1.0));
+        assertThat(relaxing[1]).as("with a time constant of 100 ms, in part let go").isCloseTo(88.62, within(0.9));
+        assertThat(without[0]).as("at the end of the stretch, without").isCloseTo(108.44, within(1.0));
+        assertThat(with[0]).as("at the end of the stretch, with").isCloseTo(109.45, within(1.0));
         assertThat(relaxing[1]).isBetween(without[1], with[1]);
     }
 
@@ -121,14 +128,16 @@ class HillShortRangeStiffnessTest {
 
     // ------------------------------------------------------------------ support
 
-    /** The rise of the tendon force at the end of the stretch and 100 ms later, over the stretch (N/mm). */
+    /** The rise of the tendon force at the end of the stretch, 100 ms and 500 ms later, over the stretch (N/mm). */
     private static double[] rise(double[] srs, double stretch) {
-        Run still = run(srs, 0, START + RAMP + 100);
-        Run moved = run(srs, stretch, START + RAMP + 100);
+        Run still = run(srs, 0, START + RAMP + 500);
+        Run moved = run(srs, stretch, START + RAMP + 500);
         int end = (int) Math.round((START + RAMP) / STEP);
-        int later = moved.tendon.length - 1;
+        int later = (int) Math.round((START + RAMP + 100) / STEP);
+        int last = moved.tendon.length - 1;
         return new double[] {(moved.tendon[end] - still.tendon[end]) / (stretch * 1000),
-                (moved.tendon[later] - still.tendon[later]) / (stretch * 1000)};
+                (moved.tendon[later] - still.tendon[later]) / (stretch * 1000),
+                (moved.tendon[last] - still.tendon[last]) / (stretch * 1000)};
     }
 
     private record Run(double[] force, double[] tendon) {
