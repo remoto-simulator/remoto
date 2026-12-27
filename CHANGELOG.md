@@ -33,6 +33,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   row. The tables come from the code, and a test compares them. The page says which version of the engine its equations were checked against,
   and a test fails when the engine has another one.
 
+### Changed
+
+- **The gate of the ankle model waits for the rate of the descending axons** (issues #187 and #230; section 42.5 of the model notes). Its run on 4.12.0 was
+  stopped before any prediction was written or compared with people. It runs again after 4.13.0 or 4.14.0, still to be decided, and no result of the simulator changes.
+
 ### Fixed
 
 - **Three labels of the editor said something else than the engine computes** (issue #231). In the tendon of the Hill-type muscle the names of

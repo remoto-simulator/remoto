@@ -20,7 +20,7 @@ notes, so a section cited here and not found here is in the
   ankle (sections 37.1 to 37.3). Version 2 is chosen as a whole: five of its values hold most of the
   comparisons with people (section 37.9).
 - The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
-  (section 42). Its target date is 2027-01-15, by the note of 2026-12-26 on the date, in section 42.5.
+  (section 42). It waits for issue #230, and its date is not set, by the last note of section 42.5.
 
 **What it changes for who uses the model**
 
@@ -1053,7 +1053,7 @@ the maximal contraction and the commands found again) give:
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
-On 2027-01-15, the target date (2027-03-26 until the note of 2026-12-26 in section 42.5), one frozen model of the ankle
+On a date still to be set, after issue #230 (the last note of section 42.5), one frozen model of the ankle
 is compared with data that took no part in its tuning (issue #187). This section says beforehand which data are still new, what is measured, against which people, and
 what counts as a hit. Its date is that of the commit that put it on `master`. No number of ReMoto was
 computed for it, and none is given here.
@@ -1713,3 +1713,18 @@ every motoneuron fires, and does not say what to do when none is found. The code
 - **What does not change.** In the configurations measured to choose it, version 2 of the profile fires whole at 300 spikes/s in the triceps surae
   and at 450 in the tibialis anterior, far below the old end of the grid. A pool that is whole below 1000 has the same maximum as before, so its values, the hits and the verdict of each group are those of the rule before. Outside the gate the definition of section 46.1 stays as it is.
 - *Provisional,* as the readings of 2026-12-24.
+
+**2026-12-26, the run on release 4.12.0 was stopped, and the gate waits for issue #230.** The run started on the tag `v4.12.0` at 18:35 (UTC−03:00), on two
+computers, and the maintainer stopped it at about 23:30, before its end. No file of predictions was written or deposited, the program that compares
+them was not run, and nothing was compared with people.
+
+- **The reason.** The maximal contraction of the model before the calibration needs rates that no axon sustains. In the tibialis anterior the search
+  had passed 1600 spikes/s in each axon, where 332 to 334 of the 350 motoneurons fire (seeds 1 to 3). The maintainer chose to look for a plausible limit, and for
+  what lets the model reach its maximal force under it, before the test and not after it.
+- **What was seen of the runs.** How many motoneurons fire at each rate of the search, and the rate at which the calibrated model fires whole. No value of a measure of
+  the list was read. The files of the runs are kept, and do not enter the next one.
+- **An exception to section 42.3**, which says that nothing changes after the tag. `v4.12.0` is no longer the frozen version. The gate starts again from the
+  beginning, on a new tag, with what issue #230 decides. A rule that changes with it gets its own dated note before that tag.
+- **What does not change.** The list of measures, the rule of the hit and the reserved sources, which stay unused: issue #230 does not choose with them.
+- **The date.** 2027-01-15 no longer holds. The gate runs again after the release of 4.13.0, or after that of 4.14.0, still to be decided. If it is after 4.14.0, the
+  issues on the model of that release (#210 to #213, #215 and #217) come before it too, and the reserved sources stay out of them.
