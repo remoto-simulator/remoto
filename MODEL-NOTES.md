@@ -372,6 +372,7 @@ changes. A new section takes the next number, in the file of its theme.
   - <a name="378-the-clones-of-theme-f-f4-to-f6-withdrawn"></a>[37.8 The clones of theme F: F4 to F6 (withdrawn)](docs/model-notes/calibration-and-person.md#378-the-clones-of-theme-f-f4-to-f6-withdrawn)
   - <a name="379-version-2-issue-202"></a>[37.9 Version 2 (issue #202)](docs/model-notes/calibration-and-person.md#379-version-2-issue-202)
   - <a name="3710-version-3-more-axons-each-one-slower-issue-230"></a>[37.10 Version 3: more axons, each one slower (issue #230)](docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230)
+  - <a name="3711-the-rule-of-version-4-written-before-the-runs-issue-237"></a>[37.11 The rule of version 4, written before the runs (issue #237)](docs/model-notes/calibration-and-person.md#3711-the-rule-of-version-4-written-before-the-runs-issue-237)
 - <a name="38-the-descending-command-on-the-calibrated-pools-the-coherence-of-people"></a>[38. The descending command on the calibrated pools: the coherence of people](docs/model-notes/descending-command.md#38-the-descending-command-on-the-calibrated-pools-the-coherence-of-people)
   - <a name="381-the-runs-and-the-measures"></a>[38.1 The runs and the measures](docs/model-notes/descending-command.md#381-the-runs-and-the-measures)
   - <a name="382-the-pools-of-the-third-layer-with-a-constant-command"></a>[38.2 The pools of the third layer with a constant command](docs/model-notes/descending-command.md#382-the-pools-of-the-third-layer-with-a-constant-command)
