@@ -1780,7 +1780,7 @@ built with the version of the profile that is tested, and this one says how. It 
   note of 2026-12-24. The comparator does not have this current, and keeps the base of its scenarios.
 
 **2026-12-26, the engine was not read by a second person.** Before the tag nobody else reads the code of the engine against its sources,
-and the gate runs with this limit. What was done is the comparison of the pulse motoneuron, alone, with the same cell in the NEURON
+and the gate runs with this limit (the note of 2026-12-27 on the second reading completes this one). What was done is the comparison of the pulse motoneuron, alone, with the same cell in the NEURON
 simulator (section 2.3), and the automated tests of the repository. No measure of the list was run.
 
 **2026-12-26, the date of the gate.** The target goes from 2027-03-26 to 2027-01-15, because the work went faster than planned. The reason is not a
@@ -1868,4 +1868,22 @@ descending tracts are on: no inhibitory interneuron and no Ib fibre. The two iss
 - **The check.** Each of the two, when it closes, shows that the scenarios of the list give the same output, bit for bit, with and without its change. If one
   does not, the notes and the validity matrix say so.
 - **What was seen.** The tables of the scenarios, read on `master`. No measure of the list or of the reserves was run or read to decide it.
+- **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.
+
+**2026-12-27, a second reading of the engine, and what happens with a defect found after the run** (issue #238). It completes the note of 2026-12-26 on
+the reading of the engine. The surface EMG, the muscle and the tendon, the joint, the spindle, the tendon organ, the presynaptic inhibition and the node
+of Ranvier were read against their sources, and each finding was confirmed with the classes of the engine. A session of Claude read them, as in
+the first reading: the limit of that note stays.
+
+- **What reaches the list.** One finding can change measure 12: the force-velocity relation of the Hill type muscle switches at 0.1 L0/s, and
+  not at 0 (section 7, issue #240). It is to be corrected before issue #237 and before the tag of the gate. Measures 1 to 11 use the
+  default muscle, which does not have that relation.
+- **What does not.** The other findings are in section 7 and in the notes of the EMG and of the afferents. Two have issues for after the gate (#241 and #242). The measures on the EMG use the
+  raw one, without the noise.
+- **What was not read.** The load of the position task against Maurer and Peterka (2005), the spindle of Prochazka and the muscle of distribution
+  moments, whose papers were not at hand. No measure of the list uses them.
+- **A defect of the engine found after the run** (provisional). The verdict of the frozen version stands as published. The corrected engine runs with the same
+  code of the analysis and the same seeds, and both results are published. The second one does not count as a prediction.
+- **What was seen.** No measure of the list or of the reserves was calculated, and nothing was compared with people. The effect in the network was read only
+  as the difference between two versions of the engine, on a stretch that is not that of measure 12.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.

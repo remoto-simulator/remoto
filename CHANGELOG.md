@@ -50,6 +50,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   fastest neurons recorded in monkeys. Many published scenarios are above it, and none was changed.
 - **The gate of the ankle model waits for the rate of the descending axons** (issues #187 and #230; section 42.5 of the model notes). Its run on 4.12.0 was
   stopped before any prediction was written or compared with people. It runs again after the release of 4.14.0, on the version of the profile that issue #237 leaves, and not on this release. No result of the simulator changes.
+- **The model notes say what a second reading of the engine against its sources found** (issue #238): the EMG, the muscle, the joint, the spindle, the tendon organ,
+  the presynaptic inhibition and the node of Ranvier. Three findings have issues and are not corrected yet: the noise of the filtered EMG (issue #241), a type with one motor unit (issue #242), and one that comes before the gate: the Hill type muscle switches its force-velocity
+  relation at 0.1 L0/s, and its sources do at 0 (issue #240). Section 42.5 now says what happens with a defect of the engine found after the gate. No result of the simulator changes.
 - **In the gate, the maximal contraction of the model before the calibration is at 250 spikes/s, the rate of its publications** (issue #230; section 42.5 of the
   model notes, note of 2026-12-27; `python/gate`). It is no longer looked for up to 2000 spikes/s, where no axon fires. The calibrated model keeps the definition of section 46.1.
 

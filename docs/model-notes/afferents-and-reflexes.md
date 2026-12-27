@@ -203,6 +203,18 @@ the velocity of the fibre rises, which the output of the spindle follows (sectio
 Without the mass of its intrafusal fibres (section 6.2) the size of the M1 and its dependence on the
 velocity come inside the range of the people, and its latency does not (section 25.5).
 
+**Read against the sources** (issue #238, 2026-12-27). The spindle has the eight equations and the constants of Table 1 of Mileusnic et al. (2006),
+but for the gains above and the chain fibre of section 6.1. The tendon organ has equations 1 to 3 of Lin and Crago (2002), and its response to a
+step of force is that of the closed form, to 2 parts in 100,000 over 10 s. The spindle of Prochazka was not read: its paper was not at hand, and no
+public scenario uses it.
+
+**The presynaptic inhibition has one phase, and that of people has two.** A volley of the source removes the fraction `gain` of the release
+after the latency (5 ms), at once, and the inhibition decays with one time constant (100 ms). With a gain of 0.3 the release is 0.70 at 5 ms,
+0.73 at 15 ms and 0.88 at 100 ms. Mizuno and colleagues, as cited by Mezzarane et al. (2015, [doi](https://doi.org/10.1371/journal.pone.0121496)), found one
+phase from 5 to 50 ms and another from 70 to 200 ms after a pulse on the common peroneal nerve; in Mezzarane et al. the two were of similar size, at 15
+and 100 ms. Here that at 100 ms is 43% of that at 15 ms. With a source that fires tonically, the inhibition tends to the gain times the
+rate of each neuron times the time constant, and it saturates at 1. The times are starting values and not a calibration, and no public scenario uses it.
+
 ### 6.1 The chain fibre: silent in the original, as an option
 
 **What the original does.** The spindle has three intrafusal fibres — bag1, bag2 and chain — and the

@@ -80,11 +80,26 @@ at the default step of 0.05 ms, from about 43% activation. The velocity now take
 implicitly, linearised, which is stable at any activation, and the exported force and acceleration
 are those of the state. `HillMuscleStabilityTest` pins it at the maximal command.
 
-**The force-velocity relation switches branch at 0.1 L0/s, not at 0.** The two formulas meet at 0,
-where both are 1, and differ by 3% at 0.1 (1.094 and 1.127 for the slow fibres). A fibre lengthening
-at about 0.1 L0/s therefore jumps between branches, and the muscle alternates by up to ~48 m/s² of
-acceleration even with the stable integration. The Fortran ReMoto_AIDP switches at the same point;
-whether 0.1 is deliberate is an open question.
+**The force-velocity relation switches branch at 0.1 L0/s, and its sources switch at 0** (issue #240, not corrected yet). The two
+formulas meet at 0, where both are 1. Cheng, Brown and Loeb (2000, Table 1) and Elias (2013, equation 15) use that of the lengthening above
+0. The engine, and the Fortran ReMoto_AIDP, use that of the shortening up to 0.1. This section called it an open question until the reading
+of 2026-12-27 (issue #238).
+
+- **The force of a slow lengthening is too low.** At 0.05 L0/s and the optimal length it is 1.045 of the isometric one in the slow fibres, and
+  1.079 in the source; at 1.1 of that length, 1.045 and 1.114. In the fast fibres it is 1.025 and 1.036.
+- **It jumps at 0.1.** In the slow fibres it goes from 1.094 to 1.140 at the optimal length, and to 1.202 at 1.1 of it.
+- **The muscle oscillates there.** The soleus alone with its tendon, at a constant activation of 0.30 and a step of 0.05 ms, stretched at 0.02
+  m/s: when the fibre passes 0.1 L0/s the acceleration reaches 131 m/s², alternating between steps. With the switch at 0 it stays under 0.6.
+- **In the network the effect is small.** `legacy-stretch-reflex` with version 3 of the ankle profile, a constant command and a stretch of 10° in 50 ms, seeds
+  1 to 4, the switch at 0 against that at 0.1: the force of the soleus changes by 0.3% at most in any seed, before, during and after the stretch, and
+  the spikes of its motoneurons by −2.8 to +0.5% during it. No change has the same sign in the four seeds. The shift of the EMG response could not be told from the
+  noise with one stretch per seed, and the public scenarios were not run.
+
+**Read against the sources** (issue #238, 2026-12-27). The rest of the Hill type muscle and the tendon are equations 9 to 16 and Tables 4 to 6 of Elias (2013) and
+Table 1 of Cheng et al. (2000). As in that thesis, the acceleration leaves out the term of a pennate muscle in the square of the velocity, `v²·tan²α/l`:
+0.17 m/s² in the soleus at 3.5 L0/s. The twitch of Raikova and Aladjov is that of the dissertation of Watanabe (equation 4.13): `motorUnitRaikova` takes the
+half relaxation from the spike, and not from the peak, and the scenarios store it so. The moment arms are minus the derivatives of the lengths, within the rounding
+of the coefficients. The muscle of distribution moments was not read: its paper was not at hand, and no public scenario uses it.
 
 **The Hill muscle stops where its pennation has no angle (issue #198).** The width of the muscle is
 constant, so the angle is arcsin(sin α₀ / l), with α₀ the pennation at the optimal length and l the

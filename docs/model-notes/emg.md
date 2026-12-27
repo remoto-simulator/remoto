@@ -619,6 +619,19 @@ of section 7 of CONTRIBUTING):
   that uses the option has its `DUR_EMG` and the factor of the TA chosen with it, in the batch of
   calibrated clones of issue #152.
 
+**What was read against the sources** (issue #238, 2026-12-27). The shapes of the MUAP, its attenuation and widening with the distance, the two
+filters and the sum are those of Cisi (2007, equations 31 to 39). The exponential attenuation is a proposal of that thesis: in Hermens et al.
+(1992) the amplitude falls as a power of the distance. Three things to know:
+
+- **The white noise of `emg-<muscle>` is smaller than `noiseEMG` says** (issue #241). It is uniform from 0 to `noiseEMG` times the mean of |EMG|, so its
+  mean is half of that ratio, and most of it is a constant level that the filter removes. After the filter, what is left is a quarter of what a
+  noise of zero mean with that ratio would leave (0.052 against 0.210 of the mean of |EMG|, at 0.7). The original program does the same. The raw EMG
+  has no noise. For a noise of a known size, use the layered one.
+- **The linear distribution of the units** (`muDistribution` 3) ends at the thickness of the muscle, and not at the thickness plus the skin,
+  as the random one does. No public scenario uses it.
+- **A type with one unit** (issue #242) takes the first value of each of its ranges, and the thesis gives it the mean. It happens in the lateral
+  gastrocnemius of `legacy-identification-soleus` and `legacy-identification-soleus-renshaw`, which study the soleus.
+
 ### 21.4 Where the narrow peak comes from: every synapse of a fibre at the same instant
 
 **The peak of ReMoto is narrow because a spike of a fibre of the tract reaches every motoneuron it
