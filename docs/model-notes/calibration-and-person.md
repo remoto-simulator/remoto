@@ -19,7 +19,8 @@ notes, so a section cited here and not found here is in the
 - The values the calibration measured one at a time were gathered in version 1 of a profile of the
   ankle (sections 37.1 to 37.3). Version 2 is chosen as a whole: five of its values hold most of the
   comparisons with people (section 37.9). Version 3 has more descending axons, an effective number, so
-  that each fires at 100 spikes/s at the maximal force (section 37.10).
+  that each fires at 100 spikes/s at the maximal force (section 37.10). The rule that chooses version 4 was
+  written before its runs (section 37.11).
 - The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
   (section 42). It tests version 3, and its date is not set (section 42.5).
 
@@ -1137,6 +1138,148 @@ version 3, for the same torque.
 for bit, with the two versions. The rows of section 37.9 measured at rest hold for version 3 as they are.
 
 Sources: Brouwer and Ashby, Exp Brain Res 89:649; Örnung et al., Exp Brain Res 118:517.
+
+### 37.11 The rule of version 4, written before the runs (issue #237)
+
+Written on 2026-12-27, before issue #210 chooses a value and before any run of release 4.14.0. *Proposed: it holds from the day the maintainer accepts it, and that date is then written here.*
+
+Version 4 is the profile that the gate freezes (section 42.5). It is version 3 with what the issues of release 4.14.0 decide (#210, #217, #212 and #213), on the engine with the correction of issue #240, and then one search. This rule says which values may move,
+what they move for, what may not be lost, and when the search stops. `ankle.profile.json` changes only at the end, in issue #237.
+
+**What had been seen when this was written.** Versions 2 and 3, as in sections 37.9 and 37.10, and the numbers in the texts of issues #210, #212, #213 and #217, which are of engines before that of release 4.12.0 and of versions 1 and 2 of the profile. No run of
+release 4.14.0. No measure reserved for the gate (section 42.2) was calculated, and none has a part in this rule.
+
+**The words.**
+
+- *The base* is version 3 with the values that the four issues decided, before the search.
+- *A set* is the base with one or more values of the list moved.
+- *A line* is a row of the tables of sections 37.9 and 37.10 at one level: one measure, against the same people, by the same calculation. It is *inside* when the median of the seeds is in the range of people of its row, limits included.
+- *The distance outside* of a line is 0 when it is inside, and otherwise how far it is from the nearest limit, in widths of that range.
+
+**1. The values that may move: a closed list**
+
+| value | in version 3 | range | where the range comes from | who moves it |
+|---|---|---|---|---|
+| `GMAX` of `gKQ` of the triceps surae, one factor for the S, FR and FF rows | 6 times configuration 24 | 4 to 8 times | the two factors run in the pool (section 15.3) and the ends of section 37.9. The ceiling of section 15.3 holds: at the maximal contraction the S units of the soleus stay in the 19.9 ± 7.3 spikes/s of people | #210, then the search |
+| `ALPHA` of `gKQ` of the triceps surae | that of configuration 24 | none yet | **no source in these notes.** It moves only if #210 writes here, before its runs in the pool, a range and its source, read in full: the afterhyperpolarization of a motoneuron after one spike and in a train. With another `ALPHA`, the range of `GMAX` is the one that gives, in the S unit of the middle of the pool alone, the steady rates that 4 and 8 times give today at 1.2, 2 and 3 times the rheobase | #210 |
+| `gammaCa` | 0.30 | 0.20 to 0.45 | the range of section 37.9. At the 0.60 of its article the unit is bistable, and the rates at recruitment of the tibialis anterior leave people (section 17.2). It is one value for the four muscles: one for each nucleus would be a new option of the engine | the search |
+| Ia synapses on the motoneurons of the triceps surae, `GMAX` | 330 nS | 300 to 360 nS | the range of section 37.9: at its ends Hmax/Mmax is 0.41 and 0.64, against 0.47 to 0.54 in people | #212 |
+| depression of the Ia synapses, `TAU` and `VARIATION` | 2500 ms, 7.5% | 700 to 5000 ms, 5.5 to 50% | the two have no source of their own: they are fitted to the H reflex of people in trains and in pairs of pulses. The range holds the pairs of values worked out in issue #213 from those people, and the lower end of section 37.9 | #213 |
+| amplitude of the MUAP of the triceps surae, `AMP_EMG1` and `AMP_EMG2` | those of ReMoto_AIDP | one of the three sets of issue #217, or another whose smallest unit has a source | issue #217: Cisi and Kohn (2008), the original database and ReMoto_AIDP | #217 |
+
+**Three values are fitted again, and only when their own line moves.** Each was fitted to one line, so it follows the profile around it (the rule of issue #170, section 37.3). They are not moved for a target.
+
+| value | in version 3 | its line | it is fitted again when | range |
+|---|---|---|---|---|
+| `recurrentDischarge` of the soleus and of the tibialis anterior | 0.009 and 0.002 | the persistence of the F wave from 20 µV: 0.86 and 0.83 in the soleus, 0.32 and 0.33 in the tibialis anterior (Fisher, 1978) | the persistence of the base is 0.10 or more from those of people | 0.0077 to 0.023, and 0 to 0.0085 (section 37.9) |
+| maximal forces of the soleus and of the two gastrocnemii, by one factor | 38 N/cm² | the maximal torque of the triceps surae at 0°, 89 to 114 N·m | that torque leaves 89 to 114 N·m | up to 47 N/cm², the most that the samples of section 46.5 ask for. Below 38 these notes have no source: a set that needs it goes to the maintainer |
+| axons of each tract | 1200 and 1800, which are 360 on each motoneuron | each pool fires whole at 100 spikes/s (point 4) | a pool is not whole at 100 spikes/s in the five seeds | up, in the steps of section 37.10 (200 axons, which are 60 and 40 on each motoneuron), to the smallest number that is whole. At most twice those of version 3; beyond that, to the maintainer |
+
+- **Everything else stays as in version 3:** the curves and the durations of the MUAP, the thickness of the tissue, the conduction velocities, the thresholds of the Ia afferents and the `tauSensory` of the nerve, the weight of the tract by size, the connectivity of the tracts, the chain fibre of the
+  spindle, the rule of the persistent calcium current, the `gKQ` and the forces of the tibialis anterior, and the synapses of the Ia inhibitory interneurons.
+- **An addition to the list** is a dated note in this section, written before the run that chooses the value, with its range, its source and the reason, and accepted by the maintainer. One of the four issues can ask for one, for its own question: the background of a pool at rest of issue #212 would be one,
+  and the range of the Ia synapse is then written again in the same note. The search cannot: no value is added to bring a target in after a set was seen to miss it.
+- **The commands are not values of the profile.** For each set the maximal contraction is measured again (section 46.1), and the command of each level is found again by the torque.
+- **Each of the four issues chooses by its own measure,** with seeds 1 to 5, and its measure is then *fitted*. When it chooses, it writes in the notes the range of its value in which its own measure stays where it left it: the search stays inside that range. It also measures the lines that its value
+  reaches, and point 3 holds for it.
+
+**2. The targets, and their order**
+
+They are thirteen lines, with the people and the calculation of sections 37.9 and 37.10. The six that are outside in the triceps surae are all below people.
+
+| target | lines | people | version 3 |
+|---|---|---|---|
+| 1 | rate at recruitment of the GM at 30% MVC (spikes/s) | 6.4–9.0* | 6.37: the line that version 3 lost |
+| 2 | rate at recruitment of the SOL at 10, 30 and 50% MVC, and of the GM at 10 and 50% | 5.1–6.0, 6.7–7.9, 5.0–8.6; 5.7–7.5, 7.0–10.0* | 5.8, 6.3, 6.6; 5.9, 6.7: the SOL at 30% and the GM at 50% are outside |
+| 2 | slope of the rate against the force at 10, 30 and 50% MVC, SOL and GM (Hz per % MVC) | 0.13–0.68, 0.19–0.38, 0.15–0.45; 0.45–0.88, 0.26–0.45, 0.22–0.34* | 0.39, 0.25, 0.20, inside; 0.39, 0.24, 0.20: the three of the GM are outside |
+| 3 | ΔF of the TA at 20% MVC (spikes/s) | 4.23 (3.36–4.98), quartiles | 2.73 |
+
+In the lines with *, the range is from the lowest to the highest person.
+
+**Between two sets, the one ahead is:**
+
+1. the one with target 1 inside;
+2. then the one with more of the twelve lines of targets 1 and 2 inside;
+3. then the one with the smaller sum of the distances outside of those twelve;
+4. then the one with the ΔF of the TA inside its quartiles or nearer to them, if the two differ by 0.40 spikes/s or more;
+5. then the one that moves fewer values, and then the one nearer to the base.
+
+- **Why this order.** First what version 2 had and version 3 lost. Then the lines that are outside by little: 0.03 to 0.4 spikes/s, and 0.02 to 0.06 Hz per % MVC. The ΔF comes last because it is the farthest, and the values of the list probably do not reach it: from 0.30 to 0.60 of `gammaCa` it rose by
+  0.3 to 0.5 spikes/s, and the rates at recruitment of the tibialis anterior left people (section 17.2).
+- **A conflict known beforehand.** The rates of the triceps surae are low because of `gammaCa`: without it the rate at recruitment is 8.2 to 9.0 spikes/s where it is 6.5 to 6.8 (section 37.9). The ΔF asks for more of it, and the engine has one `gammaCa` for the four muscles. The order decides, and the guard of
+  point 3 does not let one target pay for another.
+- **What is not a target.** The median frequency of the EMG of the tibialis anterior is measured again with ten seeds, and no value moves for it: nothing in version 3 points to a value to correct. The coherences, the steadiness of the force and the stretch reflex are measured, and are not targets.
+
+**3. What may not be lost**
+
+- **No line that is inside with version 3 leaves people.** Version 3 is measured again for this, on the engine of the search, so that a change of the engine is not taken for a change of the profile.
+- **The guard.** A set is out if the ΔF of the tibialis anterior falls by 0.40 spikes/s or more from that of version 3, or if one of the twelve lines that is outside moves away from people by a quarter of the width of its range or more.
+- **The other lines that are outside.** If one moves away from people by the step that counts, the table says so, and it counts against the set in a tie. The steps are those of sections 37.9 and 37.10: 1.0 spike/s in a mean rate, 0.06 in a coherence, 0.015 in the variation of the intervals, 0.0075 and 0.03%
+  MVC in the SD of the force at 10 and 30% MVC, 0.10 in the persistence of an F wave, 0.05 in Hmax/Mmax, 10 points in the fall of the H reflex, 2.3 mV in the M wave of the soleus, 3.0 N·m·s/rad in G and 7.6 N·m/rad in K. A line with a range and no step has a quarter of the width of its range.
+- **If a line is lost, there is no version 4 by this rule alone.** The result goes to the maintainer with the line, its size in the two groups of seeds and the value that causes it. The maintainer accepts that set knowing it, with the date in the notes, or version 4 is the next set in the order that loses
+  nothing. The rule is not changed after the runs. An issue of release 4.14.0 whose value loses a line stops and asks, before the next issue builds on it.
+- **Which lines are measured.** For every set that reaches the five seeds, the thirteen targets and the lines that the moved value reaches by the table of section 37.9. For the set chosen, all the lines of sections 37.9 and 37.10. A line lost there goes to the maintainer in the same way.
+
+**4. The maximal force under the limit of the axons**
+
+- For every set that reaches the five seeds, the two pools fire whole, by the rule of section 46.1, with a constant command of 100 spikes/s or less in each axon (section 26.4), in each of seeds 1 to 5. The set chosen does it in seeds 6 to 10 as well.
+- The notes say what each pool does at 50 spikes/s. It is not a condition.
+- If the base or a set is not whole, the axons go up as the list says, and that set is measured with the new number.
+- The rates of the units at the maximal force are lines of section 37.9, read beside those of people as point 4 of section 26.4 asks. They cannot be lost.
+
+**5. The effective axons stay in one tract**
+
+Version 4 keeps the 360 axons on each motoneuron in `CM_ext` and `CM_flex`. They are not split between the direct tract and an indirect one (`ExcINs_ext`, `ExcINs_flex`).
+
+- **A split would add values with no source.** The two tracts give the same input only if the indirect one has the same synapse onto the motoneurons, the same rate and the same command in time. Then no output changes. With other values, each one would be new, and no source of section 26.4 gives the number of
+  indirect axons on a motoneuron or their rate in a contraction that is held. The limit of 100 spikes/s was measured in neurons of the cortex.
+- **It would also change what the tract does and who reads it.** In the complete model `ExcINs_ext` drives the Ia inhibitory interneurons too. Every task would be written in two tracts, and the code of the gate and the search of the maximal force in pyremoto expect one tract for each group of muscles.
+- **What is done in its place.** The number stays an effective one, and the label of the tract says so (issue #239).
+- **When the split comes back:** if a source gives, for the indirect part, the number of axons on a motoneuron and their rate in a contraction that is held. It would be an addition to the list, with its dated note, and not a part of the search.
+
+**6. The seeds**
+
+- **Seeds 1 to 5 choose.** Each measure is the median of the five, as in section 37.9.
+- **Seeds 6 to 10 check, once,** after the set is chosen. They run the set chosen and version 3 in the thirteen targets, in every line that changed side with seeds 1 to 5, and in the median frequency of the EMG of the tibialis anterior at 5, 10 and 20% MVC. Nothing is chosen again after them.
+- **A line changed side only if it did so in the two groups.** If it did in one group only, it is *at the edge*: the table and the validity matrix say so, with the two medians, and the line is neither won nor lost.
+- **Half the step.** The set chosen runs at 0.025 ms with seeds 1 to 5 and the same commands, in the thirteen targets and in the lines that changed side. A line that changes side there is at the edge too.
+
+**7. The search, and when it stops**
+
+1. **The base** is measured in every line, with seeds 1 to 5. If the thirteen targets are inside, version 4 is the base and there is no search.
+2. **Stage 1, one value at a time.** `gammaCa` at 0.20, 0.25, 0.35, 0.40 and 0.45. The factor of `GMAX` of `gKQ` at 2/3, 5/6, 7/6 and 4/3 of that of the base, which are 4, 5, 7 and 8 times configuration 24 if issue #210 leaves the 6, and only inside its range. They are nine sets.
+3. **Stage 2, the two together,** on the same grids: twenty sets more. It runs only if no set of stage 1, with five seeds, loses nothing and has the twelve lines of targets 1 and 2 inside.
+4. **Stage 3, the gastrocnemii with a factor of their own,** exists only if, before the base is measured, a dated note in this section names a source, read in full, by which the afterhyperpolarization of the motoneurons of the gastrocnemii differs from that of the soleus, and says in which direction. The
+   factor of the MG and LG then moves alone, on the grid of stage 1 and only in that direction, from the set that is ahead after stage 2. It runs only if stage 2 leaves one of the twelve lines outside.
+5. **The screen.** Each set runs first with seed 1. It goes on to the five seeds if, in seed 1, it has target 1 inside, or more of the twelve lines inside than the base has in seed 1.
+6. **The choice.** Among the sets with five seeds that lose nothing, pass the guard and pass point 4, the one ahead by the order of point 2. It is version 4 if it is ahead of the base by one of the first four steps of that order. Otherwise version 4 is the base.
+7. **It stops there.** The grids run once. No finer grid, no other value and no other stage come after a result. If no set serves, version 4 is the base, and the notes say what stays outside and why.
+
+**8. The slow part of the common command belongs to the task**
+
+It is not a value of the profile (section 37.10), and it is not on the list. If a coherence that is inside with version 3 leaves people in the set chosen and moves by 0.06 or more, the depth of the slow part of that scenario is chosen again as in section 37.10: at 1.25, 1.5, 1.75 and 2 times its own, the first
+that brings the line back in seed 1, checked with seeds 2 to 5. The line is then fitted, and is not counted as lost. If no depth serves, it is lost.
+
+**9. What each number is, afterwards**
+
+The table of version 4 says, for each line, whether it was fitted or came out by itself. The thirteen targets are fitted, reached or not, and so are the measures by which the four issues chose and a coherence whose slow part was chosen again. A fitted line is no longer evidence for the model, and the validity matrix
+says so.
+
+**10. What stays out**
+
+- **The sources reserved for the gate** (section 42.2, and the reserves of section 42.5). None is compared and none chooses a value. As in issue #230, these are not calculated in the runs of this rule: in the soleus, the ΔF, and the variation of the rate and of the intervals at 10% MVC; in the medial gastrocnemius,
+  the plateau rate; in the tibialis anterior, the peak rate and the recruitment threshold in the triangle to 20% MVC, and the variation of the torque at 30% MVC; and the measures of the nerve and of the reflexes of the list.
+- **The stretch reflex,** whose gain and stiffness no value of the profile mends (section 37.9), and the steadiness of the force with a constant command, which depends on the regularity of the axons (section 37.10).
+- **New mechanisms and changes of the equations,** and the published scenarios, which keep their values.
+
+**The choices of this rule that have no source.** They are recommendations, for the maintainer to accept or to change before the rule holds:
+
+- the order of the targets, with the ΔF last, and the guard of 0.40 spikes/s;
+- `ALPHA` of `gKQ` moves only with a source for its range, which issue #210 has to bring;
+- the gastrocnemii get a factor of their own only with a source, and only as the last stage;
+- one tract for the effective axons;
+- seeds 6 to 10 as the check, and *at the edge* for a line that changes side in one group only;
+- the grids of the search, and that they run once.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
