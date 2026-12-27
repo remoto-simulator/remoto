@@ -32,6 +32,12 @@ screen that configures it; what is not in the scenario appears faded.
 Leaving a screen with unsaved changes asks for confirmation, and *Run this scenario* warns that the
 simulation uses the saved scenario, without the pending changes.
 
+**Every parameter on one page.** *All parameters*, at the top of the menu, has every field of the scenario in
+twelve functional blocks, with a single **Save** for all of them. A search finds a field by its name, muscle or
+unit, and a list shows what changes before the save. If one value is refused, nothing is saved. The fields without
+effect in the scenario are hidden until asked for. **Print** opens a sheet with the values, for the printer or a
+PDF, and **Export (CSV)** downloads them in a table.
+
 **Values outside the limits.** Beside the field, the editor says the valid range (*valid: 0 or more*). A
 value outside it is adjusted to the limit when you save, and the message shows what was typed and what was
 saved (*Saved, but not exactly as typed*).
@@ -55,6 +61,9 @@ the behavior of the original ReMoto, so that a scenario that does not touch them
 results.
 
 **Learn more.** Each screen has a help text of its own, with what the model does and where it comes from.
+
+**The equation of a parameter.** The sign *ƒ* beside a field opens its row in *Equations and parameters*, the page
+of the guide on the site with every equation of the simulator.
 
 **Running.** *Run this scenario*, at the top, runs the saved scenario and goes back to the simulator with
 the simulation open. The **Repetitions** field, beside it, runs several seeds at once (previous chapter).

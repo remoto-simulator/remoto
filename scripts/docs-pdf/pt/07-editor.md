@@ -31,6 +31,12 @@ configura; o que está fora do cenário aparece esmaecido.
 uma tela com alterações não salvas pede confirmação, e *Rodar este cenário* avisa que a simulação usa o
 cenário salvo, sem as alterações pendentes.
 
+**Todos os parâmetros numa página.** *Todos os parâmetros*, no alto do menu, traz todos os campos do cenário em
+doze blocos funcionais, com um só **Salvar** para todos. Uma busca encontra o campo pelo nome, pelo músculo ou pela
+unidade, e uma lista mostra o que muda antes de salvar. Se um valor for recusado, nada é gravado. Os campos sem
+efeito no cenário ficam escondidos até você pedir. **Imprimir** abre uma folha com os valores, para a impressora ou
+um PDF, e **Exportar (CSV)** baixa todos numa tabela.
+
 **Valores fora dos limites.** O editor diz, ao lado do campo, a faixa válida (*válido: 0 ou mais*). Um valor
 fora dela é ajustado ao limite ao salvar, e a mensagem mostra o que foi digitado e o que ficou gravado
 (*Salvo, mas não exatamente como digitado*).
@@ -52,6 +58,9 @@ FF tem o maior.
 comportamento do ReMoto original, de modo que um cenário que não mexe neles dá os resultados publicados.
 
 **Saiba mais.** Cada tela tem um texto de ajuda próprio, com o que o modelo faz e de onde ele vem.
+
+**A equação de um parâmetro.** O sinal *ƒ* ao lado de um campo abre a linha dele em *Equações e parâmetros*, a
+página do guia no site com todas as equações do simulador.
 
 **Rodar.** *Rodar este cenário*, no alto, roda o cenário salvo e volta ao simulador com a simulação
 aberta. O campo **Repetições**, ao lado, roda várias sementes de uma vez (capítulo anterior).
