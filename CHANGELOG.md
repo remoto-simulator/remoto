@@ -22,6 +22,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 - **The model notes have the rule of version 4 of the calibrated profile of the ankle** (issue #237; section 37.11), written before any run of it and accepted by the maintainer on 2026-12-27:
   which constants may move and how far, the tolerance of each measure, the order of the steps, and what is done when two measures cannot both be met. Version 3 stays the profile of the scenarios until version 4 is complete. No result of the simulator changes.
+- **The model notes say why the soleus has no second reflex 10 ms after a first one** (issue #210; section 15.4). In the motoneuron one slow potassium conductance
+  sets both the firing rate of a contraction and the time before a second discharge. A slower opening with a larger conductance gives the same rate and the same
+  time, in an S, an FR and an FF unit alone. The second reflex is absent with the continuous membrane and at half the step as well. The firing rates prevail: the profile
+  of the ankle keeps its conductance, and the row of the recurrent inhibition stays *does not reproduce*. `SlowPotassiumSurveyTest` writes the grid. No result of the simulator changes.
 
 ## 4.13.0 (2026-12-27, 5:45 PM UTC-03:00)
 
