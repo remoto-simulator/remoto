@@ -931,7 +931,7 @@ from pyremoto import Scenario, delta_f, recruitment, run_local, trapezoid_phases
 
 run = run_local(Scenario.load("legacy-trapezoid-ta"), "results/trapezoid")
 torque = run.series("torque")
-percent = (torque.times_ms, 100 * torque.values / 18.97)     # in % of the maximal torque of the model
+percent = (torque.times_ms, 100 * torque.values / 17.46)     # in % of the torque at 250 spikes/s
 phases = trapezoid_phases(percent)                           # a Trapezoid: rise, plateau, fall, level
 units = recruitment(run.spikes("spikes-TA"), percent, phases)
 units.recruitment, units.derecruitment                       # one threshold per unit, nan when not measured
@@ -945,8 +945,9 @@ found.summary()["delta_f_median"]
 ```
 
 The scenarios are A11 and A13; A12 (`legacy-trapezoid-triceps`) is the trapezoid of the
-triceps surae. 18.97 N·m is the torque of the maximal contraction of the model in the tibialis
-anterior, which their descriptions give.
+triceps surae. 17.46 N·m is the torque of A11 with the tract at 250 spikes/s, the 100% of its levels, with the
+engine of 4.12.0. It was 18.97 until 4.11.0, the number that their descriptions give, and most of the fast units are
+silent there. No command up to 2000 spikes/s makes the whole pool of A11 fire (section 46.2 of `MODEL-NOTES.md`).
 
 - **`trapezoid_phases`** reads the phases of one contraction from the target shown to the subject or
   from the force itself: with `top` its largest value, the plateau runs from the first to the last
