@@ -68,8 +68,9 @@ class CalciumNoticeTest {
     @Test
     void theLevelTypedWithACommaCounts() throws Exception {
         LegacyEditor editor = editor(read(SCENARIOS.resolve("legacy-soleus-contraction.json")));
-        String level = editor.calciumNotice(editor.view(SCREEN, Map.of())).level();
-        Map<String, String> form = new HashMap<>(Map.of(level, "0,3"));
+        CalciumNotice fields = editor.calciumNotice(editor.view(SCREEN, Map.of()));
+        String level = fields.level();
+        Map<String, String> form = new HashMap<>(Map.of(fields.rule(), "original", level, "0,3"));
         assertThat(editor.calciumNotice(editor.view(SCREEN, Map.of(), form)).shown()).isTrue();
         form.put(level, "abc");
         assertThat(editor.calciumNotice(editor.view(SCREEN, Map.of(), form)).shown()).as("not a number").isFalse();

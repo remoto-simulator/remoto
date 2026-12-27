@@ -95,6 +95,7 @@
         "DT:RBE_ext" : 4,
         "DT:RBI_ext" : 4
       },
+      "persistentCalcium" : "sustained",
       "tractSizeWeight" : {
         "SOL" : 1.75,
         "MG" : 1.75,

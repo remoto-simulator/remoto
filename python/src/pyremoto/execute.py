@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import warnings
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -26,6 +27,21 @@ __all__ = ["run_local", "Client", "RunFailed"]
 
 class RunFailed(RuntimeError):
     """The simulation ended without results (failed or canceled)."""
+
+
+#: What the runner says of a scenario with the current of ``Scenario._runs_the_original_calcium`` (``CalciumCheck``, in Java);
+#: the server says nothing, so the client does.
+_ORIGINAL_CALCIUM = (
+    "the persistent calcium current is on (gammaCa above 0) by the rule of the original program, and the result depends on "
+    'the integration step. For the current of the article, write "persistentCalcium": "sustained" in the settings of the '
+    "scenario.")
+
+
+def _pass_warnings(stderr: str) -> None:
+    """The warnings of the runner, which go with its messages of progress, as warnings of Python to who called."""
+    for line in stderr.splitlines():
+        if line.startswith("warning: "):
+            warnings.warn(line.removeprefix("warning: "), RuntimeWarning, stacklevel=3)
 
 
 # ---------------------------------------------------------------------------- local
@@ -62,6 +78,7 @@ def run_local(scenario: Scenario | str | Path, out: str | Path | None = None, *,
         done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if done.returncode != 0:
         raise RunFailed(f"remoto run exited with {done.returncode}:\n{done.stderr or done.stdout}")
+    _pass_warnings(done.stderr)
     run = Run(out_dir)
     if run.status != "DONE":
         raise RunFailed(f"the run ended as {run.status}: {run.manifest.get('error')}")
@@ -185,6 +202,8 @@ class Client:
         body: dict[str, Any] = {}
         if scenario is not None:
             body["scenario"] = scenario.data
+            if scenario._runs_the_original_calcium():
+                warnings.warn(_ORIGINAL_CALCIUM, RuntimeWarning, stacklevel=2)
         elif scenario_id is not None:
             body["scenarioId"] = scenario_id
         else:
@@ -246,6 +265,8 @@ class Client:
         body: dict[str, Any] = {"repetitions": repetitions}
         if scenario is not None:
             body["scenario"] = scenario.data
+            if scenario._runs_the_original_calcium():
+                warnings.warn(_ORIGINAL_CALCIUM, RuntimeWarning, stacklevel=2)
         elif scenario_id is not None:
             body["scenarioId"] = scenario_id
         else:

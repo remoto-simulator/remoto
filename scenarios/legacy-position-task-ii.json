@@ -90,7 +90,8 @@
       }
     },
     "settings" : {
-      "cdJointModel" : "position"
+      "cdJointModel" : "position",
+      "persistentCalcium" : "sustained"
     }
   }
 }

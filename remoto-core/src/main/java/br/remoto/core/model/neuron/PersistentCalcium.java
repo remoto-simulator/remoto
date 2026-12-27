@@ -23,7 +23,7 @@ import java.util.Map;
  * the pool stop firing.
  *
  * <p>A scenario without the setting has {@link #ORIGINAL}; a new one is written with {@link #SUSTAINED}
- * ({@code NewScenario}, issue #222).
+ * ({@code NewScenario}, issue #222), as the public ones with this membrane are (issue #226).
  */
 public enum PersistentCalcium {
 

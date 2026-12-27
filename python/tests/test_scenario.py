@@ -90,16 +90,48 @@ TRAIN_CASES = json.loads((TRAINS / "cases.json").read_text(encoding="utf-8"))["c
 
 
 def test_a_new_scenario_has_the_rule_of_the_article():
-    """The default of a new scenario (issue #222), as in the copies of the site (NewScenarioTest, in Java)."""
+    """The default of a new scenario (issue #222), as in the copies of the site, and that of the public ones (issue #226):
+    NewScenarioTest, in Java, reads all of them."""
     published = Scenario.load(H_REFLEX)
-    new = Scenario.new(H_REFLEX)
-    assert "persistentCalcium" not in published.settings, "load gives the file as it is, which means original"
+    assert published.settings["persistentCalcium"] == "sustained"
+    assert Scenario.new(H_REFLEX).data == published.data
+    old = _without_the_rule()
+    new = Scenario.new(old)
     assert new.settings.pop("persistentCalcium") == "sustained"
-    assert new.data == published.data, "and nothing else changes"
+    assert new.data["legacy"]["tables"] == old.data["legacy"]["tables"], "and nothing else changes"
+
+
+def _without_the_rule() -> Scenario:
+    """The public scenario as it was before it had the rule."""
+    base = Scenario.load(H_REFLEX)
+    del base.settings["persistentCalcium"]
+    return base
+
+
+def test_the_original_rule_counts_with_the_pulse_membrane_and_the_current_on():
+    """What the warning is about: CalciumRule, in Java, says the same (NewScenarioTest)."""
+    s = _without_the_rule()
+    assert not s._runs_the_original_calcium(), "the current is off"
+    s.table("MISCELLANEOUS").set({"VALUE": 0.3}, PROPERTY="gammaCa")
+    assert s._runs_the_original_calcium(), "a file without the rule"
+    s.settings["persistentCalcium"] = "original"
+    assert s._runs_the_original_calcium()
+    s.settings["cdMotoneuronModel"] = "mnModelContinuous"
+    assert not s._runs_the_original_calcium()
+    s.settings["cdMotoneuronModel"] = "mnModelPulse"
+    s.settings["persistentCalcium"] = "sustained"
+    assert not s._runs_the_original_calcium()
+    s.settings["persistentCalcium"] = "original"
+    s.table("MISCELLANEOUS").set({"VALUE": None}, PROPERTY="gammaCa")
+    assert not s._runs_the_original_calcium(), "a level it cannot read is for the simulator to refuse"
+    s.data["legacy"]["tables"]["MISCELLANEOUS"] = {"rows": []}
+    assert not s._runs_the_original_calcium()
+    empty = Scenario({"id": "x"})
+    assert not empty._runs_the_original_calcium() and empty.data == {"id": "x"}
 
 
 def test_a_new_scenario_keeps_the_current_its_base_runs_with():
-    base = Scenario.load(H_REFLEX)
+    base = _without_the_rule()
     base.table("MISCELLANEOUS").set({"VALUE": 0.3}, PROPERTY="gammaCa")
     assert Scenario.new(base).settings["persistentCalcium"] == "original", "a base without the rule and with the current on"
     assert "persistentCalcium" not in base.settings, "the base is not touched"
@@ -112,6 +144,7 @@ def test_a_new_scenario_keeps_the_current_its_base_runs_with():
 def test_a_file_without_the_rule_is_loaded_and_written_without_it(tmp_path):
     """What the simulator receives is what the file has, so it goes on meaning "original" (RemotoCliTest runs such a file)."""
     old = json.loads(Path(H_REFLEX).read_text(encoding="utf-8"))
+    del old["legacy"]["settings"]["persistentCalcium"]
     rows = old["legacy"]["tables"]["MISCELLANEOUS"]
     level = next(r for r in rows["rows"] if r[rows["columns"].index("PROPERTY")] == "gammaCa")
     level[rows["columns"].index("VALUE")] = 0.3

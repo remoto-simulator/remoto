@@ -68,7 +68,8 @@ class CalciumNoticeHtmlTest {
                     .containsPattern("\"persistentCalcium\"\\s*:\\s*\"sustained\"");
             assertThat(notice(screen(session, ids.get(0), "en-US"))).as("the notice is in the page, for the script to show").contains("hidden");
         }
-        assertThat(body(get("/api/scenarios/public/" + PUBLIC))).as("the public one stays as it is").doesNotContain("persistentCalcium");
+        assertThat(body(get("/api/scenarios/public/" + PUBLIC))).as("the public one says so too (issue #226)")
+                .containsPattern("\"persistentCalcium\"\\s*:\\s*\"sustained\"");
     }
 
     @Test
@@ -131,10 +132,14 @@ class CalciumNoticeHtmlTest {
         mvc.perform(save).andExpect(status().is3xxRedirection());
     }
 
-    /** A scenario of before the choice, with the current on: the public file with the level at 0.3, sent as it is. */
+    /** A scenario of before the choice, with the current on: the public file with the level at 0.3 and without its rule. */
     private String storedWithoutTheRule(MockHttpSession session) throws Exception {
         Scenario published = new JsonCodec().read(Path.of("..", "scenarios", PUBLIC + ".json"), Scenario.class);
-        String json = new String(new JsonCodec().toBytes(published), StandardCharsets.UTF_8);
+        Map<String, Object> legacy = new LinkedHashMap<>(published.legacy());
+        legacy.remove("settings");   // the rule is the only one it has
+        String json = new String(new JsonCodec().toBytes(new Scenario(published.id(), published.name(), published.description(),
+                published.schemaVersion(), published.seed(), published.durationMs(), published.stepMs(), published.engine(), legacy)),
+                StandardCharsets.UTF_8);
         String level = json.replaceFirst("(?<row>\\[\\s*\"gammaCa\"\\s*,\\s*17\\s*,\\s*\"[^\"]*\"\\s*,\\s*)0(\\.0)?", "${row}0.3");
         assertThat(level).isNotEqualTo(json).doesNotContain("persistentCalcium");
         return JsonPath.read(mvc.perform(post("/api/scenarios").session(session).with(csrf())

@@ -95,7 +95,8 @@
       "gammaStatic" : 42.9,
       "tractStd" : {
         "DT:CM_ext" : 25
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

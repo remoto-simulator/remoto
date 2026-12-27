@@ -152,7 +152,8 @@
       },
       "recurrentDischarge" : {
         "SOL" : 0.023
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

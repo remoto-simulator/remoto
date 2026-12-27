@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.stream.Stream;
 
 /**
  * {@code remoto run scenario.json -o out/} writes manifest.json, config.json and results/*.csv.gz.
@@ -97,6 +98,7 @@ final class RunCommand implements Callable<Integer> {
         if (durationMs != null) {
             DurationCheck.warn(scenario, fileDurationMs);
         }
+        CalciumCheck.warn(Stream.of(scenario));
         // A folder of an earlier run kept its results next to the new ones, and a reader of the
         // folder could not tell them apart (issue #73, G22).
         if (out != null && !empty(out)) {

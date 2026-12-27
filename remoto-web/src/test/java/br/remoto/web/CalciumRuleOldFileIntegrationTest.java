@@ -93,7 +93,9 @@ class CalciumRuleOldFileIntegrationTest {
 
     @BeforeEach
     void aScenarioOfBeforeTheRule() throws Exception {
-        String json = text(codec.read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"), Scenario.class).withDuration(200));
+        // the public file has the rule since issue #226, and is its only setting
+        String json = text(withSettings(codec.read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"), Scenario.class)
+                .withDuration(200), Map.of()));
         old = json.replaceFirst("(?<row>\\[\\s*\"gammaCa\"\\s*,\\s*17\\s*,\\s*\"[^\"]*\"\\s*,\\s*)0(\\.0)?", "${row}0.3");
         assertThat(old).isNotEqualTo(json).doesNotContain(RULE);
     }
@@ -163,11 +165,14 @@ class CalciumRuleOldFileIntegrationTest {
     }
 
     private String withRule(String rule) {
-        Scenario s = codec.fromBytes(old.getBytes(StandardCharsets.UTF_8), Scenario.class);
+        return text(withSettings(codec.fromBytes(old.getBytes(StandardCharsets.UTF_8), Scenario.class), Map.of(RULE, rule)));
+    }
+
+    private static Scenario withSettings(Scenario s, Map<String, String> settings) {
         Map<String, Object> legacy = new LinkedHashMap<>(s.legacy());
-        legacy.put("settings", Map.of(RULE, rule));
-        return text(new Scenario(s.id(), s.name(), s.description(), s.schemaVersion(), s.seed(), s.durationMs(), s.stepMs(),
-                s.engine(), legacy));
+        legacy.put("settings", settings);
+        return new Scenario(s.id(), s.name(), s.description(), s.schemaVersion(), s.seed(), s.durationMs(), s.stepMs(),
+                s.engine(), legacy);
     }
 
     private String text(Scenario scenario) {

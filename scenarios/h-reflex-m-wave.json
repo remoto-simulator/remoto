@@ -90,6 +90,7 @@
       }
     },
     "settings" : {
+      "persistentCalcium" : "sustained",
       "muapModel" : {
         "SOL" : "fortran",
         "MG" : "fortran",

@@ -24274,7 +24274,8 @@
     },
     "settings": {
       "cdJointModel": "pendulum",
-      "cdMuscleModel": "hill"
+      "cdMuscleModel": "hill",
+      "persistentCalcium": "sustained"
     }
   }
 }

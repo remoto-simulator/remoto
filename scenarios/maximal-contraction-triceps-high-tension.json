@@ -93,6 +93,7 @@
       "tractStd" : {
         "DT:CM_ext" : 4
       },
+      "persistentCalcium" : "sustained",
       "tractSizeWeight" : {
         "SOL" : 1.75,
         "MG" : 1.75,

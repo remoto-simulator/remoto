@@ -46,6 +46,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - **What uses version 3:** `"profile": "ankle"` in a diff of `scenarios/calibrated/`, and the code of the gate of the ankle model (`python/gate`), with a dated note in section 42.5. The gate does not run on this release.
   - **What stays in version 2:** the results of section 37.9 and the comparison with NEURON. It is now `"profile": "ankle-2"`, with the same bytes. A diff of one's own that named `"ankle"` has to name `"ankle-2"` to give the same scenario.
   - **What does not change:** the engine, the original model and every published scenario. Those with a calibrated profile, E18, E19 and A41, stay in version 1.
+- **The public scenarios with the pulse membrane have the rule of the persistent calcium current written, `"sustained"`** (issue #226;
+  `MODEL-NOTES.md`, section 17.2). They are 80 of the 90, and their results are the same, bit for bit: the current is off in all of them.
+  - It matters to whoever takes one of these files directly, for the command line or `pyremoto`, and raises the *Neuromodulation level*
+    (`gammaCa`): the run now has the current of the article, as a copy made on the site, and not that of the original program. To have the
+    current of before, write `"persistentCalcium": "original"` in the settings.
+  - A file without the setting goes on meaning `"original"`, with the results it had. `remoto run`, `sweep` and `converge` now warn when a
+    scenario runs with that rule and the current on, because the result depends on the integration step.
+  - In `pyremoto`, the warnings of the runner now come as a `RuntimeWarning`. Before, `run_local` and `sweep_local` dropped them.
 - **The model notes set a limit for the rate of a descending axon** (issue #230; section 26.4): 100 spikes/s in a contraction that is held, the rate of the
   fastest neurons recorded in monkeys. Many published scenarios are above it, and none was changed.
 - **The gate of the ankle model waits for the rate of the descending axons** (issues #187 and #230; section 42.5 of the model notes). Its run on 4.12.0 was

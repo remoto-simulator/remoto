@@ -162,7 +162,8 @@
       },
       "tractSeries" : {
         "DT:CM_ext" : [ [ 0.0, 40.0 ], [ 2000.0, 40.0 ], [ 2000.0, 250.0 ], [ 12000.0, 250.0 ] ]
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

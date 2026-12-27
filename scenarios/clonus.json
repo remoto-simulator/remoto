@@ -194,6 +194,7 @@
         "modFactor" : 0.0,
         "points" : [ [ 0.0, 0.0 ], [ 2000.0, 0.0 ], [ 2000.05, 6.0 ], [ 2040.0, 6.0 ], [ 2040.05, 2.0 ], [ 6000.0, 2.0 ] ]
       },
+      "persistentCalcium" : "sustained",
       "recurrentDischarge" : {
         "SOL" : 0.009,
         "TA" : 0.002

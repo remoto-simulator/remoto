@@ -91,7 +91,8 @@
     "settings" : {
       "tractStd" : {
         "DT:CM_flex" : 4
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

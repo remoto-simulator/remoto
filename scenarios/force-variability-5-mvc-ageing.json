@@ -93,6 +93,7 @@
       "tractStd" : {
         "DT:CM_ext" : 7
       },
+      "persistentCalcium" : "sustained",
       "motoneuronLoss" : {
         "SOL" : 0.4,
         "MG" : 0.4,

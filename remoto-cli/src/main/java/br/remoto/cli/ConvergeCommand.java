@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
+import java.util.stream.Stream;
 
 /**
  * Tells whether the result of a scenario depends on the integration step.
@@ -146,6 +147,7 @@ final class ConvergeCommand implements Callable<Integer> {
         if (durationMs != null) {
             DurationCheck.warn(base, fileDurationMs);
         }
+        CalciumCheck.warn(Stream.of(base));
 
         SimulationEngine engine = RemotoCli.engines(threads).forScenario(base);
 

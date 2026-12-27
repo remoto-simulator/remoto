@@ -93,7 +93,8 @@
         "MG:S" : 6.5E-5,
         "MG:FR" : 0.00169,
         "MG:FF" : 0.0186
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

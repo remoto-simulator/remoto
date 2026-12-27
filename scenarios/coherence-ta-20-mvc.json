@@ -93,6 +93,7 @@
       "tractStd" : {
         "DT:CM_flex" : 4
       },
+      "persistentCalcium" : "sustained",
       "tractSizeWeight" : {
         "TA" : 1.75
       },

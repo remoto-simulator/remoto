@@ -429,7 +429,7 @@ class EditorIntegrationTest {
     void theSeedOfTheSubjectIsBesideTheSeed() throws Exception {
         String id = copyAs("helena");
         Scenario before = scenario("helena", id);
-        assertThat(before.legacy().get("settings")).as("the public scenario has no settings, and its copy only the rule of a new one (#222)")
+        assertThat(before.legacy().get("settings")).as("the public scenario and its copy have no setting but the rule of the persistent calcium (#226)")
                 .isEqualTo(java.util.Map.of("persistentCalcium", "sustained"));
         String page = mvc.perform(get("/editor/" + id).session(session("helena")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);

@@ -105,7 +105,8 @@
       },
       "gammaDynamic" : 0.0,
       "gammaStatic" : 0.0,
-      "jointAngle" : 0.0
+      "jointAngle" : 0.0,
+      "persistentCalcium" : "sustained"
     }
   }
 }

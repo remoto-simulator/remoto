@@ -191,7 +191,7 @@ def test_a_calibrated_scenario_is_its_task_with_the_profile():
 
 @pytest.fixture
 def next_version(monkeypatch):
-    """A made-up version of the profile: the calcium current that lasts, other twitches in the soleus, another depression,
+    """A made-up version of the profile: the calcium current that lasts, on, other twitches in the soleus, another depression,
     and no weight of the tract by size, which version 1 has. Its numbers are of nobody."""
     built = c.builder()
     data = json.loads(json.dumps(built.profile(c.PROFILE)))
@@ -218,8 +218,10 @@ def test_the_values_of_a_new_version_are_those_that_run(next_version):
         assert "tractSizeWeight" not in scenario.settings, "a value that the profile gave up came from the published scenario"
     ia = [r for r in c.base(c.CALIBRATED, 10).table("SYNAPTIC_DYNAMICS").rows() if r["CD_CONDUCTANCE_TYPE"].startswith("AF Ia-MN")]
     assert ia and {(r["DYNAMIC_TYPE"], r["TAU"], r["VARIATION"]) for r in ia} == {("D", 1234, 5)}
-    # and the comparator has nothing of it
-    assert "persistentCalcium" not in c.base(c.COMPARATOR, 1).settings
+    # and the comparator has nothing of it: its rule is that of every public scenario, with the current off (issue #226)
+    comparator = c.base(c.COMPARATOR, 1)
+    assert [r["VALUE"] for r in comparator.table("MISCELLANEOUS").rows(PROPERTY="gammaCa")] == [0]
+    assert not c.triangle_from_zero(comparator) and c.triangle_from_zero(c.base(c.CALIBRATED, 1))
 
 
 def test_a_triangle_starts_from_zero_where_the_current_lasts(next_version, coarse, tmp_path):

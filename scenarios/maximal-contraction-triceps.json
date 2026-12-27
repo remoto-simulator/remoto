@@ -98,6 +98,7 @@
       "tractStd" : {
         "DT:CM_ext" : 4
       },
+      "persistentCalcium" : "sustained",
       "muapModel" : {
         "SOL" : "fortran",
         "MG" : "fortran",

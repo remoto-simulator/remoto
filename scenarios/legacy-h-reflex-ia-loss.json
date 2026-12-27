@@ -91,7 +91,8 @@
     "settings" : {
       "afferentLoss" : {
         "SOL:Ia" : 0.2
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

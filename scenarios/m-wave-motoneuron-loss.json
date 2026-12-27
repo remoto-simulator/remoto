@@ -158,7 +158,8 @@
       },
       "reinnervation" : {
         "SOL" : 0.65
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

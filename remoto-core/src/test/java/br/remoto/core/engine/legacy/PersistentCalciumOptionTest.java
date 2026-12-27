@@ -280,11 +280,11 @@ class PersistentCalciumOptionTest {
     private static LegacyConfig config(Path file, String persistentCalcium) throws Exception {
         Scenario scenario = new JsonCodec().fromBytes(Files.readAllBytes(file), Scenario.class);
         LegacyConfig config = LegacyJson.toConfig(scenario.legacy());
-        if (persistentCalcium == null) {
-            return config;
-        }
         Map<String, Object> settings = new LinkedHashMap<>(config.settings());
-        settings.put("persistentCalcium", persistentCalcium);
+        settings.remove("persistentCalcium");   // the public file has it since issue #226; null is a file without it
+        if (persistentCalcium != null) {
+            settings.put("persistentCalcium", persistentCalcium);
+        }
         return new LegacyConfig(config.format(), config.idConfiguration(), config.tables(), settings);
     }
 }

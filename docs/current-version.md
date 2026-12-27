@@ -1719,8 +1719,10 @@ original:
   with 0, as in every public scenario with that membrane, it changes nothing. What it does to ΔF and to
   the rates is in `MODEL-NOTES.md`, section 17.2. A new scenario (a copy of a public one, made on the site, by the
   API or by `Scenario.new` of `pyremoto`) has `"sustained"`, and the editor writes the key on every save (issue #222).
+  The files of the 80 public scenarios with that membrane have `"sustained"` too, with the results they had (issue #226).
   A file without the key means `"original"`, wherever it is read, so it gives the result it always gave; with
-  `"original"` and the current on, the *Motoneurons* screen says that the result depends on the integration step.
+  `"original"` and the current on, the *Motoneurons* screen, the command line and `pyremoto` say that the result
+  depends on the integration step.
 - **Modulation of the persistent currents of a pool** (the *Modulation of the persistent currents*
   part of the *Motoneurons* screen, `persistentModulation`: "nucleus" → a factor, 0 or more, issue
   #108). One factor scales together the persistent currents of every motoneuron of the pool: the

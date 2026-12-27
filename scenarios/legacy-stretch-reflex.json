@@ -101,7 +101,8 @@
         "delay" : 0.0,
         "modFreq" : 0.0,
         "modFactor" : 0.0
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

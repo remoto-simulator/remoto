@@ -165,11 +165,13 @@
             derecruited at the rates of people; at 0.60 &Delta;F hardly grows and the units start too fast (model notes,
             section 17.2). The choice needs &gamma; above zero, and a command that starts from zero.</p>
           <p id="persistent-calcium-default">Since ReMoto 4.12 a new scenario has <code>"sustained"</code>, written in its
-            file. A file without the choice means <code>"original"</code>, so a scenario saved before gives the same result.
+            file, and since 4.13 so do the files of the public scenarios with this membrane: in all of them &gamma; is zero,
+            and their results are the same. A file without the choice means <code>"original"</code>, so a scenario saved before gives the same result.
             <b>With <code>"original"</code> and &gamma; above zero the result depends on the integration step</b>, because of
             that inversion: a unit that fires at 8.6&nbsp;spikes/s at the default step fires at 7.0 at a step eight times finer.
             <code>"sustained"</code> follows the article and does not have this problem; the original rule is there to
-            reproduce the original program, and the <i>Motoneurons</i> screen says so when it is in use. Whoever changes from
+            reproduce the original program, and the <i>Motoneurons</i> screen, the command line and <code>pyremoto</code> say so when it is
+            in use. Whoever changes from
             one to the other has to adjust the command again: the current starts nearer the threshold of the spike and
             lasts longer. A command with a base rate, as in the triangles, may keep units firing before and after the
             contraction, and has to start from zero (model notes, sections 2.1, 17.1 and 17.2).</p>

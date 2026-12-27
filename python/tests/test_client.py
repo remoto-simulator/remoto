@@ -1,6 +1,9 @@
 """The API client against a stand-in for the server: the order of the calls, the CSRF token and
 the reading of the export. The routes and bodies are those of RunController and ScenarioController."""
 
+import warnings
+from pathlib import Path
+
 import pytest
 
 pytest.importorskip("requests")
@@ -83,6 +86,19 @@ def test_inline_scenario_and_saving(export):
     assert server.calls[-1][3] == {"scenario": scenario.data}
     assert client.save_scenario(Scenario({"id": "old", "name": "x"})) == "new-id"
     assert "id" not in server.calls[-1][3]
+
+
+def test_the_original_rule_of_the_calcium_is_warned_about(export):
+    """The runner warns in run_local (test_engine); the server runs in silence, so the client does it (issue #226)."""
+    client = Client("http://host/simulator", session=_Server(export))
+    scenario = Scenario.load(Path(__file__).resolve().parents[2] / "scenarios" / "legacy-soleus-contraction.json")
+    scenario.table("MISCELLANEOUS").set({"VALUE": 0.3}, PROPERTY="gammaCa")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        client.submit(scenario)
+    scenario.settings["persistentCalcium"] = "original"
+    with pytest.warns(RuntimeWarning, match="depends on the integration step"):
+        client.submit(scenario)
 
 
 def test_a_failed_run_raises(export):

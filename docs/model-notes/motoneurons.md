@@ -22,7 +22,7 @@ notes, so a section cited here and not found here is in the
   calcium current turns on far below the spike, and no `gammaCa` gives one (sections 17 and 17.1).
 - With `persistentCalcium` `"sustained"`, the rule of its article, and `gammaCa` 0.30, ΔF is
   about 3 spikes/s, against 4.2 in young people, and the units come in and leave at the rates of people. No
-  scenario has it yet (section 17.2).
+  scenario has the two yet (section 17.2).
 - The equations of the continuous membrane come from the MyoGen simulator; the source of their
   constants is not known (section 43). At 0.05 ms its spikes are within 0.04 ms of those of NEURON (section 43.2).
 - The spike thresholds come from the cat; the rheobase is 1.6 to 1.8 times that of 2008 (section 43.1).
@@ -30,7 +30,8 @@ notes, so a section cited here and not found here is in the
 **What it changes for who uses the model**
 
 - Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. To have the
-  current, use `persistentCalcium` `"sustained"` (new scenarios have it), `gammaCa` 0.30 and a command that starts from 0.
+  current, use `persistentCalcium` `"sustained"` (the public scenarios have it), `gammaCa` 0.30
+  and a command from 0.
 - For the rate coding of the triceps surae, start from A22, not A12.
 - Compare rates with people only over units chosen by their criterion (section 15).
 - A recruitment threshold in % of the maximum depends on the maximum: section 46, in
@@ -772,7 +773,8 @@ peak rates than the young: medians over the units of 2.51 [1.57, 3.49] spikes/s 
 rates of 13.4 and 13.0 against 15.3 spikes/s. The hypothesis of issue #96 is that less
 neuromodulation, here less persistent current, gives that profile. The default model has none to
 reduce (`gammaCa` 0), so the test ran the other way: turn the current on and see whether ΔF reaches
-the values of the young. The scenario A13, seed 1, with the `gammaCa` row of `MISCELLANEOUS` raised;
+the values of the young. The scenario A13, seed 1, with the `gammaCa` row of `MISCELLANEOUS` raised and the rule
+`"original"` of the calcium current, the only one there was (the file of today has the other: section 17.2);
 `persistentModulation` of the tibialis anterior stays at 1. More current gives more torque for the
 same command, so in the first table the rate of the tract was scaled about its base: every point of
 `tractSeries` for `DT:CM_flex` set to 62.5 + k·(rate − 62.5) spikes/s, rounded to 0.001, with k
@@ -918,7 +920,7 @@ spike of each unit.
   current hardly turns on: its conductance at the peak of the ramp is 0.001 to 0.005 µS, against
   0.02 to 0.05 µS at 0.75.
 
-**In the pool.** A13 changed in up to three places:
+**In the pool.** A13, with the rule `"original"` (section 17.2), changed in up to three places:
 - `gammaCa`;
 - `THRESHOLDCA1` and `THRESHOLDCA2` of the TA in `NEURON_TYPE`, set to 0.75 or 0.9 of `THRESHOLD1`
   and `THRESHOLD2`;
@@ -1003,7 +1005,8 @@ it. The isolated units are S units of seed 1.
 ### 17.2 The calcium current by the rule of its article (issue #186)
 
 **The option.** The setting `persistentCalcium` of a scenario is `"original"` or `"sustained"`. A file without it means
-`"original"`; a new scenario has `"sustained"` (issue #222, since 4.12). `"sustained"` changes two things in the pulse membrane, in every type of motoneuron and every nucleus:
+`"original"`; a new scenario has `"sustained"` (issue #222, since 4.12), and so do the public ones with the pulse membrane
+(issue #226, since 4.13; see the end of this section). `"sustained"` changes two things in the pulse membrane, in every type of motoneuron and every nucleus:
 
 - **where the current starts.** The threshold of the calcium of each motoneuron is that of its spike less 5.2 mV
   in the first S unit and 4.0 mV in the last FF unit, as in Elias, Chaud and Kohn (2012,
@@ -1129,12 +1132,22 @@ The people are those of section 38.5 (Hug et al., 2021, JAP), median [first–th
   torque SD is below that of people.
 
 **What was chosen** (issue #186): `gammaCa` 0.30 with `"sustained"` for the calibrated scenarios, by ΔF and the
-rates together. No scenario has it yet: making the clones again is issue #194. The legacy scenarios keep
-`gammaCa` 0 and `"original"`.
+rates together. No scenario has the two yet: making the clones again is issue #194. The scenarios keep `gammaCa` 0.
 
 **What this does not show.** The rule of the article is for the soleus, and was taken for every nucleus. k fits the
 peak of the torque only. The persistent sodium is not part of it: the pulse membrane has none. The older adults
 were not simulated with the option.
+
+**The rule in the public files (issue #226).** Until 4.12 no public file had the setting, so raising `gammaCa` in one of
+them, for the command line or `pyremoto`, gave the rule `"original"`, while a copy of the same scenario made on the site
+gave `"sustained"`. Since 4.13 the 80 public scenarios with the pulse membrane have `"sustained"` written. In all of them
+`gammaCa` is 0, the rule is read only where it is above 0, and their results are the same, bit for bit, over their whole
+duration. Of the 10 with the continuous membrane, which does not read the rule, three clones have that of their source.
+
+- **To repeat a result of sections 17, 17.1 or 28 with `gammaCa` above 0** from a public file of today, write
+  `"original"`: they were measured with it.
+- **A file without the setting still means `"original"`.** The command line and `pyremoto` say, as the *Motoneurons*
+  screen does, that the result of a run with that rule and the current on depends on the integration step.
 
 ## 43. Where the continuous membrane comes from (issue #191)
 

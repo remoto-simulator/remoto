@@ -53,10 +53,13 @@ run = run_local(scenario, "results/soleus-400", duration_ms=500, threads=4)
 A public scenario goes by its id, as above; `public_scenario_ids()` lists them. `Scenario.load` and
 `run_local` also take the path of a file, and a file with that name comes first.
 
-`Scenario.load` gives the file as it is. To raise the persistent calcium current (`gammaCa`) in the pulse
-membrane, start from `Scenario.new("legacy-soleus-contraction")`: like a copy made on the site, it has
-`persistentCalcium` at `"sustained"`. A file without that setting means `"original"`, whose result
-depends on the integration step.
+`Scenario.load` gives the file as it is. The public scenarios with the pulse membrane have
+`persistentCalcium` at `"sustained"`, as a copy made on the site, so raising the persistent calcium current
+(`gammaCa`) in any of them gives the current of the article. A file without that setting means `"original"`,
+whose result depends on the integration step: a run with it gives a `RuntimeWarning`, and
+`scenario.settings["persistentCalcium"] = "sustained"` changes it.
+
+The other warnings of the runner come to Python in the same way, as a `RuntimeWarning`.
 
 `run_local` finds the runner in `jar=`, then in `REMOTO_JAR`, then in
 `remoto-cli/target/remoto-cli.jar` under the current folder, and then in the package. Java comes from

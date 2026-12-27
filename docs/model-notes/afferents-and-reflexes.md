@@ -1948,7 +1948,7 @@ of issue #81.
 | Ia→motoneuron 0.45 µS (×1.5) | still | a burst of 363 spikes in the push and one of about 95; no spike after about 2.6 s, and the foot comes to rest at 10.44° |
 | Ia→motoneuron 0.75 µS (×2.5), 10 s | the soleus fires (599 spikes of motoneurons from 1 to 2 s) and the foot oscillates, 5.7° from peak to peak from 1.5 to 2 s | 435.1 ± 9.3 ms (2.30 Hz), 6.7 ± 0.8° |
 | Ia→motoneuron 0.9 µS (×3), 5 s | the same, 1051 spikes and 7.5° | 457.7 ± 10.2 ms (2.19 Hz), 10.3 ± 0.8° (4 cycles); without the push, 452.8 ± 12.4 ms and 7.8 ± 0.9° |
-| `gammaCa` 0.3, the persistent current of the dendrite | the soleus fires (756) and the foot oscillates (5.4°) | 419.7 ± 5.1 ms (2.38 Hz), 6.3 ± 0.5° |
+| `gammaCa` 0.3, the persistent current of the dendrite, with the rule `"original"` (section 17.2) | the soleus fires (756) and the foot oscillates (5.4°) | 419.7 ± 5.1 ms (2.38 Hz), 6.3 ± 0.5° |
 | `gammaCa` 0.3 with 0.45 µS | still | sustained: 402.3 ± 9.5 ms (2.49 Hz), 3.4 ± 0.4° |
 | reciprocal Ia inhibition: the IaIn of IN_ext and IN_flex on | still | sustained: 423.6 ± 4.4 ms (2.36 Hz), 3.2 ± 0.4° |
 | presynaptic inhibition of the Ia terminals on SOL, MG and LG from `TA:Ia`, gain 0.1, latency 20 ms, τ 100 ms | still | 414 spikes in the push and 6 after 3 s; rest at 10.44° |

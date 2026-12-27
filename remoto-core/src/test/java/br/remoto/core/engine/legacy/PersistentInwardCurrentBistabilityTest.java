@@ -269,6 +269,8 @@ class PersistentInwardCurrentBistabilityTest {
         Map<String, Object> settings = (Map<String, Object>) s.legacy().get("settings");
         settings.remove("tractStd");
         settings.remove("tractSeries");
+        // the values below were measured with it, when the public file had no rule (issue #226)
+        settings.put("persistentCalcium", "original");
 
         for (List<Object> r : rows(tables, "CONDUCTANCE_TYPE")) {
             if (String.valueOf(r.get(0)).startsWith("AF Ia-MN")) {

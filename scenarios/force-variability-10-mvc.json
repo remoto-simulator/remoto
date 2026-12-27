@@ -92,7 +92,8 @@
     "settings" : {
       "tractStd" : {
         "DT:CM_ext" : 7
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

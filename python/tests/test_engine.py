@@ -6,6 +6,7 @@ Skipped when ``remoto-cli.jar`` or Java 25 is not at hand (``REMOTO_JAR``, ``REM
 """
 
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -85,6 +86,27 @@ def test_a_sweep_keeps_the_runs_the_model_did_not_stop(engine):
     assert "the Hill muscle SOL has no pennation angle at 0 ms" in str(said[0].message)
     assert np.isnan(rows[0]["force"])
     assert rows[1]["force"] > 0
+
+
+def test_the_original_rule_of_the_calcium_is_warned_about(engine, tmp_path):
+    """Issue #226: the warnings of the runner come to who called, and a run without them has none."""
+    from pyremoto.execute import _ORIGINAL_CALCIUM
+
+    jar, java = engine
+    scenario = Scenario.load(SOLEUS)
+    scenario.table("MISCELLANEOUS").set({"VALUE": 0.3}, PROPERTY="gammaCa")
+    level = "MISCELLANEOUS:PROPERTY=gammaCa:VALUE"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        run_local(scenario, tmp_path / "article", duration_ms=20, jar=jar, java=java)
+    del scenario.settings["persistentCalcium"]
+    with pytest.warns(RuntimeWarning) as said:
+        run_local(scenario, tmp_path / "original", duration_ms=20, jar=jar, java=java)
+    assert [str(w.message) for w in said] == [_ORIGINAL_CALCIUM], "the client of the server says the same"
+    assert said[0].filename == __file__
+    with pytest.warns(RuntimeWarning) as said:
+        sweep_local(scenario, level, [0, 0.3], {"force": "max(force-SOL)"}, duration_ms=20, jar=jar, java=java)
+    assert [str(w.message) for w in said] == [_ORIGINAL_CALCIUM] and said[0].filename == __file__
 
 
 def test_exports_of_a_real_run(soleus_run, tmp_path):

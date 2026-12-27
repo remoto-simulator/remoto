@@ -121,21 +121,33 @@ class Scenario:
         """A new scenario that starts as a copy of a public one, or of another, with today's choices written (issue #222).
 
         The choice is the rule of the persistent calcium current of the pulse membrane,
-        ``settings["persistentCalcium"]``: ``"sustained"``, as in a copy made on the site. It counts when
-        ``gammaCa`` (table ``MISCELLANEOUS``) is above 0, so the copy runs as the public scenario until that
-        is raised. A file without the rule means ``"original"``, whose result depends on the integration step;
-        :meth:`load` leaves it so, and a base that runs with it (the pulse membrane and ``gammaCa`` above 0)
-        has ``"original"`` written, and keeps its result. A rule already there stays.
+        ``settings["persistentCalcium"]``: ``"sustained"``, as in a copy made on the site and in the public
+        scenarios with that membrane, which have it written since release 4.13.0 (issue #226). It counts when
+        ``gammaCa`` (table ``MISCELLANEOUS``) is above 0. A file without the rule means ``"original"``, whose
+        result depends on the integration step; :meth:`load` leaves it so, and a base that runs with it (the
+        pulse membrane and ``gammaCa`` above 0) has ``"original"`` written, and keeps its result. A rule already
+        there stays.
 
         >>> s = Scenario.new("legacy-soleus-contraction")
         >>> s.table("MISCELLANEOUS").set({"VALUE": 0.3}, PROPERTY="gammaCa")
         """
         scenario = base.copy() if isinstance(base, Scenario) else cls.load(base)
         if scenario.settings.get("persistentCalcium") is None:
-            pulses = scenario.settings.get("cdMotoneuronModel", "mnModelPulse") == "mnModelPulse"
-            level = sum(float(r["VALUE"]) for r in scenario.table("MISCELLANEOUS").rows(PROPERTY="gammaCa"))
-            scenario.settings["persistentCalcium"] = "original" if pulses and level > 0 else "sustained"
+            scenario.settings["persistentCalcium"] = "original" if scenario._runs_the_original_calcium() else "sustained"
         return scenario
+
+    def _runs_the_original_calcium(self) -> bool:
+        """Whether it runs the persistent calcium current by the rule of the original, whose result depends on the
+        integration step: ``CalciumRule``, in Java."""
+        # not self.settings, which writes one in the file, nor self.table: a scenario without tables has no such current
+        legacy = self.data.get("legacy") or {}
+        settings, table = legacy.get("settings") or {}, (legacy.get("tables") or {}).get("MISCELLANEOUS")
+        try:
+            level = sum(float(r["VALUE"]) for r in Table("MISCELLANEOUS", table).rows(PROPERTY="gammaCa")) if table else 0
+        except (KeyError, TypeError, ValueError):
+            return False  # this only warns: what is wrong with the table is for the simulator to say
+        return (level > 0 and settings.get("cdMotoneuronModel", "mnModelPulse") == "mnModelPulse"
+                and settings.get("persistentCalcium") in (None, "original"))
 
     @classmethod
     def from_json(cls, text: str) -> "Scenario":

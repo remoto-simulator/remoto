@@ -104,7 +104,8 @@
         "modFactor" : 0.0
       },
       "gammaDynamic" : 10.0,
-      "gammaStatic" : 10.0
+      "gammaStatic" : 10.0,
+      "persistentCalcium" : "sustained"
     }
   }
 }

@@ -260,11 +260,13 @@ def rest_rate(scenario: Scenario, tract: str) -> float:
 
 def triangle_from_zero(scenario: Scenario) -> bool:
     """Whether the command of a triangle starts from zero and comes back to it, and not to the base of the scenario:
-    where the persistent calcium current lasts (``persistentCalcium`` ``"sustained"``).
+    where the persistent calcium current is on, with ``gammaCa`` above 0, and lasts (``persistentCalcium`` ``"sustained"``).
+    The rule alone does not say it: the public scenarios have it written, with the current off (issue #226).
 
     There the base of these scenarios, which is below the threshold of a pool without the current, keeps units firing
     before and after the triangle (sections 17 and 17.1 of the model notes)."""
-    return scenario.settings.get("persistentCalcium") == "sustained"
+    level = sum(float(row["VALUE"]) for row in scenario.table("MISCELLANEOUS").rows(PROPERTY="gammaCa"))
+    return level > 0 and scenario.settings.get("persistentCalcium") == "sustained"
 
 
 def set_duration(scenario: Scenario, duration_ms: float) -> Scenario:

@@ -1887,3 +1887,7 @@ the first reading: the limit of that note stays.
 - **What was seen.** No measure of the list or of the reserves was calculated, and nothing was compared with people. The effect in the network was read only
   as the difference between two versions of the engine, on a stretch that is not that of measure 12.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.
+
+**2026-12-27, the base of the triangle, and the rule written in the public scenarios** (issue #226). The note of 2026-12-25 makes the triangle of measures 1 to 3 start from zero
+where the persistent calcium current lasts, and the code read it from the rule alone (`persistentCalcium` `"sustained"`). The public scenarios now have that rule written, with the current off.
+So `python/gate` also asks for `gammaCa` above 0, and each measure keeps the triangle that it had. No measure of the list was run.

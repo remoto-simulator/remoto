@@ -134,13 +134,13 @@ class RemotoCliTest {
      */
     @Test
     void aFileWithoutTheCalciumRuleRunsWithThatOfTheOriginal() throws Exception {
-        String published = Files.readString(Path.of("..", "scenarios", "legacy-soleus-contraction.json"));
+        String published = withSettings(Files.readString(Path.of("..", "scenarios", "legacy-soleus-contraction.json")), java.util.Map.of());
         String old = published.replaceFirst("(?<row>\\[\\s*\"gammaCa\"\\s*,\\s*17\\s*,\\s*\"[^\"]*\"\\s*,\\s*)0(\\.0)?", "${row}0.3");
         assertThat(old).isNotEqualTo(published).doesNotContain("persistentCalcium");
         java.util.Map<String, String> written = new java.util.HashMap<>();
         for (String rule : new String[] {"", "original", "sustained"}) {
             Path file = tmp.resolve("rule-" + rule + ".json");
-            Files.writeString(file, rule.isEmpty() ? old : withSetting(old, "persistentCalcium", rule));
+            Files.writeString(file, rule.isEmpty() ? old : withSettings(old, java.util.Map.of("persistentCalcium", rule)));
             Path out = tmp.resolve("out-" + rule);
             assertThat(new CommandLine(new RemotoCli()).execute("run", file.toString(), "-o", out.toString(), "--duration-ms", "200")).isZero();
             StringBuilder text = new StringBuilder();
@@ -156,12 +156,12 @@ class RemotoCliTest {
         assertThat(written.get("").equals(written.get("sustained"))).as("this run tells the two rules apart").isFalse();
     }
 
-    private static String withSetting(String scenario, String key, String value) {
+    private static String withSettings(String scenario, java.util.Map<String, String> settings) {
         br.remoto.storage.JsonCodec json = new br.remoto.storage.JsonCodec();
         br.remoto.core.scenario.Scenario s = json.fromBytes(scenario.getBytes(java.nio.charset.StandardCharsets.UTF_8),
                 br.remoto.core.scenario.Scenario.class);
         java.util.Map<String, Object> legacy = new java.util.LinkedHashMap<>(s.legacy());
-        legacy.put("settings", java.util.Map.of(key, value));
+        legacy.put("settings", settings);
         return new String(json.toBytes(new br.remoto.core.scenario.Scenario(s.id(), s.name(), s.description(), s.schemaVersion(), s.seed(),
                 s.durationMs(), s.stepMs(), s.engine(), legacy)), java.nio.charset.StandardCharsets.UTF_8);
     }

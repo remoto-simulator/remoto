@@ -282,6 +282,7 @@ final class SweepCommand implements Callable<Integer> {
         if (durationMs != null) {
             DurationCheck.warn(base, fileDurationMs);
         }
+        CalciumCheck.warn(sweep.values().stream().map(value -> sweep.parameter().apply(base, value)));
 
         Files.createDirectories(out);
 
@@ -453,6 +454,7 @@ final class SweepCommand implements Callable<Integer> {
         if (durationMs != null) {
             DurationCheck.warn(base, fileDurationMs);
         }
+        CalciumCheck.warn(plan.rows().stream().map(row -> plan.scenario(base, row)));
 
         Files.createDirectories(out);
         int total = plan.rows().size();

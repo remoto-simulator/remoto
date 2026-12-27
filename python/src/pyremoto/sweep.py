@@ -17,7 +17,7 @@ import warnings
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
-from .execute import RunFailed, _find_jar, _find_java
+from .execute import RunFailed, _find_jar, _find_java, _pass_warnings
 from .output_names import file_measure
 from .scenario import Scenario, scenario_file
 
@@ -175,6 +175,7 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
             warnings.warn((said[0] if said else done.stderr).strip(), RuntimeWarning, stacklevel=2)
         elif done.returncode != 0:
             raise RunFailed(f"remoto sweep exited with {done.returncode}:\n{done.stderr or done.stdout}")
+        _pass_warnings(done.stderr)
         table = _read(out_dir / "sweep.csv")
         summary = _read(out_dir / "sweep-summary.csv") if seeds is not None else None
     header, body = table[0], table[1:]

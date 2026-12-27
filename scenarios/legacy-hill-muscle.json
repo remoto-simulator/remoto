@@ -104,7 +104,8 @@
       },
       "tractStd" : {
         "DT:CM_ext" : 10
-      }
+      },
+      "persistentCalcium" : "sustained"
     }
   }
 }

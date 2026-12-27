@@ -19,8 +19,9 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The rule of the persistent calcium current in a new scenario and in the files that do not have it (issue #222): a new one is
- * written with "sustained", and a file without the rule goes on meaning "original", with the results it always had.
+ * The rule of the persistent calcium current in the public scenarios (issue #226), in a new one and in the files that do not have
+ * it (issue #222): the public ones with the pulse membrane and the new ones are written with "sustained", and a file without the
+ * rule goes on meaning "original", with the results it always had.
  */
 class NewScenarioTest {
 
@@ -33,19 +34,38 @@ class NewScenarioTest {
         }
     }
 
+    /**
+     * Which rule each public scenario has: with the pulse membrane, the only one that reads it, that of the article, written in the
+     * file. Whoever raises gammaCa in the file, for the command line or pyremoto, has the current that a copy on the site has.
+     */
+    @ParameterizedTest
+    @MethodSource("publicScenarios")
+    void aPublicScenarioWithThePulseMembraneSaysSustained(Path file) throws Exception {
+        Scenario published = read(file);
+        Configuration conf = LegacyConfigurations.load(LegacyJson.toConfig(published.legacy()));
+
+        if (ReMoto.mnModelPulse.equals(conf.getCdMotoneuronModel())) {
+            assertThat(settings(published)).containsEntry(RULE, "sustained");
+        } else {
+            assertThat(settings(published).get(RULE)).as("not read; a clone may have that of its source").isIn(null, "sustained");
+        }
+        assertThat(CalciumRule.runsTheOriginal(published)).isFalse();
+    }
+
     @ParameterizedTest
     @MethodSource("publicScenarios")
     void aCopyOfAPublicScenarioSaysSustainedAndChangesNothingElse(Path file) throws Exception {
         Scenario published = read(file);
         Scenario copy = NewScenario.from(published);
 
-        assertThat(settings(published)).as("the public file does not have the rule, which means \"original\"").doesNotContainKey(RULE);
         assertThat(settings(copy)).containsEntry(RULE, "sustained");
         assertThat(ScenarioValidator.validate(copy)).isEmpty();
 
         Map<String, Object> others = new LinkedHashMap<>(settings(copy));
         others.remove(RULE);
-        assertThat(others).as("the other settings").isEqualTo(settings(published));
+        Map<String, Object> publishedOthers = new LinkedHashMap<>(settings(published));
+        publishedOthers.remove(RULE);
+        assertThat(others).as("the other settings").isEqualTo(publishedOthers);
         assertThat(copy.legacy().get("tables")).as("the tables").isEqualTo(published.legacy().get("tables"));
         assertThat(copy.schemaVersion()).as("the version of the format").isEqualTo(published.schemaVersion());
         assertThat(NewScenario.from(copy)).as("a copy of the copy").isSameAs(copy);
@@ -54,9 +74,21 @@ class NewScenarioTest {
     /** The rule counts only with the current on, and the public scenarios have it off or the other membrane. */
     @ParameterizedTest
     @ValueSource(strings = {"legacy-soleus-contraction", "legacy-full-model", "legacy-bistability"})
-    void theCopyRunsAsThePublicScenario(String id) throws Exception {
+    void thePublicScenarioRunsAsItDidWithoutTheRule(String id) throws Exception {
         Scenario published = read(SCENARIOS.resolve(id + ".json"));
-        assertThat(run(NewScenario.from(published), 40)).isEqualTo(run(published, 40));
+        assertThat(run(withRule(published, "sustained"), 40)).isEqualTo(run(withRule(published, null), 40));
+    }
+
+    /** What the notice of the command line and of pyremoto is about: the three together. */
+    @Test
+    void theRuleOfTheOriginalRunsWithThePulseMembraneAndTheCurrentOn() throws Exception {
+        Scenario published = read(SCENARIOS.resolve("legacy-soleus-contraction.json"));
+        assertThat(CalciumRule.runsTheOriginal(withLevel(published, 0.3, null))).as("a file without the rule").isTrue();
+        assertThat(CalciumRule.runsTheOriginal(withLevel(published, 0.3, "original"))).isTrue();
+        assertThat(CalciumRule.runsTheOriginal(withLevel(published, 0.3, "sustained"))).isFalse();
+        assertThat(CalciumRule.runsTheOriginal(withLevel(published, 0, "original"))).as("with the current off").isFalse();
+        assertThat(CalciumRule.runsTheOriginal(withRule(read(SCENARIOS.resolve("legacy-bistability.json")), null)))
+                .as("the continuous membrane, with gammaCa 0.3").isFalse();
     }
 
     /**
@@ -118,7 +150,15 @@ class NewScenarioTest {
         int property = table.columns().indexOf("PROPERTY");
         table.rows().stream().filter(row -> ReMoto.gammaCa.equals(row.get(property))).findFirst().orElseThrow()
                 .set(table.columns().indexOf("VALUE"), java.math.BigDecimal.valueOf(gammaCa));
+        return withRule(new Scenario(s.id(), s.name(), s.description(), s.schemaVersion(), s.seed(), s.durationMs(), s.stepMs(),
+                s.engine(), LegacyJson.toMap(config)), rule);
+    }
+
+    /** The scenario with this rule, or without any. */
+    private static Scenario withRule(Scenario s, String rule) {
+        LegacyConfig config = LegacyJson.toConfig(s.legacy());
         Map<String, Object> settings = new LinkedHashMap<>(config.settings());
+        settings.remove(RULE);
         if (rule != null) {
             settings.put(RULE, rule);
         }
