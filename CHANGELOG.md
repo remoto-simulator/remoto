@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.14.0. Software version on `master`: `4.14.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1`.
 
 ### Changed
 
@@ -31,6 +31,27 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   too large instead, 2.6 to 6.8 times the median of people in the soleus and the medial gastrocnemius, and no set of amplitudes gives it together with the maximal M wave.
   The profile and the scenarios keep their amplitudes, and the validity matrix has two new rows. `python/examples/muap_amplitude.py` and `MuapSurveyTest` replicate it.
   No result of the simulator changes.
+
+### Results changed
+
+- **The Hill type muscle switches from the formula of the shortening to that of the lengthening at 0, and not at 0.1 L0/s** (engine suffix `hfv1`, issue #240;
+  `MODEL-NOTES.md`, section 7). Its sources, Cheng, Brown and Loeb (2000) and Elias (2013), switch at 0, where the two formulas meet. The engine, like the Fortran
+  ReMoto_AIDP, kept the formula of the shortening up to 0.1.
+  - **A fibre that lengthens slowly has more force:** at 0.05 L0/s and the optimal length, 1.079 of the isometric force in the slow fibres, and not 1.045. The jump of up to
+    10% at 0.1 L0/s is gone, and with it an oscillation of the muscle from one step to the next (131 m/s² in the soleus stretched at 0.02 m/s; now 0.59).
+  - **After a small stretch the force of an active muscle takes about twice as long to relax:** 100 ms after 0.1 mm in 5 ms, the soleus at 5% of activation holds 17.3 N/mm,
+    and not 5.6. The static value is the same, 4.3 N/mm.
+  - **Only the runs with the Hill type muscle (`"cdMuscleModel": "hill"`) and an active muscle change.** The 64 public scenarios without it give the same results, bit for bit.
+  - **Of the 26 public scenarios with it, at their full duration, 24 change.** `legacy-ankle-impedance` and `legacy-spindle-ramp-stretch` do not: their muscles are never
+    activated.
+    - In eight no spike changes: the six force tasks, `legacy-hill-muscle` and `legacy-spindle-sinusoidal-stretch`. The mean force of a tendon changes by 0.5% or less.
+    - In sixteen the spikes change, and the network diverges from there on: the mean force of a tendon changes by 2.7% or less and the spikes of the motoneurons by
+      1.5% or less, except in the three scenarios of clonus (up to 4.2% of the spikes) and in the 2 s of `legacy-full-model` (the force of the soleus, −6.3%; the spikes, −10.7%).
+      Section 7 has the table, one run before and one after each.
+  - **The comparisons with people made in these scenarios were not run again:** the rows of the validity matrix on the ankle perturbations, the clonus and the position and
+    force tasks keep the numbers of the engine that ran them. They are measured again once, on the engine of release 4.14.0, before the final
+    version of the calibrated profile (issue #237).
+  - `HillForceVelocitySwitchTest` holds the values of the sources and the slow ramp. Six references of 40 ms and 24 of the full duration are new.
 
 ## 4.13.0 (2026-12-27, 5:45 PM UTC-03:00)
 
