@@ -482,11 +482,19 @@ public final class HillMuscle {
         return StrictMath.exp(-StrictMath.pow(Math.abs((StrictMath.pow(lengthNorm, B_F) - 1) / W_F), P_F));
     }
 
+    /**
+     * The force-velocity relation, over the isometric force: one formula for the shortening and another
+     * for the lengthening, which meet at 0, where both are 1. The lengthening is {@code stretchVelocity > 0},
+     * as in Cheng, Brown and Loeb (2000, Table 1) and in Elias (2013, equation 15). Up to the engine
+     * {@code inj1} the switch was at 0.1 L0/s, as in the Fortran ReMoto_AIDP: a slow lengthening had the
+     * formula of the shortening, the force jumped by up to 10% at 0.1, and the muscle oscillated there from
+     * one step to the next (engine {@code hfv1}, issue #240).
+     */
     static double forceVelocity(double lengthNorm, double stretchVelocity, boolean slow) {
         double num;
         double den;
 
-        if (stretchVelocity > 0.1) {
+        if (stretchVelocity > 0) {
             if (slow) {
                 num = BV_S - (AV0_S + AV1_S * lengthNorm + AV2_S * StrictMath.pow(lengthNorm, 2)) * stretchVelocity;
                 den = BV_S + stretchVelocity;

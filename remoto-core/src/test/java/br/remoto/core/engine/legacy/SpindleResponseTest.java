@@ -47,10 +47,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p><b>O que fica para os autores.</b> O índice dinâmico aparece na saída do fuso (23,3 contra
  * 20,3 Hz, 1,15 vez), mas não nos disparos dos aferentes (6,32 contra 6,60 Hz). Com fusimotor zero
  * a resposta dinâmica do modelo de Mileusnic é pequena; se ela deveria ser maior numa rampa de
- * 100 ms, ou se o aferente deveria segui-la, é pergunta, não defeito estabelecido. E há uma
- * oscilação residual de até ~48 m/s² quando a fibra estira a ~0,1 L0/s, onde a relação
- * força-velocidade troca de ramo com um salto de 3% (o ReMoto_AIDP em Fortran faz o mesmo);
- * ela aparece no platô deste cenário sem efeito visível na saída do fuso.
+ * 100 ms, ou se o aferente deveria segui-la, é pergunta, não defeito estabelecido. A oscilação
+ * residual de até ~48 m/s² que aparecia no platô deste cenário, quando a fibra estirava a
+ * ~0,1 L0/s, vinha da troca de ramo da relação força-velocidade nesse ponto (o ReMoto_AIDP em
+ * Fortran faz o mesmo); desde o motor {@code hfv1} a troca é em 0, como nas fontes (issue #240).
  */
 class SpindleResponseTest {
 

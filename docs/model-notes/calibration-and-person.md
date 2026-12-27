@@ -1877,7 +1877,8 @@ the first reading: the limit of that note stays.
 
 - **What reaches the list.** One finding can change measure 12: the force-velocity relation of the Hill type muscle switches at 0.1 L0/s, and
   not at 0 (section 7, issue #240). It is to be corrected before issue #237 and before the tag of the gate. Measures 1 to 11 use the
-  default muscle, which does not have that relation.
+  default muscle, which does not have that relation. *Added on 2026-12-27:* it is corrected in the engine `hfv1`, on the same day and before any run of
+  version 4 of the profile. Measure 12 was not computed with either engine to decide it.
 - **What does not.** The other findings are in section 7 and in the notes of the EMG and of the afferents. Two have issues for after the gate (#241 and #242). The measures on the EMG use the
   raw one, without the noise.
 - **What was not read.** The load of the position task against Maurer and Peterka (2005), the spindle of Prochazka and the muscle of distribution

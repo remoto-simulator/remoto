@@ -625,6 +625,14 @@ corrections made since, each with a suffix of its own in the engine version:
   still evaluated at each instant. With the same peak the noise in the potential is 1.9 times that of the original.
   No public scenario has such a current. `RandomInjectedCurrentTest` counts the draws; measures in
   `MODEL-NOTES.md`, section 43.2.
+- **The force-velocity relation of the Hill type muscle (suffix `hfv1`, issue #240):** the original, like the
+  Fortran ReMoto_AIDP, kept the formula of the shortening up to a lengthening of 0.1 optimal lengths per second. Its
+  sources, Cheng, Brown and Loeb (2000) and Elias (2013), switch to that of the lengthening at 0. So a fibre that
+  lengthened slowly had too little force (at 0.05 L0/s, 1.045 of the isometric one in the slow fibres, against 1.079),
+  the force jumped by up to 10% at 0.1, and the muscle oscillated there from one step to the next, with an acceleration
+  of up to 131 m/s² that the spindle received. The switch is now at 0, where both formulas give 1. It changes the 26
+  public scenarios with the Hill type muscle, and no other. `HillForceVelocitySwitchTest` holds the values of the
+  sources and the slow ramp; measures in `MODEL-NOTES.md`, section 7.
 - **A queue per delay in the groups of synapses (suffix `sqo2`, issue #172):** the synapses of one
   compartment of a neuron share one queue of the spikes received, which the original takes out in
   the order they were fired, so where their delays differ a spike through the short delay waited for

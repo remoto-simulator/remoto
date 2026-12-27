@@ -745,8 +745,10 @@ What the form brings with it:
 `HillShortRangeStiffnessTest` checks the force at each step against Eq. 3 and pins the soleus of
 configuration 24 with its tendon at 5% of activation (the fiber at 1.035 optimal lengths, an active
 force of 171 N): the tendon force held 100 ms after a stretch of the musculotendon of 0.1 mm in 5 ms
-rises by 5.6 N/mm without the option, 98.9 with γ = 280 and a reference that does not relax, and 87.6
-with τ = 100 ms. `HillShortRangeStiffnessOptionTest` checks that the key reaches its muscle and stays
+rises by 17.3 N/mm without the option, 98.9 with γ = 280 and a reference that does not relax, and 88.6
+with τ = 100 ms. Without the option the force is still relaxing at 100 ms: 500 ms after the stretch the rise is 4.3 N/mm,
+the static value. Before the engine `hfv1` it relaxed about twice as fast, and the three numbers were 5.6, 98.9 and 87.6
+(section 7, issue #240). `HillShortRangeStiffnessOptionTest` checks that the key reaches its muscle and stays
 in the settings, and that γ = 0 gives E8 bit for bit. Without the key the 59 public scenarios of the
 time printed the 40 ms hashes they had.
 
