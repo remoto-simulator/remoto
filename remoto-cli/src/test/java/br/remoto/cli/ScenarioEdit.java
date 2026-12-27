@@ -232,8 +232,9 @@ final class ScenarioEdit {
         if (!tractSeries.isEmpty()) {
             all.put("tractSeries", new LinkedHashMap<>(tractSeries));
         }
+        all.put("persistentCalcium", "sustained"); // every public scenario has the rule written (issue #226)
         LegacyConfig changed = new LegacyConfig(config.format(), config.idConfiguration(), tables,
-                all.isEmpty() ? null : all);
+                all);
         Scenario scenario = new Scenario(null, name, description, base.schemaVersion(), 1, durationMs, stepMs,
                 Scenario.ENGINE_LEGACY, LegacyJson.toMap(changed));
         return new Example(file + ".json", scenario);
