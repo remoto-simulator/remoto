@@ -828,11 +828,21 @@ its time (section 23), and that of the triceps surae with the ankle profile at 1
 **What is not known.**
 
 - **No recording in a person.** None was found of a corticospinal neuron of a person in a strong contraction. All the numbers above are of monkeys.
-- **Not the leg.** The neurons are of the arm and the hand. Asanuma et al. (1979) followed axons to the lumbar motor nuclei of the monkey, but only the summary
-  was read, and the 25 to 120 µV are as Tapia et al. cite them.
+- **Not the leg.** The neurons whose rates are in the table are of the arm and the hand.
 - **Not a maximal contraction that is held.** The strongest one recorded is brief, and those that are held are of moderate loads.
 - **The fast axons are over-represented.** Recordings find mostly the neurons with thick axons (Firmin et al., 2014, summary): the rate of the many thin ones is not known.
 - *Provisional:* the round numbers 100 and 200, and 50 as the second reading.
+
+**2026-12-27, what the 25 to 120 µV of rule 3 rest on.** Written after reading Asanuma et al. (1979) in full, when only the first runs, made to time them, had been done. Rule 3 does not change.
+
+- **They are two motoneurons.** One fast pyramidal neuron of a monkey under anaesthesia gave 120 µV in one motoneuron, "one of the largest", and 25 µV in another. Both
+  are of the leg, of the plantar division of the tibial nerve, and not of the tibialis anterior. In the whole study 5 of 20 neurons gave such a potential, each in one or two motoneurons.
+- **So the count of Tapia et al. mixes the two limbs:** the potential of the whole tract is of the arm, and that of one axon is of the leg.
+- **The connection was sparse.** That neuron reached 2 of the 18 motoneurons of its own nucleus that were tested, and none of 10 of the lateral gastrocnemius. An axon of ReMoto reaches 30% of
+  the motoneurons of the triceps surae and 20% of those of the tibialis anterior. The authors say that the samples are too small to tell where an axon does not connect.
+- **The synapse of the model is already at the top of that range, or above it.** One spike of one axon, at rest (engine of 4.12.0, the smallest unit of each type and the one in the middle), gives
+  156 and 116 µV in the S units, 89 and 70 in the FR and 55 and 42 in the FF of the published pools. With version 2 of the ankle profile the FR have 89 and 112 and the FF 141 and 138, by
+  the weight by size. This is a fact about the model, and no reason to change the synapse here. It leaves no room for a stronger one: that candidate is out by rule 3.
 
 Sources: Glover and Baker, J Neurosci 42:3150; Tapia, Tohyama, Poll and Baker, J Neurosci 42:7634; Lemon and Kraskov, Brain Neurosci Adv 3 (2019);
 Cheney, Fetz and Mewes, Prog Brain Res 87:213; Fetz and Cheney, in *Motor Areas of the Cerebral Cortex* (Ciba Foundation Symposium 132, 1987) and in *The Segmental
