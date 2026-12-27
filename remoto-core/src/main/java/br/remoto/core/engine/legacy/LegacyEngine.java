@@ -252,7 +252,7 @@ public final class LegacyEngine implements SimulationEngine {
      *   <li>{@code hfv1}: the force-velocity relation of the Hill type muscle switches from the formula of the shortening
      *   to that of the lengthening at 0, as its sources do, and not at 0.1 L0/s (issue #240). A fibre that lengthened
      *   slowly had too little force, the force jumped at 0.1 and the muscle oscillated there. It changes the public
-     *   scenarios with the Hill type muscle, and no other.</li>
+     *   scenarios with the Hill type muscle in which a muscle is active, 24 of the 26, and no other.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
