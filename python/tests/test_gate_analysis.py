@@ -627,6 +627,26 @@ def test_a_pool_that_fires_whole_keeps_the_lowest_command(tmp_path, monkeypatch,
     assert len(asked) == len(set(asked))
 
 
+@pytest.mark.parametrize("whole_from", [math.inf, 200.0])
+def test_a_maximum_at_a_given_command_looks_for_nothing(tmp_path, monkeypatch, whole_from):
+    asked = _pool(monkeypatch, whole_from)
+    found = Lab(tmp_path, jobs=4).maximal(c.base(c.COMPARATOR, 1), "maximum", ["SOL"], ["CM_ext"], [1, 2, 3, 4, 5], 250.0)
+    assert sorted(asked) == [(250.0, s) for s in (1, 2, 3, 4, 5)]
+    assert found["command_hz"] == 250.0 and found["whole_pool"] is (whole_from == 200.0) and found["torque"] == -28.0
+
+
+def test_only_the_comparator_has_its_maximum_at_the_command_of_its_publications(tmp_path):
+    class Asked(MadeUp):
+        def _maximal(self, scenario, muscles, tracts, seeds, label, at_hz=None):
+            given.append(at_hz)
+            return super()._maximal(scenario, muscles)
+
+    given = []
+    for model in c.MODELS:
+        experiment.Experiment(Asked(tmp_path), model).maximal(6)
+    assert dict(zip(c.MODELS, given)) == {c.CALIBRATED: None, c.COMPARATOR: c.COMPARATOR_MAXIMUM_HZ} and c.COMPARATOR_MAXIMUM_HZ == 250.0
+
+
 def test_a_search_that_is_stopped_goes_on_from_the_runs_it_made(tmp_path, monkeypatch):
     whole = _maximum(tmp_path / "whole") if _pool(monkeypatch, 1075.0) == [] else None
     before = _pool(monkeypatch, 1075.0, fails=lambda rate, seed: OSError("stopped") if (rate, seed) == (1050.0, 3) else None)
@@ -772,11 +792,11 @@ def test_the_comparison_names_a_maximum_that_is_not_of_the_whole_pool():
     for row in data["values"]:
         if row["measure"] <= 6:
             partial = row["model"] == c.COMPARATOR and row["measure"] in (1, 4)
-            row["detail"] = {"maximum_at_hz": 2000.0 if partial else 300.0, "whole_pool": not partial}
+            row["detail"] = {"maximum_at_hz": 250.0 if partial else 300.0, "whole_pool": not partial}
     page = compare.text(compare.compare(data), head)
-    assert (f"In 1, 4 no command of the grid fires the whole pool of the {c.COMPARATOR} model. Its maximal torque is that of the "
-            "last command, 2000 spikes/s.") in page
-    assert f"whole pool of the {c.CALIBRATED} model" not in page
+    assert (f"In 1, 4 the maximal torque of the {c.COMPARATOR} model is that at 250 spikes/s, the rate of its publications, above "
+            "the limit of 100 of section 26.4. The whole pool does not fire there, so a level in % of it is a smaller part of the pool.") in page
+    assert f"maximal torque of the {c.CALIBRATED} model" not in page
 
 
 def test_the_rules_of_the_hits():

@@ -1728,3 +1728,24 @@ them was not run, and nothing was compared with people.
 - **What does not change.** The list of measures, the rule of the hit and the reserved sources, which stay unused: issue #230 does not choose with them.
 - **The date.** 2027-01-15 no longer holds. The gate runs again after the release of 4.13.0, or after that of 4.14.0, still to be decided. If it is after 4.14.0, the
   issues on the model of that release (#210 to #213, #215 and #217) come before it too, and the reserved sources stay out of them.
+
+**2026-12-27, the maximal contraction of the comparator is at 250 spikes/s** (issue #230). The maintainer chose it. In measures 1 to 6 and 12 the maximal
+torque of the model before the calibration is the mean of seeds 1 to 5 at a constant command of 250 spikes/s, the rate of its publications. In that model
+it takes the place of the search up to 2000 spikes/s of the note of 2026-12-26.
+
+- **The reason.** The search asks of that model rates that no axon sustains: 1650 spikes/s in the triceps surae, and no rate up to 1500 fires the whole pool of the
+  tibialis anterior. The limit of section 26.4 is 100. At that limit the model gives almost no force: 35.30 N·m in the triceps surae, a tenth of its whole pool,
+  and 0.71 in the tibialis anterior. The 250 are above the limit too, but they are what the model was published and used with.
+- **The two models now have different rules.** The calibrated one keeps the definition of section 46.1: the lowest rate that fires the whole pool. In the comparator
+  the whole pool does not fire. With the engine of 4.12.0, at 0°, seeds 1 to 5:
+
+  | pool of the comparator, at 250 spikes/s | units that fire | torque (N·m), range of the seeds | of the whole pool |
+  |---|---|---|---|
+  | triceps surae | 75% | 173.11 (172.60–173.85) | 0.49 of 355.21 |
+  | tibialis anterior | 67% | 17.41 (17.08–17.70) | not known |
+
+- **What it does to a level.** A level in % of the maximum is not the same part of the pool in the two models. In the triceps surae, 10% of the maximum is 10% of what the
+  whole pool of the calibrated model gives, and 5% of what that of the comparator gives. The comparison says so beside the values.
+- **When it was chosen.** With no prediction written, and nothing compared with the reserved measures. The torques above come from the runs of issue #230, and not
+  from those of the run that was stopped.
+- **What does not change.** The list, the rule of the hit, and the definition of section 46.1 outside the gate.

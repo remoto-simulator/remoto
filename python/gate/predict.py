@@ -40,8 +40,6 @@ CODE = ("python/gate/*.py", "python/src/pyremoto/**/*.py", "scripts/calibrated-s
 #: The seconds of clock of one simulated second at a step of 0.05 ms, with five runs together on a desktop
 #: processor of 2024.
 PACE = 30.0
-#: The same in the search of the maximum of the comparator, where the tract goes up to 2000 spikes/s.
-SEARCH_PACE = {"triceps surae": 160.0, "tibialis anterior": 40.0}
 
 
 class NotReady(RuntimeError):
@@ -147,10 +145,8 @@ def cost() -> list[tuple[str, float, float]]:
     search = sum(v.end_ms for v in full.values()) / 1000.0
     curves = experiment.CURRENT_BLOCK * 3 * c.PULSE_END / 1000.0
     pair = c.pairs(c.base(c.CALIBRATED, 10), 1.0).duration_ms / 1000.0
-    of = {"triceps surae": c.TRICEPS, "tibialis anterior": c.TIBIALIS}
     return [("maximal contractions of the calibrated model, about 30 runs each", len(full) * 30 * 2.5, PACE),
-            *((f"maximal contractions of the comparator, {name}, up to 150 runs each",
-               sum(v.muscles == of[name] for v in full.values()) * 150 * 2.5, pace) for name, pace in SEARCH_PACE.items()),
+            (f"maximal contractions of the comparator, at {c.COMPARATOR_MAXIMUM_HZ:g} spikes/s", len(full) * len(c.SEEDS) * 2.5, PACE),
             ("commands: constant ones, and about 2 trials in seed 1 and 1 more in five",
              len(c.MODELS) * (len(full) * 8 * 2.5 + search * (2 + 5)), PACE),
             ("contractions measured", each * search - len(c.MODELS) * search * len(c.SEEDS), PACE),

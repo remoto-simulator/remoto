@@ -108,7 +108,8 @@ class Experiment:
         """The maximal contraction of the configuration, one for the five seeds. Its torque has its sign (N·m)."""
         contraction, scenario = self._posture(measure)
         found = self.lab.maximal(scenario, self._name(measure, "maximum"), contraction.muscles,
-                                 c.tracts(scenario, contraction.muscles), c.SEEDS)
+                                 c.tracts(scenario, contraction.muscles), c.SEEDS,
+                                 c.COMPARATOR_MAXIMUM_HZ if self.model == c.COMPARATOR else None)
         if not found["torque"]:
             raise NoValue("the maximal contraction has no torque")
         return found

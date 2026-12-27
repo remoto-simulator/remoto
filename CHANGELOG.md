@@ -39,6 +39,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   fastest neurons recorded in monkeys. Many scenarios are above it, and none was changed: the section comes before the runs that look for a remedy.
 - **The gate of the ankle model waits for the rate of the descending axons** (issues #187 and #230; section 42.5 of the model notes). Its run on 4.12.0 was
   stopped before any prediction was written or compared with people. It runs again after 4.13.0 or 4.14.0, still to be decided, and no result of the simulator changes.
+- **In the gate, the maximal contraction of the model before the calibration is at 250 spikes/s, the rate of its publications** (issue #230; section 42.5 of the
+  model notes, note of 2026-12-27; `python/gate`). It is no longer looked for up to 2000 spikes/s, where no axon fires. The calibrated model keeps the definition of section 46.1.
 
 ### Fixed
 

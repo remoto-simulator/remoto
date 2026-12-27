@@ -132,14 +132,16 @@ class Lab:
         return self.kept("curves", label, [scenario.data, column, list(values), measures], make)
 
     def maximal(self, scenario: Scenario, label: str, muscles: Sequence[str], tracts: Sequence[str],
-                seeds: Sequence[int]) -> dict[str, Any]:
+                seeds: Sequence[int], at_hz: float | None = None) -> dict[str, Any]:
         """The maximal contraction of section 46.1: the command, and the torque of each seed. In a pool that no command
-        of the grid fires whole it is the contraction at the last one, and ``whole_pool`` is False."""
+        of the grid fires whole it is the contraction at the last one, and ``whole_pool`` is False. With ``at_hz``
+        nothing is looked for: it is the contraction at that command."""
         def make() -> dict[str, Any]:
             self._say(f"{label}: the maximal contraction of {', '.join(muscles)}")
-            return self._maximal(scenario, list(muscles), list(tracts), list(seeds), label)
+            return self._maximal(scenario, list(muscles), list(tracts), list(seeds), label, at_hz)
 
-        return self.kept("maximal", label, [scenario.data, list(muscles), list(tracts), list(seeds)], make, slot=False)
+        key = [scenario.data, list(muscles), list(tracts), list(seeds), *([] if at_hz is None else [at_hz])]
+        return self.kept("maximal", label, key, make, slot=False)
 
     def kept(self, kind: str, label: str, key: list[Any], make: Callable[[], Any], *, slot: bool = True) -> Any:
         """A result in JSON, from the folder or from ``make``, found by all that decides it (``key``). That the model
@@ -179,7 +181,7 @@ class Lab:
         return [{"value": float(v), **{name: float(row[name]) for name in measures}} for v, row in zip(values, rows)]
 
     def _maximal(self, scenario: Scenario, muscles: list[str], tracts: list[str], seeds: list[int],
-                 label: str) -> dict[str, Any]:
+                 label: str, at_hz: float | None = None) -> dict[str, Any]:
         tract = tracts[0] if len(tracts) == 1 else tracts
 
         def one(rate: float, seed: int) -> tuple[Contraction, str]:
@@ -200,19 +202,27 @@ class Lab:
                 return maximal_contraction(scenario, muscles, tract=tract, seeds=seeds, from_hz=from_hz, to_hz=to_hz,
                                            parallel=self.jobs, make=one)
 
-        found = search(100.0, LAST_HZ)
-        if found.command_hz == 100.0:
-            found = search(STEP_HZ, 100.0)
-        whole = found.command_hz is not None
-        at = found.at_command
-        if not whole:
-            # the search may have made the last command with the first seed alone
+        def every_seed(rate: float) -> tuple[list[Contraction], str]:
             with ThreadPoolExecutor(max_workers=len(seeds)) as pool:
-                at = [r for r, _ in pool.map(lambda seed: one(LAST_HZ, seed), seeds)]
-        return {"command_hz": found.command_hz if whole else LAST_HZ, "whole_pool": whole,
+                made = list(pool.map(lambda seed: one(rate, seed), seeds))
+            return [r for r, _ in made], made[0][1]
+
+        if at_hz is not None:
+            command, (at, engine) = at_hz, every_seed(at_hz)
+            whole = sum(r.whole for r in at) > len(seeds) // 2
+        else:
+            found = search(100.0, LAST_HZ)
+            if found.command_hz == 100.0:
+                found = search(STEP_HZ, 100.0)
+            whole = found.command_hz is not None
+            command, at, engine = found.command_hz, found.at_command, found.engine_version
+            if not whole:
+                # the search may have made the last command with the first seed alone
+                command, (at, engine) = LAST_HZ, every_seed(LAST_HZ)
+        return {"command_hz": command, "whole_pool": whole,
                 "active_share": float(np.mean([r.share for r in at])), "torque": float(np.mean([r.torque for r in at])),
                 "torque_of_each_seed": [r.torque for r in at], "rates_hz_of_each_seed": [r.rates for r in at],
-                "engine": found.engine_version}
+                "engine": engine}
 
     # ------------------------------------------------------------------------ the folder
 

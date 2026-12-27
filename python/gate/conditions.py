@@ -26,6 +26,9 @@ REPO = Path(__file__).resolve().parents[2]
 
 CALIBRATED, COMPARATOR = "calibrated", "comparator"
 MODELS = (CALIBRATED, COMPARATOR)
+#: The command of the maximal contraction of the comparator, spikes/s: that of its publications, and not the lowest one
+#: that fires its whole pool (section 42.5, the note of 2026-12-27).
+COMPARATOR_MAXIMUM_HZ = 250.0
 MEASURES = tuple(range(1, 13))
 SEEDS = (1, 2, 3, 4, 5)
 #: the step of the scenario, and half of it
