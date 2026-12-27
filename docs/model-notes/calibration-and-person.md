@@ -1140,7 +1140,7 @@ Sources: Brouwer and Ashby, Exp Brain Res 89:649; Örnung et al., Exp Brain Res 
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
-On a date still to be set, after issue #230 (the last note of section 42.5), one frozen model of the ankle
+On a date still to be set, after the release of 4.14.0 (the notes of 2026-12-27 in section 42.5), one frozen model of the ankle
 is compared with data that took no part in its tuning (issue #187). This section says beforehand which data are still new, what is measured, against which people, and
 what counts as a hit. Its date is that of the commit that put it on `master`. No number of ReMoto was
 computed for it, and none is given here.
@@ -1847,3 +1847,15 @@ it takes the place of the search up to 2000 spikes/s of the note of 2026-12-26.
   scenario against a source already used. The comparator keeps the published one. Measures 4 and 5 keep theirs.
 - **What does not change.** The list, the intervals, the rule of the hit, the definition of the maximal contraction, the reserves, and the comparator at 250 spikes/s.
 - *Provisional,* as the readings of 2026-12-24.
+
+**2026-12-27, the gate runs after the release of 4.14.0, and the tag of 4.13.0 freezes nothing.** The maintainer decided it on this day. The issues on the model
+of release 4.14.0 (#210 to #213, #215 and #217) can change values of the motoneurons and of the reflex pathways, and the profile is calibrated once more after
+them (issue #237): a verdict on version 3 would not hold for the model that follows.
+
+- **What it takes the place of.** "The next tag freezes version 3", in the note above, and "still to be decided", in the note of 2026-12-26. The next tag is
+  `v4.13.0`, and it is not the tag of the gate.
+- **The tag of the gate.** One that holds the version of the profile that issue #237 leaves. A dated note names the tag and the version before the first run, and
+  says which rules of the note above (the tracts, the search of a command, the slow input) hold for that version. Until then `python/gate` accepts only version 3.
+- **What was seen.** No measure of the list or of the reserves was run or read to decide it.
+- **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s. The reserved sources stay out of the
+  issues of release 4.14.0.

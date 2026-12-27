@@ -23,7 +23,7 @@ It needs Java 25, Python 3.10 or newer with `pip install "./python[analysis]"`, 
 the tag with no change in it. The folder of the runs stays outside the clone.
 
 ```sh
-git switch --detach v4.12.0
+git switch --detach TAG        # the tag of the gate, named in a dated note of section 42.5
 ./mvnw -pl remoto-cli -am clean package -DskipTests
 export JAVA_TOOL_OPTIONS=-Xmx2g
 
@@ -39,12 +39,12 @@ python python/gate/predict.py write --out ../gate-runs           # predictions.j
 python python/gate/compare.py ../gate-runs/predictions.json --deposited https://doi.org/... --sha256 ...
 ```
 
-Two machines can share the work, both with the jar of the release (`--jar remoto-cli-4.12.0.jar`), since a jar built on each
+Two machines can share the work, both with the jar of the release of that tag (`--jar remoto-cli-VERSION.jar`), since a jar built on each
 would have another SHA-256. Each one does `run` and `write` with its own `--measures`, and the parts make one file:
 
 ```sh
-python python/gate/predict.py write --out ../gate-runs --measures 2 3 6 --jar ../remoto-cli-4.12.0.jar   # predictions-part-2-3-6.json
-python python/gate/predict.py join PART PART --out ../gate --jar ../remoto-cli-4.12.0.jar                # predictions.json
+python python/gate/predict.py write --out ../gate-runs --measures 2 3 6 --jar ../remoto-cli-VERSION.jar   # predictions-part-2-3-6.json
+python python/gate/predict.py join PART PART --out ../gate --jar ../remoto-cli-VERSION.jar                # predictions.json
 ```
 
 `join` refuses parts of another version, a value that is missing and one that is there twice. Measure 5 reads the runs of 4, and
