@@ -26,13 +26,15 @@ the files that were read.
   to 900 Hz at the odd multiples of 60.
   - The README says `1/G` is the gain of the acquisition; `G` goes from 5e-6 to 5e-4 across the
     files.
-  - The unit of `W` is not declared.
+  - The unit of `W` is not declared. Its values are those of volts at the electrode: `W` divided by `G` is 0.2 to 0.4 V, the range of a
+    converter, and the RMS of the soleus at 5% MVC is 3 to 27 µV (issue #217). The MUAPs, 4 to 205 µV peak to peak, are on the same scale.
 - Force or torque: none. No `.mat` in the zip has a variable of force or torque; only `W`, `G` and
   `sFreq`, or `MUAPc` and `sFreq`.
 - Used for: issue #97, the spectrum and amplitude of the surface EMG of the triceps surae and the TA
   at 5, 10 and 20% MVC, and the shape of the surface MUAPs. The force is known only through the
   nominal level. `python/examples/ankle_emg_spectrum.py` replicates the measures in ReMoto, and
-  section 21 of `MODEL-NOTES.md` compares them.
+  section 21 of `MODEL-NOTES.md` compares them. Issue #217, the amplitude of the surface MUAPs and the RMS of the EMG of
+  the triceps surae: `python/examples/muap_amplitude.py` and section 21.6.
 - The processing of the paper, from the code of the authors (`MDF/calc_MDF.m`): one periodogram of
   the whole recording with a symmetric Hamming window, without removing the mean, and the median
   frequency by `medfreq` of MATLAB between 20 and 1000 Hz; the MUAPs are spike-triggered averages

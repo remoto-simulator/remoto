@@ -26,6 +26,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   sets both the firing rate of a contraction and the time before a second discharge. A slower opening with a larger conductance gives the same rate and the same
   time, in an S, an FR and an FF unit alone. The second reflex is absent with the continuous membrane and at half the step as well. The firing rates prevail: the profile
   of the ankle keeps its conductance, and the row of the recurrent inhibition stays *does not reproduce*. `SlowPotassiumSurveyTest` writes the grid. No result of the simulator changes.
+- **The model notes compare the amplitude of the surface MUAP of the triceps surae with people** (issue #217; section 21.6). In the calibrated profile, half of the units that
+  fire at 5% MVC have a surface MUAP as large as those decomposed in people, with the same median, so its first units are not too small. The EMG of a weak contraction is
+  too large instead, 2.6 to 6.8 times the median of people in the soleus and the medial gastrocnemius, and no set of amplitudes gives it together with the maximal M wave.
+  The profile and the scenarios keep their amplitudes, and the validity matrix has two new rows. `python/examples/muap_amplitude.py` and `MuapSurveyTest` replicate it.
+  No result of the simulator changes.
 
 ## 4.13.0 (2026-12-27, 5:45 PM UTC-03:00)
 

@@ -412,7 +412,7 @@ The people of the validity matrix are measured from these data by the examples o
 each with a stage `people` that writes `people.json`: `motor_unit_recruitment.py` (Caillet, Avrillon
 and Hug, section 15), `triceps_coherence.py` (Hug, section 11), `persistent_inward_currents.py`
 (OSF 3maut, section 17), `h_reflex_pulse_width.py` (Krenn, sections 14 and 14.2),
-`ankle_emg_spectrum.py` (de Freitas and Kohn, section 21), `spindle_stretch.py` (Blum, section 22),
+`ankle_emg_spectrum.py` and `muap_amplitude.py` (de Freitas and Kohn, sections 21 and 21.6), `spindle_stretch.py` (Blum, section 22),
 `ankle_torque.py` (Bradford, Crouzier and AnkleImage, section 23) and `ankle_perturbations.py` (van 't
 Veld, section 25), all in `python/examples`:
 
@@ -636,6 +636,26 @@ it); it can be stopped and started again, and `--parts` and `--seeds` run a part
 about 1 h 10 min one at a time on a desktop of 12 threads, and `people` about 1.5 min. What it does not do:
 compare the force–length relation, since the open files of AnkleImage hold the guided ramps at each
 angle and not the maximal contractions; the torque against the angle of ReMoto is reported alone.
+
+### The amplitude of the surface MUAPs and of the EMG of the triceps surae
+
+`python/examples/muap_amplitude.py` compares five sets of amplitudes of the MUAP of the soleus and the two gastrocnemii, on the
+calibrated profile of the ankle, with the surface MUAPs and the surface EMG of de Freitas and Kohn (2024): how many of the units
+that fire at 0.7 to 20% MVC have a surface MUAP as large as those of people, the RMS of the EMG at 5, 10 and 20% MVC, and, at the
+other end, the maximal M wave of the soleus and the median frequency of the EMG (issue #217; section 21.6 of `MODEL-NOTES.md`).
+A run stores the MUAP of two units of each type only, so the test `MuapSurveyTest` of `remoto-core` writes what the engine gives
+every unit, and the example computes its MUAP at the skin from that.
+
+```bash
+python python/examples/muap_amplitude.py scenarios --out results/muap-amplitude   # prints the two properties of the test
+./mvnw -pl remoto-core test -Dtest=MuapSurveyTest -Dsurefire.failIfNoSpecifiedTests=false -Dremoto.muap.survey=... "-Dremoto.muap.scenarios=..."
+python python/examples/muap_amplitude.py run    --out results/muap-amplitude
+python python/examples/muap_amplitude.py people --out results/muap-amplitude --defreitas DIR
+python python/examples/muap_amplitude.py report --out results/muap-amplitude
+```
+
+The 110 runs take about 1 h 40 min on a desktop of 12 threads, five at a time; `run` can be stopped and started again.
+
 
 ### Three inhibitions of the soleus against people at rest
 

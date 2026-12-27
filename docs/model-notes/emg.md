@@ -17,6 +17,9 @@ notes, so a section cited here and not found here is in the
 - The units of the soleus fire together more often than those of people, because a spike of the tract
   reaches all its motoneurons at the same instant. The option `tractSynapticDelay` spreads it
   (sections 21.2 and 21.4).
+- In the calibrated profile the surface MUAPs of a weak contraction have the size of those of people, but
+  the EMG of the soleus and the medial gastrocnemius is 2.6 to 6.8 times too large. With the default MUAP
+  the amplitude of that EMG is inside the range of people (section 21.6).
 - By default the EMG of a muscle has none of the others in it; `emgCrosstalk` adds it (section 32).
 - The decomposition of pyremoto finds 92% of the units that MUedit found and people edited (section
   33). On an EMG made from known discharges, the units it finds are few and near the surface, and most
@@ -26,6 +29,8 @@ notes, so a section cited here and not found here is in the
 
 - Do not compare the spectrum of the EMG with that of people with the default MUAP: start from a
   calibrated clone (A16 to A18 in the triceps surae).
+- Do not read the EMG of a contraction in µV from the calibrated profile: use it normalised, or in
+  % of the maximal M wave (section 21.6).
 - The EMG of the engine is one channel per muscle. For a grid of electrodes, use `pyremoto.hdemg` on a
   finished run (section 36) or the bridge to MyoGen (section 34).
 - Of the units a decomposition keeps, some are false, more with more noise. The units it finds are not
@@ -847,6 +852,157 @@ Changes from the queue of the original to the queue per delay, over the three se
 **The authors' choice** (section 3 of the CONSTITUTION; 21/12/2026). The queue per delay became the
 engine's, as a correction (`sqo2`), and the option went away. The references of the two scenarios at
 40 ms and at full duration were remade; the other 82 are identical.
+
+### 21.6 The amplitude of the surface MUAP of the triceps surae, and the EMG of a weak contraction (issue #217)
+
+**In the calibrated profile the first units of the triceps surae are not too small at the skin: of the units that fire at 5% MVC, half
+have a surface MUAP as large as those decomposed in people, with the same median. What is too large is the EMG of a weak contraction,
+2.6 to 6.8 times the median of people in the soleus and the medial gastrocnemius. No set of amplitudes gives that EMG together with the
+maximal M wave, so the profile and the scenarios keep their amplitudes.** (Engine of release 4.13.0, version 3 of the profile, seeds 1 to 5.)
+
+**What was asked.** In the scenarios without the profile the amplitude of the MUAP of the S units of the soleus goes from 0.003 to 0.19 mV
+before the attenuation, against 0.105 to 0.125 mV in Table 3 of Cisi and Kohn (2008). The issue counted, among the first 80 units of the
+soleus, four with more than 10 µV at the skin, and proposed to choose the range of amplitudes against people.
+
+**The people.** De Freitas and Kohn (2024), the published files of section 21. The surface MUAPs are averages of at least 100 windows of the
+EMG, recorded with two electrodes of 1 cm, 2 cm apart, and filtered from 20 to 1000 Hz. The contractions were "minimal" or "weak": the
+article gives no level and no recruitment threshold, and it kept only the MUAPs that stood out of the baseline. The EMG is of 30 s at 5, 10
+and 20% MVC, with the same electrodes. **No source was found with the amplitude of the surface MUAP against the recruitment threshold in
+these muscles.** The unit of the files is not declared. They are read here as volts at the electrode: divided by the gain that each file
+gives, they are 0.2 to 0.4 V, the range of a converter.
+
+| | soleus | medial gastrocnemius | lateral gastrocnemius |
+|---|---|---|---|
+| surface MUAPs (people) | 101 (10) | 75 (10) | 69 (10) |
+| MUAPs of one person, median (range) | 9 (4–23) | 9 (3–11) | 6 (3–13) |
+| peak to peak, median (µV) | 21.6 | 35.4 | 24.0 |
+| 10th to 90th percentile (µV) | 9.3 to 43.9 | 11.4 to 115.9 | 10.2 to 89.5 |
+| smallest and largest (µV) | 3.9 and 95.2 | 4.9 and 205.4 | 6.6 and 149.9 |
+| RMS of the EMG at 5% MVC, median (range) (µV) | 8.9 (3.0–26.7) | 3.2 (1.7–19.4) | 2.7 (1.4–29.2) |
+| at 10% MVC | 14.4 (4.2–43.3) | 5.7 (3.5–23.4) | 4.3 (1.2–38.5) |
+| at 20% MVC | 27.1 (10.0–80.8) | 22.1 (3.6–52.6) | 8.3 (2.5–61.0) |
+| RMS at 20% over that at 5%, by person | 2.82 (1.99–5.92) | 4.18 (1.41–21.3) | 2.68 (1.35–7.10) |
+
+**The sets.** Only the MUAP of the soleus and the two gastrocnemii changes, on version 3 of the profile. The amplitudes are `AMP_EMG1` to
+`AMP_EMG2`, in mV before the attenuation, from the first to the last unit of each type.
+
+| set | S | FR | FF | curves, durations and thickness |
+|---|---|---|---|---|
+| `profile`, that of the profile | 0.01 to 0.61 | 0.61 to 0.81 | 0.81 to 1.0 | those of ReMoto_AIDP (issue #82) |
+| `original`, that of the scenarios without the profile | 0.003 to 0.19 (SOL); 0.0015 to 0.17 (MG, LG) | 0.19 to 0.25; 0.17 to 0.19 | 0.25 to 0.30; 0.19 to 0.215 | those of configuration 24 |
+| `2008`, Table 3 of Cisi and Kohn (2008) | 0.105 to 0.125 | 0.125 to 0.30 | 0.30 to 0.50 | those of configuration 24 |
+| `profile-2008` | as `2008` | | | those of ReMoto_AIDP |
+| `profile-original` | as `original` | | | those of ReMoto_AIDP |
+
+**The measures, and the criterion, written before the runs.**
+
+- *The surface MUAP of a unit:* the curve of the engine with what the engine gives the unit (its amplitude, its time constant, the attenuation
+  and the widening of its place), through the filter of the people, peak to peak. A run stores the MUAP of two units of each type only, so
+  `MuapSurveyTest` writes those values for every unit.
+- *A unit is active* when it fires 10 times or more from 2 to 12 s of a constant command. It is *visible* when its surface MUAP is at least
+  the 10th percentile of those of people in its muscle (9.3, 11.4 and 10.2 µV).
+- *Lines, at the median of the seeds:* at 5% MVC, as many visible units as the MUAPs of the median person, and their median inside the 10th to
+  90th percentile of people; the RMS of the EMG at 5, 10 and 20% MVC inside the range of the 20 people, and its ratio from 5 to 20% inside the
+  range of their ratios. That is 18 lines.
+- *The other end, which a set may not lose* (the rule of section 37.11): the maximal M wave of the soleus, and the median frequency of the EMG
+  of the soleus and the lateral gastrocnemius at the three levels, with the ranges of section 37.9. Seven lines, all inside in version 3.
+- *The choice:* the set with the most of the 18 lines inside among those that keep the seven.
+
+The contractions at 0.7 and 2% MVC were added after those at 5% were seen, because the article does not give the level of its MUAPs. The amplitude of the MUAP enters no
+discharge: the spikes are the same in the five sets, which the runs confirm.
+
+**To replicate it:** `python/examples/muap_amplitude.py` (`scenarios`, then `MuapSurveyTest` with the two properties it prints, then `run`,
+`people --defreitas DIR` and `report`). The 110 runs take about 1 h 40 min on a desktop of 12 threads.
+
+| nominal level | tract (spikes/s) | torque, % of the 111.1 N·m of section 37.10 | active units: SOL | MG | LG |
+|---|---|---|---|---|---|
+| 1 | 11.0 | 0.69 (0.65–0.74) | 114 (113–119) | 44 (41–46) | 19 (17–21) |
+| 2 | 13.0 | 2.05 (1.94–2.07) | 200 (194–203) | 75 (74–78) | 32 (31–34) |
+| 5 | 15.855 | 4.90 (4.81–5.00) | 302 (300–307) | 116 (113–117) | 50 (49–51) |
+| 10 | 19.657 | 9.84 (9.64–9.85) | 419 (415–421) | 158 (154–160) | 67 (65–70) |
+| 20 | 26.155 | 19.6 (19.4–19.9) | 577 (572–579) | 219 (212–220) | 94 (92–95) |
+
+Visible units of the soleus, the medial and the lateral gastrocnemius, median of the seeds; the last column is the median surface MUAP of the visible units at 5% MVC (µV):
+
+| set | 0.7% MVC | 2% | 5% | 10% | 20% | median at 5% |
+|---|---|---|---|---|---|---|
+| people, MUAPs of one person | 9; 9; 6 | | | | | 21.6; 35.4; 24.0 |
+| `profile` | 30; 9; 2 | 74; 28; 8 | 148; 54; 24 | 242; 86; 38 | 390; 140; 64 | 21.6; 25.5; 23.9 |
+| `original` | 15; 1; 1 | 42; 9; 5 | 85; 27; 13 | 153; 45; 25 | 260; 77; 40 | 15.5; 21.7; 14.7 |
+| `2008` | 78; 22; 7 | 132; 44; 14 | 202; 71; 28 | 280; 96; 41 | 385; 131; 58 | 23.3; 28.3; 26.7 |
+| `profile-2008` | 61; 17; 7 | 101; 34; 13 | 152; 54; 23 | 209; 72; 35 | 291; 94; 47 | 18.2; 20.7; 17.5 |
+| `profile-original` | 4; 0; 0 | 21; 4; 1 | 43; 15; 2 | 88; 29; 11 | 172; 50; 21 | 14.1; 18.9; 22.6 |
+
+The RMS of the EMG (µV), median of the seeds; an asterisk marks a value outside the range of the people:
+
+| set | SOL 5% | 10% | 20% | MG 5% | 10% | 20% | LG 5% | 10% | 20% | 20% over 5%: SOL; MG; LG |
+|---|---|---|---|---|---|---|---|---|---|---|
+| people, range | 3.0–26.7 | 4.2–43.3 | 10.0–80.8 | 1.7–19.4 | 3.5–23.4 | 3.6–52.6 | 1.4–29.2 | 1.2–38.5 | 2.5–61.0 | 1.99–5.92; 1.41–21.3; 1.35–7.10 |
+| `profile` | 31.7 * | 55.4 * | 99.6 * | 22.0 * | 35.8 * | 56.7 * | 12.0 | 20.9 | 36.5 | 3.06; 2.71; 3.05 |
+| `original` | 13.8 | 23.1 | 42.1 | 8.2 | 13.5 | 22.0 | 4.5 | 8.3 | 13.9 | 3.11; 2.72; 3.06 |
+| `2008` | 38.6 * | 49.5 * | 66.2 | 22.6 * | 29.5 * | 38.3 | 12.8 | 17.1 | 22.9 | 1.73 *; 1.72; 1.79 |
+| `profile-2008` | 27.8 * | 36.8 | 48.8 | 16.7 | 22.2 | 27.6 | 9.6 | 12.5 | 16.9 | 1.73 *; 1.69; 1.75 |
+| `profile-original` | 9.9 | 17.2 | 31.0 | 6.0 | 9.8 | 15.6 | 3.3 | 5.7 | 10.1 | 3.07; 2.73; 3.09 |
+
+The other end: the maximal M wave of the soleus (mV) and the median frequency of the EMG (Hz), median of the seeds (range):
+
+| set | M wave | SOL 5% | 10% | 20% | LG 5% | 10% | 20% |
+|---|---|---|---|---|---|---|---|
+| people | 7.6–16.9 | 102.8–140.0 | 99.1–141.5 | 107.3–153.3 | 110.5–156.5 | 110.2–162.0 | 105.6–176.6 |
+| `profile` | 14.6 (12.3–16.1) | 136 | 133 | 128 | 148 | 143 | 151 |
+| `original` | 7.61 (7.58–7.65) | 200 * | 202 * | 188 * | 210 * | 213 * | 221 * |
+| `2008` | 8.24 (8.16–8.24) | 199 * | 197 * | 186 * | 216 * | 214 * | 216 * |
+| `profile-2008` | 5.06 (4.41–5.67) * | 135 | 129 | 126 | 143 | 144 | 145 |
+| `profile-original` | 4.53 (3.83–4.99) * | 136 | 133 | 128 | 148 | 143 | 152 |
+
+| set | of the 18 lines, inside | of the 7 of the other end, kept |
+|---|---|---|
+| `profile` | 12 | 7 |
+| `original` | 18 | 1 |
+| `2008` | 13 | 1 |
+| `profile-2008` | 16 | 6 |
+| `profile-original` | 17 | 6 |
+
+- **The first units of the profile are seen.** At 0.7% MVC the soleus has 30 visible units and the medial gastrocnemius 9, as many as the
+  MUAPs of the median person or more; at 5% MVC half of the active units of each muscle are visible. Only the lateral gastrocnemius at 0.7% MVC
+  has fewer than any person (2, against 3 to 13).
+- **Those that are seen have the size of those of people.** At 5% MVC their median is 21.6, 25.5 and 23.9 µV, against 21.6, 35.4 and 24.0.
+- **With the original MUAP they are fewer, and about as many as a person has from 2% MVC on:** 42, 9 and 5, against 9, 9 and 6 in the median
+  person. The count of the issue holds: 5 of the first 80 S units of the soleus reach 9.3 µV. But 114 units fire at 0.7% MVC, and 15 of them
+  are visible; at 5% MVC, 85, 27 and 13. Their median, 15.5, 21.7 and 14.7 µV, is inside the 10th to 90th percentile of people.
+- **The EMG of the profile is too large in the soleus and the medial gastrocnemius:** 3.6 to 3.8 times the median of people in the soleus and
+  2.6 to 6.8 times in the medial gastrocnemius, above every person at the three levels. The lateral gastrocnemius is inside. With the
+  original MUAP the nine values are inside.
+- **The EMG grows with the force as in people when the amplitude grows along the S type.** From 5 to 20% MVC it grows 2.7 to 3.1 times with the
+  amplitudes of the profile and with the original ones, against 2.7 to 4.2 in the median person. With those of 2008, almost the same for
+  every S unit, it grows 1.7 times, less than in any of the 20 people in the soleus.
+- **Why the EMG is too large with MUAPs of the right size was not tested.** It would follow from too many units firing at a given force: in
+  the model the units are recruited early (section 15), and 302 of the 900 of the soleus fire at 5% MVC. People give no count to compare.
+- **The amplitudes alone move the two ends together.** Smaller amplitudes on the curves of the profile bring the EMG inside and take the
+  maximal M wave to 4.5 to 5.1 mV, below the quartiles of people. The original curves keep the M wave at the lower quartile and leave the
+  median frequency 33 to 60 Hz above the ranges of people, as section 21 found.
+
+**What is decided.**
+
+- **The profile keeps the amplitudes of ReMoto_AIDP, and version 4 takes them** (section 37.11). It is the only set that keeps the seven lines
+  of the other end.
+- **The scenarios without the profile keep theirs.** The issue recommended those of 2008 unless the measure contradicted them, and it does:
+  with them the EMG of the soleus and the medial gastrocnemius leaves the range of people at 5 and 10% MVC and grows too little, and the
+  median frequency does not move. No scenario and no result changes.
+- **Which use each set is good for.** The profile: the M wave, the reflexes in % of it, the spectrum, and the surface MUAPs of a weak
+  contraction; not the amplitude of the EMG of a contraction in µV, which is 2.6 to 6.8 times too large in two of the three muscles. The
+  original MUAP: the amplitude of the EMG of a weak contraction; not its spectrum. The amplitudes of 2008: neither.
+- **These rows are a fit, not a prediction.** The durations of the MUAP of the tibialis anterior of the profile come from this same study,
+  and the amplitudes were kept after being compared with it: in section 42.1 the source is now *tuned*.
+
+**What this does not show.**
+
+- The level of the MUAPs of people is not known, and a decomposition keeps the MUAPs it can see. The comparison says that the model has
+  units of that size at 0.7 to 5% MVC, not that the amplitude follows the recruitment threshold as in people.
+- An amplitude that grew more steeply with the order of recruitment than in any of these sets would lower the EMG of a weak contraction and
+  keep the M wave. It was not tried: it would be a fit to these same data, without a source for the smallest unit.
+- The EMG of the model has no noise. That of people has the noise of the recording, which is part of their lowest values at 5% MVC.
+- The maximal M wave of the two gastrocnemii was not measured: their motoneurons are off in the scenario of the H reflex.
 
 ## 32. Crosstalk: the EMG of the other muscles at the electrode over a muscle
 
