@@ -56,6 +56,7 @@
     <a href="../equations/">Equations and parameters</a>
     <a href="../validity/">Validity matrix</a>
     <a href="../scripting/" aria-current="page">Outside the browser</a>
+    <a href="../neuron/">For NEURON users</a>
     <a href="../glossary/">Glossary</a>
     <a href="../teaching/">Teaching guide</a>
   </nav>
@@ -984,6 +985,8 @@ s.save("my-scenario.json")</pre>
             and the package warn when a scenario runs with it, and
             <code>s.settings["persistentCalcium"] = "sustained"</code> changes it
             (<a href="../models/#persistent-calcium-default">the models</a>).</p>
+          <p class="mt-11">If you know the simulator NEURON, <a href="../neuron/">For NEURON users</a> says which column of the
+            tables is each of its terms, and builds a cell of a scenario there.</p>
           <p class="mt-11"><code>run_local</code> runs a scenario (a <code>Scenario</code>, the path of a file or the id of a public
             scenario, which <code>public_scenario_ids()</code> lists) with <code>remoto run</code> and returns the
             result, open. It finds the JAR in <code>jar=</code>, in the variable <code>REMOTO_JAR</code> or at
@@ -1962,7 +1965,8 @@ write_nwb(run, "soleus-only.nwb", spikes=["spikes-SOL"], series=["force-SOL", "e
           <a href="../">Quick guide</a><br>
           <a href="../../downloads/ReMoto-manual-en.pdf" download>User manual (PDF)</a><br>
           <a href="https://notebook.google.com/notebook/767500da-52a7-422a-873e-f523984ec7ab" target="_blank" rel="noopener" title="Opens on Google and asks for a Google account">ReMoto Gemini Notebook</a><br>
-          <a href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">Source code</a>
+          <a href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">Source code</a><br>
+          <a href="https://github.com/remoto-simulator/remoto/discussions" target="_blank" rel="noopener">Questions and ideas</a>
         </p>
       </div>
       <div>

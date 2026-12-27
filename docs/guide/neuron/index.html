@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReMoto for NEURON users</title>
+  <meta name="description"
+    content="What the terms of the NEURON simulator are called in ReMoto, in which units, what has no counterpart, when to use each program, and where to ask.">
+  <meta name="theme-color" content="#1f5f99">
+  <meta property="og:title" content="ReMoto for NEURON users">
+  <meta property="og:description"
+    content="What the terms of the NEURON simulator are called in ReMoto, in which units, what has no counterpart, when to use each program, and where to ask.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <link rel="canonical" href="./">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="alternate" hreflang="pt-BR" href="../pt/neuron/">
+  <link rel="alternate" hreflang="x-default" href="./">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" href="../../assets/remoto-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
+  <script src="../../assets/site.js" defer></script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../assets/lang.js" data-here="en" data-other="../pt/neuron/"></script>
+</head>
+
+<body id="top">
+  <a class="skip" href="#words">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="../../" aria-label="ReMoto, project site">
+      <img src="../../assets/remoto-icon.svg" width="28" height="28" alt="">
+      <span><i>Re</i>Moto</span>
+    </a>
+    <nav aria-label="ReMoto">
+      <a class="lugar keep" href="../../" aria-current="true">Documentation</a>
+      <a class="sim keep" href="../../simulator/en/">Simulator</a>
+      <a class="api" href="../../simulator/swagger-ui.html" title="OpenAPI description of the REST API (Swagger UI)">API</a>
+      <a class="gh" href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <span class="lang" role="group" aria-label="Language">
+      <a class="keep" href="./" hreflang="en" data-lang="en" aria-current="page">EN</a><i
+        aria-hidden="true">&middot;</i><a class="keep" href="../pt/neuron/" hreflang="pt-BR" data-lang="pt"
+        lang="pt-BR">PT</a>
+    </span>
+  </header>
+  <nav class="secoes" aria-label="Guide">
+    <a href="../">Quick guide</a>
+    <a href="../scenarios/">The scenarios</a>
+    <a href="../simulation/">Inside a simulation</a>
+    <a href="../models/">The models</a>
+    <a href="../equations/">Equations and parameters</a>
+    <a href="../validity/">Validity matrix</a>
+    <a href="../scripting/">Outside the browser</a>
+    <a href="../neuron/" aria-current="page">For NEURON users</a>
+    <a href="../glossary/">Glossary</a>
+    <a href="../teaching/">Teaching guide</a>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-in">
+      <p class="eyebrow">
+        <svg width="92" height="22" viewBox="0 0 92 22" aria-hidden="true">
+          <path class="trace" d="M1 14H34L39 2 45 20 49 14H91" fill="none" stroke="#1f5f99" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Guide &middot; </span><span>For NEURON users</span>
+      </p>
+      <h1>The words you know, <span class="hl">in ReMoto</span>.</h1>
+      <p class="lede">What the terms of <a href="https://www.neuronsimulator.org/" target="_blank" rel="noopener">NEURON</a>
+        are called here, in which units, what has no counterpart, and when to use one program, the other or both.</p>
+      <p class="cta">
+        <a class="btn primary" href="../../simulator/en/">Open the simulator</a>
+      </p>
+    </div>
+  </div>
+
+  <nav class="indice" aria-label="On this page">
+    <b>On this page</b>
+    <span>
+      <a href="#words">The words</a>
+      <a href="#mislead">What can mislead</a>
+      <a href="#check">One cell in both</a>
+      <a href="#missing">No counterpart</a>
+      <a href="#which">When to use each</a>
+      <a href="#compared">What was compared</a>
+      <a href="#ask">Where to ask</a>
+    </span>
+  </nav>
+  <main>
+
+    <section class="sec" id="words">
+      <div class="sec-no"><b>1</b>The words</div>
+      <div class="sec-body">
+        <h2>The same quantity, two names</h2>
+        <div class="prose">
+          <p class="lead">A motoneuron of ReMoto is two cylinders, a soma and a dendrite, each with a length, a diameter, a
+            leak and channels. Its values are rows of tables in the file of a scenario, and most of them have the units of NEURON.</p>
+          <p>The values below are those of the first motoneuron of the soleus in the scenario
+            <a href="../scenarios/#maximal-contraction-triceps"><code>maximal-contraction-triceps</code></a>. The names that end in 1
+            have a pair that ends in 2: see <a href="#mislead">what can mislead</a>.</p>
+        </div>
+        <div class="tbl-wrap mt-16">
+          <table>
+            <caption><b>Table 1</b>The terms of NEURON and the keys of a scenario file.</caption>
+            <thead>
+              <tr>
+                <th scope="col">In NEURON</th>
+                <th scope="col">In ReMoto</th>
+                <th scope="col">Value</th>
+                <th scope="col">Conversion</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>soma.L</code>, <code>soma.diam</code> (&micro;m)</th>
+                <td><code>L_SOMA1</code>, <code>D_SOMA1</code>, in <code>NEURON_TYPE</code></td>
+                <td>77.5 and 77.5 &micro;m</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>dend.L</code>, <code>dend.diam</code> (&micro;m)</th>
+                <td><code>L_DEND1</code>, <code>D_DEND1</code>, in <code>NEURON_TYPE</code></td>
+                <td>5519 and 41.5 &micro;m</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>Ra</code> (Ω&middot;cm), <code>cm</code> (&micro;F/cm²)</th>
+                <td><code>RI</code>, <code>CM</code>, in <code>NEURON_TYPE</code></td>
+                <td>70 Ω&middot;cm and 1 &micro;F/cm²</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>g_pas</code> (S/cm²)</th>
+                <td><code>RM_SOMA1</code>, <code>RM_DEND1</code>, in <code>NEURON_TYPE</code></td>
+                <td>1150 and 14350 Ω&middot;cm²</td>
+                <td><code>g_pas</code> = 1/<code>RM</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>e_pas</code> (mV)</th>
+                <td>None: it is always 0</td>
+                <td>0 mV</td>
+                <td>Rest is 0</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>gbar</code> of a density mechanism (S/cm²)</th>
+                <td><code>GMAX</code> of the rows <code>gNaM-S</code>, <code>gKN-S</code>, <code>gKQ-S</code> and
+                  <code>gCaP-S</code> of <code>MARKOV_TYPE</code>: sodium, fast potassium, slow potassium and calcium</td>
+                <td>30, 4, 102 and 0.038 mS/cm²</td>
+                <td>1 S/cm² = 1000 mS/cm²</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>ena</code>, <code>ek</code>, <code>eca</code> (mV)</th>
+                <td><code>E</code> of the same rows</td>
+                <td>120, &minus;10 and 140 mV</td>
+                <td>Subtract the potential of rest</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>nseg</code></th>
+                <td>None</td>
+                <td>1 in each cylinder</td>
+                <td>Not a refinement: see <a href="#mislead">below</a></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>NetCon</code> and its point process: <code>weight</code>, <code>delay</code>,
+                  <code>e</code></th>
+                <td><code>GMAX</code>, <code>DELAY</code>, <code>E</code>, and <code>COMPARTMENT</code> (<code>S</code> or
+                  <code>D</code>), in <code>CONDUCTANCE_TYPE</code></td>
+                <td>330 nS, 0.3 ms, 70 mV and <code>D</code>, in the synapse of the Ia afferents of the soleus (<code>AF&nbsp;Ia-MN&nbsp;S</code>)</td>
+                <td>1 &micro;S = 1000 nS, for a <code>weight</code> in &micro;S</td>
+              </tr>
+              <tr>
+                <th scope="row">The loops that connect the cells</th>
+                <td><code>CONNECTIVITY</code>, in the same rows</td>
+                <td>80%</td>
+                <td>The chance that each pair of cells is connected</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>IClamp</code>, <code>amp</code> (nA)</th>
+                <td><code>IMAX</code> and <code>COMPARTMENT</code>, in <code>INJECTED_CURRENT</code></td>
+                <td>0 nA: this scenario injects no current</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>h.dt</code>, <code>h.tstop</code> (ms)</th>
+                <td><code>stepMs</code>, <code>durationMs</code></td>
+                <td>0.05 and 2500 ms</td>
+                <td>None. There is no variable step</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>The other types have rows of their own: <code>gKQ-FR</code> and <code>gKQ-FF</code>, for example. The equations
+            of all this, and every parameter with its unit, are in <a href="../equations/">Equations and parameters</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="mislead">
+      <div class="sec-no"><b>2</b>What can mislead</div>
+      <div class="sec-body">
+        <h2>Same words, other habits</h2>
+        <div class="prose">
+          <ul>
+            <li><b>Potentials are measured from rest,</b> and rest is 0. In a cell that rests at &minus;70&nbsp;mV, an
+              <code>ena</code> of 50&nbsp;mV is an <code>E</code> of 120 here.</li>
+            <li><b>The densities of the channels are in mS/cm²,</b> a thousand times the number that NEURON takes.</li>
+            <li><b>The default membrane works by events.</b> When the soma crosses the threshold, the rates of the gates of
+              each channel become a pulse of fixed duration: they do not follow the potential. The membrane of continuous kinetics, a choice of the
+              scenario, has gates that follow the potential, as those of a density mechanism do
+              (<a href="../models/#membrane">the two membranes</a>).</li>
+            <li><b>A value is a pair, and not one cell.</b> <code>L_DEND1</code> is the dendrite of the first motoneuron of a type and
+              <code>L_DEND2</code> that of the last, with the others in between. <code>RI</code>, <code>CM</code> and
+              <code>GMAX</code> have one value for each type.</li>
+            <li><b>More segments give another cell.</b> In NEURON one raises <code>nseg</code> until the result stops changing. Here the
+              parameters were chosen for a dendrite with one segment, and the calibration does not hold for the cell that more
+              segments give.</li>
+          </ul>
+        </div>
+        <div class="tbl-wrap mw-50 mt-16">
+          <table>
+            <caption><b>Table 2</b>Input resistance of two motoneurons of the soleus, passive membrane only, calculated in NEURON 9.0.2
+              with the values of <code>maximal-contraction-triceps</code>.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Motoneuron</th>
+                <th scope="col"><code>nseg</code> 1 in the dendrite</th>
+                <th scope="col"><code>nseg</code> 101</th>
+                <th scope="col">Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">The first, of type S</th>
+                <td>2.19 MΩ</td>
+                <td>1.95 MΩ</td>
+                <td>&minus;11%</td>
+              </tr>
+              <tr>
+                <th scope="row">The last, of type FF</th>
+                <td>0.51 MΩ</td>
+                <td>0.37 MΩ</td>
+                <td>&minus;28%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p>With one segment NEURON gives the input resistance of ReMoto.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="check">
+      <div class="sec-no"><b>3</b>One cell in both</div>
+      <div class="sec-body">
+        <h2>The passive cell of a scenario, in NEURON</h2>
+        <div class="prose">
+          <p class="lead">This reads a public scenario with <a href="../scripting/#python"><code>pyremoto</code></a> and builds
+            the first motoneuron of the soleus in NEURON, without the channels.</p>
+        </div>
+        <pre class="term">from neuron import h
+from pyremoto import Scenario
+
+scenario = Scenario.load("maximal-contraction-triceps")
+row = scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")[0]
+
+soma, dend = h.Section(name="soma"), h.Section(name="dend")
+for sec, part in ((soma, "SOMA1"), (dend, "DEND1")):        <span class="c"># 1: the first of the type</span>
+    sec.L, sec.diam = row["L_" + part], row["D_" + part]    <span class="c"># um in both programs</span>
+    sec.Ra, sec.cm = row["RI"], row["CM"]                   <span class="c"># ohm.cm and uF/cm2 in both</span>
+    sec.insert("pas")
+    sec.g_pas, sec.e_pas = 1 / row["RM_" + part], 0         <span class="c"># S/cm2; rest is 0</span>
+dend.connect(soma(1))
+
+for dend.nseg in (1, 101):
+    h.finitialize(0)
+    z = h.Impedance()
+    z.loc(0.5, sec=soma)
+    z.compute(0)
+    print(dend.nseg, f"{z.input(0.5, sec=soma):.2f} MOhm")
+<span class="c"># 1 2.19 MOhm
+# 101 1.95 MOhm</span></pre>
+        <div class="prose">
+          <p>The cell with its channels and synapses, for the pulse membrane, is in
+            <a href="https://github.com/remoto-simulator/remoto/tree/master/python/neuron" target="_blank"
+              rel="noopener"><code>python/neuron</code></a>, with three mechanisms written for this comparison.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="missing">
+      <div class="sec-no"><b>4</b>No counterpart</div>
+      <div class="sec-body">
+        <h2>What one has and the other does not</h2>
+        <div class="prose">
+          <p><b>In ReMoto, without a term in NEURON:</b></p>
+          <ul>
+            <li><b>The threshold of the spike is given,</b> in the pulse membrane: <code>THRESHOLD1</code> and
+              <code>THRESHOLD2</code>, in mV above rest, with a small random draw for each motoneuron. It is not a result of the
+              channels. In the membrane of continuous kinetics it is.</li>
+            <li><b>There is a refractory period</b> of the soma, <code>mnSomaRefractoryPeriod</code>, 5&nbsp;ms in the public
+              scenario above.</li>
+            <li><b>The synapses of a motoneuron are added up in four groups:</b> those that excite and those that inhibit, on the
+              soma and on the dendrite. There is no place along the dendrite.</li>
+            <li><b>The calcium channel of the dendrite opens by the potential of the soma,</b> in the pulse membrane.</li>
+          </ul>
+          <p><b>In NEURON, and not here:</b></p>
+          <ul>
+            <li>dendrites with branches, or with more than one compartment;</li>
+            <li>channels and synapses of one's own, in <code>.mod</code> files: ReMoto reads neither <code>.mod</code> nor
+              <code>.hoc</code>;</li>
+            <li>concentrations of ions, and extracellular fields;</li>
+            <li>a variable step.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="which">
+      <div class="sec-no"><b>5</b>When to use each</div>
+      <div class="sec-body">
+        <h2>By the question, not by the program</h2>
+        <div class="tbl-wrap mw-58 mt-16">
+          <table>
+            <caption><b>Table 3</b>Where each question is easier to answer.</caption>
+            <thead>
+              <tr>
+                <th scope="col">The question is about</th>
+                <th scope="col">Use</th>
+                <th scope="col">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Where a synapse or a channel is on the dendrite</th>
+                <td>NEURON</td>
+                <td>Here the dendrite is one compartment</td>
+              </tr>
+              <tr>
+                <th scope="row">A channel that ReMoto does not have, or a drug that acts on it</th>
+                <td>NEURON</td>
+                <td>A new mechanism is a file there; here it is a change of the engine</td>
+              </tr>
+              <tr>
+                <th scope="row">Extracellular stimulation or recording of one neuron</th>
+                <td>NEURON</td>
+                <td>Here the stimulus of a nerve has a threshold for each axon, and there is no field around a cell</td>
+              </tr>
+              <tr>
+                <th scope="row">The H reflex, the M wave, or the stimulation of a nerve</th>
+                <td>ReMoto</td>
+                <td>The nerves, the afferents and the pools are ready, and a scenario runs in the browser</td>
+              </tr>
+              <tr>
+                <th scope="row">The EMG, the force of the muscles or the torque of the ankle</th>
+                <td>ReMoto</td>
+                <td>They are outputs of every contraction</td>
+              </tr>
+              <tr>
+                <th scope="row">What a detail of the membrane does to the pool and to the force</th>
+                <td>Both</td>
+                <td>Study the cell in NEURON, and look here for the parameter that gives the same effect in the pool</td>
+              </tr>
+              <tr>
+                <th scope="row">What the network of your own model does to the muscles</th>
+                <td>Both</td>
+                <td>Its spike trains can take the place of a descending tract, from a CSV file of lines
+                  <code>axon,time_ms</code> (<a href="../scenarios/#legacy-imported-spike-trains">scenario C9</a>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="compared">
+      <div class="sec-no"><b>6</b>What was compared</div>
+      <div class="sec-body">
+        <h2>The same motoneuron, side by side</h2>
+        <div class="prose">
+          <p class="lead">ReMoto does not use NEURON. The two were compared to check the calculation of ReMoto, with the same
+            equations and the same values.</p>
+          <ul>
+            <li><b>The pulse membrane:</b> three motoneurons of the soleus, one of each type, in 30 trains of 1&nbsp;s. At the default
+              step, 0.05&nbsp;ms, the two give the same number of spikes, each within 0.1&nbsp;ms.</li>
+            <li><b>The membrane of continuous kinetics:</b> two motoneurons of type S and one of type FF, of the soleus, in 28 cases. At the same step,
+              the same number of spikes, each within 0.04&nbsp;ms.</li>
+            <li><b>What this does not say:</b> it is one motoneuron alone, without the pool, the afferents or the muscle. It
+              shows that the equations are solved well, and not that they are those of a person.</li>
+          </ul>
+          <p>The comparison found errors of ReMoto that came from the step, now corrected. The details are in the model notes,
+            <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/engine.md#23-the-same-motoneuron-in-the-neuron-simulator" target="_blank" rel="noopener">section 2.3</a>
+            and
+            <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/motoneurons.md#432-the-continuous-membrane-against-neuron" target="_blank" rel="noopener">section 43.2</a>.
+            The files and the commands of the first are in
+            <a href="https://github.com/remoto-simulator/remoto/tree/master/python/neuron" target="_blank"
+              rel="noopener"><code>python/neuron</code></a>. How far the model is from people is in the
+            <a href="../validity/">validity matrix</a>.</p>
+          <p>NEURON is the work of
+            <a href="https://doi.org/10.1162/neco.1997.9.6.1179" target="_blank" rel="noopener">Hines and Carnevale (1997)</a>. If you use it, cite it
+            too.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="ask">
+      <div class="sec-no"><b>7</b>Where to ask</div>
+      <div class="sec-body">
+        <h2>A question is welcome</h2>
+        <div class="prose">
+          <p>Ask in the
+            <a href="https://github.com/remoto-simulator/remoto/discussions" target="_blank" rel="noopener">Discussions</a> of the
+            repository, in English or in Portuguese: how to describe your cell here, which scenario to start from, why a number differs. For an error in
+            the program, open an <a href="https://github.com/remoto-simulator/remoto/issues" target="_blank" rel="noopener">issue</a>.
+            Both ask for a GitHub account.</p>
+        </div>
+        <ul class="links mt-16">
+          <li><a class="btn primary" href="https://github.com/remoto-simulator/remoto/discussions" target="_blank" rel="noopener">Ask in the Discussions</a></li>
+          <li><a class="btn" href="../models/#membrane">The membranes</a></li>
+          <li><a class="btn" href="../equations/">Equations and parameters</a></li>
+          <li><a class="btn" href="../scripting/#python">ReMoto from Python</a></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="in">
+      <div>
+        <a class="brand" href="../../"><img src="../../assets/remoto-icon.svg" width="28" height="28"
+            alt=""><span><i>Re</i>Moto</span></a>
+        <p>A research simulator of spinal cord motor nuclei and their nerves and muscles, developed at the Biomedical
+          Engineering Laboratory (LEB) of the University of S&atilde;o Paulo.</p>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <p><a href="../../simulator/en/">Online simulator</a><br>
+          <a href="../../">Project site</a><br>
+          <a href="../">Quick guide</a><br>
+          <a href="../../downloads/ReMoto-manual-en.pdf" download>User manual (PDF)</a><br>
+          <a href="https://notebook.google.com/notebook/767500da-52a7-422a-873e-f523984ec7ab" target="_blank" rel="noopener" title="Opens on Google and asks for a Google account">ReMoto Gemini Notebook</a><br>
+          <a href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">Source code</a><br>
+          <a href="https://github.com/remoto-simulator/remoto/discussions" target="_blank" rel="noopener">Questions and ideas</a>
+        </p>
+      </div>
+      <div>
+        <h2>License</h2>
+        <p>Released under the <a href="https://github.com/remoto-simulator/remoto/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>.<br>
+          &copy; 2006&ndash;2026 the ReMoto contributors.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

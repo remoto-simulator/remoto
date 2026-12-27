@@ -38,9 +38,9 @@ class GuideMenuTest {
     @Test
     void everyPageOfTheGuideHasTheMenusTheScriptReads() throws IOException {
         for (String page : List.of("guide", "guide/scenarios", "guide/simulation", "guide/models", "guide/equations", "guide/validity",
-                "guide/scripting", "guide/glossary", "guide/teaching", "guide/pt", "guide/pt/scenarios",
+                "guide/scripting", "guide/neuron", "guide/glossary", "guide/teaching", "guide/pt", "guide/pt/scenarios",
                 "guide/pt/simulation", "guide/pt/models", "guide/pt/equations", "guide/pt/validity", "guide/pt/scripting",
-                "guide/pt/glossary", "guide/pt/teaching")) {
+                "guide/pt/neuron", "guide/pt/glossary", "guide/pt/teaching")) {
             String html = read(DOCS.resolve(page).resolve("index.html"));
             assertThat(html).as("%s: the pages of the guide", page).contains("<nav class=\"secoes\" aria-label=\"");
             assertThat(html).as("%s: the sections of this page", page).contains("<nav class=\"indice\" aria-label=\"");
@@ -88,7 +88,7 @@ class GuideMenuTest {
                 inGuide.add(link.group(1) + " " + link.group(2));
             }
             assertThat(inScript).as("DOCS.%s.pages against the bar of %s", lang[0], lang[1])
-                    .hasSize(9).isEqualTo(inGuide);
+                    .hasSize(10).isEqualTo(inGuide);
         }
     }
 

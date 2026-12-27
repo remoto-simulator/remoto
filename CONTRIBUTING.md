@@ -90,6 +90,8 @@ Additional rules from [CONSTITUTION.md](CONSTITUTION.md):
 
 ## 5. Issues and pillar labels
 
+For a question, or an idea that is not yet a task, use the [Discussions](https://github.com/remoto-simulator/remoto/discussions).
+
 Choose the matching issue form in `.github/ISSUE_TEMPLATE/` when opening an issue:
 
 - **Bug report** (`bug`)

@@ -116,10 +116,10 @@
   var DOCS = {
     pt: { project: 'Projeto', guide: '../guide/pt/', pages: [['', 'Guia rápido'], ['scenarios/', 'Os cenários'],
       ['simulation/', 'Por dentro da simulação'], ['models/', 'Os modelos'], ['equations/', 'Equações e parâmetros'], ['validity/', 'Matriz de validade'],
-      ['scripting/', 'Fora do navegador'], ['glossary/', 'Glossário'], ['teaching/', 'Roteiro didático']] },
+      ['scripting/', 'Fora do navegador'], ['neuron/', 'Para quem usa o NEURON'], ['glossary/', 'Glossário'], ['teaching/', 'Roteiro didático']] },
     en: { project: 'Project', guide: 'guide/', pages: [['', 'Quick guide'], ['scenarios/', 'The scenarios'],
       ['simulation/', 'Inside a simulation'], ['models/', 'The models'], ['equations/', 'Equations and parameters'], ['validity/', 'Validity matrix'],
-      ['scripting/', 'Outside the browser'], ['glossary/', 'Glossary'], ['teaching/', 'Teaching guide']] }
+      ['scripting/', 'Outside the browser'], ['neuron/', 'For NEURON users'], ['glossary/', 'Glossary'], ['teaching/', 'Teaching guide']] }
   };
 
   /**

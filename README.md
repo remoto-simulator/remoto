@@ -16,6 +16,7 @@ ReMoto simulates the networks of the human spinal cord that control the muscles 
 | use it from Python | `pip install pyremoto`, then [the example below](#a-first-result-in-python) | Python 3.10 or newer; Java comes with the package |
 | read the results in MATLAB | [the example below](#the-same-result-in-matlab) | MATLAB |
 | run the simulator on your computer | [the programs of a release](#run-a-release-without-building) | Java 25 |
+| compare it with what you know of NEURON | [the page for NEURON users](https://remoto-simulator.github.io/remoto/guide/neuron/): the same quantities, their names and their units | a browser |
 | teach with it | [the teaching guide](https://remoto-simulator.github.io/remoto/guide/teaching/), with seven tasks and a section for the teacher | a browser |
 
 The [guide](https://remoto-simulator.github.io/remoto/guide/) explains the screens, the scenarios and the models, in English and Portuguese.
@@ -130,7 +131,7 @@ ReMoto is released under the [MIT License](LICENSE).
 
 ## Support
 
-To report problems or ask questions, open an issue in this repository.
+Ask questions in the [Discussions](https://github.com/remoto-simulator/remoto/discussions), in English or in Portuguese. To report a problem, open an issue in this repository.
 
 ## Working on the code
 
@@ -256,6 +257,7 @@ The site and the simulator are one system on one domain, and one service serves 
 | `/guide/validity/`, `/guide/pt/validity/` | the validity matrix: what the model reproduces and what it does not, one row per measure, with a filter by status, and the works the rows cite, in full; built at each release from `MODEL-NOTES.md` by `scripts/validity-page.mjs` |
 | `/guide/ankle-model/`, `/guide/pt/ankle-model/` | the ankle model, version 1, under test: every value with its source, the scenarios that use it, what it reproduces and what it does not; built at each release from its profile by `scripts/model-page.mjs` |
 | `/guide/scripting/`, `/guide/pt/scripting/` | outside the browser: every command of the CLI, batches on a cluster, pyremoto, the REST API, NWB and Neo |
+| `/guide/neuron/`, `/guide/pt/neuron/` | for people who use NEURON: what each of its terms is here, in which units, what has no counterpart and when to use each program; `NeuronPageTest` compares its values with the scenario |
 | `/guide/glossary/`, `/guide/pt/glossary/` | quick-reference glossary of abbreviations and terms |
 | `/guide/teaching/`, `/guide/pt/teaching/` | seven-task teaching guide, the last three in health and disease, with questions, expected answers and guided variations for students |
 | `/simulator/`, `/simulator/pt/` | the simulator itself |

@@ -158,7 +158,8 @@ class ValidityPageTest {
                                     .isNotNull();
                         }
                     } else {
-                        assertThat(rest).as("%s: the link %s", page, href).matches("issues/\\d+");
+                        // an issue, or where the footer sends a question
+                        assertThat(rest).as("%s: the link %s", page, href).matches("issues/\\d+|discussions");
                     }
                 } else if (!href.contains(":")) {
                     Path target = folder.resolve(href.replaceFirst("#.*$", "")).normalize();

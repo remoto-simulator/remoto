@@ -37,6 +37,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   above 100 spikes/s over 100 ms, and `maximal_contraction` (`python -m pyremoto maximal`) warns when its command is above that. Neither stops a run or changes a result.
 - **The screen *Descending Commands* and the guide say what the axons of `CM_ext` and `CM_flex` stand for:** the whole descending command, that is, cortex, brain stem and interneurons, in an effective number
   and not an anatomical count (issue #230).
+- **The guide has a page for people who use NEURON** (issue #233; *For NEURON users*, in English and Portuguese): which key of a scenario file is each
+  of its terms, in which units, what has no counterpart, when to use each program, and a script that builds the passive cell of a scenario in NEURON.
+  The site, the README and `CONTRIBUTING.md` now point to the [Discussions](https://github.com/remoto-simulator/remoto/discussions) of the repository, the place for questions.
 
 ### Changed
 
