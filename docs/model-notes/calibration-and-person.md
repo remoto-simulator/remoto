@@ -1106,6 +1106,7 @@ counts as a change, and what would stop version 3, was written before the runs. 
 | plateau rate of the SOL at 10, 30 and 50% (spikes/s) | 7.3, 8.0, 8.7 | 7.1, 7.9, 8.7 | 5.6–8.6, 7.2–9.6, 7.9–10.0* |
 | slope of the rate against the force at 10, 30 and 50%, SOL (Hz per % MVC) | 0.47, 0.25, 0.19 | 0.39, 0.25, 0.20 | 0.13–0.68, 0.19–0.38, 0.15–0.45* |
 | median frequency of the EMG of the TA at 5, 10 and 20% (Hz) | 106.0, 112.5, 115.9 | 111.8, 112.5, 109.2 | 96.5 ± 15.2, 97.6 ± 18.0, 99.8 ± 19.6 |
+| reflex gain G (N·m·s/rad) and stiffness K (N·m/rad) of the stretch reflex, 4.9 N·m above rest, seeds 1 to 3 | −1.7, 20.1 | −1.5, 21.7 | 10.9 (8.2–19.6), 85.3 (66.2–96.4) |
 
 In the lines with *, the numbers in parentheses are the lowest and the highest person, not the quartiles.
 
@@ -1128,6 +1129,9 @@ command has to choose its own. The part from 15 to 30 Hz stays as it was.
 
 **What the lower rate does not solve.** A regular tract still gives a force that is too steady. At 10% MVC, with the tract at 20 spikes/s, the SD of the force is 0.04% with the gamma process of the scenario (order 7) and 0.17% with
 order 1. The regularity of the axons weighs as much as before (0.03 and 0.15% in version 2).
+
+**The stretch reflex stays as far from people as it was.** G moves by 0.2 and K by 1.7, where 3.0 and 7.6 count as a change (section 37.9). The tract is at 45 spikes/s in version 2 and 14.7 in
+version 3, for the same torque.
 
 **What does not change.** Five scenarios of the nerve and of the reflexes, with no tract on (`h-reflex-m-wave`, `h-reflex-depression`, `posterior-root-reflexes`, `clonus` and `legacy-h-reflex-conditioned`), give the same output, bit
 for bit, with the two versions. The rows of section 37.9 measured at rest hold for version 3 as they are.
