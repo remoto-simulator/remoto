@@ -9,8 +9,8 @@ notes, so a section cited here and not found here is in the
 **What was found**
 
 - The maximal contraction of a pool is its torque at the lowest rate of the tract at which every unit fires.
-  In A11 and A12 it was 51.3 and 346.9 N·m until 4.11.0 (section 46.2), and their "% MVC" was of 0.37 and 0.52 of that, at 250 spikes/s,
-  where no FF unit fires: a "30% MVC" was at 10 to 18% (sections 23.6 and 46).
+  In A11 and A12 it was 51.3 and 346.9 N·m until 4.11.0 (A11 now has none; section 46.2). Their "% MVC" was 0.37 and 0.52 of it, at 250 spikes/s,
+  where no FF unit fires: a "30% MVC" was 10 to 18% (sections 23.6 and 46).
 - At the level of people the units of these pools fire faster than theirs, and the torque fluctuates less: in
   the tibialis anterior half as much at 10 and 25% and a sixth at 50% (section 46.4).
 - With the weight of the tract by size, the whole pool fires at rates of people: A19 in the tibialis
@@ -214,7 +214,9 @@ repository.
 
 **The levels of this section are in % of the torque at 250 spikes/s**, 18.97 N·m in the tibialis anterior and
 180.7 N·m in the triceps surae, 0.37 and 0.52 of what the whole pools give (issue #200). Section 46.3
-gives the level they really were at, and section 46.4 the comparisons made again at the level of people.
+gives the level they really were at, and section 46.4 the comparisons made again at the level of people. The example
+below now has the calibration of the engine of 4.12.0, and gives the last tables of section 46.4 (issue #229); those of this section need an
+engine until 4.11.0 and the example of that release.
 
 **To replicate it:** `python/examples/ankle_torque.py run --out FOLDER`, then `people --out FOLDER
 --bradford DIR --crouzier DIR --ankleimage DIR`, then `report --out FOLDER`, runs the 87 runs below,
@@ -1294,14 +1296,14 @@ the pool. This change was made after seeing that result, and before measuring an
 
 ### 46.2 The maximum of each configuration
 
-The definition at 0°, step 0.05 ms, seeds 1 to 5, the SOCDS muscle. The rows A12 and A25 were measured with
-the engine of 4.12.0 (up to `jst1`), and the others before `evt1` (releases until 4.11.0). In a strong contraction `evt1` takes 3 to 6% of the force of
-the triceps (section 8.2), and the other rows were not measured again. That of A11 no longer holds: with the engine of 4.12.0 its pool does not fire whole
-even at 1500 spikes/s, where 33 of the 50 FF units do, against 10 at 1000 (`legacy-delta-f-ta`, seed 1):
+The definition at 0°, step 0.05 ms, seeds 1 to 5, the SOCDS muscle. The rows A11, A12 and A25 were measured with
+the engine of 4.12.0, and the others before `evt1` (releases until 4.11.0). In a strong contraction `evt1` takes 3 to 6% of the force of
+the triceps (section 8.2), and the other rows were not measured again. **The row of A11 is not a maximum of the whole pool**: no rate up to 2000
+spikes/s, the end of the search, makes it fire whole:
 
 | configuration | tract, spikes/s | maximal torque (N·m), range of the seeds | median rate of the S, FR and FF units | 100% used until now (N·m) | that is, of the whole pool |
 |---|---|---|---|---|---|
-| A11, tibialis anterior as published | 850 | 51.33 (50.64–52.24) | 70, 67, 47 | 18.97, at 250 | 0.37 |
+| A11, tibialis anterior as published (`inj1`) | 2000, 38 to 44 of the 50 FF units | 48.42 (47.58–49.58) | 67, 63, 44 | 17.46, at 250 | 0.36 |
 | A19, and the tibialis anterior with the ankle profile | 400 | 26.31 (25.95–26.80) | 34, 34, 33 | 26.49, at 400 | 1.01 |
 | A24, the ageing tibialis anterior, with the S units alone | 250 | 10.17 (10.09–10.29) | 24, —, — | 10.60, at 400 | 1.04 |
 | A12, triceps surae as published (`jst1`) | 1650 | 355.21 (355.00–355.47) | 74, 73, 55 | 173.3, at 250 | 0.49 |
@@ -1316,6 +1318,10 @@ soleus, and the two gastrocnemii are within 2 spikes/s of them; in A23 the soleu
 FR are of the gastrocnemii. A7 and A14 to A18 have the pools of A12, A13 those of A11, A20 and A29 those of
 A19, A28 and A42 those of A22, and A26 and A27 those of A25.
 
+- **A11 has no maximal contraction any more (issue #229).** Until 4.11.0 its whole pool fired at 850 spikes/s, with 51.33 N·m (50.64–52.24).
+  With the engine of 4.12.0, 10 of the 50 FF units fire at 1000 spikes/s and 33 at 1500 (seed 1), and at 2000 all the S and FR units and 38 to
+  44 of the FF, with 48.42 N·m. The examples of `pyremoto` take that torque as their 100% (section 46.4), so a level in % of it is of less than
+  the whole pool. Until 4.11.0 the torque at 250 spikes/s was 18.97 N·m.
 - **A12 changed with the engine.** The whole pool fires at 1650 spikes/s, with 355.21 N·m; until 4.11.0 it did at 600, with 346.88 N·m.
   Above 1500 spikes/s the search took one rate in two of the grid, 50 spikes/s apart, found 1650, and then measured 1625, where the pool
   is whole in 2 of the five seeds. The other rates left out would change the answer only if the pool were whole at one and not at the next.
@@ -1385,11 +1391,11 @@ level by less than 2 points. In the two rows with `jst1` the 100% at 250 spikes/
 
 **What was done.** The comparisons whose level changed by more than a few points were run again, with the same
 scenario, the same measures and the same people, and the command at the rate that gives the level in % of the
-whole pool (section 46.2: 51.33 N·m in the tibialis anterior and 346.88 in the triceps surae). Only the rate
+whole pool (51.33 N·m in the tibialis anterior and 346.88 in the triceps surae, the maxima until 4.11.0; section 46.2). Only the rate
 of the tract changes, and in the triceps surae its order, as in each section. Seeds 1 to 5, step 0.05 ms,
 engine
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1`.
-The values of the other sections stay as they are, at the level of section 46.3. The rates come from a new
+The end of this section has what three of them give with the engine of 4.12.0 (issue #229). The values of the other sections stay as they are, at the level of section 46.3. The rates come from a new
 grid of constant commands; at the rates it shares with the grid of section 15 it gives the same torque:
 
 | level, % of the whole pool | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 70 |
@@ -1672,9 +1678,76 @@ the best one of the grid of section 26.3, a slow modulation (d) of 1% and an osc
 - **The units are farther from people.** They fire at 17.4 to 22.6 spikes/s with a CoV of 0.03 to 0.11,
   against medians of 10.8 to 11.8 spikes/s and 0.17 to 0.23.
 
+**The three examples with the engine of 4.12.0 (issue #229).** The tables of this section are of the engine
+above, until 4.11.0. `ankle_torque.py`, `ankle_emg_spectrum.py` and `corticomuscular_coherence.py`, which made
+those of the torque and the EMG of section 23, of the spectrum of the EMG and of the force with the common
+input, were calibrated again and run again whole, seeds 1 to 5, step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1`.
+They now give the numbers below, and not those above. The other comparisons of this section were not run again.
+
+The 100% is 355.21 N·m in the triceps surae, the whole pool at 1650 spikes/s. In the tibialis anterior it is
+48.42 N·m, the torque at 2000 spikes/s, the end of the search, and **not a maximum of the whole pool**: 38 to 44
+of the 50 FF units fire there (section 46.2). With `--maximum 250` it is 173.31 and 17.46 N·m.
+
+| level, % of that 100% | 5 | 10 | 15 | 20 | 25 | 30 | 40 | 50 | 60 | 70 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| tibialis anterior, tract of A11 (spikes/s) | 127.4 | 151.2 | 174.7 | 195.2 | 214.6 | 232.6 | | 369.9 | | |
+| triceps surae, tract of A12 (spikes/s) | 86.7 | 103.4 | | 130.4 | | 154.8 | 185.4 | 269.4 | 429.2 | 605.8 |
+
+The mean of the seeds is within 1 point of every level, with both maxima.
+
+| measure | until 4.11.0 | engine of 4.12.0 | people |
+|---|---|---|---|
+| TA, CV of the torque at 10, 25 and 50% (%) | 1.47, 0.85, 0.28 | 1.59, 0.93, 0.29 | 2.84, 1.70, 1.77 |
+| TA, SD of the torque (% MVC) | 0.154, 0.208, 0.144 | 0.165, 0.236, 0.144 | 0.287, 0.423, 0.874 |
+| TA, power below 1 Hz | 0.53, 0.56, 0.49 | 0.60, 0.61, 0.47 | 0.37, 0.51, 0.66 |
+| TA, median frequency of the torque (Hz) | 1.2, 1.0, 1.2 | 1.0, 1.0, 1.2 | 1.9, 0.8, 0.6 |
+| TA, exponent of the RMS of the EMG; RMS at 10 and 25% over that at 50% | 0.81; 0.25, 0.54 | 0.82; 0.25, 0.56 | 0.69; 0.34, 0.62 |
+| TA, delay of the torque on the EMG (ms) | 112, 98, 82 | 118, 100, 87 | 187 to 243 in three, 0 to 44 in one |
+| SOL, RMS at 10, 20, 30, 40, 50, 60 and 70% (% of the maximal) | 13.8, 25.3, 34.6, 42.2, 49.1, 57.0, 63.1 | 16.3, 29.3, 40.1, 50.3, 56.4, 65.6, 74.9 | 9.3, 15.2, 20.4, 27.6, 37.1, 46.3, 55.9 |
+| MG | 8.6, 15.0, 19.6, 25.0, 34.8, 47.5, 58.9 | 9.8, 16.4, 22.0, 28.2, 38.9, 54.5, 65.1 | 6.4, 11.8, 17.4, 23.7, 32.1, 42.6, 54.1 |
+| LG | 8.6, 15.6, 21.6, 28.4, 43.3, 54.9, 66.2 | 8.7, 16.1, 22.7, 31.5, 44.1, 58.1, 68.7 | 3.8, 6.2, 9.8, 15.3, 23.7, 32.6, 49.8 |
+| median frequency of the EMG at 5, 10 and 20% (Hz), MUAP of ReMoto_AIDP: SOL | 122.7, 122.2, 128.1 | 122.4, 124.5, 127.7 | 121.4, 120.3, 130.3 |
+| MG | 150.6, 150.3, 146.9 | 151.9, 151.2, 144.2 | 122.9, 124.9, 135.7 |
+| LG | 138.5, 142.7, 151.4 | 140.0, 142.1, 150.5 | 133.5, 136.1, 141.1 |
+| TA | 146.1, 152.3, 154.6 | 143.8, 154.5, 154.0 | 96.5, 97.6, 99.8 |
+| the same with the positions drawn: SOL | 122.4, 122.5, 126.7 | 122.2, 122.2, 123.6 | 121.4, 120.3, 130.3 |
+| MG | 138.5, 133.4, 136.9 | 136.7, 132.9, 139.5 | 122.9, 124.9, 135.7 |
+| LG | 151.3, 150.8, 145.0 | 156.0, 150.2, 145.5 | 133.5, 136.1, 141.1 |
+| TA | 142.3, 143.6, 149.5 | 141.5, 144.0, 150.0 | 96.5, 97.6, 99.8 |
+| TA, force CV at 15, 20, 25 and 30%, constant command (%) | 1.11, 1.15, 0.90, 0.87 | 1.19, 1.15, 0.89, 0.95 | 1.71, 1.36, 1.56, 1.73 |
+| the same with the modulated command | 1.75, 2.04, 1.74, 1.72 | 2.01, 2.13, 1.64, 1.76 | 1.71, 1.36, 1.56, 1.73 |
+| TA, coherence of the groups from 1 to 5 Hz, constant command | 0.11, 0.10, 0.11, 0.10 | 0.10, 0.12, 0.10, 0.10 | 0.61, 0.62, 0.65, 0.66 |
+| the same with the modulated command | 0.29, 0.30, 0.34, 0.27 | 0.31, 0.32, 0.29, 0.26 | 0.61, 0.62, 0.65, 0.66 |
+| TA, coherence from 15 to 30 Hz, constant command | 0.041, 0.039, 0.039, 0.036 | 0.043, 0.042, 0.038, 0.036 | 0.28, 0.32, 0.27, 0.29 |
+| the same with the modulated command | 0.152, 0.128, 0.114, 0.093 | 0.153, 0.125, 0.114, 0.089 | 0.28, 0.32, 0.27, 0.29 |
+
+Medians of the seeds and of the people; those of the median frequency of the EMG are means.
+
+- **One verdict is lost: the EMG of the soleus.** Its RMS in % of that of the maximal contraction is 1.15 to 1.19
+  times the old one at every level, and comes out above every person from 10 to 40%, and by 0.1 point at 60%; it
+  was inside at all of them. That of the medial gastrocnemius is still inside at every level. The lateral is above every person
+  at 10, 20, 30 and 50%, and no longer level with the medial at 10%: it is below it there, as in people, and above
+  it from 30% on.
+- **The torque of the tibialis anterior is still too smooth.** Every seed is below every person, now also at 25%.
+  The delay on the EMG and the spectrum keep what is said above.
+- **With a constant command its force CV is at the edge of the people.** The median is just inside at 15 and 30%, where
+  the least variable person has 1.14 and 0.88%, and just below at 20 and 25% (1.16 and 0.97%); 10 of the 20 runs
+  are inside the range, and 7 were. Both coherences stay below every person.
+- **With the modulated command (d = 1%, b = 2.5%) it is inside the range in the 20 runs, as before**, and the four measures are in 6 of
+  them, all 5 at 20% and one at 15%; until 4.11.0 they were in 8, and 3 of those at 25%. What fails is again always the coherence from 1 to 5 Hz.
+- **The two still do not meet.** Of the grid of 24 commands at 20%, three put the force CV and the two coherences in
+  the range of the people with seed 1, and two did: d = 1% with b of 2.5 and of 5% at order 4, and now also b = 5% without d
+  at order 1. None puts the three in their middle half.
+- **The median frequency of the EMG keeps every verdict**, with the default MUAP too: 169.7 to 224.2 Hz. The
+  synchrony between the units was not measured again.
+- **The other two parts of `ankle_torque.py` say the same.** With 2000 spikes/s and the Hill muscle the
+  tibialis anterior gives 24.12 N·m at −15° (45.82 with that of the scenario), 0.82, 0.60 and 0.36 of it at 30, 90 and 300 °/s, and its highest
+  torque at −10°, as in section 23.6 with 1000.
+
 **What this does not show.**
 - **The rates needed are those of these pools, not of people.** From 50% on in the tibialis anterior and from
-  60% on in the triceps surae the tract fires above 400 spikes/s, and the units fire above every person at the
+  60% on in the triceps surae the tract fires above 360 spikes/s, and the units fire above every person at the
   same level. A level of 70 or 80% there is a level of torque, and says little of the units.
 - **The levels are those of a constant command.** In the trapezoid, the triangle and the sinusoid the torque
   follows the command with the calibration of the constant one.

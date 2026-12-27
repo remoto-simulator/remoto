@@ -584,8 +584,10 @@ the median frequency and the duration of their surface MUAPs, with the processin
 (`emg_periodogram`, `median_frequency((20, 1000), centred=True)`). It runs the public scenarios A11
 and A12 with a constant command at each level, seeds 1 to 5, with the default MUAP, the MUAP keys of
 the ReMoto_AIDP scenarios and these with the MUAP of the tibialis anterior lengthened, and regenerates
-the tables of `MODEL-NOTES.md`, the values of the people beside those of ReMoto: those of section 46.4, with
-the levels in % of the whole pool, or with `--maximum 250` those of section 21.
+the tables with the values of the people beside those of ReMoto. With the engine of 4.12.0 they are the numbers at the end
+of section 46.4 of `MODEL-NOTES.md`. In A12 the levels are in % of the whole pool. In A11, whose pool no command up to 2000 spikes/s
+makes fire whole, they are in % of the torque at that rate, which is not a maximum with all the units. `--maximum 250` takes the
+torque at 250 spikes/s as the 100%, as section 21 does, and does not give its numbers, which are of an engine until 4.11.0.
 
 ```bash
 python python/examples/ankle_emg_spectrum.py run    --out results/ankle-emg-spectrum
@@ -614,9 +616,10 @@ the share of the RMS among the soleus and the two gastrocnemii from 10 to 70% MV
 public scenarios A11 and A12; `people` measures the people, with the same code, in the folders of
 Bradford, Tweedell and Leahy (2023), Crouzier et al. and AnkleImage, downloaded as
 `datasets/bradford2023.md`, `datasets/crouzier.md` and `datasets/ankleimage2024.md` say (none of
-their files is in the repository); `report` regenerates the tables of
-`MODEL-NOTES.md`: those of section 46.4, with the levels in % of the whole pool, or with `--maximum 250` in
-`run` and `report` those of section 23.
+their files is in the repository); `report` makes the tables. With the engine of 4.12.0 they are the numbers at the end of section
+46.4 of `MODEL-NOTES.md`. In A12 the levels are in % of the whole pool, and in A11 in % of the torque at 2000 spikes/s, which is
+not a maximum with all the units: 38 to 44 of its 50 FF units fire there. `--maximum 250` in `run` and `report` takes the torque at 250
+spikes/s as the 100%, as section 23 does, and does not give its numbers, which are of an engine until 4.11.0.
 
 ```bash
 python python/examples/ankle_torque.py run    --out results/ankle-torque
@@ -670,9 +673,10 @@ Zicher et al. (DKUM 96397, CC BY 4.0, `datasets/zicher2025.md`; the dataset has 
 units) and measures the three with the EEG; `run` runs the public scenario A11 with an oscillation
 of 15 to 30 Hz and a slow common modulation added to the rate of its tract, at three gamma orders
 (the grid at 20%, and the command as published at 15 to 30% with five seeds; `--command d,b,order`
-adds a command at those levels and seeds); `report` writes the tables of
-section 46.4 of `MODEL-NOTES.md`, with the levels in % of the whole pool; with `--maximum 250` the levels are
-those of section 26. The rate of the tract is all in a series (`MEAN` 0), since the engine reads
+adds a command at those levels and seeds); `report` writes the tables. With
+the engine of 4.12.0 they are the numbers at the end of section 46.4 of `MODEL-NOTES.md`, with the levels in % of the torque of A11 at
+2000 spikes/s, which is not a maximum with all the units (38 to 44 of its 50 FF units fire). `--maximum 250` takes the torque at 250 spikes/s
+as the 100%, as section 26 does, and does not give its numbers, which are of an engine until 4.11.0. The rate of the tract is all in a series (`MEAN` 0), since the engine reads
 `MEAN` as a whole number of ms.
 
 ```bash
@@ -931,7 +935,7 @@ from pyremoto import Scenario, delta_f, recruitment, run_local, trapezoid_phases
 
 run = run_local(Scenario.load("legacy-trapezoid-ta"), "results/trapezoid")
 torque = run.series("torque")
-percent = (torque.times_ms, 100 * torque.values / 18.97)     # in % of the maximal torque of the model
+percent = (torque.times_ms, 100 * torque.values / 17.46)     # in % of the torque at 250 spikes/s
 phases = trapezoid_phases(percent)                           # a Trapezoid: rise, plateau, fall, level
 units = recruitment(run.spikes("spikes-TA"), percent, phases)
 units.recruitment, units.derecruitment                       # one threshold per unit, nan when not measured
@@ -945,8 +949,9 @@ found.summary()["delta_f_median"]
 ```
 
 The scenarios are A11 and A13; A12 (`legacy-trapezoid-triceps`) is the trapezoid of the
-triceps surae. 18.97 N·m is the torque of the maximal contraction of the model in the tibialis
-anterior, which their descriptions give.
+triceps surae. 17.46 N·m is the torque of A11 with the tract at 250 spikes/s, the 100% of its levels, with the
+engine of 4.12.0. It was 18.97 until 4.11.0, the number that their descriptions give, and most of the fast units are
+silent there. No command up to 2000 spikes/s makes the whole pool of A11 fire (section 46.2 of `MODEL-NOTES.md`).
 
 - **`trapezoid_phases`** reads the phases of one contraction from the target shown to the subject or
   from the force itself: with `top` its largest value, the plateau runs from the first to the last

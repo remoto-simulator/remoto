@@ -55,12 +55,17 @@ and writes ``report-MAXIMUM.md``, with the option ``--maximum`` in the name.
 - ``triceps``: A12 as published with the tract constant at 10 to 70% of its maximal torque and at
   the maximal contraction, 5 s, from 2 to 5 s.
 
-**The maximum** (``--maximum``). By default the 100% is the maximal contraction of the whole pool,
-the definition of section 46: 51.33 N·m in A11, with the tract at 850 spikes/s, and 346.89 N·m
-in A12, at 600. With ``--maximum 250`` it is the torque at 250 spikes/s, 18.97 and 180.7 N·m, which
-leaves most of the fast units silent: the tables of section 23.1 to 23.5 were measured so (``sine``
-and ``triceps`` with seeds 1 to 3), and a level in % of it is 0.37 of that level in A11 and 0.52 in
-A12. Each keeps its own records, runs and report.
+**The maximum** (``--maximum``). By default the 100% in A12 is the maximal contraction of the whole pool,
+the definition of section 46: 355.21 N·m, with the tract at 1650 spikes/s. The pool of A11 has none:
+no command up to 2000 spikes/s, the end of the search, makes all of its units fire. Its 100% is the
+torque there, 48.42 N·m, with 38 to 44 of the 50 FF units active, and not a maximum of the whole pool.
+With ``--maximum 250`` the 100% is the torque at 250 spikes/s, 17.46 and 173.31 N·m, which leaves most
+of the fast units silent: a level in % of it is 0.36 of that level in A11 and 0.49 in A12. Each keeps
+its own records, runs and report.
+
+These torques, and the rate of the tract at each level, are of the engine of 4.12.0. Until 4.11.0 they
+were 51.33 N·m (at 850 spikes/s) and 346.89 (at 600), and 18.97 and 180.7 with ``--maximum 250``: the
+tables of sections 23.1 to 23.5 (``sine`` and ``triceps`` with seeds 1 to 3) and 46.4 were measured so.
 
 **The measures**, the same in the people and in ReMoto:
 
@@ -125,29 +130,28 @@ TRICEPS = ("legacy-trapezoid-triceps", "CM_ext", ("SOL", "MG", "LG"))
 # section 15 for 10 and 50%); and the rate of the maximal contraction, in a Poisson process.
 MAXIMA = {
     "whole": {
-        "TA_MVC_NM": 51.33,
-        "TA_GRID": [(62.5, 0.0), (80, 0.04), (100, 0.94), (120, 3.34), (140, 7.07),
-                    (150, 9.21), (160, 11.14), (180, 15.25), (200, 20.04), (250, 33.01),
-                    (300, 41.46), (350, 45.95), (400, 49.09), (500, 54.35), (600, 58.13),
-                    (700, 63.14), (800, 70.46), (1000, 101.89)],
-        "TA_RATES": {10: 154.093, 25: 219.127, 50: 417.238},
-        "TA_MAX_RATE": 850.0,
-        "TRICEPS_MVC_NM": 346.89,
-        "TRICEPS_RATES": {10: 102.672, 20: 128.934, 30: 152.937, 40: 178.939, 50: 253.234, 60: 402.181,
-                          70: 567.384},
-        "TRICEPS_MAX_RATE": 600.0,
+        "TA_MVC_NM": 48.42,
+        "TA_GRID": [(62.5, 0.0), (80, 0.04), (100, 0.99), (120, 3.54), (140, 7.49), (150, 9.76), (160, 11.79),
+                    (180, 16.15), (200, 21.22), (220, 26.41), (250, 34.97), (300, 43.91), (350, 48.68), (400, 52.0),
+                    (500, 57.47), (600, 61.27), (800, 70.68), (1000, 77.79)],
+        "TA_RATES": {10: 151.194, 25: 214.559, 50: 369.874},
+        "TA_MAX_RATE": 2000.0,
+        "TRICEPS_MVC_NM": 355.21,
+        "TRICEPS_RATES": {10: 103.359, 20: 130.406, 30: 154.754, 40: 185.44, 50: 269.386, 60: 429.181, 70: 605.775},
+        "TRICEPS_MAX_RATE": 1650.0,
     },
     "250": {
-        "TA_MVC_NM": 18.97,
-        "TA_GRID": [(62.5, 0.0), (80, 0.11), (100, 2.54), (120, 9.04), (140, 19.13), (160, 30.13),
-                    (180, 41.26), (200, 54.21), (250, 89.3)],
-        "TA_RATES": {10: 121.894, 25: 150.673, 50: 193.493},
+        "TA_MVC_NM": 17.46,
+        "TA_GRID": [(62.5, 0.0), (80, 0.12), (100, 2.75), (120, 9.82), (140, 20.77), (150, 27.06), (160, 32.7),
+                    (180, 44.79), (200, 58.86), (220, 73.24), (250, 96.98)],
+        "TA_RATES": {10: 120.334, 25: 146.728, 50: 187.407},
         "TA_MAX_RATE": 250.0,
-        "TRICEPS_MVC_NM": 180.7,
-        "TRICEPS_RATES": {10: 86.43, 20: 103.807, 30: 117.864, 40: 131.057, 50: 143.808, 60: 155.932, 70: 169.38},
+        "TRICEPS_MVC_NM": 173.31,
+        "TRICEPS_RATES": {10: 86.226, 20: 102.634, 30: 116.202, 40: 129.14, 50: 141.289, 60: 152.983, 70: 164.891},
         "TRICEPS_MAX_RATE": 250.0,
     },
 }
+CALIBRATED_SINCE = "inj1"  # the last suffix of the engine of 4.12.0, which the calibration was made with
 CAL = dict(MAXIMA["whole"])  # the one in use: ``main`` puts there the one asked for
 TRICEPS_LEVELS = tuple(MAXIMA["250"]["TRICEPS_RATES"])
 
@@ -578,6 +582,18 @@ def measure(part: str, p, result) -> dict:
     return measure_triceps(result)
 
 
+def current(path: Path) -> dict:
+    """The record in ``path``, if its engine is one the calibration above is for (4.12.0 or later).
+
+    A record of an earlier engine has other commands and is in % of another torque.
+    """
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if CALIBRATED_SINCE not in (record.get("engine") or "").split("-"):
+        raise SystemExit(f"{path} is of an engine before 4.12.0, and the calibration of this example is not for it: "
+                         "use another --out, or run with a jar of 4.12.0 or later")
+    return record
+
+
 def run(args) -> None:
     folder = Path(args.out)
     records = folder / f"records-{args.maximum}"
@@ -585,6 +601,7 @@ def run(args) -> None:
     for name, part, p in cases(args):
         record = records / f"{name}.json"
         if record.exists():
+            current(record)
             continue
         print(name, flush=True)
         scenario, seed = simulate(part, p)
@@ -721,7 +738,7 @@ def model_summary(records: list[dict]) -> dict:
 def report(args) -> None:
     folder = Path(args.out)
     kept = folder / f"records-{args.maximum}"
-    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(kept.glob("*.json"))]
+    records = [current(p) for p in sorted(kept.glob("*.json"))]
     if not records:
         raise SystemExit(f"no records in {kept}: run first")
     pj = json.loads((folder / "people.json").read_text(encoding="utf-8")) if (folder / "people.json").exists() else {}
@@ -835,7 +852,7 @@ def main(argv: list[str] | None = None) -> None:
                    default=["levels", "sine", "isokinetic", "angles", "triceps"])
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     p.add_argument("--maximum", choices=list(MAXIMA), default="whole",
-                   help="the 100%% of ReMoto: the whole pool active, or the tract at 250 spikes/s (%(default)s)")
+                   help="the 100%% of ReMoto: the whole pool active (in A11 the tract at 2000 spikes/s), or the tract at 250 (%(default)s)")
     p.add_argument("--keep-runs", action="store_true")
     p.add_argument("--jar")
     p.add_argument("--java")

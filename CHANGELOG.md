@@ -58,6 +58,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **Three examples of `pyremoto` give the levels they name again** (issue #229): `ankle_torque.py`, `ankle_emg_spectrum.py` and `corticomuscular_coherence.py`. They had the maximal
+  torques and the commands of the engines until 4.11.0. Now they have those of the engine of 4.12.0, and each level is within 1% of the maximum. No result of the simulator changes.
+  - In the triceps surae the 100% is 355.21 N·m. In the tibialis anterior it is 48.42 N·m, the torque at 2000 spikes/s, which is not a maximum with all the units: 38 to 44 of the 50 FF
+    units fire there. With `--maximum 250` it is 173.31 and 17.46 N·m.
+  - They stop at a record of an engine before 4.12.0, instead of mixing it with the new ones.
+  - The numbers of these examples in section 46.4 of the model notes and in the validity matrix were measured again. One verdict is lost: the EMG of the soleus, in % of that of the maximal contraction,
+    is above every person from 10 to 40% of the torque. The CV of the force of the tibialis anterior is now at the edge of the people at 15 and 30%, and still below them at 20 and 25%.
 - **The editor no longer cuts a descending tract to 1000 axons when it saves** (issue #230). The limit is 5000 axons for each tract, also in a file of imported spike trains; that of the neurons of a type stays at 1000.
 - **Three labels of the editor said something else than the engine computes** (issue #231). In the tendon of the Hill-type muscle the names of
   two parameters were swapped: `K_T` is the *Toe curvature*, in L0T, and `C_T` the *Tendon Stiffness*, in F0/L0T. The constant of the MUAP

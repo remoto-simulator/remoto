@@ -31,12 +31,16 @@ they equal those of the paper apart from four standard deviations that the paper
 the value that gives 5, 10 and 20% of the maximal torque of the model, seeds 1 to 5. Each level and
 seed is one run of ``remoto run``.
 
-**The maximum** (``--maximum``). By default the 100% is the maximal contraction of the whole pool,
-the definition of section 46 of ``MODEL-NOTES.md``: 51.33 N·m in A11 and 346.89 N·m in A12. With
-``--maximum 250`` it is the torque with the tract at 250 spikes/s, 18.97 and 180.7 N·m, which leaves
-most of the fast units silent (the calibration of section 15): the first tables of section 21 were
-measured so, and a level in % of it is 0.37 of that level in A11 and 0.52 in A12. Each keeps its
-own records, runs and report.
+**The maximum** (``--maximum``). By default the 100% in A12 is the maximal contraction of the whole pool,
+the definition of section 46 of ``MODEL-NOTES.md``: 355.21 N·m. The pool of A11 has none: its 100% is
+the torque with the tract at 2000 spikes/s, 48.42 N·m, where 38 to 44 of its 50 FF units fire. With
+``--maximum 250`` the 100% is the torque with the tract at 250 spikes/s, 17.46 and 173.31 N·m, which
+leaves most of the fast units silent: a level in % of it is 0.36 of that level in A11 and 0.49 in A12.
+Each keeps its own records, runs and report.
+
+These torques, and the rate of the tract at each level, are of the engine of 4.12.0. Until 4.11.0 they
+were 51.33 and 346.89 N·m, and 18.97 and 180.7 with ``--maximum 250``: the first tables of section 21
+were measured with the last two.
 
 **The MUAPs** (``--muaps``):
 
@@ -118,11 +122,12 @@ GROUPS = {
 }
 # maximum, group: the torque that is 100% (N·m), the tract rate (spikes/s) of each level
 MAXIMA = {
-    "whole": {"ta": (51.33, {5: 128.887, 10: 154.093, 20: 199.838}),
-              "triceps": (346.89, {5: 85.679, 10: 102.672, 20: 128.934})},
-    "250": {"ta": (18.97, {5: 107.568, 10: 121.894, 20: 141.579}),
-            "triceps": (180.7, {5: 74.863, 10: 86.43, 20: 103.807})},
+    "whole": {"ta": (48.42, {5: 127.395, 10: 151.194, 20: 195.173}),
+              "triceps": (355.21, {5: 86.681, 10: 103.359, 20: 130.406})},
+    "250": {"ta": (17.46, {5: 106.361, 10: 120.334, 20: 138.598}),
+            "triceps": (173.31, {5: 76.03, 10: 86.226, 20: 102.634})},
 }
+CALIBRATED_SINCE = "inj1"  # the last suffix of the engine of 4.12.0, which the calibration was made with
 MUAPS = {"default": None, "aidp": 1.0, "aidp-ta-1.2": 1.2, "aidp-ta-1.4": 1.4, "aidp-drawn": 1.0}
 DRAWN = {"aidp-drawn"}  # the positions of the units drawn in each seed (muDistribution 2)
 DEFAULT_MUAPS = ["default", "aidp", "aidp-ta-1.2", "aidp-ta-1.4"]
@@ -250,6 +255,18 @@ def cases(args) -> list[tuple[str, str, int, int]]:
     return out
 
 
+def current(path: Path) -> dict:
+    """The record in ``path``, if its engine is one the calibration above is for (4.12.0 or later).
+
+    A record of an earlier engine has other commands and is in % of another torque.
+    """
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if CALIBRATED_SINCE not in (record.get("engine") or "").split("-"):
+        raise SystemExit(f"{path} is of an engine before 4.12.0, and the calibration of this example is not for it: "
+                         "use another --out, or run with a jar of 4.12.0 or later")
+    return record
+
+
 def run(args) -> None:
     folder = Path(args.out)
     records = folder / f"records-{args.maximum}"
@@ -259,6 +276,7 @@ def run(args) -> None:
         name = record_name(group, muap, level, seed)
         record = records / f"{name}.json"
         if record.exists():
+            current(record)
             continue
         print(name, flush=True)
         muscles, max_torque = GROUPS[group][2], MAXIMA[args.maximum][group][0]
@@ -286,7 +304,7 @@ def mean_sd(values: list[float]) -> str:
 def report(args) -> None:
     folder = Path(args.out)
     kept = folder / f"records-{args.maximum}"
-    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(kept.glob("*.json"))]
+    records = [current(p) for p in sorted(kept.glob("*.json"))]
     if not records:
         raise SystemExit(f"no records in {kept}: run first")
     muaps = [m for m in MUAPS if any(r["muap"] == m for r in records)]
@@ -471,7 +489,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--levels", type=int, nargs="+", choices=[5, 10, 20], default=[5, 10, 20])
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     p.add_argument("--maximum", choices=list(MAXIMA), default="whole",
-                   help="the 100%% of ReMoto: the whole pool active, or the tract at 250 spikes/s (%(default)s)")
+                   help="the 100%% of ReMoto: the whole pool active (in A11 the tract at 2000 spikes/s), or the tract at 250 (%(default)s)")
     p.add_argument("--keep-runs", action="store_true")
     p.add_argument("--jar")
     p.add_argument("--java")

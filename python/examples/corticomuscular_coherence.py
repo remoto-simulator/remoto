@@ -66,11 +66,14 @@ a second one at that rate still misses the level by more than 1% MVC, moved once
 way. 32 s, step 0.05 ms, measured from 2 to 32 s. ``β`` is ReMoto's stand-in for the EEG: it is the
 oscillation itself, with no noise of measurement and nothing else of the cortex.
 
-**The maximum** (``--maximum``). By default the 100% is the maximal contraction of the whole pool,
-the definition of section 46 of ``MODEL-NOTES.md``, 51.33 N·m in A11. With ``--maximum 250`` it is the
-torque with the tract at 250 spikes/s, 18.97 N·m, which leaves most of the fast units silent: the
-tables of section 26 with it are of levels that are 0.37 of those they name. Each keeps its own
-records and its own report.
+**The maximum** (``--maximum``). No command up to 2000 spikes/s makes all the units of A11 fire, so it has
+no maximal contraction by the definition of section 46 of ``MODEL-NOTES.md``. By default the 100% is the
+torque with the tract at 2000 spikes/s, 48.42 N·m, where 38 to 44 of its 50 FF units fire. With
+``--maximum 250`` it is the torque with the tract at 250 spikes/s, 17.46 N·m, which leaves most of the
+fast units silent: a level in % of it is 0.36 of that level. Each keeps its own records and its own report.
+
+These torques, and the rate of the tract at each level, are of the engine of 4.12.0. Until 4.11.0 they
+were 51.33 N·m, the whole pool at 850 spikes/s, and 18.97: the tables of section 26 have the second.
 
 **The measures**, the same code in both:
 
@@ -128,17 +131,17 @@ TRACT = "CM_flex"
 # The calibration of each maximum: the torque that is 100% (N·m); the rate of the tract (spikes/s) and the
 # mean |torque| from 2 to 5 s in % of it (seeds 1 to 3); and the rates that ``search`` may choose.
 MAXIMA = {
-    "whole": {"TA_MVC_NM": 51.33,
-              "TA_GRID": [(62.5, 0.0), (80, 0.04), (100, 0.94), (120, 3.34), (140, 7.07),
-                          (150, 9.21), (160, 11.14), (180, 15.25), (200, 20.04), (250, 33.01),
-                          (300, 41.46), (350, 45.95), (400, 49.09), (500, 54.35), (600, 58.13),
-                          (700, 63.14), (800, 70.46), (1000, 101.89)],
+    "whole": {"TA_MVC_NM": 48.42,
+              "TA_GRID": [(62.5, 0.0), (80, 0.04), (100, 0.99), (120, 3.54), (140, 7.49), (150, 9.76), (160, 11.79),
+                          (180, 16.15), (200, 21.22), (220, 26.41), (250, 34.97), (300, 43.91), (350, 48.68),
+                          (400, 52.0), (500, 57.47), (600, 61.27), (800, 70.68), (1000, 77.79)],
               "SEARCH_RATE_HZ": (190.0, 210.0)},
-    "250": {"TA_MVC_NM": 18.97,
-            "TA_GRID": [(62.5, 0.0), (80, 0.11), (100, 2.54), (120, 9.04), (140, 19.13), (160, 30.13),
-                        (180, 41.26), (200, 54.21), (250, 89.3)],
+    "250": {"TA_MVC_NM": 17.46,
+            "TA_GRID": [(62.5, 0.0), (80, 0.12), (100, 2.75), (120, 9.82), (140, 20.77), (150, 27.06), (160, 32.7),
+                        (180, 44.79), (200, 58.86), (220, 73.24), (250, 96.98)],
             "SEARCH_RATE_HZ": (130.0, 150.0)},
 }
+CALIBRATED_SINCE = "inj1"  # the last suffix of the engine of 4.12.0, which the calibration was made with
 CAL = dict(MAXIMA["whole"])  # the one in use: ``main`` puts there the one asked for
 RUN_MS, RUN_WINDOW = 32000.0, (2000.0, 32000.0)
 PROBE_MS, PROBE_WINDOW = 6000.0, (2000.0, 6000.0)
@@ -612,6 +615,18 @@ def keep_only(run_dir: Path, keep: list[str]) -> None:
     (run_dir / "outputs.sha256").write_text("\n".join(lines) + "\n", encoding="ascii")
 
 
+def current(path: Path) -> dict:
+    """The record in ``path``, if its engine is one the calibration above is for (4.12.0 or later).
+
+    A record of an earlier engine has other commands and is in % of another torque.
+    """
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if CALIBRATED_SINCE not in (record.get("engine") or "").split("-"):
+        raise SystemExit(f"{path} is of an engine before 4.12.0, and the calibration of this example is not for it: "
+                         "use another --out, or run with a jar of 4.12.0 or later")
+    return record
+
+
 def run(args) -> None:
     folder = Path(args.out)
     records = folder / f"records-{args.maximum}"
@@ -620,6 +635,7 @@ def run(args) -> None:
     for name, p in cases(commands):
         record = records / f"{name}.json"
         if record.exists():
+            current(record)
             continue
         print(name, flush=True)
         rate, probe = ta_rate(p["level"]), []
@@ -687,7 +703,7 @@ def search(args) -> None:
                     "measures": {name: row[name] for name in targets}, **measure_run(result, candidate.seed)}
             kept.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
             shutil.rmtree(out, ignore_errors=True)
-        return json.loads(kept.read_text(encoding="utf-8"))
+        return current(kept)
 
     base = Scenario.load(SCENARIOS / "legacy-trapezoid-ta.json")
     base.duration_ms, base.seed = RUN_MS, 1
@@ -852,7 +868,7 @@ def report(args) -> None:
     for lv, row in ppl.items():
         lines.append(f"| {lv}% | {span(row['cst_high'], 3)} | {span(row['cst_chance'], 3)} |")
     lines.append("")
-    runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((folder / f"records-{args.maximum}").glob("*.json"))]
+    runs = [current(p) for p in sorted((folder / f"records-{args.maximum}").glob("*.json"))]
     out = {"people": ppl, "runs": []}
     if runs and ppl:
         lines += ["## ReMoto", "", f"100% is {CAL['TA_MVC_NM']:g} N·m (--maximum {args.maximum}).", "",
@@ -899,7 +915,7 @@ def main() -> None:
             p.add_argument("--zicher", required=True)
         if name != "people":
             p.add_argument("--maximum", choices=list(MAXIMA), default="whole",
-                           help="the 100%% of ReMoto: the whole pool active, or the tract at 250 spikes/s (%(default)s)")
+                           help="the 100%% of ReMoto: the tract at 2000 spikes/s, or at 250 (%(default)s)")
         if name in ("run", "search"):
             p.add_argument("--jar")
             p.add_argument("--java")

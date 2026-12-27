@@ -13,8 +13,8 @@ notes, so a section cited here and not found here is in the
 - A slow modulation of the command brings that coherence to the values of people, and an oscillation
   brings that from 15 to 30 Hz. The force then fluctuates more than theirs: in the triceps surae, 2.4
   to 3.2 times as much from 1 to 5 Hz, at the coherence of people (sections 26.3 and 38).
-- At 15 to 30% of its whole pool, the force of A11 with a constant command is steadier than that of people
-  (section 46.4).
+- At 15 to 30% of its maximum, the force of A11 with a constant command is as steady as that of the
+  steadiest person (section 46.4).
 - With those commands the units fire more regularly than those of every person (section 38.6). A
   noise of each motoneuron of its own gives the irregularity of people, but takes the coherence to
   chance (section 39). A weaker one gives a part of both only at the edges of the range of people, and
@@ -604,7 +604,9 @@ quartile; range]. The chance level of one contraction is 0.053 or 0.054.
 
 **The levels of this section are in % of the torque at 250 spikes/s**, 18.97 N·m, 0.37 of what the whole
 pool gives (issue #200). Section 46.3, in [Muscle and torque](muscle-and-torque.md), gives the level they
-really were at, and section 46.4 the comparison made again at the level of people.
+really were at, and section 46.4 the comparison made again at the level of people. `corticomuscular_coherence.py` now has the
+calibration of the engine of 4.12.0, and gives the last tables of section 46.4 (issue #229); those of this section need an engine until
+4.11.0 and the example of that release.
 
 - **The runs.** A11 (`legacy-trapezoid-ta`; 350 units of the TA, its tract `CM_flex` of 400
   axons, gamma of order 4), with the tract at a constant rate r, the one that gives the level by the
