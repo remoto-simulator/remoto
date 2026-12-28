@@ -2042,6 +2042,7 @@ So `python/gate` also asks for `gammaCa` above 0, and each measure keeps the tri
 The maintainer decided on this day that they are part of release 4.14.0, so the engine that the gate freezes has them (suffixes `wno1` and `one1`).
 
 - **What they change.** The size of the white noise of the filtered EMG (section 21), and the values of a type with one motoneuron or one motor unit.
-- **What reaches the list.** Nothing. The measures on the EMG use the raw one, and no scenario of the list has a type with one unit and a range. @FULL@
+- **What reaches the list.** Nothing. The measures on the EMG use the raw one, and no scenario of the list has a type with one unit and a range. In the public scenarios at their full duration, the raw EMG, the force and the
+  spikes came out the same, bit for bit, apart from the two scenarios with such a type.
 - **What was seen.** No measure of the list or of the reserves was run or read to decide it.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.

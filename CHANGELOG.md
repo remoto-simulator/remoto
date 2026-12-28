@@ -65,7 +65,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - **A scenario of your own that says 0.7 has four times the noise of before in `emg-<muscle>`.** To keep the noise that it had, set the relation to 0.175
     (*Noise/EMG relation* in the editor, `noiseEMG` in the file).
   - **A run stored by an earlier version** keeps on the results screen the noise that it had; the engine version of its manifest says which it is.
-  - **Nothing else changes:** the raw EMG, the force, the torque and the spikes are the same, bit for bit. @FULL@
+  - **Nothing else changes:** the raw EMG, the force, the torque and the spikes are the same, bit for bit. Checked in the 90 public scenarios at their full duration, output
+    by output, apart from the two of the next item.
 - **A type with one motoneuron or one motor unit has the middle of each of its ranges, and not the first value** (engine suffix `one1`, issue #242), as Cisi (2007) describes.
   Of the public scenarios it changes two, `legacy-identification-soleus` and `legacy-identification-soleus-renshaw`: the only unit of their lateral gastrocnemius, of type S, has a
   peak twitch of 0.86 N, and not of 0.015 N. The soleus, which they study, has 900 units. In the other 88 no active type has one unit and a range.
