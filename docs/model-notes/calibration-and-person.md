@@ -1328,6 +1328,7 @@ scenarios.
 | Castronovo et al. (2018) | young and old adults; TA | common input, steadiness | section 35; the same slow input | tuned |
 | Krenn, Gordineer and Stokic (2026), `krenn2026` | 12 people; SOL and others | H and M waves and posterior root reflexes against the width of the pulse | matrix; sections 14 and 14.2 to 14.4; the thresholds and the Ia gain of B12 and of the profile | tuned |
 | Krenn et al., OSF ykhmj, `osf-ykhmj` | the same 12 people; SOL, TA | posterior root reflexes by pairs of pulses | matrix; sections 14.4 and 14.5; B14 | tuned |
+| McComas, de Bruin and Fu (2018); McComas et al. (1979) | 16 relaxed people, and those of the 1979 study (its abstract); SOL | the H reflex against the fraction of the Ia fibres that fire; the Ia EPSPs that fire a motoneuron | matrix; section 14.6 | compared |
 | Ceñal Cisneros et al. (2026) | 21 people; SOL | depression of the H reflex from 0.1 to 5 Hz | matrix; section 14.1; the synaptic depression of B13 and of the profile | tuned |
 | Floeter and Kohn (1997) | people; SOL | depression of the H reflex by trains | matrix; section 14.1; through the thesis that described the original program | tuned |
 | Lagerquist and Collins (2008) | 12 people; SOL | Hmax/Mmax against the width | section 14.2 | compared |

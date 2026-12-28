@@ -657,6 +657,22 @@ python python/examples/muap_amplitude.py report --out results/muap-amplitude
 The 110 runs take about 1 h 40 min on a desktop of 12 threads, five at a time; `run` can be stopped and started again.
 
 
+### The input-output curve of the H reflex of the soleus at rest
+
+`python/examples/h_reflex_input_output.py` measures how much of the motoneuron pool of the soleus answers for each fraction of the Ia
+fibres that a pulse of 0.2 ms fires, on `legacy-h-reflex-m-wave` with the profile of the ankle, against the 16 relaxed people of McComas,
+de Bruin and Fu (2018) (issue #212; section 14.6 of `MODEL-NOTES.md`). Its conditions are the profile, the conductance of the Ia synapses
+from 300 to 360 nS, a constant current in the soma of the motoneurons, and the synapses fitted again with that current. The values of
+the people are published ones, so there is nothing to download.
+
+```bash
+python python/examples/h_reflex_input_output.py run    --out results/h-reflex-input-output
+python python/examples/h_reflex_input_output.py report --out results/h-reflex-input-output
+```
+
+The 2 900 runs take about 45 min on a desktop of 12 threads, six at a time; `run` can be stopped and started again.
+
+
 ### Three inhibitions of the soleus against people at rest
 
 `python/examples/spinal_inhibition.py` measures the reciprocal, the recurrent and the Ib inhibition of the soleus,
