@@ -46,6 +46,8 @@ final class NeuronUpdater implements AutoCloseable
 	private static final int CHUNK = 8;
 
 	private final Neuron all[];
+	/** By the place in all: the neurons with spikes that wait for the end of the step. */
+	private final boolean waiting[];
 	private final Neuron sequential[];
 	private final NeuronLoop parallel;
 	private final int chunks;
@@ -70,8 +72,9 @@ final class NeuronUpdater implements AutoCloseable
 		this.end = new CyclicBarrier(threads);
 		this.workers = new Thread[threads - 1];
 
-		for( Neuron neu : all )
-			neu.setDeferSpikes(true);
+		this.waiting = new boolean[all.length];
+		for( int i = 0; i < all.length; i++ )
+			all[i].deferSpikes(waiting, i);
 
 		for( int i = 0; i < workers.length; i++ )
 		{
@@ -192,8 +195,14 @@ final class NeuronUpdater implements AutoCloseable
 			throw new IllegalStateException(e);
 		}
 
-		for( Neuron neu : all )
-			neu.flushSpikes();
+		for( int i = 0; i < all.length; i++ )
+		{
+			if( waiting[i] )
+			{
+				waiting[i] = false;
+				all[i].flushSpikes();
+			}
+		}
 	}
 
 	private void work()
@@ -293,8 +302,7 @@ final class NeuronUpdater implements AutoCloseable
 
 		for( Neuron neu : all )
 		{
-			neu.flushSpikes();
-			neu.setDeferSpikes(false);
+			neu.deliverSpikesAtOnce();
 		}
 	}
 }

@@ -43,6 +43,8 @@ public abstract class Neuron extends NeuronProperties
 
 	// Spikes held until the end of the integration step (parallel update, see Simulation)
 	private transient boolean deferSpikes;
+	private transient boolean waiting[];
+	private transient int waitingIndex;
 	private transient double pendingSpikes[];
 	private transient int pendingCount;
 
@@ -83,6 +85,7 @@ public abstract class Neuron extends NeuronProperties
 				pendingSpikes = java.util.Arrays.copyOf(pendingSpikes, pendingCount * 2);
 
 			pendingSpikes[pendingCount++] = t;
+			waiting[waitingIndex] = true;
 			return;
 		}
 
@@ -114,10 +117,23 @@ public abstract class Neuron extends NeuronProperties
 			presynapticTargets.get(k).receiveSpike(t);
 	}
 
-	/** Holds the spikes of this neuron until {@link #flushSpikes()} (or delivers them at once). */
-	public void setDeferSpikes(boolean deferSpikes)
+	/**
+	 * Holds the spikes of this neuron until {@link #flushSpikes()}. Whoever delivers them looks only at the
+	 * neurons that have some, which put true in their place of {@code waiting} (issue #254).
+	 */
+	public void deferSpikes(boolean waiting[], int index)
 	{
-		this.deferSpikes = deferSpikes;
+		this.deferSpikes = true;
+		this.waiting = waiting;
+		this.waitingIndex = index;
+	}
+
+	/** Delivers the spikes held, and from now on each one at once. */
+	public void deliverSpikesAtOnce()
+	{
+		flushSpikes();
+		deferSpikes = false;
+		waiting = null;
 	}
 
 	/** Delivers the spikes held during the step, in the order they were fired. */
