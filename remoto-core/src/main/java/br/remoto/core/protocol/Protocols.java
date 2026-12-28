@@ -102,7 +102,8 @@ public final class Protocols {
 
     /** As medidas da resposta a um pulso em {@code t0}: a onda M e o reflexo H. */
     private static List<Measure> responseMeasures(String muscle, double t0, double[] m, double[] h) {
-        String emg = "emg-" + muscle;
+        // the raw EMG: the noise of the filtered one is a false M wave where no axon fires (issue #241)
+        String emg = "emg-bruto-" + muscle;
         String spikes = "disparos-" + muscle;
         return List.of(
                 new Measure("M_p2p[mV]", Measure.Function.P2P, emg, t0 + m[0], t0 + m[1]),

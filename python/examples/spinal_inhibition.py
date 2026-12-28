@@ -55,7 +55,7 @@ THRESHOLD_MV = 0.1  # an M wave
 TEST_SHARE = 0.20  # of the maximal M wave
 CURVE_MA = (4.8, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.8, 6.0)
 RENSHAW = {"dense": (100, 100), "sparse": (4, 6)}  # to the motoneurons, from them (%)
-REFLEX = {"m": "p2p(emg-SOL,42,60)", "h": "p2p(emg-SOL,60,85)", "units": "units(spikes-SOL,60,85)"}
+REFLEX = {"m": "p2p(emg-raw-SOL,42,60)", "h": "p2p(emg-raw-SOL,60,85)", "units": "units(spikes-SOL,60,85)"}
 
 
 def ankle(name: str, profile: str) -> Scenario:
@@ -130,7 +130,7 @@ def conditioned(s: Scenario, seed: int, args, intervals, extra: dict) -> list[di
     m_max = level[0]["m"]
     test = min(zip(CURVE_MA, level[1:]), key=lambda x: abs(x[1]["h"] / m_max - TEST_SHARE))[0]
     currents = [round(10 * 1.02 ** i, 2) for i in range(9)]
-    found = run([pulses(seed, args, cpn=c) for c in currents], {"wave": "p2p(emg-TA,42,60)"})
+    found = run([pulses(seed, args, cpn=c) for c in currents], {"wave": "p2p(emg-raw-TA,42,60)"})
     threshold = motor_threshold(currents, [r["wave"] for r in found])
     if math.isnan(threshold):
         raise SystemExit(f"seed {seed}: no M wave of {THRESHOLD_MV} mV up to {currents[-1]} mA")
@@ -157,7 +157,7 @@ def recurrent(s: Scenario, seed: int, args) -> list[dict]:
     """H1 of each current alone, then with the supramaximal pulse 10 ms later. The window of H' is the one
     after the M wave of that pulse, whose tail is still in it: ``tail_mv`` is what the pulse gives there alone, so
     ``h2_over_h1`` is an upper bound, and ``units_again`` is the share of the motoneurons of H1 that fire again."""
-    measures = {"m1": "p2p(emg-SOL,32,50)", "h1": "p2p(emg-SOL,50,75)", "m": REFLEX["m"], "h2": "p2p(emg-SOL,66,92)",
+    measures = {"m1": "p2p(emg-raw-SOL,32,50)", "h1": "p2p(emg-raw-SOL,50,75)", "m": REFLEX["m"], "h2": "p2p(emg-raw-SOL,66,92)",
                 "fired": "units(spikes-soma-SOL,34,47)", "again": "units(spikes-SOL,64,95)"}
     currents = args.currents
     rows = sweep_local(s, design=[pulses(seed, args, ptn=SUPRAMAXIMAL_MA)]

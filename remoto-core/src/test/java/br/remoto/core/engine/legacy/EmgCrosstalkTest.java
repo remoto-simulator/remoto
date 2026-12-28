@@ -107,7 +107,7 @@ class EmgCrosstalkTest {
         }
     }
 
-    /** The noise and the filter of {@code emg-<muscle>}: uniform noise of mean |EMG| × noiseEMG, 50 to 1000 Hz. */
+    /** The noise and the filter of {@code emg-<muscle>}: uniform noise of zero mean and mean absolute value |EMG| × noiseEMG, 50 to 1000 Hz. */
     private static double[] filtered(double[] raw, Recorder r, String m) throws Exception {
         double step = 0.05;
         double noiseEmg = LegacyConfigurations.load(LegacyJson.toConfig(scenario(M_WAVE).legacy()))
@@ -121,7 +121,7 @@ class EmgCrosstalkTest {
         RandomGenerator noise = Seeds.stream(1, "emg-ruido/" + m);
         double[] y = new double[raw.length];
         for (int i = 0; i < raw.length; i++) {
-            y[i] = filter.next(raw[i] + meanNoise * noise.nextDouble());
+            y[i] = filter.next(raw[i] + 2 * meanNoise * (2 * noise.nextDouble() - 1));
         }
         return y;
     }

@@ -10,6 +10,7 @@ import br.remoto.core.simulation.joint.Joint;
 import br.remoto.core.simulation.musculotendon.ExtrafusalMuscleSuperClass;
 import br.remoto.core.simulation.neuron.Neuron;
 import br.remoto.core.model.emg.BandPassFilter;
+import br.remoto.core.model.emg.WhiteEmgNoise;
 import br.remoto.core.simulation.util.Signal;
 
 import java.util.ArrayList;
@@ -128,9 +129,10 @@ final class LegacyOutputs {
 
     /**
      * Mesmo cálculo do ramo "EMG" de {@code ResultDisplay} (site antigo), com os padrões da tela de
-     * resultados: atenuação ligada, ruído = média de |EMG| × noiseEMG, filtro "1st2nd"
-     * ({@link BandPassFilter}, o {@code ButterworthImpulseInvariance} original) de 50 a 1000 Hz. A única diferença é o ruído, que vem de
-     * um gerador com a seed do cenário em vez de {@code Math.random()}.
+     * resultados: atenuação ligada, ruído de média absoluta igual à média de |EMG| × noiseEMG, filtro "1st2nd"
+     * ({@link BandPassFilter}, o {@code ButterworthImpulseInvariance} original) de 50 a 1000 Hz. A diferença é o ruído: vem de
+     * um gerador com a seed do cenário em vez de {@code Math.random()} e, desde o motor {@code wno1}
+     * (issue #241), tem média zero ({@link WhiteEmgNoise}).
      *
      * @param raw the sum of the MUAPs; its first two samples are set to 0 here
      */
@@ -139,12 +141,10 @@ final class LegacyOutputs {
         double step = conf.getStep();
         int totSteps = raw.length;
         double[] t = new double[totSteps];
-        double meanNoise = 0;
         for (int i = 0; i < totSteps; i++) {
             t[i] = step * i;
-            meanNoise += Math.abs(raw[i]);
         }
-        meanNoise = meanNoise / totSteps * conf.getMiscellaneous(ReMoto.noiseEMG);
+        double level = WhiteEmgNoise.level(raw, conf.getMiscellaneous(ReMoto.noiseEMG));
 
         // O filtro original zerava as duas primeiras amostras do próprio vetor de entrada, que é o
         // EMG bruto gravado logo abaixo; mantido para o resultado não mudar.
@@ -154,7 +154,7 @@ final class LegacyOutputs {
         RandomGenerator noise = Seeds.stream(seed, "emg-ruido/" + nucleus);
         double[] emg = new double[totSteps];
         for (int i = 0; i < totSteps; i++) {
-            emg[i] = filter.next(raw[i] + meanNoise * noise.nextDouble());
+            emg[i] = filter.next(raw[i] + WhiteEmgNoise.next(level, noise));
         }
         sink.series(filtered + nucleus, "mV", t, emg);
         sink.series(bare + nucleus, "mV", t, raw);

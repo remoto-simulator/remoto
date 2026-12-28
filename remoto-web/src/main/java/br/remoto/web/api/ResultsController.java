@@ -319,7 +319,7 @@ class ResultsController {
         }
         LayeredEmgNoise.Profile p = o.emgLayers();
         if (p == null) {
-            return "white, uniform, mean |EMG| x noiseEMG of the scenario";
+            return "white, uniform, zero mean, mean absolute value |EMG| x noiseEMG of the scenario";
         }
         return "layered: floor " + number(p.floorUv()) + " uV RMS, slope " + number(p.slope()) + ", AC coupling "
                 + number(p.acCouplingHz()) + " Hz, up to " + number(p.floorUpToHz()) + " Hz; mains "

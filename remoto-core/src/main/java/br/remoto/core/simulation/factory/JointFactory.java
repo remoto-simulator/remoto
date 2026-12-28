@@ -195,7 +195,7 @@ public class JointFactory
 			int index = motorunits[n].getIndex();
 
 			// Bias is used for properties that have two values
-			double bias = 0;
+			double bias = Gradient.MIDDLE;
 			int quantity = 0;
 
 			if( type.equals( ReMoto.S ) )

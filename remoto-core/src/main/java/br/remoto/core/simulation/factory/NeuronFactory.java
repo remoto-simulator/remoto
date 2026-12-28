@@ -57,7 +57,7 @@ public class NeuronFactory
 	public Neuron create(List listNucleus, Configuration conf, Miscellaneous misc, NeuronVO reference, NeuronVO referenceS, NeuronVO referenceFR, NeuronVO referenceFF, int index)
 	{
 		// Bias is used for properties that have two values
-		double bias = 0;
+		double bias = Gradient.MIDDLE;
 
 		if( reference.getQuantity() > 1 )
 			bias = (double)(index)/(double)(reference.getQuantity() - 1);

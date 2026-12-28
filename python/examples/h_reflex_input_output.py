@@ -23,7 +23,7 @@ of the issue), and that conductance fitted again with the current. For each curr
 **The measures.**
 
 - The output is that of the article: the H reflex over the maximal M wave less the M wave of the same pulse,
-  ``H / (Mmax - M)``, peak to peak of ``emg-SOL``, the M wave from 2 to 20 ms after the pulse and the H reflex
+  ``H / (Mmax - M)``, peak to peak of ``emg-raw-SOL``, the M wave from 2 to 20 ms after the pulse and the H reflex
   from 20 to 55 ms. It is not read where the M wave is within 5% of the maximal one.
 - The input, counted: the Ia fibres of the soleus that the pulse fired, of the 400 (``spikes-stimulus-SOL-Ia``).
   The article cannot count them. It takes the fibres recruited as a cumulative normal curve between the
@@ -139,7 +139,7 @@ def one(folder: Path, label: str, current_ma: float | None, seed: int) -> None:
         out["motoneurons_alone"] = fired(mn, 20.0, pulse_ms)
         out["ia_alone"] = fired(ia, 0.0, pulse_ms)
         if current_ma is not None:
-            e = r.series("emg-SOL")
+            e = r.series("emg-raw-SOL")
             t, v = np.asarray(e.times_ms, float), np.asarray(e.values, float)
 
             def peak_to_peak(lo, hi) -> float:

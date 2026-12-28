@@ -253,6 +253,12 @@ public final class LegacyEngine implements SimulationEngine {
      *   to that of the lengthening at 0, as its sources do, and not at 0.1 L0/s (issue #240). A fibre that lengthened
      *   slowly had too little force, the force jumped at 0.1 and the muscle oscillated there. It changes the public
      *   scenarios with the Hill type muscle in which a muscle is active, 24 of the 26, and no other.</li>
+     *   <li>{@code wno1}: the white noise of the filtered EMG has zero mean and the size that {@code noiseEMG} says (issue
+     *   #241). It was drawn from 0 to that value, so most of it was a constant level that the filter removes, and a quarter
+     *   of the noise was left. It changes {@code emg-<muscle>} and {@code emg-eletrodo-<muscle>}, and no other output.</li>
+     *   <li>{@code one1}: a type with one motoneuron or one motor unit has the middle of each of its ranges, and not the
+     *   first value (issue #242). It changes the two public scenarios of the identification of the soleus, whose lateral
+     *   gastrocnemius has one unit S.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -261,7 +267,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

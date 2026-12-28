@@ -4,6 +4,7 @@ import br.remoto.core.engine.Seeds;
 import br.remoto.core.model.emg.BandPassFilter;
 import br.remoto.core.model.emg.LayeredEmgNoise;
 import br.remoto.core.model.emg.ThirdOrderBandPass;
+import br.remoto.core.model.emg.WhiteEmgNoise;
 import br.remoto.core.model.signal.Fft;
 import br.remoto.core.protocol.DischargeStatistics;
 import br.remoto.core.protocol.GeometricCoverage;
@@ -647,7 +648,7 @@ public final class ResultViews {
 
     /**
      * O EMG como o ramo "EMG" do {@code ResultDisplay}: a soma dos MUAPs (com ou sem atenuação, do
-     * músculo ou de uma unidade), mais ruído uniforme de média |EMG| × noiseEMG, e o filtro
+     * músculo ou de uma unidade), mais ruído uniforme de média zero e média absoluta |EMG| × noiseEMG, e o filtro
      * escolhido. O ruído vem de um gerador com a seed da execução, o mesmo das saídas: com as opções
      * padrão, o resultado é o {@code emg-<músculo>} gravado pelo motor. With
      * {@link Options#emgLayers()}, the white noise gives way to the layered noise of the recording.
@@ -724,35 +725,29 @@ public final class ResultViews {
     }
 
     /**
-     * The noise of the original screen: uniform, of mean |EMG| × noiseEMG, before the filter in
-     * "1st2nd" and after it in "3rd3rd", as there.
+     * The noise of the engine ({@link WhiteEmgNoise}), before the filter in "1st2nd" and after it in
+     * "3rd3rd", as in the original screen.
      */
     private double[] white(Options o, double[] x, double step, String stream) {
-        double meanNoise = 0;
-        if (o.emgNoise()) {
-            for (double v : x) {
-                meanNoise += Math.abs(v);
-            }
-            meanNoise = x.length == 0 ? 0 : meanNoise / x.length * parameter("ruido_emg", 0);
-        }
+        double level = o.emgNoise() ? WhiteEmgNoise.level(x, parameter("ruido_emg", 0)) : 0;
         RandomGenerator noise = Seeds.stream(seed, stream);
         double[] y = new double[x.length];
         switch (o.emgFilter()) {
             case "3rd3rd" -> {
                 double[] filtered = ThirdOrderBandPass.bandPass(x, o.fcLow(), o.fcHigh(), step * 1e-3);
                 for (int i = 0; i < x.length; i++) {
-                    y[i] = filtered[i] + meanNoise * noise.nextDouble();
+                    y[i] = filtered[i] + WhiteEmgNoise.next(level, noise);
                 }
             }
             case "noFiltering" -> {
                 for (int i = 0; i < x.length; i++) {
-                    y[i] = x[i] + meanNoise * noise.nextDouble();
+                    y[i] = x[i] + WhiteEmgNoise.next(level, noise);
                 }
             }
             default -> {
                 BandPassFilter filter = new BandPassFilter(o.fcLow(), o.fcHigh(), step * 1e-3);
                 for (int i = 0; i < x.length; i++) {
-                    y[i] = filter.next(x[i] + meanNoise * noise.nextDouble());
+                    y[i] = filter.next(x[i] + WhiteEmgNoise.next(level, noise));
                 }
             }
         }

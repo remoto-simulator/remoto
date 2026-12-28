@@ -6,6 +6,12 @@ package br.remoto.core.model.random;
  */
 public final class Gradient {
 
+    /**
+     * The {@code bias} of the only one of its type: the middle of the range, as in Cisi (2007). Before the
+     * engine {@code one1} (issue #242) it was 0, the first value.
+     */
+    public static final double MIDDLE = 0.5;
+
     private Gradient() {
     }
 

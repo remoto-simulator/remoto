@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.within;
 class LegacyEngineTest {
 
     private static final double SHORT_RUN_MS = 40;
-    private static final JsonMapper MAPPER = JsonMapper.builder().build();
+    static final JsonMapper MAPPER = JsonMapper.builder().build();
     private static LegacyDatabase db;
     private final LegacyEngine engine = new LegacyEngine();
     private final JsonCodec json = new JsonCodec();
