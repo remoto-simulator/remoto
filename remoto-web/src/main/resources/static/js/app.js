@@ -408,6 +408,7 @@
     showContext();
     fillSelectors();
     checkOpenRun();
+    enableDeletes();
   }
 
   // The language links carry the address as the page has it now: the server wrote them for the
@@ -884,6 +885,45 @@
     else notify(T('area.eraseFailed', r.status));
   });
 
+  // ---- "Meus dados": delete only the finished runs, or only one's own scenarios (issue #245). The ids
+  // are the ones counted in the question, so what was made or ended since then stays ----
+  const DELETABLE = {
+    execucoes: () => [...document.querySelectorAll('#execucoes .linha-execucao')]
+      .filter((tr) => ['DONE', 'FAILED', 'CANCELED'].includes(tr.dataset.status)).map((tr) => tr.dataset.runId),
+    cenarios: () => [...document.querySelectorAll('#cenarios .grupo-meus .cenario')].map((li) => li.dataset.scenarioId),
+  };
+  function enableDeletes() {
+    document.querySelectorAll('[data-apagar-lista]').forEach((b) => {
+      b.disabled = !DELETABLE[b.dataset.apagarLista]().length;
+    });
+  }
+  document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-apagar-lista]');
+    if (!button) return;
+    const which = button.dataset.apagarLista;
+    const ids = DELETABLE[which]();
+    if (!ids.length) { enableDeletes(); return; }
+    const question = which === 'execucoes' ? 'area.runs.confirm' : 'area.scenarios.confirm';
+    if (!confirm(ids.length === 1 ? T(`${question}.one`) : T(`${question}.many`, ids.length))) return;
+    button.disabled = true;
+    try {
+      const r = await send(`${window.ReMotoBase || '/'}ui/${which === 'execucoes' ? 'runs' : 'scenarios'}/delete`, {
+        method: 'POST',
+        headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
+        body: new URLSearchParams({ ids: ids.join(',') }), // one parameter: the server limits how many
+      });
+      if (!r.ok) { notify(T('area.eraseFailed', r.status)); return; }
+      const list = document.getElementById(which);
+      list.innerHTML = await r.text();
+      if (window.htmx) window.htmx.process(list);
+      if (which === 'execucoes') afterRuns(list); else setupScenarios(list);
+    } catch (e) {
+      notify(T('requestFailed', '—'));
+    } finally {
+      enableDeletes();
+    }
+  });
+
   // ---- cenários: one list, "Meus cenários" first and then the themes; the search, the filter
   // (calibrated or legacy), the groups open and the place in the list are kept when it is loaded again ----
   const keep = (key, value) => { try { sessionStorage.setItem(key, value); } catch (e) { /* a private window: not kept */ } };
@@ -904,6 +944,7 @@
   function setupScenarios(root) {
     const box = root.querySelector('.cenarios');
     if (!box) return;
+    enableDeletes();
     const search = box.querySelector('.busca');
     search.value = kept('remoto.busca');
     box.querySelectorAll('.grupo').forEach((g) => {

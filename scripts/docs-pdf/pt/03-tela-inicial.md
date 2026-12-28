@@ -140,4 +140,5 @@ guardado. As regras são:
 
 Para guardar de vez, use os botões **Exportar** (de um cenário, de uma simulação) ou **Meus dados →
 Exportar tudo**, que baixa um `.zip` com todos os cenários e simulações da área. **Meus dados → Apagar
-tudo** apaga a área na hora, sem esperar a limpeza automática; não há como desfazer.
+tudo** apaga a área na hora, sem esperar a limpeza automática; não há como desfazer. Para limpar só um
+dos dois, use **Apagar as simulações** (as terminadas, mesmo com alfinete) ou **Apagar os meus cenários**.

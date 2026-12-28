@@ -296,8 +296,9 @@
     </div>
   </div>
 
-  <!-- the foot of the page: what is kept, for how long, and the two things that can be done with all
-       of it (the API had them, AreaController, and the page did not), closed, since it is needed
+  <!-- the foot of the page: what is kept, for how long, and what can be done with all of it: export
+       it, delete only the finished runs or only one's own scenarios (issue #245; app.js enables each
+       button when its list has something to delete), or erase everything (AreaController); closed, since it is needed
        seldom; the version, which left the top, where it took the place of the navigation; the papers -->
   <footer class="rodape">
     <details class="meus-dados">
@@ -307,6 +308,10 @@
       <div class="acoes">
         <a th:href="@{/api/me/export}" class="botao secundario pequeno" download
            th:title="#{area.export.title}" th:text="#{area.export}">Exportar tudo</a>
+        <button type="button" class="secundario pequeno perigo" data-apagar-lista="execucoes" disabled
+                th:title="#{area.runs.title}" th:text="#{area.runs}">Apagar as simulações</button>
+        <button type="button" class="secundario pequeno perigo" data-apagar-lista="cenarios" disabled
+                th:title="#{area.scenarios.title}" th:text="#{area.scenarios}">Apagar os meus cenários</button>
         <button type="button" class="secundario pequeno perigo" data-apagar-area
                 th:attr="data-confirmar=#{area.erase.confirm}" th:title="#{area.erase.title}"
                 th:text="#{area.erase}">Apagar tudo</button>

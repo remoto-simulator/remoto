@@ -35,6 +35,9 @@ class ResearchLoopIntegrationTest {
 
     private static final String SCENARIO = "legacy-h-reflex-m-wave";
 
+    /** 60 s of simulated time: minutes of work, so it is still going when a test acts on it. */
+    private static final String LONG_SCENARIO = "legacy-fatigue-mg";
+
     @TempDir
     static Path data;
 
@@ -308,6 +311,49 @@ class ResearchLoopIntegrationTest {
         assertThat(page).as("the export of everything is offered on the page").contains("/api/me/export");
         assertThat(page).as("the erase of everything is offered, with a confirmation").contains("data-apagar-area",
                 "This cannot be undone");
+    }
+
+    /**
+     * "My data" deletes only the finished runs, or only one's own scenarios (issue #245): the other
+     * kind stays, a run still going stays, and an id of another browser's area does nothing.
+     */
+    @Test
+    void theRunsAndTheScenariosAreDeletedEachOnTheirOwn() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        MockHttpSession other = new MockHttpSession();
+        assertThat(pt(session, get("/"))).contains("data-apagar-lista=\"execucoes\"", "data-apagar-lista=\"cenarios\"");
+        String mine = copy(session);
+        String second = copy(session);
+        String others = copy(other);
+        String done = submit(session, post("/ui/runs").param("scenarioId", mine));
+        String othersRun = submit(other, post("/ui/runs").param("publicScenarioId", SCENARIO));
+        assertThat(waitUntilFinished(session, done)).isEqualTo("DONE");
+        assertThat(waitUntilFinished(other, othersRun)).isEqualTo("DONE");
+        // still going when the runs are deleted
+        String longOne = submit(session, post("/ui/runs").param("publicScenarioId", LONG_SCENARIO));
+
+        String list = pt(session, post("/ui/runs/delete").param("ids", done + "," + longOne + "," + othersRun).with(csrf()));
+        assertThat(list).as("the finished run went, the one going stays")
+                .doesNotContain("data-run-id=\"" + done).contains("data-run-id=\"" + longOne);
+        assertThat(pt(other, get("/ui/runs"))).as("the run of another area stays").contains(othersRun);
+        assertThat(pt(session, get("/ui/scenarios"))).as("the scenarios stay").contains(mine, second);
+
+        String scenarios = pt(session, post("/ui/scenarios/delete")
+                .param("ids", mine + "," + second + "," + others + "," + SCENARIO).with(csrf()));
+        assertThat(scenarios).as("one's own went, the public ones stay").doesNotContain(mine, second)
+                .contains("data-scenario-id=\"" + SCENARIO + "\"");
+        assertThat(pt(other, get("/ui/scenarios"))).as("the scenario of another area stays").contains(others);
+        assertThat(pt(session, get("/ui/runs"))).as("the runs stay").contains(longOne);
+        mvc.perform(post("/ui/runs/" + longOne + "/cancel").session(session).with(csrf()));
+        waitUntilFinished(session, longOne);
+    }
+
+    /** A copy of the public scenario, in the area of this browser. */
+    private String copy(MockHttpSession session) throws Exception {
+        String list = pt(session, post("/ui/scenarios/copy").param("publicScenarioId", SCENARIO).with(csrf()));
+        var revealed = java.util.regex.Pattern.compile("data-revelar=\"([0-9A-Z]+)\"").matcher(list);
+        assertThat(revealed.find()).isTrue();
+        return revealed.group(1);
     }
 
     private String submit(MockHttpSession session,

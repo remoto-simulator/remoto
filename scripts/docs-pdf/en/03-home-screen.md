@@ -143,4 +143,5 @@ stored. The rules are:
 
 To keep things for good, use the **Export** buttons (of a scenario, of a simulation) or **My data → Export
 all**, which downloads a `.zip` with every scenario and simulation of the area. **My data → Erase all**
-erases the area at once, without waiting for the automatic cleanup; it cannot be undone.
+erases the area at once, without waiting for the automatic cleanup; it cannot be undone. To clear only one
+kind, use **Delete the simulations** (the finished ones, even with the pin) or **Delete my scenarios**.

@@ -391,6 +391,18 @@ class PageController {
         return scenarios(caller, model);
     }
 
+    /**
+     * "Delete my scenarios" of "My data" (issue #245): the scenarios of one's own that the page
+     * counted in its question, by id, so that one made since in another tab stays. The public ones
+     * are not in the area, and the runs keep the configuration they ran with.
+     */
+    @PostMapping("/ui/scenarios/delete")
+    String deleteScenarios(Caller caller, @RequestParam List<String> ids, Model model) {
+        ids.forEach(id -> scenarios.delete(caller.id(), id));
+        model.addAttribute("aba", "meus");
+        return scenarios(caller, model);
+    }
+
     @GetMapping("/ui/runs")
     String runs(Caller caller, Model model) {
         PublicScenarios publicScenarios = publicRead();
@@ -600,6 +612,18 @@ class PageController {
         if (!simulations.cancel(caller.id(), id)) {
             runs.delete(caller.id(), id);
         }
+        return runs(caller, model);
+    }
+
+    /**
+     * "Delete the simulations" of "My data" (issue #245): the finished runs that the page counted in
+     * its question, by id. One that is waiting or running is left alone, whatever the page sent.
+     */
+    @PostMapping("/ui/runs/delete")
+    String deleteRuns(Caller caller, @RequestParam List<String> ids, Model model) {
+        ids.stream().filter(id -> !simulations.isActive(id))
+                .filter(id -> runs.find(caller.id(), id).filter(m -> m.status().isTerminal()).isPresent())
+                .forEach(id -> runs.delete(caller.id(), id));
         return runs(caller, model);
     }
 
