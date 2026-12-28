@@ -19,6 +19,10 @@ notes, so a section cited here and not found here is in the
 - The Ia afferents alone give a posterior root reflex with the latency and the size of that of people,
   and not its depression by a pair of pulses. No fast depression tried gives the pairs and the trains
   together (sections 14.4 and 14.5).
+- In the calibrated profile the first motoneuron of the soleus at rest answers when 46% of the Ia
+  fibres fire; in relaxed people a tenth of the fibres already gives a tenth of the reflex. A constant
+  current that brings the pool near its threshold moves the start of the curve, and not its width
+  (section 14.6).
 - In a train whose period is not a whole number of steps, the first pulse of 1 ms lasts one step more
   than most of the others (section 14.3).
 - There is no F wave unless `recurrentDischarge` is set. Its persistence grows with that probability
@@ -854,6 +858,113 @@ choice was made with the trains of the people read the wrong way round (section 
 value none of the four gives both either, and two of them give the trains at 5 Hz and the pair at 200
 ms. The rows of the validity matrix on the pairs point here. With the option off the trains are those of
 section 14.1, bit for bit.
+
+### 14.6 The input-output curve of the H reflex at rest: how many Ia fibres the first motoneurons need (issue #212)
+
+**In the calibrated profile the first motoneuron of the soleus answers when 46% of the Ia fibres fire; in relaxed people 10% of the fibres
+already give a tenth of the reflex. A constant current that brings the pool at rest near its threshold moves the start of the curve to 20 to
+30% of the fibres, and not its width: with Hmax/Mmax kept, the curve stays far below that of people. The profile keeps its Ia synapses,
+330 nS, and gets no background.** (Engine of `master` on 2026-12-27, with `hfv1`; version 3 of the profile; seeds 1 to 5.)
+
+**The people.**
+
+- **The curve:** McComas, de Bruin and Fu (2018, J Neurophysiol 119:887, doi:10.1152/jn.00273.2017). 16 relaxed people, prone, the ankle at a
+  right angle and the knee at about 30°; pulses of 0.2 ms in the tibial nerve, at less than 0.1 Hz.
+  - *The output* is the H reflex over the maximal M wave less the M wave of the same pulse, H/(Mmax − M).
+  - *The input* is not counted. The article takes the Ia fibres recruited as a cumulative normal curve between the intensity of the first
+    Ia fibres, found with a tendon tap, and that of the maximal H reflex.
+  - *The values:* 10% of the Ia fibres give 9.7% of the pool (± 13.9; from 1 to 32% among the people), and 78% of the fibres give half of it.
+    The points at 43 and 80% of the fibres, 28.1 and 51.5%, are read from its Figure 3. The article calls the pooled curve approximately linear.
+- **How near its threshold a relaxed pool is:** there is a source, and it is indirect. McComas, Mirsky, Velho and Struppler (1979, J Neurol
+  Neurosurg Psychiatry 42:1091, doi:10.1136/jnnp.42.12.1091) combined weak H and tendon reflexes of the soleus and estimated, with assumptions
+  about the connections and the thresholds, that a motoneuron needs about 62 Ia EPSPs on average to fire. Only its abstract was read for this
+  section. No direct measure of the resting distance to the threshold in people was found.
+
+**The measure, and the criterion, written before the curves were seen.**
+
+- *The scenario:* `legacy-h-reflex-m-wave` with the profile, one pulse of 0.2 ms, 100 ms after the start, from 10 to 60 mA.
+- *The output* as in the article, on `emg-SOL`. *The input* is counted: the Ia fibres of the soleus that the pulse fired, of the 400. The output
+  read with the input estimated as in the article is given beside it.
+- *Lines:* the output at 10, 43 and 80% of the Ia fibres. A line is inside when the mean of the seeds is within 13.9 points of that of the
+  people, the only spread the article gives. The *distance* is the sum of the three differences.
+- *A background* is a hypothesis: a constant current in the soma of every motoneuron of the soleus, the largest, in steps of 0.5 nA, with
+  which none fires on its own in 1 s without a pulse.
+- *The choice:* without a background, the conductance from 300 to 360 nS (the range of section 37.11) with the smallest distance, if a line
+  comes inside; otherwise 330 nS stays. A background enters the profile only as that section says, and the issue recommends a variant that
+  is off by default.
+
+**To replicate it:** `python/examples/h_reflex_input_output.py` (`run`, then `report`). The 2 900 runs take about 45 min on a desktop of 12
+threads. It gives the table below. The eight widths, the depression, the noise and the sparser connections were run on the same scenario,
+with those changes, and are not in the example.
+
+| condition | current in the soma (nA) | Ia synapses (nS) | output at 10% of the Ia fibres | at 43% | at 80% | distance | Hmax/Mmax | Ia fibres at the first motoneuron (%) | motoneurons that fire on their own in 1 s |
+|---|---|---|---|---|---|---|---|---|---|
+| people, mean of 16 | | | 9.7 | 28.1 | 51.5 | | | | |
+| the profile | 0 | 330 | 0.0 | 0.0 * | 23.6 (21.0–27.4) * | 65.7 | 0.50 (0.45–0.54) | 46.2 (45.8–47.2) | 0 |
+| | 0 | 300 | 0.0 | 0.0 * | 15.7 (13.2–19.2) * | 73.6 | 0.39 (0.36–0.43) | 49.9 (48.5–50.5) | 0 |
+| | 0 | 315 | 0.0 | 0.0 * | 19.7 (17.9–23.7) * | 69.6 | 0.46 (0.42–0.49) | 49.5 (46.5–50.5) | 0 |
+| | 0 | 345 | 0.0 | 0.1 * | 28.2 (24.6–33.3) * | 61.0 | 0.56 (0.50–0.60) | 45.4 (42.2–47.2) | 0 |
+| | 0 | 360 | 0.0 | 0.2 * | 33.4 (29.8–37.5) * | 55.7 | 0.62 (0.58–0.65) | 42.9 (41.5–45.8) | 0 |
+| with a current | 2 | 330 | 0.0 | 5.0 (4.1–5.5) * | 48.3 (44.1–52.3) | 36.0 | 0.72 (0.69–0.79) | 29.9 (28.0–32.0) | 0 |
+| | 2.5 | 330 | 0.0 | 8.1 (6.6–9.9) * | 52.9 (48.0–57.4) | 31.1 | 0.74 (0.70–0.79) | 26.8 (24.0–29.0) | 0 |
+| | 3 | 330 | 0.0 | 11.9 (9.3–14.1) * | 58.6 (53.8–62.4) | 33.0 | 0.74 (0.70–0.79) | 23.2 (19.8–25.0) | 0 |
+| | 3.5 | 330 | 0.2 | 16.1 (14.3–19.4) | 65.2 (60.4–70.3) | 35.3 | 0.75 (0.71–0.82) | 0.1 (0.0–0.5) | 43 (40–47) |
+| 3 nA, the synapse fitted again | 3 | 240 | 0.0 | 3.3 (2.7–3.9) * | 29.1 (25.2–33.8) * | 57.0 | 0.50 (0.45–0.55) | 29.9 (28.0–32.0) | 0 |
+| | 3 | 255 | 0.0 | 4.3 (3.9–4.8) * | 35.0 (31.4–39.6) * | 49.9 | 0.55 (0.50–0.58) | 28.2 (26.5–29.8) | 0 |
+| | 3 | 270 | 0.0 | 5.7 (4.7–6.4) * | 40.2 (36.1–44.3) | 43.4 | 0.61 (0.56–0.65) | 27.2 (25.0–29.0) | 0 |
+| | 3 | 285 | 0.0 | 7.0 (5.8–8.6) * | 44.9 (40.0–49.1) | 37.3 | 0.68 (0.63–0.74) | 26.0 (24.0–29.0) | 0 |
+| | 3 | 300 | 0.0 | 8.7 (6.6–10.5) * | 49.8 (44.9–53.7) | 30.8 | 0.73 (0.69–0.79) | 23.9 (23.0–25.0) | 0 |
+
+Output in %, mean of the seeds (lowest and highest seed); an asterisk marks a line more than 13.9 points from the people. At 10% of the fibres
+every condition is "inside" only because the spread of the people reaches zero: no motoneuron answers there except with 3.5 nA.
+
+- **The issue is confirmed in the profile.** The first motoneuron answers with 46.2% of the Ia fibres (45.8 to 47.2), and the output at 80% is
+  23.6%, against 51.5%. With the input estimated as in the article the output is 0.0, 0.2 and 9.1%: further from the people, not nearer.
+- **No conductance of the range brings a line inside.** From 300 to 360 nS the output at 80% goes from 15.7 to 33.4% and Hmax/Mmax from 0.39 to
+  0.62. At 43% of the fibres it is zero at every value.
+- **The current that the pool at rest bears is 3 nA, and not the 5.5 nA of the issue.** That number came from `h-reflex-m-wave`, without the
+  profile. In the profile 3.5 nA make 40 to 47 of the 900 motoneurons fire on their own within 1 s, and 4 nA make 67 to 72 fire within
+  100 ms. With 3 nA none fires in 1 s in the five seeds, nor in 3 s in seed 1.
+- **The current moves the start of the curve, and the reflex grows with it.** With 3 nA the first motoneuron answers with 23.2% of the fibres,
+  and the output is 0.0, 11.9 and 58.6%: the line at 80% comes inside, that at 43% does not. Hmax/Mmax goes to 0.74 (0.70 to 0.79), where it
+  stops because all the 800 S units fire, against 0.47 to 0.54 in the people of section 14.2.
+- **With the synapse fitted again, most of that is lost.** With 3 nA, Hmax/Mmax is that of the profile again at 240 nS, 0.40 of the original
+  conductance in place of 0.55. The output is then 0.0, 3.3 and 29.1%, and the first motoneuron answers with 29.9% of the fibres: 3 and 6
+  points gained at the two upper lines, at a conductance outside the range of the rule.
+- **What is missing is the width.** In people the curve rises from the first fibres to about 80% of them. In the model it rises over the upper
+  half of the fibres with no background and over the upper three quarters with the current, and it is convex: at 80% of the fibres 49% of the
+  motoneurons have fired and the output is 24%, because the MUAP of the profile grows 61 times along the S units (section 21.6).
+- **Two other ways to the width, tried in seed 1 only, do not give it.** *Synaptic noise* at 1 kHz on every motoneuron: at 1000 nS
+  none fires on its own and the output is 0.0, 1.8 and 32.8%; at 2000 nS, 39 fire on their own in 1 s. *Fewer and
+  stronger connections,* 10% of the Ia fibres on each motoneuron in place of 80%, with eight times the conductance: 0.0, 0.8 and 20.9%.
+
+**The old fit, with the current and the synapse fitted again** (3 nA and 240 nS; seeds 1 to 3):
+
+- *The eight widths of Krenn et al. (2026).* Hmax/Mmax is 0.46 to 0.53, inside the quartiles of people at the 24 widths and seeds, as in the
+  profile (0.45 to 0.53). The ratio of the thresholds of the H reflex and the M wave is 0.01 to 0.02 lower at every width, 0.67 to 0.70 at 50 µs and
+  0.35 to 0.37 at 2000 µs: inside the quartiles at 19 of the 24, against 23 in the profile.
+- *The depression with the rate,* by the short cut of section 14.1, at half of Hmax with a pulse of 1 ms. The reflex halves when the
+  conductance of the Ia synapses falls by 18 to 22%, against 13 to 14% in the profile. With the pair of the profile (2500 ms and 7.5%) the
+  tenth pulse at 1 Hz loses 32% of the reflex, against 49% in the profile and 57% in people: the pair would have to be fitted again.
+
+**What is decided.**
+
+- **The Ia synapses of the profile stay at 330 nS,** and the range of the search of version 4 stays 300 to 360 nS: no value in it brings a line
+  of this curve inside, so this measure does not narrow it. Hmax/Mmax does (section 37.9).
+- **The profile gets no background.** A constant current is a hypothesis without a direct source. It helps one line of three at the cost of
+  Hmax/Mmax, and with the synapse fitted again it helps none. It stays as the conditions of the example, and no scenario has it.
+- **No scenario and no result changes.** The row of this curve in the validity matrix is *does not reproduce*.
+
+**What stays open.**
+
+- **The width of the recruitment of the pool by the Ia fibres.** It depends on how the thresholds of the motoneurons and the strength of the Ia
+  synapse are spread along the pool, and on the amplitude of the MUAP along it. None of the three was changed here.
+- **The slope through which the reflex reads everything else.** At rest the reflex of the profile halves when the conductance falls by 13 to
+  14%. A pool recruited over a wider range of the input would be less steep, as the variant shows (18 to 22%), and the comparisons of a
+  depression or an inhibition of the H reflex (section 14.1; issue #213) are read through that slope.
+- **The people.** The input of the article is an estimate with a normal curve, and its curve is the mean of 16 people of whom 11 were concave
+  and 4 convex: one person had 1% of the pool at 10% of the fibres. The data of each person are not published, so the model is compared with
+  the mean alone.
 
 ## 20. The F wave: the recurrent discharge and the waves it gives
 
