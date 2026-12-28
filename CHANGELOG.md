@@ -31,6 +31,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   too large instead, 2.6 to 6.8 times the median of people in the soleus and the medial gastrocnemius, and no set of amplitudes gives it together with the maximal M wave.
   The profile and the scenarios keep their amplitudes, and the validity matrix has two new rows. `python/examples/muap_amplitude.py` and `MuapSurveyTest` replicate it.
   No result of the simulator changes.
+- **The texts of the scenarios give the level in % of the whole pool, and say how to read a fast descending command** (issue #243). A14 and A15 said that the force
+  fluctuates as in people; at the level of people it fluctuates less, as the validity matrix already said. A11 to A18 and A25 to A27 open with their level in % of the
+  maximum of the whole pool, and the 30 scenarios whose tract goes above 100 spikes/s say what that rate stands for. No parameter and no result of the simulator changes.
 
 ### Results changed
 

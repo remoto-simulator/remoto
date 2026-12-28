@@ -199,17 +199,20 @@
           <li id="force-variability-10-mvc">
             <b>A14 &middot; Force variability with the 10% MVC command of 2013 (calibrated)</b>
             <i>16 s &middot; force-variability-10-mvc &middot; <a href="../../simulator/en/?scenario=force-variability-10-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-10-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds a steady force under the descending command published for 10% of the maximal
-              voluntary contraction. <b>Look at</b> how much the force fluctuates, under Analysis, from 6 s on: its
-              standard deviation is close to that of people.</p>
+            <p>The triceps surae holds a steady force, about 7% of its whole-pool maximum, under the descending
+              command published for 10% of the maximal voluntary contraction. <b>Look at</b> how much the force
+              fluctuates, under Analysis, from 6 s on: less than in people at the same level.</p>
             <p>A7 with the descending command that Watanabe et al. (2013) gave for 10% of the maximal voluntary
-              contraction, and nothing else changed: the 400 axons of the tract fire at 95 spikes/s in a gamma process
-              of order 7, instead of 140 spikes/s of order 4 (issue #95). Over 6 to 16 s, in seeds 1 to 4, the torque
-              is 13.6% of the maximal torque of the model, above the 10% the command is named after, and its standard
-              deviation is 0.16% of the maximal torque (0.14 to 0.19 over the seeds), against a median of 0.15%
-              (quartiles 0.13 and 0.17) in the 17 people of Hug et al. (2021) at 10%. In the same runs the coherence of
-              a few units within a muscle, the CV of their interspike intervals and their rates do not reproduce:
-              about 0.1 against 0.3 to 0.65, 0.05 against 0.10 to 0.18, and rates higher than the people's.</p>
+              contraction, and nothing else changed: the 400 axons of the tract fire at 95 spikes/s in a gamma
+              process of order 7, instead of 140 spikes/s of order 4 (issue #95). Over 6 to 16 s, in seeds 1 to
+              4, the torque is 13.6% of the torque with the tract at 250 spikes/s, and its standard deviation
+              0.16% of it (0.14 to 0.19 over the seeds). The 17 people of Hug et al. (2021) at 10% have a
+              median of 0.15% (quartiles 0.13 and 0.17), but that is not the same comparison: the level is
+              another, and so is the 100%. With the command at 10% of the whole pool, the level of people, the
+              standard deviation is 0.10% (0.09 to 0.12), below their first quartile (section 46.4 of
+              <code>MODEL-NOTES.md</code>). In the runs of this scenario the coherence of a few units within a
+              muscle, the CV of their interspike intervals and their rates do not reproduce: about 0.1 against
+              0.3 to 0.65, 0.05 against 0.10 to 0.18, and rates higher than the people's.</p>
             <p><b>Compare</b> them with A15, the command of 30%, and with A7. The clone is written from A7 and the
               file <code>scenarios/calibrated/force-variability-10-mvc.diff.json</code>, which
               gives the source of each change (issue #139).</p>
@@ -219,29 +222,36 @@
           <li id="force-variability-30-mvc">
             <b>A15 &middot; Force variability with the 30% MVC command of 2013 (calibrated)</b>
             <i>16 s &middot; force-variability-30-mvc &middot; <a href="../../simulator/en/?scenario=force-variability-30-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-30-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds a stronger steady force, under the descending command published for 30% of
-              the maximal voluntary contraction. <b>Look at</b> how much the force fluctuates, under Analysis, from
-              6 s on: more than in A14, and close to what was measured in people.</p>
+            <p>The triceps surae holds a stronger force, about 18% of its whole-pool maximum, under the
+              descending command published for 30% of the maximal voluntary contraction. <b>Look at</b> how
+              much the force fluctuates, under Analysis, from 6 s on: more than in A14, less than in people at
+              that level.</p>
             <p>A7 with the descending command that Watanabe et al. (2013) gave for 30% of the maximal voluntary
-              contraction, and nothing else changed: the 400 axons of the tract fire at 125 spikes/s in a gamma process
-              of order 4, instead of 140 spikes/s of the same order (issue #95). Over 6 to 16 s, in seeds 1 to 4, the
-              torque is 35.3% of the maximal torque of the model, above the 30% the command is named after, and its
-              standard deviation is 0.31% of the maximal torque (0.25 to 0.43 over the seeds), against a median of
-              0.37% (quartiles 0.30 and 0.43) in the 17 people of Hug et al. (2021) at 30%. In the same runs the
-              coherence of a few units within a muscle, the CV of their interspike intervals and their rates do not
-              reproduce, as in A14.</p>
+              contraction, and nothing else changed: the 400 axons of the tract fire at 125 spikes/s in a gamma
+              process of order 4, instead of 140 spikes/s of the same order (issue #95). Over 6 to 16 s, in
+              seeds 1 to 4, the torque is 35.3% of the torque with the tract at 250 spikes/s, and its standard
+              deviation 0.31% of it (0.25 to 0.43 over the seeds). The 17 people of Hug et al. (2021) at 30%
+              have a median of 0.37% (quartiles 0.30 and 0.43), but that is not the same comparison: the level
+              is another, and so is the 100%. With the command at 30% of the whole pool, the level of people,
+              the standard deviation is 0.19% (0.17 to 0.21), below their first quartile (section 46.4 of
+              <code>MODEL-NOTES.md</code>). In the runs of this scenario the coherence of a few units within a
+              muscle, the CV of their interspike intervals and their rates do not reproduce, as in A14.</p>
             <p><b>Compare</b> them with A14 and with A7. The clone is written from A7 and the file
               <code>scenarios/calibrated/force-variability-30-mvc.diff.json</code> (issue
               #139).</p>
             <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
               silent. In % of the maximal contraction of the whole pool (346.9 N&middot;m in release 4.11.0, <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 18%.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Triceps surae at 5% MVC with a constant command (calibrated)</b>
             <i>12 s &middot; constant-command-triceps-5-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-5-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds about 5% of its maximal torque for 12 s, under a constant command. <b>Look
-              at</b> the EMG of the three muscles beside the torque: its median frequency is within the range of
-              people in all three.</p>
+            <p>The triceps surae holds about 2% of the maximal torque of its whole pool for 12 s, under a
+              constant command. <b>Look at</b> the EMG of the three muscles beside the torque: its median
+              frequency is within the range of people in all three.</p>
             <p>The triceps surae of A12 with the rate of the 400 axons of the tract held constant for 12 s at
               74.863 spikes/s, the rate that gives 5% of the maximal torque of the model (the calibration of
               issue #94), instead of the trapezoid, and with the MUAP of the ReMoto_AIDP scenarios in the three
@@ -256,14 +266,19 @@
               <code>scenarios/calibrated/constant-command-triceps-5-mvc.diff.json</code>, which gives the
               source of each change (issue #139).</p>
             <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
-              silent. In % of the maximal contraction of the whole pool (355.2 N&middot;m, <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 2%.</p>
+              silent. In % of the maximal contraction of the whole pool (355.2 N&middot;m,
+              <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 2%. At 5% of
+              the whole pool, the level of people, the medial gastrocnemius goes to 150.6 Hz, beyond one
+              standard deviation of people; the other two stay inside (section 46.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="constant-command-triceps-10-mvc">
             <b>A17 &middot; Triceps surae at 10% MVC with a constant command (calibrated)</b>
             <i>12 s &middot; constant-command-triceps-10-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-10-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds about 10% of its maximal torque for 12 s, under a constant command. <b>Look
-              at</b> the EMG of the three muscles beside the torque: its median frequency is within the range of
-              people, except in the medial gastrocnemius, where it is higher.</p>
+            <p>The triceps surae holds about 5% of the maximal torque of its whole pool for 12 s, under a
+              constant command. <b>Look at</b> the EMG of the three muscles beside the torque: its median
+              frequency is within the range of people, except in the medial gastrocnemius, where it is
+              higher.</p>
             <p>The triceps surae of A12 with the rate of the 400 axons of the tract held constant for 12 s at
               86.43 spikes/s, the rate that gives 10% of the maximal torque of the model (the calibration of
               issue #94), instead of the trapezoid, and with the MUAP of the ReMoto_AIDP scenarios in the three
@@ -278,14 +293,17 @@
               <code>scenarios/calibrated/constant-command-triceps-10-mvc.diff.json</code>, which gives
               the source of each change (issue #139).</p>
             <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
-              silent. In % of the maximal contraction of the whole pool (355.2 N&middot;m, <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 5%.</p>
+              silent. In % of the maximal contraction of the whole pool (355.2 N&middot;m,
+              <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 5%. At 10%
+              of the whole pool, the level of people, the three muscles keep the same place beside people
+              (section 46.4 of <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="constant-command-triceps-20-mvc">
             <b>A18 &middot; Triceps surae at 20% MVC with a constant command (calibrated)</b>
             <i>12 s &middot; constant-command-triceps-20-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-20-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds about 20% of its maximal torque for 12 s, under a constant command. <b>Look
-              at</b> the EMG of the three muscles beside the torque: its median frequency is within the range of
-              people in all three.</p>
+            <p>The triceps surae holds about 10% of the maximal torque of its whole pool for 12 s, under a
+              constant command. <b>Look at</b> the EMG of the three muscles beside the torque: its median
+              frequency is within the range of people in all three.</p>
             <p>The triceps surae of A12 with the rate of the 400 axons of the tract held constant for 12 s at
               103.807 spikes/s, the rate that gives 20% of the maximal torque of the model (the calibration of
               issue #94), instead of the trapezoid, and with the MUAP of the ReMoto_AIDP scenarios in the three
@@ -300,7 +318,14 @@
               <code>scenarios/calibrated/constant-command-triceps-20-mvc.diff.json</code>, which gives
               the source of each change (issue #139).</p>
             <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
-              silent. In % of the maximal contraction of the whole pool (355.2 N&middot;m, <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 10%.</p>
+              silent. In % of the maximal contraction of the whole pool (355.2 N&middot;m,
+              <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 10%. At 20%
+              of the whole pool, the level of people, the three muscles keep the same place beside people
+              (section 46.4 of <code>MODEL-NOTES.md</code>).</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="maximal-contraction-ta">
             <b>A19 &middot; Maximal contraction of the tibialis anterior with the whole pool (calibrated)</b>
@@ -335,6 +360,10 @@
               the last units start. The clone is written from A11 and the file
               <code>scenarios/calibrated/maximal-contraction-ta.diff.json</code>, which gives the source
               of each change (issues #150 and #159).</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="delta-f-ta">
             <b>A20 &middot; Triangular contraction of the tibialis anterior with the whole pool (calibrated)</b>
@@ -360,6 +389,10 @@
               clone is written from A13 and the file
               <code>scenarios/calibrated/delta-f-ta.diff.json</code>, which gives the source of
               each change.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="maximal-contraction-triceps-high-tension">
             <b>A21 &middot; Maximal contraction of the triceps surae with the whole nuclei (calibrated)</b>
@@ -392,6 +425,10 @@
               &rarr; Descending Commands) to see where the last units start. The clone is written from A12 and the
               file <code>scenarios/calibrated/maximal-contraction-triceps-high-tension.diff.json</code>, which gives
               the source of each change.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="trapezoid-triceps">
             <b>A22 &middot; Trapezoidal contraction of the triceps surae with a stronger afterhyperpolarization (calibrated)</b>
@@ -421,6 +458,10 @@
               59.3 or 137.3 spikes/s for the levels of 10 and 50%. The clone is written from A12 and the file
               <code>scenarios/calibrated/trapezoid-triceps.diff.json</code>, which gives the
               source of each change.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="force-variability-5-mvc-ageing">
             <b>A23 &middot; Force variability at 5% MVC of the ageing ankle (calibrated)</b>
@@ -480,13 +521,17 @@
               source of each change.</p>
             <p>In % of the maximal contraction of the units that are left (10.2 N&middot;m, <a
               href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 20.6%.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="constant-command-triceps-5-mvc-continuous">
             <b>A25 &middot; Triceps surae at 5% MVC with a constant command and the continuous membrane (calibrated)</b>
             <i>12 s &middot; constant-command-triceps-5-mvc-continuous &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-5-mvc-continuous">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds about 5% of its maximal torque under a constant command, with the continuous
-              membrane model in its motoneurons. <b>Look at</b> the spikes of the soleus beside those of A16: the
-              same torque comes from units that fire faster.</p>
+            <p>The triceps surae holds about 2% of the maximal torque of its whole pool under a constant
+              command, with the continuous membrane model in its motoneurons. <b>Look at</b> the spikes of the
+              soleus beside those of A16: the same torque comes from units that fire faster.</p>
             <p>A16 with the motoneurons of continuous kinetics (persistent sodium and calcium) instead of the
               pulse channels of the program, and its constant command recalibrated for them (issues #143 and #221, section 2.1
               of MODEL-NOTES.md): the 400 axons of the tract fire at 59.766 spikes/s instead of 74.863, the rate
@@ -507,9 +552,9 @@
           <li id="constant-command-triceps-10-mvc-continuous">
             <b>A26 &middot; Triceps surae at 10% MVC with a constant command and the continuous membrane (calibrated)</b>
             <i>12 s &middot; constant-command-triceps-10-mvc-continuous &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-10-mvc-continuous">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds about 10% of its maximal torque under a constant command, with the continuous
-              membrane model in its motoneurons. <b>Look at</b> the spikes of the soleus beside those of A17: the
-              same torque comes from units that fire faster.</p>
+            <p>The triceps surae holds about 5% of the maximal torque of its whole pool under a constant
+              command, with the continuous membrane model in its motoneurons. <b>Look at</b> the spikes of the
+              soleus beside those of A17: the same torque comes from units that fire faster.</p>
             <p>A17 with the motoneurons of continuous kinetics (persistent sodium and calcium) instead of the
               pulse channels of the program, and its constant command recalibrated for them (issues #143 and #221, section 2.1
               of MODEL-NOTES.md): the 400 axons of the tract fire at 66.678 spikes/s instead of 86.43, the rate
@@ -530,9 +575,9 @@
           <li id="constant-command-triceps-20-mvc-continuous">
             <b>A27 &middot; Triceps surae at 20% MVC with a constant command and the continuous membrane (calibrated)</b>
             <i>12 s &middot; constant-command-triceps-20-mvc-continuous &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-20-mvc-continuous">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae holds about 20% of its maximal torque under a constant command, with the continuous
-              membrane model in its motoneurons. <b>Look at</b> the spikes of the soleus beside those of A18: the
-              same torque comes from units that fire faster.</p>
+            <p>The triceps surae holds about 10% of the maximal torque of its whole pool under a constant
+              command, with the continuous membrane model in its motoneurons. <b>Look at</b> the spikes of the
+              soleus beside those of A18: the same torque comes from units that fire faster.</p>
             <p>A18 with the motoneurons of continuous kinetics (persistent sodium and calcium) instead of the
               pulse channels of the program, and its constant command recalibrated for them (issues #143 and #221, section 2.1
               of MODEL-NOTES.md): the 400 axons of the tract fire at 76.276 spikes/s instead of 103.807, the rate
@@ -563,6 +608,10 @@
               and 50%. The clone is written from A12 and the file
               <code>scenarios/calibrated/coherence-triceps-30-mvc.diff.json</code>, which gives
               the source of each change.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="coherence-ta-20-mvc">
             <b>A29 &middot; Tibialis anterior at 20% MVC with a slow input and a beta oscillation common to its units (calibrated)</b>
@@ -577,6 +626,10 @@
               at 15, 25 and 30%. The clone is written from A11 and the file
               <code>scenarios/calibrated/coherence-ta-20-mvc.diff.json</code>, which gives the
               source of each change.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="maximal-contraction-triceps">
             <b>A41 &middot; Maximal contraction of the triceps surae at the torque of people (calibrated)</b>
@@ -601,6 +654,10 @@
               from A12 and the file
               <code>scenarios/calibrated/maximal-contraction-triceps.diff.json</code>, which gives
               the source of each change.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="coherence-triceps-30-mvc-noise">
             <b>A42 &middot; Triceps surae at 30% MVC with a noise of each motoneuron of its own and a slow input three quarters common (calibrated)</b>
@@ -609,6 +666,10 @@
             <p>The triceps surae of A28 with a noise of each motoneuron of its own and a deeper, more common slow input (issues #178 and #179, sections 40 and 41 of MODEL-NOTES.md), held at 30% MVC. Each muscle gets a tract of its own of 400 axons, as in A28. The rate of each, in a gamma process of order 4, is 114.0 spikes/s times 1 + 0.07&middot;s(t): s is Gaussian noise from 1 to 5 Hz of unit SD, three quarters of its variance common to the three tracts and a quarter each tract's own. Each motoneuron also gets a Poisson train of its own at 125 inputs/s through an excitatory synapse of GMAX 9000, and the rate of the tracts is lowered from the 144.0 spikes/s of A28 to bring the torque back to 30% of 198.3 N&middot;m. The noise, the depth of 7% and the common three quarters were chosen by a rule written before the last runs: every measure of irregularity, coherence and force inside the range of the people of Hug et al. (2021), the most of them inside their quartiles. It is a calibration, not a validation.</p>
             <p>From 6 to 16 s, seeds 1 to 3, the torque is 30.5 to 31.2% of 198.3 N&middot;m. The units fire with an ISI CV of 0.110 to 0.127, as irregular as people (medians 0.113 to 0.165), where A28 gives 0.035 to 0.040. The coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle, at the group sizes of the people, is 0.24 to 0.26 in the soleus, 0.41 to 0.47 in the medial gastrocnemius and 0.21 to 0.23 in the lateral (medians of the people 0.31, 0.60 and 0.29), and 0.15 to 0.21 between two muscles (medians 0.15 to 0.20): all inside the range of the people, in the soleus and the medial gastrocnemius below their first quartile. What is at the edge: the torque SD, 0.82 to 0.96% of the maximal torque, is above the third quartile of the people (0.42) and near the most variable person (1.00); the coherence between the two gastrocnemii is 0.146 in one seed, near the lowest person (0.138). The units of the soleus fire at 11.6 to 11.7 spikes/s, above every person (10.3 at most).</p>
             <p><b>Change</b> the seed: the series of the tracts is that of seed 1, so another seed changes the spikes of the tracts and of the noise, but not the slow input. Section 41 of MODEL-NOTES.md has the same command at 10 and 50%, where it does not reproduce the people. The clone is written from A12 and the file <code>scenarios/calibrated/coherence-triceps-30-mvc-noise.diff.json</code>, which gives the source of each change.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
         </ol>
         <h3 id="contraction-legacy">Legacy</h3>
@@ -630,6 +691,10 @@
             <p><b>Change</b> the mean interval (Structure &rarr; Descending Commands) and the connectivity
               (Structure &rarr; Synapses - connections) to see how the statistics of the command reach the
               force.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-isometric-contraction">
             <b>A2 &middot; Isometric contraction</b>
@@ -650,6 +715,10 @@
               20 ms to 4 ms over the first 16 s and stays there.</p>
             <p>In the raster of the SOL the new units appear from the bottom up, in the order of their thresholds,
               and the force rises in both ways at once.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-current-ramp-mg">
             <b>A4 &middot; Ramp activation of Medial Gastrocnemius</b>
@@ -697,6 +766,10 @@
               scenarios/legacy-force-variability.json --protocol force --tract CM_ext --values
               10.5,9.1,8,7.1,6.5,5.9,5.4,5,4</code> (the mean interval of the tract in ms, one for each of the nine
               rates, from 95 to 250 spikes/s; the gamma order stays at 4).</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-isometric-contraction-3-ms">
             <b>A8 &middot; Isometric contraction with a stronger command</b>
@@ -710,6 +783,10 @@
             <p><b>Change</b> the distribution to Gamma and set the order (field <i>Std</i>, in Descending Commands) to
               get the comparison the original study made: with the same mean rate, a more regular command gives a
               steadier force.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-isometric-contraction-noise">
             <b>A9 &middot; Isometric contraction with synaptic noise</b>
@@ -745,13 +822,18 @@
               derecruitment, and firing that outlasts the command; the numbers here are those of ReMoto, and only the
               behavior is compared. The time course and the origin of the currents are in
               <a href="../models/#membrane">The models</a>.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-trapezoid-ta">
             <b>A11 &middot; Trapezoidal contraction of the tibialis anterior</b>
             <i>20 s &middot; legacy-trapezoid-ta &middot; <a href="../../simulator/en/?scenario=legacy-trapezoid-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-trapezoid-ta.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The torque of the tibialis anterior rises, holds and comes back down, the contraction that measures
-              the recruitment thresholds of motor units in people. <b>Look at</b> the spikes beside the torque: the
-              units recruited later fire more slowly on the plateau.</p>
+            <p>The torque of the tibialis anterior rises to about 11% of its whole-pool maximum, holds and
+              comes back down, the contraction that measures the recruitment thresholds of motor units in
+              people. <b>Look at</b> the spikes beside the torque: the units recruited later fire more slowly
+              on the plateau.</p>
             <p>The contraction with which the decompositions of high-density EMG measure the recruitment threshold of
               each motor unit, a ramp up, a plateau and a ramp down of the force, here in the 350 motoneurons of the
               tibialis anterior. The 400 axons of the descending tract start at 62.5 spikes/s, at which the pool is
@@ -768,13 +850,17 @@
               href="../scripting/">Outside the browser</a>). The comparison with the recordings is in issue #94.</p>
             <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
               silent. In % of the maximal contraction of the whole pool (51.3 N&middot;m in release 4.11.0, <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 11%.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-trapezoid-triceps">
             <b>A12 &middot; Trapezoidal contraction of the triceps surae</b>
             <i>17 s &middot; legacy-trapezoid-triceps &middot; <a href="../../simulator/en/?scenario=legacy-trapezoid-triceps">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The torque of the triceps surae rises to about 30% of its maximum, holds and comes back down, the
-              contraction that measures the recruitment thresholds of motor units in people. <b>Look at</b> the
-              spikes of the three muscles beside the torque.</p>
+            <p>The torque of the triceps surae rises to about 15% of its whole-pool maximum, holds and comes
+              back down, the contraction that measures the recruitment thresholds of motor units in people.
+              <b>Look at</b> the spikes of the three muscles beside the torque.</p>
             <p>The contraction of A11 in the triceps surae, with the ramps of 5 s of the recordings of the soleus and
               the gastrocnemii. The 400 axons of the tract start at 40 spikes/s, at which the three pools are silent;
               their rate rises to 117.9 spikes/s in 5 s after 1 s of rest, stays there for 5 s and comes back down in
@@ -785,13 +871,18 @@
             <p><b>Change</b> the level as in A11.</p>
             <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
               silent. In % of the maximal contraction of the whole pool (346.9 N&middot;m in release 4.11.0, <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 15%.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-delta-f-ta">
             <b>A13 &middot; Triangular contraction of the tibialis anterior</b>
             <i>22 s &middot; legacy-delta-f-ta &middot; <a href="../../simulator/en/?scenario=legacy-delta-f-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-delta-f-ta.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The torque of the tibialis anterior rises and comes back in a triangle, the contraction used to
-              estimate persistent inward currents in people (ΔF). <b>Look at</b> the spikes beside the torque: ΔF
-              stays near zero here, because those currents are off in this scenario.</p>
+            <p>The torque of the tibialis anterior rises to 7% of its whole-pool maximum and comes back in a
+              triangle, the contraction used to estimate persistent inward currents in people (ΔF). <b>Look
+              at</b> the spikes beside the torque: ΔF stays near zero here, because those currents are off in
+              this scenario.</p>
             <p>The contraction with which the persistent inward currents of motor units are estimated in people by
               the paired-unit method (ΔF), here in the 350 motoneurons of the tibialis anterior with the tract of
               A11: the torque rises to 20% of the maximal one in 10 s and comes back down in 10 s, after 1 s of rest
@@ -806,6 +897,10 @@
               href="../scripting/">Outside the browser</a>). The comparison with the recordings is in issue #96.</p>
             <p>The 100% here is the torque with the tract at 250 spikes/s, which leaves most of the fast units
               silent. In % of the maximal contraction of the whole pool (51.3 N&middot;m in release 4.11.0, <a href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 7%.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
         </ol>
       </div>
@@ -1107,6 +1202,10 @@
               the plain current threshold, the three follow every pulse, each with the same latency; the difference
               is the node model, which has refractoriness, supernormality and accommodation. <b>Change</b> the pulse
               width to get the strength&ndash;duration curve.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-h-reflex-ia-loss">
             <b>B9 &middot; H reflex with loss of Ia afferents</b>
@@ -1190,6 +1289,9 @@
               raising the order of the process brings it down.</p>
             <p>The mean interval is 4 ms, in a gamma process of order 1. The histogram also gives the mean and the
               standard deviation of the intervals; the order is the field Std.</p>
+            <p>The rate, 250 spikes/s, is above the 100 that a descending neuron seems to sustain, from
+              recordings in monkeys: the scenario shows the statistics of the process, and not the rate of a
+              neuron of a person (section 26.4 of <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-identification-triceps-20-hz">
             <b>C4 &middot; Identification: triceps surae, 20 Hz command</b>
@@ -1216,6 +1318,10 @@
             <p>The two gastrocnemii contract without the soleus: a small, quick starting point to study them alone.
               <b>Look at</b> the force and the spikes of the two muscles side by side.</p>
             <p>The command has 400 descending axons at a mean interval of 3 ms.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-identification-soleus">
             <b>C7 &middot; Identification: soleus</b>
@@ -1313,6 +1419,10 @@
               axons with a mean interval of 6 ms, excite the Renshaw cells and are inhibited back by them.</p>
             <p><b>Compare</b> with the same scenario with the recurrent pathway switched off (Structure &rarr;
               Neural Elements): the force is higher and less smooth without it.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
         </ol>
       </div>
@@ -1600,6 +1710,10 @@
               program), with the Ia afferents responding to the spindle with the gain of 0.1 µS of the program, the
               activation of Raikova and the MUAP of the Fortran. The velocities of the motor axons are drawn from a
               Gaussian of mean 48.5 m/s and SD 3.3 m/s, between 44 and 53 m/s, the slowest to the smallest unit.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-force-task-demyelinated">
             <b>G2 &middot; Force task (S1, demyelinated)</b>
@@ -1609,6 +1723,10 @@
               which each spike reaches the muscle changes.</p>
             <p>The velocities of the motor axons are now drawn from a Gaussian of mean 18 m/s and SD 7.4 m/s,
               between 5 and 40 m/s. The sensory axons are untouched.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-force-task-conduction-block">
             <b>G3 &middot; Force task (S2, demyelinated with conduction block)</b>
@@ -1621,6 +1739,10 @@
               and no spike reaches the muscle.</p>
             <p>This dissociation between what the spinal cord does and what the muscle gets is the signature of the
               block.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-position-task">
             <b>G4 &middot; Position task (S0, healthy)</b>
@@ -1652,6 +1774,10 @@
             <p>The position task with the velocities of S2 and the conduction block of 65% of each motor nucleus. The
               command is that of the article of 2022, 7.6 ms: with the 13.8 ms of the program, every unit the command
               recruits is blocked and no spike reaches a muscle (issue #85).</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-position-task-continuous">
             <b>G7 &middot; Position task (S0) with the continuous membrane</b>
@@ -1706,6 +1832,10 @@
               instead of the pulse channels of the program (Parameters &rarr; Motoneurons, <i>Membrane model</i>). With the command of G1 this membrane gives about 15% more torque (seed 1), so here the command after the rest is 151 spikes/s instead of 250, the value that gives it the mean torque of G1 (issues #81, #137 and #221).
               As stored, from 4 to 10 s, the mean torque is &minus;81.0 N&middot;m and its standard deviation 0.20 N&middot;m, against &minus;81.1 N&middot;m and 0.12 N&middot;m in G1.</p>
             <p><b>Compare</b> the motoneurons with G1: the same torque comes from the soleus firing at 43 spikes/s instead of 30, and the torque varies more (in five seeds, a standard deviation of 0.213 against 0.153 N&middot;m, 1.4 times). In the position task the membrane alone more than doubles the variability (<a href="#legacy-position-task-continuous">G7</a>).</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-force-task-demyelinated-continuous">
             <b>G11 &middot; Force task (S1) with the continuous membrane</b>
@@ -1720,6 +1850,10 @@
             <p><b>Compare</b> the torque with G10, as G2 is compared with G1: in five seeds S1 keeps the torque of S0
               with either membrane (1.000 times), and its standard deviation within the spread of the seeds
               (0.98 times with this membrane and 0.89 with the pulse one).</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-force-task-conduction-block-continuous">
             <b>G12 &middot; Force task (S2) with the continuous membrane</b>
@@ -1733,6 +1867,10 @@
               (issue #137). As stored, from 4 to 10 s, the mean torque is &minus;39.2 N&middot;m and its standard deviation 0.14 N&middot;m, against &minus;39.2 N&middot;m and 0.11 N&middot;m in G3.</p>
             <p><b>Compare</b> the torque with G10, as G3 is compared with G1: in five seeds S2 keeps 0.482 of the torque of S0 with either membrane. As in G3, the 585 slowest motoneurons
               of the soleus fire at the soma and never reach the muscle, and the block silences the gastrocnemii: at this command their recruitment stops within the 65% of the pool that the block cuts, so the torque is almost all of the soleus.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
         </ol>
       </div>

@@ -199,17 +199,20 @@
           <li id="force-variability-10-mvc">
             <b>A14 &middot; Variabilidade da força com o comando de 10% da CVM de 2013 (calibrada)</b>
             <i>16 s &middot; force-variability-10-mvc &middot; <a href="../../../simulator/pt/?scenario=force-variability-10-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-10-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém uma força estável com o comando descendente publicado para 10% da contração
-              voluntária máxima. <b>Olhe</b> quanto a força oscila, em Análise, de 6 s em diante: o desvio-padrão
-              fica próximo do das pessoas.</p>
+            <p>O tríceps sural mantém uma força estável, cerca de 7% da máxima do núcleo inteiro, com o comando
+              descendente publicado para 10% da contração voluntária máxima. <b>Olhe</b> quanto a força oscila,
+              em Análise, de 6 s em diante: menos que nas pessoas no mesmo nível.</p>
             <p>O A7 com o comando descendente que Watanabe et al. (2013) deram para 10% da contração voluntária
-              máxima, e nada mais mudado: os 400 axônios do trato disparam a 95 disparos/s num processo gama de ordem
-              7, em vez de 140 disparos/s de ordem 4 (issue #95). De 6 a 16 s, nas sementes 1 a 4, o torque é 13,6% do
-              torque máximo do modelo, acima dos 10% que dão nome ao comando, e o desvio-padrão dele é 0,16% do torque
-              máximo (0,14 a 0,19 entre as sementes), contra a mediana de 0,15% (quartis 0,13 e 0,17) nas 17 pessoas
-              de Hug et al. (2021) a 10%. Nas mesmas corridas a coerência de poucas unidades dentro de um músculo, o CV
-              dos intervalos entre disparos e as taxas delas não reproduzem: cerca de 0,1 contra 0,3 a 0,65, 0,05
-              contra 0,10 a 0,18, e taxas acima das das pessoas.</p>
+              máxima, e nada mais mudado: os 400 axônios do trato disparam a 95 disparos/s num processo gama de
+              ordem 7, em vez de 140 disparos/s de ordem 4 (issue #95). De 6 a 16 s, nas sementes 1 a 4, o
+              torque é 13,6% do torque com o trato a 250 disparos/s, e o desvio-padrão dele, 0,16% (0,14 a 0,19
+              entre as sementes). As 17 pessoas de Hug et al. (2021) a 10% têm mediana de 0,15% (quartis 0,13 e
+              0,17), mas a comparação não é a mesma: o nível é outro, e o 100% também. Com o comando em 10% do
+              núcleo inteiro, o nível das pessoas, o desvio-padrão é 0,10% (0,09 a 0,12), abaixo do primeiro
+              quartil delas (seção 46.4 do <code>MODEL-NOTES.md</code>). Nas corridas deste cenário a coerência
+              de poucas unidades dentro de um músculo, o CV dos intervalos entre disparos e as taxas delas não
+              reproduzem: cerca de 0,1 contra 0,3 a 0,65, 0,05 contra 0,10 a 0,18, e taxas acima das das
+              pessoas.</p>
             <p><b>Compare</b> com o A15, o comando de 30%, e com o A7. O clone é escrito a partir do A7 e do arquivo
               <code>scenarios/calibrated/force-variability-10-mvc.diff.json</code>, que dá a fonte
               de cada mudança (issue #139).</p>
@@ -219,28 +222,35 @@
           <li id="force-variability-30-mvc">
             <b>A15 &middot; Variabilidade da força com o comando de 30% da CVM de 2013 (calibrada)</b>
             <i>16 s &middot; force-variability-30-mvc &middot; <a href="../../../simulator/pt/?scenario=force-variability-30-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-30-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém uma força estável maior, com o comando descendente publicado para 30% da
-              contração voluntária máxima. <b>Olhe</b> quanto a força oscila, em Análise, de 6 s em diante: mais que
-              no A14, e próximo do medido nas pessoas.</p>
+            <p>O tríceps sural mantém uma força maior, cerca de 18% da máxima do núcleo inteiro, com o comando
+              descendente publicado para 30% da contração voluntária máxima. <b>Olhe</b> quanto a força oscila,
+              em Análise, de 6 s em diante: mais que no A14, e menos que nas pessoas no mesmo nível.</p>
             <p>O A7 com o comando descendente que Watanabe et al. (2013) deram para 30% da contração voluntária
-              máxima, e nada mais mudado: os 400 axônios do trato disparam a 125 disparos/s num processo gama de ordem
-              4, em vez de 140 disparos/s da mesma ordem (issue #95). De 6 a 16 s, nas sementes 1 a 4, o torque é 35,3%
-              do torque máximo do modelo, acima dos 30% que dão nome ao comando, e o desvio-padrão dele é 0,31% do
-              torque máximo (0,25 a 0,43 entre as sementes), contra a mediana de 0,37% (quartis 0,30 e 0,43) nas 17
-              pessoas de Hug et al. (2021) a 30%. Nas mesmas corridas a coerência de poucas unidades dentro de um
-              músculo, o CV dos intervalos entre disparos e as taxas delas não reproduzem, como no A14.</p>
+              máxima, e nada mais mudado: os 400 axônios do trato disparam a 125 disparos/s num processo gama
+              de ordem 4, em vez de 140 disparos/s da mesma ordem (issue #95). De 6 a 16 s, nas sementes 1 a 4,
+              o torque é 35,3% do torque com o trato a 250 disparos/s, e o desvio-padrão dele, 0,31% (0,25 a
+              0,43 entre as sementes). As 17 pessoas de Hug et al. (2021) a 30% têm mediana de 0,37% (quartis
+              0,30 e 0,43), mas a comparação não é a mesma: o nível é outro, e o 100% também. Com o comando em
+              30% do núcleo inteiro, o nível das pessoas, o desvio-padrão é 0,19% (0,17 a 0,21), abaixo do
+              primeiro quartil delas (seção 46.4 do <code>MODEL-NOTES.md</code>). Nas corridas deste cenário a
+              coerência de poucas unidades dentro de um músculo, o CV dos intervalos entre disparos e as taxas
+              delas não reproduzem, como no A14.</p>
             <p><b>Compare</b> com o A14 e com o A7. O clone é escrito a partir do A7 e do arquivo
               <code>scenarios/calibrated/force-variability-30-mvc.diff.json</code> (issue
               #139).</p>
             <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
               rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m na versão 4.11.0, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 18%.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Tríceps sural a 5% da CVM com comando constante (calibrado)</b>
             <i>12 s &middot; constant-command-triceps-5-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-5-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 5% do seu torque máximo por 12 s, com um comando constante.
-              <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana dele está na faixa das
-              pessoas nos três.</p>
+            <p>O tríceps sural mantém cerca de 2% do torque máximo do seu núcleo inteiro por 12 s, com um
+              comando constante. <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana
+              dele está na faixa das pessoas nos três.</p>
             <p>O tríceps sural do A12 com a taxa dos 400 axônios do trato constante por 12 s em 74,863
               disparos/s, a taxa que dá 5% do torque máximo do modelo (a calibração da issue #94), em vez do
               trapézio, e com o MUAP dos cenários do ReMoto_AIDP nos três músculos (issue #82): os fatores de amplitude
@@ -256,14 +266,18 @@
               arquivo <code>scenarios/calibrated/constant-command-triceps-5-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
             <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
-              rápidas calada. Em % da contração máxima do núcleo inteiro (355,2 N&middot;m, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 2%.</p>
+              rápidas calada. Em % da contração máxima do núcleo inteiro (355,2 N&middot;m,
+              <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 2%. A 5% do
+              núcleo inteiro, o nível das pessoas, o gastrocnêmio medial vai a 150,6 Hz, além de um
+              desvio-padrão das pessoas; os outros dois ficam dentro (seção 46.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="constant-command-triceps-10-mvc">
             <b>A17 &middot; Tríceps sural a 10% da CVM com comando constante (calibrado)</b>
             <i>12 s &middot; constant-command-triceps-10-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-10-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 10% do seu torque máximo por 12 s, com um comando constante.
-              <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana dele está na faixa das
-              pessoas, menos no gastrocnêmio medial, onde é maior.</p>
+            <p>O tríceps sural mantém cerca de 5% do torque máximo do seu núcleo inteiro por 12 s, com um
+              comando constante. <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana
+              dele está na faixa das pessoas, menos no gastrocnêmio medial, onde é maior.</p>
             <p>O tríceps sural do A12 com a taxa dos 400 axônios do trato constante por 12 s em 86,43
               disparos/s, a taxa que dá 10% do torque máximo do modelo (a calibração da issue #94), em vez do
               trapézio, e com o MUAP dos cenários do ReMoto_AIDP nos três músculos (issue #82): os fatores de amplitude
@@ -279,14 +293,17 @@
               arquivo <code>scenarios/calibrated/constant-command-triceps-10-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
             <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
-              rápidas calada. Em % da contração máxima do núcleo inteiro (355,2 N&middot;m, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 5%.</p>
+              rápidas calada. Em % da contração máxima do núcleo inteiro (355,2 N&middot;m,
+              <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 5%. A 10% do
+              núcleo inteiro, o nível das pessoas, os três músculos ficam no mesmo lugar em relação a elas
+              (seção 46.4 do <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="constant-command-triceps-20-mvc">
             <b>A18 &middot; Tríceps sural a 20% da CVM com comando constante (calibrado)</b>
             <i>12 s &middot; constant-command-triceps-20-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-20-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 20% do seu torque máximo por 12 s, com um comando constante.
-              <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana dele está na faixa das
-              pessoas nos três.</p>
+            <p>O tríceps sural mantém cerca de 10% do torque máximo do seu núcleo inteiro por 12 s, com um
+              comando constante. <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana
+              dele está na faixa das pessoas nos três.</p>
             <p>O tríceps sural do A12 com a taxa dos 400 axônios do trato constante por 12 s em 103,807
               disparos/s, a taxa que dá 20% do torque máximo do modelo (a calibração da issue #94), em vez do
               trapézio, e com o MUAP dos cenários do ReMoto_AIDP nos três músculos (issue #82): os fatores de amplitude
@@ -302,7 +319,14 @@
               arquivo <code>scenarios/calibrated/constant-command-triceps-20-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
             <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
-              rápidas calada. Em % da contração máxima do núcleo inteiro (355,2 N&middot;m, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 10%.</p>
+              rápidas calada. Em % da contração máxima do núcleo inteiro (355,2 N&middot;m,
+              <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 10%. A 20% do
+              núcleo inteiro, o nível das pessoas, os três músculos ficam no mesmo lugar em relação a elas
+              (seção 46.4 do <code>MODEL-NOTES.md</code>).</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="maximal-contraction-ta">
             <b>A19 &middot; Contração máxima do tibial anterior com o núcleo inteiro (calibrado)</b>
@@ -335,6 +359,10 @@
               unidades começam. O clone é escrito a partir do A11 e do arquivo
               <code>scenarios/calibrated/maximal-contraction-ta.diff.json</code>, que dá a fonte de cada
               mudança (issues #150 e #159).</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="delta-f-ta">
             <b>A20 &middot; Contração em triângulo do tibial anterior com o núcleo inteiro (calibrado)</b>
@@ -359,6 +387,10 @@
               escrito a partir do A13 e do arquivo
               <code>scenarios/calibrated/delta-f-ta.diff.json</code>, que dá a fonte de cada
               mudança.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="maximal-contraction-triceps-high-tension">
             <b>A21 &middot; Contração máxima do tríceps sural com os núcleos inteiros (calibrado)</b>
@@ -390,6 +422,10 @@
               &rarr; Comandos descendentes) para ver onde as últimas unidades começam. O clone é escrito a partir do
               A12 e do arquivo <code>scenarios/calibrated/maximal-contraction-triceps-high-tension.diff.json</code>,
               que dá a fonte de cada mudança.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="trapezoid-triceps">
             <b>A22 &middot; Contração em trapézio do tríceps sural com pós-hiperpolarização mais forte (calibrado)</b>
@@ -418,6 +454,10 @@
               137,3 disparos/s para os níveis de 10 e 50%. O clone é escrito a partir do A12 e do arquivo
               <code>scenarios/calibrated/trapezoid-triceps.diff.json</code>, que dá a fonte
               de cada mudança.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="force-variability-5-mvc-ageing">
             <b>A23 &middot; Variabilidade da força a 5% da CVM do tornozelo que envelhece (calibrada)</b>
@@ -478,13 +518,17 @@
               cada mudança.</p>
             <p>Em % da contração máxima das unidades que restam (10,2 N&middot;m, <a
               href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 20,6%.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="constant-command-triceps-5-mvc-continuous">
             <b>A25 &middot; Tríceps sural a 5% da CVM com comando constante e a membrana contínua (calibrado)</b>
             <i>12 s &middot; constant-command-triceps-5-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-5-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 5% do seu torque máximo com um comando constante, com o modelo de
-              membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A16: o mesmo
-              torque vem de unidades que disparam mais rápido.</p>
+            <p>O tríceps sural mantém cerca de 2% do torque máximo do seu núcleo inteiro com um comando
+              constante, com o modelo de membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo
+              ao lado dos do A16: o mesmo torque vem de unidades que disparam mais rápido.</p>
             <p>O A16 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
               canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
               MODEL-NOTES.md): os 400 axônios do trato disparam a 59,766 disparos/s em vez de 74,863, a
@@ -508,9 +552,9 @@
           <li id="constant-command-triceps-10-mvc-continuous">
             <b>A26 &middot; Tríceps sural a 10% da CVM com comando constante e a membrana contínua (calibrado)</b>
             <i>12 s &middot; constant-command-triceps-10-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-10-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 10% do seu torque máximo com um comando constante, com o modelo de
-              membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A17: o mesmo
-              torque vem de unidades que disparam mais rápido.</p>
+            <p>O tríceps sural mantém cerca de 5% do torque máximo do seu núcleo inteiro com um comando
+              constante, com o modelo de membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo
+              ao lado dos do A17: o mesmo torque vem de unidades que disparam mais rápido.</p>
             <p>O A17 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
               canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
               MODEL-NOTES.md): os 400 axônios do trato disparam a 66,678 disparos/s em vez de 86,43, a
@@ -534,9 +578,9 @@
           <li id="constant-command-triceps-20-mvc-continuous">
             <b>A27 &middot; Tríceps sural a 20% da CVM com comando constante e a membrana contínua (calibrado)</b>
             <i>12 s &middot; constant-command-triceps-20-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-20-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 20% do seu torque máximo com um comando constante, com o modelo de
-              membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A18: o mesmo
-              torque vem de unidades que disparam mais rápido.</p>
+            <p>O tríceps sural mantém cerca de 10% do torque máximo do seu núcleo inteiro com um comando
+              constante, com o modelo de membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo
+              ao lado dos do A18: o mesmo torque vem de unidades que disparam mais rápido.</p>
             <p>O A18 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
               canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
               MODEL-NOTES.md): os 400 axônios do trato disparam a 76,276 disparos/s em vez de 103,807, a
@@ -570,6 +614,10 @@
               clone é escrito a partir do A12 e do arquivo
               <code>scenarios/calibrated/coherence-triceps-30-mvc.diff.json</code>, que dá a
               fonte de cada mudança.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="coherence-ta-20-mvc">
             <b>A29 &middot; Tibial anterior a 20% da CVM com uma entrada lenta e uma oscilação beta comuns às suas unidades (calibrado)</b>
@@ -584,6 +632,10 @@
               e 30%. O clone é escrito a partir do A11 e do arquivo
               <code>scenarios/calibrated/coherence-ta-20-mvc.diff.json</code>, que dá a fonte de
               cada mudança.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="maximal-contraction-triceps">
             <b>A41 &middot; Contração máxima do tríceps sural no torque das pessoas (calibrado)</b>
@@ -609,6 +661,10 @@
               do A12 e do arquivo
               <code>scenarios/calibrated/maximal-contraction-triceps.diff.json</code>, que dá a
               fonte de cada mudança.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="coherence-triceps-30-mvc-noise">
             <b>A42 &middot; Tríceps sural a 30% da CVM com um ruído próprio de cada motoneurônio e uma entrada lenta três quartos comum (calibrado)</b>
@@ -617,6 +673,10 @@
             <p>O tríceps sural do A28 com um ruído próprio de cada motoneurônio e uma entrada lenta mais funda e mais comum (issues #178 e #179, seções 40 e 41 do MODEL-NOTES.md), mantido a 30% da CVM. Cada músculo recebe um trato só seu de 400 axônios, como no A28. A taxa de cada um, num processo gama de ordem 4, é 114,0 disparos/s vezes 1 + 0,07&middot;s(t): s é um ruído gaussiano de 1 a 5 Hz de desvio-padrão 1, três quartos da sua variância comuns aos três tratos e um quarto de cada trato. Cada motoneurônio recebe também um trem de Poisson só seu, a 125 entradas/s, por uma sinapse excitatória de GMAX 9000, e a taxa dos tratos desce dos 144,0 disparos/s do A28 para trazer o torque de volta a 30% de 198,3 N&middot;m. O ruído, a profundidade de 7% e os três quartos comuns foram escolhidos por uma regra escrita antes das últimas corridas: todas as medidas de irregularidade, coerência e força dentro do intervalo das pessoas de Hug et al. (2021), o maior número delas dentro dos quartis. É uma calibração, não uma validação.</p>
             <p>De 6 a 16 s, sementes 1 a 3, o torque é 30,5 a 31,2% de 198,3 N&middot;m. As unidades disparam com um CV dos intervalos de 0,110 a 0,127, tão irregulares quanto as pessoas (medianas de 0,113 a 0,165), onde o A28 dá 0,035 a 0,040. A coerência de 1 a 5 Hz entre os trens de disparo somados de dois grupos de unidades de um músculo, nos tamanhos de grupo das pessoas, é 0,24 a 0,26 no sóleo, 0,41 a 0,47 no gastrocnêmio medial e 0,21 a 0,23 no lateral (medianas das pessoas 0,31, 0,60 e 0,29), e 0,15 a 0,21 entre dois músculos (medianas de 0,15 a 0,20): todas dentro do intervalo das pessoas, no sóleo e no gastrocnêmio medial abaixo do primeiro quartil. O que fica na borda: o desvio-padrão do torque, 0,82 a 0,96% do torque máximo, fica acima do terceiro quartil das pessoas (0,42) e perto da pessoa mais variável (1,00); a coerência entre os dois gastrocnêmios é 0,146 numa semente, perto da pessoa mais baixa (0,138). As unidades do sóleo disparam a 11,6 a 11,7 disparos/s, acima de todas as pessoas (10,3 no máximo).</p>
             <p><b>Mude</b> a semente: a série dos tratos é a da semente 1, então outra semente muda os disparos dos tratos e do ruído, mas não a entrada lenta. A seção 41 do MODEL-NOTES.md tem o mesmo comando a 10 e a 50%, onde ele não reproduz as pessoas. O clone é escrito a partir do A12 e do arquivo <code>scenarios/calibrated/coherence-triceps-30-mvc-noise.diff.json</code>, que dá a fonte de cada mudança.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
         </ol>
         <h3 id="contraction-legacy">Legados</h3>
@@ -637,6 +697,10 @@
               padrão e o tornozelo isométrico o fuso não é integrado, e elas não disparam.</p>
             <p><b>Mude</b> o intervalo médio (Estrutura &rarr; Comandos descendentes) e a conectividade (Estrutura
               &rarr; Sinapses - conexões) para ver como a estatística do comando chega à força.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-isometric-contraction">
             <b>A2 &middot; Contração isométrica</b>
@@ -657,6 +721,10 @@
               para 4 ms nos primeiros 16 s e ficando lá.</p>
             <p>No raster do SOL as unidades novas aparecem de baixo para cima, na ordem dos limiares, e a força sobe
               pelos dois caminhos ao mesmo tempo.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-current-ramp-mg">
             <b>A4 &middot; Ativação em rampa do gastrocnêmio medial</b>
@@ -703,6 +771,10 @@
               scenarios/legacy-force-variability.json --protocol force --tract CM_ext --values
               10.5,9.1,8,7.1,6.5,5.9,5.4,5,4</code> (o intervalo médio do trato em ms, um para cada uma das nove
               taxas, de 95 a 250 disparos/s; a ordem gama fica em 4).</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-isometric-contraction-3-ms">
             <b>A8 &middot; Contração isométrica com um comando mais forte</b>
@@ -715,6 +787,10 @@
             <p><b>Mude</b> a distribuição para Gama e informe a ordem (campo <i>Desvio padrão</i>, em Comandos descendentes) para
               ter a comparação do estudo original: com a mesma taxa média, um comando mais regular dá uma força mais
               firme.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-isometric-contraction-noise">
             <b>A9 &middot; Contração isométrica com ruído sináptico</b>
@@ -749,13 +825,18 @@
               persistente, recrutamento e desrecrutamento a cada ciclo, perda do desrecrutamento, e disparo que
               sobrevive ao comando; os números aqui são os do ReMoto, e só o comportamento é comparado. O curso no
               tempo e a origem das correntes estão em <a href="../models/#membrane">Os modelos</a>.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-trapezoid-ta">
             <b>A11 &middot; Contração em trapézio do tibial anterior</b>
             <i>20 s &middot; legacy-trapezoid-ta &middot; <a href="../../../simulator/pt/?scenario=legacy-trapezoid-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-trapezoid-ta.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O torque do tibial anterior sobe, fica num platô e volta, a contração que mede os limiares de
-              recrutamento das unidades motoras nas pessoas. <b>Olhe</b> os disparos ao lado do torque: as unidades
-              recrutadas mais tarde disparam mais devagar no platô.</p>
+            <p>O torque do tibial anterior sobe até cerca de 11% do máximo do núcleo inteiro, fica num platô e
+              volta, a contração que mede os limiares de recrutamento das unidades motoras nas pessoas.
+              <b>Olhe</b> os disparos ao lado do torque: as unidades recrutadas mais tarde disparam mais
+              devagar no platô.</p>
             <p>A contração com que as decomposições do EMG de alta densidade medem o limiar de recrutamento de cada
               unidade motora, uma rampa de subida, um platô e uma rampa de descida da força, aqui nos 350
               motoneurônios do tibial anterior. Os 400 axônios do trato descendente começam a 62,5 disparos/s, taxa
@@ -772,13 +853,17 @@
               os registros está na issue #94.</p>
             <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
               rápidas calada. Em % da contração máxima do núcleo inteiro (51,3 N&middot;m na versão 4.11.0, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 11%.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-trapezoid-triceps">
             <b>A12 &middot; Contração em trapézio do tríceps sural</b>
             <i>17 s &middot; legacy-trapezoid-triceps &middot; <a href="../../../simulator/pt/?scenario=legacy-trapezoid-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O torque do tríceps sural sobe até cerca de 30% do máximo, fica num platô e volta, a contração que
-              mede os limiares de recrutamento das unidades motoras nas pessoas. <b>Olhe</b> os disparos dos três
-              músculos ao lado do torque.</p>
+            <p>O torque do tríceps sural sobe até cerca de 15% do máximo do núcleo inteiro, fica num platô e
+              volta, a contração que mede os limiares de recrutamento das unidades motoras nas pessoas.
+              <b>Olhe</b> os disparos dos três músculos ao lado do torque.</p>
             <p>A contração do A11 no tríceps sural, com as rampas de 5 s dos registros do sóleo e dos gastrocnêmios.
               Os 400 axônios do trato começam a 40 disparos/s, taxa em que os três núcleos ficam em silêncio; a taxa
               deles sobe até 117,9 disparos/s em 5 s depois de 1 s de repouso, fica lá por 5 s e volta em 5 s. Com um
@@ -789,13 +874,18 @@
             <p><b>Mude</b> o nível como no A11.</p>
             <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
               rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m na versão 4.11.0, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 15%.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-delta-f-ta">
             <b>A13 &middot; Contração em triângulo do tibial anterior</b>
             <i>22 s &middot; legacy-delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=legacy-delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-delta-f-ta.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O torque do tibial anterior sobe e volta em triângulo, a contração usada para estimar correntes
-              persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao lado do torque: aqui o ΔF fica
-              perto de zero, porque essas correntes estão desligadas no cenário.</p>
+            <p>O torque do tibial anterior sobe a 7% do máximo do núcleo e volta em triângulo, a contração
+              usada para estimar correntes persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao
+              lado do torque: aqui o ΔF fica perto de zero, porque essas correntes estão desligadas no
+              cenário.</p>
             <p>A contração com que se estimam, nas pessoas, as correntes persistentes de entrada das unidades motoras
               pelo método das unidades pareadas (ΔF), aqui nos 350 motoneurônios do tibial anterior com o trato do
               A11: o torque sobe até 20% do máximo em 10 s e volta em 10 s, depois de 1 s de repouso e antes de mais
@@ -810,6 +900,10 @@
               href="../scripting/">Fora do navegador</a>). A comparação com os registros está na issue #96.</p>
             <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
               rápidas calada. Em % da contração máxima do núcleo inteiro (51,3 N&middot;m na versão 4.11.0, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 7%.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
         </ol>
       </div>
@@ -1104,6 +1198,10 @@
               o limiar de corrente simples, os três seguem todos os pulsos, cada um com a mesma latência; a
               diferença é do modelo do nó, que tem refratariedade, supernormalidade e acomodação. <b>Mude</b> a
               largura do pulso para levantar a curva intensidade&ndash;duração.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-h-reflex-ia-loss">
             <b>B9 &middot; Reflexo H com perda de aferentes Ia</b>
@@ -1185,6 +1283,9 @@
               aleatório, e aumentar a ordem do processo baixa esse valor.</p>
             <p>O intervalo médio é de 4 ms, num processo gama de ordem 1. O histograma também dá a média e o
               desvio-padrão dos intervalos; a ordem é o campo Desvio padrão.</p>
+            <p>A taxa, 250 disparos/s, passa dos 100 que um neurônio descendente parece sustentar, segundo
+              registros em macacos: o cenário mostra a estatística do processo, e não a taxa de um neurônio de
+              uma pessoa (seção 26.4 do <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-identification-triceps-20-hz">
             <b>C4 &middot; Identificação: tríceps sural, comando de 20 Hz</b>
@@ -1210,6 +1311,10 @@
             <p>Os dois gastrocnêmios contraem sem o sóleo: um ponto de partida pequeno e rápido para estudá-los
               sozinhos. <b>Olhe</b> a força e os disparos dos dois músculos lado a lado.</p>
             <p>O comando tem 400 axônios descendentes a um intervalo médio de 3 ms.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-identification-soleus">
             <b>C7 &middot; Identificação: sóleo</b>
@@ -1308,6 +1413,10 @@
               elas.</p>
             <p><b>Compare</b> com o mesmo cenário sem a via recorrente (Estrutura &rarr; Elementos neurais): sem ela
               a força é maior e menos lisa.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
         </ol>
       </div>
@@ -1594,6 +1703,10 @@
               programa), com as aferentes Ia respondendo ao fuso com o ganho de 0,1 µS do programa, a ativação de Raikova
               e o MUAP do Fortran. As velocidades dos axônios motores são sorteadas de uma gaussiana de média 48,5 m/s e
               desvio 3,3 m/s, entre 44 e 53 m/s, a mais lenta para a menor unidade.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-force-task-demyelinated">
             <b>G2 &middot; Tarefa de força (S1, desmielinizado)</b>
@@ -1603,6 +1716,10 @@
               cada disparo chega ao músculo.</p>
             <p>As velocidades dos axônios motores passam a ser sorteadas de uma gaussiana de média 18 m/s e desvio
               7,4 m/s, entre 5 e 40 m/s. Os axônios sensoriais ficam como em S0.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-force-task-conduction-block">
             <b>G3 &middot; Tarefa de força (S2, desmielinizado com bloqueio de condução)</b>
@@ -1614,6 +1731,10 @@
               40 m/s, e, além delas, 65% dos axônios de cada núcleo, contados do mais lento, com a condução bloqueada &mdash; o motoneurônio continua disparando no soma, e nenhum disparo
               chega ao músculo.</p>
             <p>Essa dissociação entre o que a medula faz e o que o músculo recebe é a assinatura do bloqueio.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-position-task">
             <b>G4 &middot; Tarefa de posição (S0, saudável)</b>
@@ -1644,6 +1765,10 @@
             <p>A tarefa de posição com as velocidades de S2 e o bloqueio de condução de 65% de cada núcleo motor. O
               comando é o do artigo de 2022, 7,6 ms: com os 13,8 ms do programa, todas as unidades que o comando
               recruta estão bloqueadas e nenhum disparo chega a músculo nenhum (issue #85).</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-position-task-continuous">
             <b>G7 &middot; Tarefa de posição (S0) com a membrana contínua</b>
@@ -1696,6 +1821,10 @@
               no lugar dos canais de pulso do programa (Parâmetros &rarr; Motoneurônios, <i>Modelo de membrana</i>).
               Com o comando do G1 essa membrana dá cerca de 15% mais torque (semente 1); por isso, aqui o comando depois do repouso é de 151 disparos/s em vez de 250, o valor que dá a ela o torque médio do G1 (issues #81, #137 e #221). Como está gravado, de 4 a 10 s, o torque médio é &minus;81,0 N&middot;m e o desvio padrão dele 0,20 N&middot;m, contra &minus;81,1 N&middot;m e 0,12 N&middot;m no G1.</p>
             <p><b>Compare</b> os motoneurônios com os do G1: o mesmo torque vem do sóleo disparando a 43 disparos/s em vez de 30, e o torque varia mais (em cinco sementes, desvio padrão de 0,213 contra 0,153 N&middot;m, 1,4 vez). Na tarefa de posição, só trocar a membrana mais que dobra a variabilidade (<a href="#legacy-position-task-continuous">G7</a>).</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-force-task-demyelinated-continuous">
             <b>G11 &middot; Tarefa de força (S1) com a membrana contínua</b>
@@ -1711,6 +1840,10 @@
             <p><b>Compare</b> o torque com o do G10, como o G2 se compara com o G1: em cinco sementes, S1 mantém o
               torque de S0 com as duas membranas (1,000 vez), e o desvio padrão dentro da dispersão das sementes
               (0,98 vez com essa membrana e 0,89 com a de pulsos).</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="legacy-force-task-conduction-block-continuous">
             <b>G12 &middot; Tarefa de força (S2) com a membrana contínua</b>
@@ -1724,6 +1857,10 @@
               (issue #137). Como está gravado, de 4 a 10 s, o torque médio é &minus;39,2 N&middot;m e o desvio padrão dele 0,14 N&middot;m, contra &minus;39,2 N&middot;m e 0,11 N&middot;m no G3.</p>
             <p><b>Compare</b> o torque com o do G10, como o G3 se compara com o G1: em cinco sementes, S2 fica com 0,482 do torque de S0 com as duas membranas. Como no G3, os 585 motoneurônios
               mais lentos do sóleo disparam no soma e nunca chegam ao músculo, e o bloqueio silencia os gastrocnêmios: com esse comando, o recrutamento deles para dentro dos 65% do núcleo que o bloqueio corta, e o torque é quase todo do sóleo.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
           </li>
         </ol>
       </div>
