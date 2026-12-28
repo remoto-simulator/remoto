@@ -105,6 +105,17 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         return value;
     }
 
+    /**
+     * Whether the channel is closed and stays so, with a conductance of exactly 0, until the next change of its
+     * state: whoever asks for its value may then leave it out (issue #254).
+     */
+    public final boolean atRest() {
+        return value == 0 && !inPulse && !Double.isNaN(valueAt) && gatesAtRest();
+    }
+
+    /** Whether the gates that close the channel are at 0 and stay there while it does not open. */
+    abstract boolean gatesAtRest();
+
     /** Back to a channel just made: the instant of the last run too, from which {@link #start} moves the gates. */
     public final void reset() {
         value = 0.0;

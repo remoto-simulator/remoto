@@ -57,6 +57,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The engine leaves out the exponentials whose result it already knows** (issue #252): those of a channel that is closed and stays closed, such as every channel of a motoneuron
   that has not fired, and those of an instant that was already computed. A synapse looks at the spikes it received only when one is due. The results are the same, bit for bit, so
   the engine keeps its version. `PulseChannelShortcutsTest` and `SynapseGroupShortcutsTest` compare each part with the plain formulas over random sequences of spikes.
+- **The motoneurons of pulse channels stand side by side in one array** (issue #254), potentials and synapses, in the order they are updated. Most of the time of a large pool went into
+  waiting for the memory of the next motoneuron, and not into its equations. One that has only its membrane to update no longer goes through its axon and its options at each step.
+  The results are the same, bit for bit, so the engine keeps its version. `MotoneuronRowTest` compares the array with the classes it replaces, and `NeuronLoopTest` the new loop with
+  the update of each neuron, over random pools and inputs.
 
 ### Results changed
 

@@ -13,6 +13,7 @@ import br.remoto.core.model.synapse.SynapseGroup;
 import br.remoto.core.simulation.neuron.Interneuron;
 import br.remoto.core.simulation.neuron.Motoneuron;
 import br.remoto.core.simulation.neuron.Neuron;
+import br.remoto.core.simulation.neuron.NeuronLoop;
 import br.remoto.core.simulation.neuron.SpinalNeuron;
 
 /**
@@ -46,7 +47,7 @@ final class NeuronUpdater implements AutoCloseable
 
 	private final Neuron all[];
 	private final Neuron sequential[];
-	private final Neuron parallel[];
+	private final NeuronLoop parallel;
 	private final int chunks;
 
 	private final Thread workers[];
@@ -62,7 +63,7 @@ final class NeuronUpdater implements AutoCloseable
 	{
 		this.all = all;
 		this.sequential = sequential;
-		this.parallel = parallel;
+		this.parallel = new NeuronLoop(parallel);
 		this.chunks = (parallel.length + CHUNK - 1) / CHUNK;
 
 		this.start = new CyclicBarrier(threads);
@@ -202,13 +203,13 @@ final class NeuronUpdater implements AutoCloseable
 		while( (c = nextChunk.getAndIncrement()) < chunks )
 		{
 			int from = c * CHUNK;
-			int to = Math.min(from + CHUNK, parallel.length);
+			int to = Math.min(from + CHUNK, parallel.size());
 
 			for( int i = from; i < to; i++ )
 			{
 				try
 				{
-					parallel[i].atualize(time);
+					parallel.atualize(i, time);
 				}
 				catch( Throwable e )
 				{
@@ -266,7 +267,7 @@ final class NeuronUpdater implements AutoCloseable
 
 	int parallelNeurons()
 	{
-		return parallel.length;
+		return parallel.size();
 	}
 
 	@Override

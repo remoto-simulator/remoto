@@ -52,6 +52,11 @@ public final class SodiumChannel extends PulseChannel {
     }
 
     @Override
+    boolean gatesAtRest() {
+        return m.atRest() && finite;
+    }
+
+    @Override
     void changeGates(double t) {
         computeInactivation();
         m.changeState(t);

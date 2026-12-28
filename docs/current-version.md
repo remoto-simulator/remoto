@@ -1096,6 +1096,9 @@ at every spike, and to the muscle force. It now goes like this:
   every spike; a marker per conductance replaces the sweep of the list of active pulses; the value
   of the synapse is reused when the Runge-Kutta asks for the same instant twice with no event in
   between (k2 and k3); the motor units of each muscle are resolved once;
+- **motoneurons side by side in memory** (`MotoneuronRow`, `NeuronLoop`): the potentials and the synapses of the
+  motoneurons of pulse channels are in one array, in the order they are updated, and a motoneuron that has only
+  its membrane to update does not go through its axon and its options (issue #254);
 - **parallel update of the neurons** (`NeuronUpdater`): motoneurons and interneurons go to several
   threads; tracts, afferents and whatever else draws random numbers stay on the simulation's
   thread, in the original order, so that the random sequence does not change; the spikes of each

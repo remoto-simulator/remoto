@@ -28,6 +28,11 @@ final class PulseGate {
         t0 = 0;
     }
 
+    /** Whether the gate, which is decaying, has reached 0, where it stays until the next pulse. */
+    boolean atRest() {
+        return value == 0 && decays;
+    }
+
     /** Fora do pulso: decai para 0. */
     double decaying(double t) {
         // a gate at 0 stays there: the same bits without the exponential, which is most of the gates of a

@@ -47,6 +47,11 @@ public final class GatedChannel extends PulseChannel {
     }
 
     @Override
+    boolean gatesAtRest() {
+        return gate.atRest();
+    }
+
+    @Override
     void changeGates(double t) {
         gate.changeState(t);
     }

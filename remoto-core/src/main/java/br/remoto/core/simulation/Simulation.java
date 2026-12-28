@@ -5,6 +5,7 @@ import br.remoto.core.simulation.setup.Configuration;
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -17,6 +18,7 @@ import br.remoto.core.simulation.neuron.Interneuron;
 import br.remoto.core.simulation.neuron.Motoneuron;
 import br.remoto.core.simulation.neuron.NeuralTract;
 import br.remoto.core.simulation.neuron.Neuron;
+import br.remoto.core.simulation.neuron.NeuronLoop;
 import br.remoto.core.simulation.neuron.SensoryFiber;
 import br.remoto.core.simulation.proprioceptor.GolgiTendonOrgan;
 import br.remoto.core.simulation.proprioceptor.MuscleSpindle;
@@ -203,6 +205,7 @@ public class Simulation implements Serializable, Runnable
 
 		NeuronUpdater updater = NeuronUpdater.create(neurons, threads, step);
 		parallelNeurons = updater == null ? 0 : updater.parallelNeurons();
+		NeuronLoop loop = updater == null ? new NeuronLoop(neuronsInOrder()) : null;
 
 		try
 		{
@@ -222,16 +225,8 @@ public class Simulation implements Serializable, Runnable
 			}
 			else
 			{
-				for(int x = 0; x < neurons.length; x++)
-				{
-					if( neurons[x] == null )
-						continue;
-
-					for(int n = 0; n < neurons[x].length; n++)
-					{
-						neurons[x][n].atualize(time);
-					}
-				}
+				for(int n = 0; n < loop.size(); n++)
+					loop.atualize(n, time);
 			}
 
 			for(int x = 0; x < musculotendons.length; x++)
@@ -266,6 +261,18 @@ public class Simulation implements Serializable, Runnable
 		if(status!= SIM_CANCEL)	status = SIM_FINISH;
 
 		return;
+	}
+
+	/** The neurons of every nucleus, one after the other, in the order they are updated. */
+	private Neuron[] neuronsInOrder()
+	{
+		List<Neuron> all = new ArrayList<>();
+
+		for( Neuron nucleus[] : neurons )
+			if( nucleus != null )
+				all.addAll(Arrays.asList(nucleus));
+
+		return all.toArray(new Neuron[0]);
 	}
 
 	public void finishSimulation()

@@ -30,14 +30,24 @@ public abstract sealed class SpinalMembrane implements Membrane
 
     protected final MembraneSettings settings;
 
-    protected double vs;
-    protected double capacitanceSoma;
-    protected double gLeakSoma;
-    protected double threshold;
+    /**
+     * The numbers of the membrane that a step reads and writes, in an array and not in fields, so that those of the
+     * motoneurons of a nucleus can stand one after the other ({@link MotoneuronRow}, issue #254). Those of the soma
+     * come first, in every membrane.
+     */
+    double[] s;
+    /** Where the numbers of this membrane start in {@link #s}. */
+    int at;
 
-    /** Instante interpolado do disparo que o último {@code stepSoma} reportou. */
-    protected double somaSpikeTime;
-    protected double tSomaSpike;
+    static final int VS = 0;
+    static final int CAPACITANCE_SOMA = 1;
+    static final int G_LEAK_SOMA = 2;
+    static final int THRESHOLD = 3;
+    /** The interpolated instant of the spike that the last {@code stepSoma} reported. */
+    static final int SOMA_SPIKE_TIME = 4;
+    static final int T_SOMA_SPIKE = 5;
+    /** How many numbers the soma takes. */
+    static final int SOMA = 6;
 
     protected PulseChannel na;
     protected PulseChannel kf;
@@ -48,19 +58,16 @@ public abstract sealed class SpinalMembrane implements Membrane
     protected SynapseGroup somaExcit;
     protected SynapseGroup somaInhib;
 
-    /** What acts on a compartment at the start, the middle and the end of a step; kept so as not to be made at each one. */
-    final Inputs start = new Inputs();
-    final Inputs middle = new Inputs();
-    final Inputs end = new Inputs();
-
-    protected SpinalMembrane(MembraneSettings settings) {
+    /** @param s the array of the numbers of this membrane, from its start on */
+    protected SpinalMembrane(MembraneSettings settings, double[] s) {
         this.settings = settings;
+        this.s = s;
     }
 
     /** Volta ao repouso: potencial em 0, nenhum disparo, canais fechados. */
     public void reset() {
-        tSomaSpike = NEVER;
-        vs = 0;
+        s[at + T_SOMA_SPIKE] = NEVER;
+        s[at + VS] = 0;
         if (kf != null) {
             kf.reset();
         }
@@ -74,64 +81,10 @@ public abstract sealed class SpinalMembrane implements Membrane
 
     /** Um disparo do soma no instante {@code t}: abre os canais de sódio e potássio. */
     public void fireSoma(double t) {
-        tSomaSpike = t;
+        s[at + T_SOMA_SPIKE] = t;
         na.start(t);
         kf.start(t);
         ks.start(t);
-    }
-
-    /**
-     * A compartment at one instant, as {@code C dV/dt = current - conductance * V}: the sum of the conductances
-     * (µS), and the current that they and the injection give at the resting potential (nA).
-     */
-    static final class Inputs {
-
-        private double conductance;
-        private double current;
-
-        void clear() {
-            conductance = 0;
-            current = 0;
-        }
-
-        void add(double g, double e) {
-            conductance += g;
-            current += g * e;
-        }
-
-        void add(PulseChannel channel, double t) {
-            add(channel.value(t), channel.reversal());
-        }
-
-        void add(SynapseGroup synapses, double t) {
-            if (synapses.gMaxTotal() > 0) {
-                add(synapses.value(t), synapses.reversal());
-            }
-        }
-
-        void add(double injected) {
-            current += injected;
-        }
-    }
-
-    /** The synapses, the injected current and, in the motoneuron, the dendrite. */
-    abstract void addInputs(double t, Inputs at);
-
-    private void read(double t, Inputs at) {
-        at.clear();
-        at.add(na, t);
-        at.add(kf, t);
-        at.add(ks, t);
-        at.add(gLeakSoma, E0);
-        addInputs(t, at);
-    }
-
-    /** Moves the potential of the soma from {@code t} to the end of the step. */
-    final void advanceSoma(double t) {
-        read(t, start);
-        read(t + settings.stepByTwo(), middle);
-        read(t + settings.step(), end);
-        vs = advance(vs, settings.step() / capacitanceSoma, start, middle, end);
     }
 
     /**
@@ -144,16 +97,21 @@ public abstract sealed class SpinalMembrane implements Membrane
      * the potassium of a fast motoneuron can take the soma to a time constant of 0.013 ms, and there an explicit
      * method with a step of 0.05 ms makes the potential alternate from step to step (issue #219).
      *
+     * <p>The conductances (µS) and the currents (nA) come in pairs: a compartment at one instant is
+     * {@code C dV/dt = current - conductance * V}, with the sum of the conductances and the current that they and the
+     * injection give at the resting potential.
+     *
      * @param h the step over the capacitance (ms/nF)
      */
-    static double advance(double v, double h, Inputs start, Inputs middle, Inputs end) {
+    static double advance(double v, double h, double startConductance, double startCurrent,
+                          double middleConductance, double middleCurrent, double endConductance, double endCurrent) {
         // stage i:  Vi = V + sum over j of a[i][j] (current[j] - conductance[j] Vj) h,  and the last one is the end
-        double g1 = h * start.conductance;
-        double g2 = h * middle.conductance;
-        double g3 = h * end.conductance;
-        double i1 = h * start.current / 6;
-        double i2 = h * middle.current;
-        double i3 = h * end.current;
+        double g1 = h * startConductance;
+        double g2 = h * middleConductance;
+        double g3 = h * endConductance;
+        double i1 = h * startCurrent / 6;
+        double i2 = h * middleCurrent;
+        double i3 = h * endCurrent;
 
         double a11 = 1 + g1 / 6;
         double a12 = -g2 / 3;
@@ -186,48 +144,48 @@ public abstract sealed class SpinalMembrane implements Membrane
     }
 
     public double vs() {
-        return vs;
+        return s[at + VS];
     }
 
     public void setVs(double vs) {
-        this.vs = vs;
+        s[at + VS] = vs;
     }
 
     public double capacitanceSoma() {
-        return capacitanceSoma;
+        return s[at + CAPACITANCE_SOMA];
     }
 
     public void setCapacitanceSoma(double c) {
-        this.capacitanceSoma = c;
+        s[at + CAPACITANCE_SOMA] = c;
     }
 
     public double gLeakSoma() {
-        return gLeakSoma;
+        return s[at + G_LEAK_SOMA];
     }
 
     public void setGLeakSoma(double g) {
-        this.gLeakSoma = g;
+        s[at + G_LEAK_SOMA] = g;
     }
 
     @Override
     public double somaSpikeTime() {
-        return somaSpikeTime;
+        return s[at + SOMA_SPIKE_TIME];
     }
 
     public double threshold() {
-        return threshold;
+        return s[at + THRESHOLD];
     }
 
     public void setThreshold(double threshold) {
-        this.threshold = threshold;
+        s[at + THRESHOLD] = threshold;
     }
 
     public double tSomaSpike() {
-        return tSomaSpike;
+        return s[at + T_SOMA_SPIKE];
     }
 
     public void setTSomaSpike(double t) {
-        this.tSomaSpike = t;
+        s[at + T_SOMA_SPIKE] = t;
     }
 
     public PulseChannel na() {

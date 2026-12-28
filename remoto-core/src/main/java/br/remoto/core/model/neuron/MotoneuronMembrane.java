@@ -1,8 +1,18 @@
 package br.remoto.core.model.neuron;
 
 import br.remoto.core.model.channel.PulseChannel;
+import br.remoto.core.model.synapse.SynapseGroup;
 
 import java.util.function.DoubleUnaryOperator;
+
+import static br.remoto.core.model.neuron.MotoneuronRow.CAPACITANCE_DEND;
+import static br.remoto.core.model.neuron.MotoneuronRow.G_COUPLING;
+import static br.remoto.core.model.neuron.MotoneuronRow.G_LEAK_DEND;
+import static br.remoto.core.model.neuron.MotoneuronRow.PERSISTENT_MODULATION;
+import static br.remoto.core.model.neuron.MotoneuronRow.THRESHOLD_CA;
+import static br.remoto.core.model.neuron.MotoneuronRow.T_DENDRITE_PIC;
+import static br.remoto.core.model.neuron.MotoneuronRow.VD;
+import static br.remoto.core.model.neuron.MotoneuronRow.VS_BEFORE;
 
 /**
  * Motoneurônio de dois compartimentos (Cisi e Kohn, 2008): o soma, com os canais de pulso de sódio
@@ -17,16 +27,10 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
     /** Intervalo mínimo entre dois inícios da PIC (ms). */
     private static final double PIC_INTERVAL = 0.05;
 
-    private double vd;
-    /** The potential of the soma at the start of the last step. */
-    private double vsBefore;
-    private double capacitanceDend;
-    private double gLeakDend;
-    private double gCoupling;
-    private double thresholdCa;
-    private double tDendritePIC;
-    /** Scales the gain γ of the calcium current (issue #108); 1 leaves it as it is. */
-    private double persistentModulation = 1.0;
+    /** Where the numbers of this motoneuron are: the row, of one until {@link MotoneuronRow#gather}, and the place in it. */
+    MotoneuronRow row;
+    int index;
+
     /** The calcium current stays on while the soma is above its threshold (issue #186). */
     private boolean calciumSustained;
     private PulseChannel ca;
@@ -34,26 +38,47 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
     private DoubleUnaryOperator dendriteInjection;
 
     public MotoneuronMembrane(MembraneSettings settings) {
-        super(settings);
+        super(settings, null);
+        MotoneuronRow alone = MotoneuronRow.of(this);
+        place(alone, 0, alone.numbers(), 0);
+        s[at + PERSISTENT_MODULATION] = 1.0;
+        lookAtChannels();
+    }
+
+    /** From now on the numbers of this membrane are those of the {@code index}-th of {@code row}. */
+    void place(MotoneuronRow row, int index, double[] s, int at) {
+        this.row = row;
+        this.index = index;
+        this.s = s;
+        this.at = at;
+    }
+
+    /** The next step looks at every channel, and leaves out from there on those at rest. */
+    private void lookAtChannels() {
+        row.mark(index, MotoneuronRow.CHANNELS, true);
     }
 
     @Override
     public void reset() {
         super.reset();
-        tDendritePIC = NEVER;
-        vd = 0;
-        vsBefore = 0;
+        s[at + T_DENDRITE_PIC] = NEVER;
+        s[at + VD] = 0;
+        s[at + VS_BEFORE] = 0;
         if (ca != null) {
             ca.reset();
         }
+        lookAtChannels();
+    }
+
+    @Override
+    public void fireSoma(double t) {
+        super.fireSoma(t);
+        lookAtChannels();
     }
 
     /** Integra o dendrito por um passo, a partir de {@code t}. */
     public void stepDendrite(double t) {
-        readDendrite(t, start);
-        readDendrite(t + settings.stepByTwo(), middle);
-        readDendrite(t + settings.step(), end);
-        vd = advance(vd, settings.step() / capacitanceDend, start, middle, end);
+        row.stepDendrite(index, t);
     }
 
     /**
@@ -63,19 +88,7 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
      *         e chama {@link #fireSoma(double)}
      */
     public boolean stepSoma(double t) {
-        vsBefore = vs;
-        advanceSoma(t);
-
-        if (!(vs > threshold)) {
-            return false;
-        }
-        double instant = Membrane.spikeInstant(t, settings.step(), vsBefore, vs, threshold,
-                tSomaSpike, settings.motoneuronSomaRefractoryPeriod());
-        if (instant > t + settings.step()) {
-            return false;   // o refratário só expira depois deste passo
-        }
-        somaSpikeTime = instant;
-        return true;
+        return row.stepSoma(index, t);
     }
 
     /**
@@ -90,26 +103,29 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
      * within the step as that of the spike.
      */
     public void checkPersistentInwardCurrent(double t) {
-        if (settings.gammaCa() * persistentModulation > 0) {
-            if (calciumSustained) {
-                boolean above = vs > thresholdCa;
-                double crossing = above == (vsBefore > thresholdCa)
-                        ? t + settings.step()
-                        : t + settings.step() * (thresholdCa - vsBefore) / (vs - vsBefore);
-                if (ca.hold(crossing, above)) {
-                    tDendritePIC = t;
-                }
-                return;
+        row.checkPersistentInwardCurrent(index, t);
+    }
+
+    /** The change of state of the calcium channel, if there is one, with the potentials of the soma around the step. */
+    void persistentInwardCurrent(double t, double vs, double vsBefore, double thresholdCa) {
+        if (calciumSustained) {
+            boolean above = vs > thresholdCa;
+            double crossing = above == (vsBefore > thresholdCa)
+                    ? t + settings.step()
+                    : t + settings.step() * (thresholdCa - vsBefore) / (vs - vsBefore);
+            if (ca.hold(crossing, above)) {
+                setTDendritePIC(t);
+                row.mark(index, MotoneuronRow.CA_OPEN, true);
             }
-            if (vs > thresholdCa && t - tDendritePIC > PIC_INTERVAL) {
-                startPersistentInwardCurrent(t);
-            }
+        } else if (vs > thresholdCa && t - tDendritePIC() > PIC_INTERVAL) {
+            startPersistentInwardCurrent(t);
         }
     }
 
     public void startPersistentInwardCurrent(double t) {
-        tDendritePIC = t;
+        setTDendritePIC(t);
         ca.invert(t);
+        row.mark(index, MotoneuronRow.CA_OPEN, true);
     }
 
     /**
@@ -120,80 +136,73 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
         this.calciumSustained = sustained;
     }
 
-    private void readDendrite(double t, Inputs at) {
-        at.clear();
-        // with the modulation at 1, gamma is the very double of γCa
-        double gamma = settings.gammaCa() * persistentModulation;
-        if (gamma > 0) {
-            at.add(gamma * ca.value(t), ca.reversal());
-        }
-        at.add(dendExcit, t);
-        at.add(dendInhib, t);
-        at.add(gCoupling, vs);
-        at.add(gLeakDend, E0);
-        at.add(injected(dendriteInjection, t));
+    /** The channel of the soma with this mark in the row. */
+    PulseChannel channel(int mark) {
+        return mark == MotoneuronRow.NA_OPEN ? na : mark == MotoneuronRow.KF_OPEN ? kf : ks;
     }
 
-    @Override
-    void addInputs(double t, Inputs at) {
-        at.add(somaExcit, t);
-        at.add(somaInhib, t);
-        at.add(gCoupling, vd);
-        at.add(injected(somaInjection, t));
+    double somaInjection(double t) {
+        return somaInjection.applyAsDouble(t);
+    }
+
+    double dendriteInjection(double t) {
+        return dendriteInjection.applyAsDouble(t);
     }
 
     /** Corrente injetada no soma e no dendrito; null = nenhuma. */
     public void setInjection(DoubleUnaryOperator soma, DoubleUnaryOperator dendrite) {
         this.somaInjection = soma;
         this.dendriteInjection = dendrite;
+        row.mark(index, MotoneuronRow.SOMA_INJECTION, soma != null);
+        row.mark(index, MotoneuronRow.DENDRITE_INJECTION, dendrite != null);
     }
 
     public double vd() {
-        return vd;
+        return s[at + VD];
     }
 
     public void setVd(double vd) {
-        this.vd = vd;
+        s[at + VD] = vd;
     }
 
     public double capacitanceDend() {
-        return capacitanceDend;
+        return s[at + CAPACITANCE_DEND];
     }
 
     public void setCapacitanceDend(double c) {
-        this.capacitanceDend = c;
+        s[at + CAPACITANCE_DEND] = c;
     }
 
     public double gLeakDend() {
-        return gLeakDend;
+        return s[at + G_LEAK_DEND];
     }
 
     public void setGLeakDend(double g) {
-        this.gLeakDend = g;
+        s[at + G_LEAK_DEND] = g;
     }
 
     public double gCoupling() {
-        return gCoupling;
+        return s[at + G_COUPLING];
     }
 
     public void setGCoupling(double g) {
-        this.gCoupling = g;
+        s[at + G_COUPLING] = g;
     }
 
     public double thresholdCa() {
-        return thresholdCa;
+        return s[at + THRESHOLD_CA];
     }
 
     public void setThresholdCa(double t) {
-        this.thresholdCa = t;
+        s[at + THRESHOLD_CA] = t;
     }
 
     public double tDendritePIC() {
-        return tDendritePIC;
+        return s[at + T_DENDRITE_PIC];
     }
 
     public void setTDendritePIC(double t) {
-        this.tDendritePIC = t;
+        s[at + T_DENDRITE_PIC] = t;
     }
 
     /**
@@ -207,12 +216,12 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
 
     @Override
     public double persistentModulation() {
-        return persistentModulation;
+        return s[at + PERSISTENT_MODULATION];
     }
 
     @Override
     public void setPersistentModulation(double factor) {
-        this.persistentModulation = factor;
+        s[at + PERSISTENT_MODULATION] = factor;
     }
 
     public PulseChannel ca() {
@@ -221,5 +230,48 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
 
     public void setCa(PulseChannel ca) {
         this.ca = ca;
+        lookAtChannels();
+    }
+
+    @Override
+    public void setNa(PulseChannel na) {
+        super.setNa(na);
+        lookAtChannels();
+    }
+
+    @Override
+    public void setKf(PulseChannel kf) {
+        super.setKf(kf);
+        lookAtChannels();
+    }
+
+    @Override
+    public void setKs(PulseChannel ks) {
+        super.setKs(ks);
+        lookAtChannels();
+    }
+
+    @Override
+    public void setDendExcit(SynapseGroup g) {
+        super.setDendExcit(g);
+        row.setGroup(index, MotoneuronRow.DEND_EXCIT, g);
+    }
+
+    @Override
+    public void setDendInhib(SynapseGroup g) {
+        super.setDendInhib(g);
+        row.setGroup(index, MotoneuronRow.DEND_INHIB, g);
+    }
+
+    @Override
+    public void setSomaExcit(SynapseGroup g) {
+        super.setSomaExcit(g);
+        row.setGroup(index, MotoneuronRow.SOMA_EXCIT, g);
+    }
+
+    @Override
+    public void setSomaInhib(SynapseGroup g) {
+        super.setSomaInhib(g);
+        row.setGroup(index, MotoneuronRow.SOMA_INHIB, g);
     }
 }

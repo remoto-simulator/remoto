@@ -1,10 +1,8 @@
 package br.remoto.core.model.synapse;
 
 import java.util.ArrayDeque;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.PriorityQueue;
 
 /**
  * The synapses of one kind (excitatory or inhibitory) on one compartment of a neuron, summed by the
@@ -29,42 +27,47 @@ import java.util.PriorityQueue;
  */
 public final class SynapseGroup {
 
-    private final double e;
-    private final double pulseDuration;
-    private final double rInf;
-    private final double tauOn;
-    private final double tauOff;
-    private final double expFinish;
+    /**
+     * How many numbers the state of a group takes. They are in an array, and not in fields, so that the groups of the
+     * motoneurons of a nucleus can stand one after the other in the same one, in the order they are updated: most of the
+     * time of a large pool went into waiting for the memory of the next group (issue #254). A group alone has an array
+     * of its own; {@link #moveTo} takes it to another.
+     */
+    public static final int STATE = 16;
 
-    private boolean active;
-    private final Map<String, Synapse> synapses = new HashMap<>();
-    private final ArrayDeque<Synapse> pulsing = new ArrayDeque<>();
-    private final PriorityQueue<Received> received = new PriorityQueue<>(ARRIVAL);
+    // where each number is in the state
+    private static final int ACTIVE = 0;            // 1 from the first spike on, or from the start
     /**
      * When the first of the two queues has something to do, an arrival or the end of a pulse, or an instant before it:
-     * {@link #value} looks at the queues only when something may be due (issue #252).
+     * the queues are looked at only when something may be due (issue #252).
      */
-    private double nextEvent = Double.POSITIVE_INFINITY;
-    private long fired;
-    private int spikesReceived;
-    private double gMaxTot;
-
-    private double non;
-    private double sumOn;
-    private double sumOff;
-    private double ron;
-    private double roff;
-    private double t0;
-
+    private static final int NEXT_EVENT = 1;
+    private static final int GMAX_TOT = 2;
+    private static final int REVERSAL = 3;
     // the value at the last instant asked for: the end of a step is the start of the next one
-    private double cachedT = Double.NaN;
-    private double cachedValue;
+    private static final int CACHED_T = 4;
+    private static final int CACHED_VALUE = 5;
+    private static final int NON = 6;
+    private static final int RON = 7;
+    private static final int ROFF = 8;
+    private static final int T0 = 9;
+    private static final int SUM_ON = 10;
+    private static final int SUM_OFF = 11;
+    private static final int R_INF = 12;
+    private static final int TAU_ON = 13;
+    private static final int TAU_OFF = 14;
 
-    private record Received(double time, long order, Synapse synapse) {
-    }
+    private double[] s = new double[STATE];
+    private int at;
 
-    private static final Comparator<Received> ARRIVAL =
-            Comparator.comparingDouble(Received::time).thenComparingLong(Received::order);
+    private final double pulseDuration;
+    private final double expFinish;
+
+    private boolean complete;
+    private final Map<String, Synapse> synapses = new HashMap<>();
+    private final ArrayDeque<Synapse> pulsing = new ArrayDeque<>();
+    private final Arrivals received = new Arrivals();
+    private int spikesReceived;
 
     /**
      * @param e             reversal potential (mV)
@@ -76,13 +79,13 @@ public final class SynapseGroup {
      *                      spike it receives
      */
     public SynapseGroup(double e, double pulseDuration, double tmax, double alpha, double beta, boolean active) {
-        this.e = e;
         this.pulseDuration = pulseDuration;
-        this.rInf = (alpha * tmax) / (alpha * tmax + beta);
-        this.tauOn = 1.0 / (alpha * tmax + beta);
-        this.tauOff = 1.0 / beta;
-        this.expFinish = StrictMath.exp(-pulseDuration / tauOn);
-        this.active = active;
+        s[REVERSAL] = e;
+        s[R_INF] = (alpha * tmax) / (alpha * tmax + beta);
+        s[TAU_ON] = 1.0 / (alpha * tmax + beta);
+        s[TAU_OFF] = 1.0 / beta;
+        s[ACTIVE] = active ? 1 : 0;
+        this.expFinish = StrictMath.exp(-pulseDuration / s[TAU_ON]);
         reset();
     }
 
@@ -94,7 +97,10 @@ public final class SynapseGroup {
      * @param gmax maximal conductance (µS)
      */
     public Synapse add(String key, double gmax, double delay, SynapticDynamics dynamics) {
-        gMaxTot += gmax;
+        if (complete) {
+            throw new IllegalStateException("a synapse added to a group during the run: " + key);
+        }
+        s[at + GMAX_TOT] += gmax;
         Synapse s = new Synapse(gmax, delay, dynamics);
         synapses.put(key, s);
         return s;
@@ -112,20 +118,20 @@ public final class SynapseGroup {
 
     /** A presynaptic spike at the instant {@code t}; it arrives after the synaptic delay. */
     public void receiveSpike(double t, Synapse synapse) {
-        active = true;
+        s[at + ACTIVE] = 1;
         spikesReceived++;
         double arrival = t + synapse.delay;
-        received.add(new Received(arrival, fired++, synapse));
-        nextEvent = StrictMath.min(nextEvent, arrival);
-        cachedT = Double.NaN;
+        received.add(arrival, synapse);
+        s[at + NEXT_EVENT] = StrictMath.min(s[at + NEXT_EVENT], arrival);
+        s[at + CACHED_T] = Double.NaN;
     }
 
     /** Synaptic current (nA) at the potential {@code v} (mV) and the instant {@code t} (ms). */
     public double current(double t, double v) {
-        if (gMaxTot <= 0) {
+        if (s[at + GMAX_TOT] <= 0) {
             return 0;
         }
-        return value(t) * (e - v);
+        return value(t) * (s[at + REVERSAL] - v);
     }
 
     /**
@@ -133,74 +139,116 @@ public final class SynapseGroup {
      * own instant and in the order of the instants.
      */
     public double value(double t) {
-        if (!active) {
-            return 0;
+        if (eventDue(s, at, t)) {
+            runEvents(t);
         }
-        if (t == cachedT) {
-            return cachedValue;
-        }
+        return valueWithoutEvents(s, at, t);
+    }
 
-        while (!(nextEvent > t)) {
-            Received spike = received.peek();
+    /**
+     * Whether the group with the state in {@code s}, from {@code at} on, has a spike to start or a pulse to end until
+     * {@code t}. If it has, {@link #runEvents} comes before {@link #valueWithoutEvents}; with the two, whoever goes
+     * through many groups touches the object of the group only when there is an event.
+     */
+    public static boolean eventDue(double[] s, int at, double t) {
+        return !(s[at + NEXT_EVENT] > t);
+    }
+
+    /** Starts and ends the pulses due until {@code t}, each at its own instant and in the order of the instants. */
+    public void runEvents(double t) {
+        while (true) {
             Synapse ending = pulsing.peekFirst();
-            double arrival = spike == null ? Double.POSITIVE_INFINITY : spike.time();
+            double arrival = received.next();
             double finish = ending == null ? Double.POSITIVE_INFINITY : ending.endOfPulse;
-            nextEvent = StrictMath.min(arrival, finish);
-            if (nextEvent > t) {
-                break;
+            s[at + NEXT_EVENT] = StrictMath.min(arrival, finish);
+            if (s[at + NEXT_EVENT] > t) {
+                return;
             }
             if (arrival <= finish) {
-                received.poll();
                 // one that arrives before an event already dealt with, through a delay shorter than the step
-                start(StrictMath.max(arrival, t0), spike.synapse());
+                start(StrictMath.max(arrival, s[at + T0]), received.poll());
             } else {
                 pulsing.pollFirst();
                 stop(finish, ending);
             }
         }
-        sumsAt(t);
+    }
 
-        cachedT = t;
-        cachedValue = gMaxTot * (sumOn + sumOff);
-        return cachedValue;
+    /** The conductance (µS) at {@code t} of the group with the state in {@code s}, from {@code at} on, with no event due. */
+    public static double valueWithoutEvents(double[] s, int at, double t) {
+        if (s[at + ACTIVE] == 0) {
+            return 0;
+        }
+        if (t == s[at + CACHED_T]) {
+            return s[at + CACHED_VALUE];
+        }
+        sumsAt(s, at, t);
+        double value = s[at + GMAX_TOT] * (s[at + SUM_ON] + s[at + SUM_OFF]);
+        s[at + CACHED_T] = t;
+        s[at + CACHED_VALUE] = value;
+        return value;
+    }
+
+    /** The sum of the maximal conductances (µS) of the group with the state in {@code s}, from {@code at} on. */
+    public static double gMaxTotal(double[] s, int at) {
+        return s[at + GMAX_TOT];
+    }
+
+    /** The reversal potential (mV) of the group with the state in {@code s}, from {@code at} on. */
+    public static double reversal(double[] s, int at) {
+        return s[at + REVERSAL];
+    }
+
+    /** Takes the state of this group to {@code to}, from {@code place} on, where it stays from now on. */
+    public void moveTo(double[] to, int place) {
+        System.arraycopy(s, at, to, place, STATE);
+        s = to;
+        at = place;
+    }
+
+    /** From now on no synapse can be added: whoever left the group out for having none does not look at it again. */
+    public void complete() {
+        complete = true;
     }
 
     /** The two sums at {@code t}, by the closed-form solution since the last event (Lytton, 1996). */
-    private void sumsAt(double t) {
+    private static void sumsAt(double[] s, int at, double t) {
+        double nonRInf = s[at + NON] * s[at + R_INF];
+        double t0 = s[at + T0];
         if (t == t0) {
             // both exponentials are 1: the same bits, without computing them for each spike of a fast command,
             // where many arrive at the same instant
-            sumOn = non * rInf + (ron - non * rInf);
-            sumOff = roff;
+            s[at + SUM_ON] = nonRInf + (s[at + RON] - nonRInf);
+            s[at + SUM_OFF] = s[at + ROFF];
             return;
         }
-        sumOn = non * rInf + (ron - non * rInf) * StrictMath.exp(-(t - t0) / tauOn);
-        sumOff = roff * StrictMath.exp(-(t - t0) / tauOff);
+        s[at + SUM_ON] = nonRInf + (s[at + RON] - nonRInf) * StrictMath.exp(-(t - t0) / s[at + TAU_ON]);
+        s[at + SUM_OFF] = s[at + ROFF] * StrictMath.exp(-(t - t0) / s[at + TAU_OFF]);
     }
 
     /** The sums as they are now are the start of the solution from {@code t} on. */
     private void restart(double t) {
-        ron = sumOn;
-        roff = sumOff;
-        t0 = t;
+        s[at + RON] = s[at + SUM_ON];
+        s[at + ROFF] = s[at + SUM_OFF];
+        s[at + T0] = t;
     }
 
     /** The last conductance computed (µS). */
     public double lastValue() {
-        if (gMaxTot <= 0) {
+        if (s[at + GMAX_TOT] <= 0) {
             return 0;
         }
-        return gMaxTot * (sumOn + sumOff);
+        return s[at + GMAX_TOT] * (s[at + SUM_ON] + s[at + SUM_OFF]);
     }
 
     /** The reversal potential (mV). */
     public double reversal() {
-        return e;
+        return s[at + REVERSAL];
     }
 
     /** The sum of the maximal conductances of the synapses of the group (µS). */
     public double gMaxTotal() {
-        return gMaxTot;
+        return s[at + GMAX_TOT];
     }
 
     public int spikesReceived() {
@@ -217,16 +265,16 @@ public final class SynapseGroup {
     }
 
     public void reset() {
-        non = 0;
-        sumOn = 0.0;
-        sumOff = 0.0;
-        ron = 0.0;
-        roff = 0.0;
-        t0 = 0.0;
-        cachedT = Double.NaN;
+        s[at + NON] = 0;
+        s[at + SUM_ON] = 0;
+        s[at + SUM_OFF] = 0;
+        s[at + RON] = 0;
+        s[at + ROFF] = 0;
+        s[at + T0] = 0;
+        s[at + CACHED_T] = Double.NaN;
         pulsing.clear();
         received.clear();
-        nextEvent = Double.POSITIVE_INFINITY;
+        s[at + NEXT_EVENT] = Double.POSITIVE_INFINITY;
         spikesReceived = 0;
         for (Synapse s : synapses.values()) {
             s.reset();
@@ -238,7 +286,7 @@ public final class SynapseGroup {
         double synContrib;
 
         if (g.dynamics.kind() == SynapticDynamics.Kind.NONE) {
-            synContrib = g.gmax / gMaxTot;
+            synContrib = g.gmax / s[at + GMAX_TOT];
         } else {
             double lastSpike = g.lastSpike;
             double gMax = g.gmax;
@@ -257,7 +305,7 @@ public final class SynapseGroup {
                     gMax = lastGmax + (gMax - lastGmax) * (1 - StrictMath.exp(-(t - lastSpike) / tauDynamics));
                 }
             }
-            synContrib = gMax / gMaxTot;
+            synContrib = gMax / s[at + GMAX_TOT];
 
             // the second, fast component (issue #163): a factor of its own, lowered at each spike
             // and recovering towards 1, multiplied with the first
@@ -278,20 +326,20 @@ public final class SynapseGroup {
         if (g.on) {
             // a spike during the pulse only makes it last longer: a whole duration from here
             pulsing.remove(g);
-            g.ri = rInf + (g.ri - rInf) * StrictMath.exp(-(t - g.t) / tauOn);
+            g.ri = s[at + R_INF] + (g.ri - s[at + R_INF]) * StrictMath.exp(-(t - g.t) / s[at + TAU_ON]);
         } else {
             // presynaptic inhibition (issue #92): the release of the whole pulse, read at its start
             if (g.presynaptic != null) {
                 synContrib *= g.presynaptic.factor(t);
             }
-            g.ri = g.ri * StrictMath.exp(-(t - g.t - pulseDuration) / tauOff);
+            g.ri = g.ri * StrictMath.exp(-(t - g.t - pulseDuration) / s[at + TAU_OFF]);
             g.contribution = synContrib;
 
-            sumsAt(t);
-            sumOn += g.ri * synContrib;
-            sumOff -= g.ri * synContrib;
+            sumsAt(s, at, t);
+            s[at + SUM_ON] += g.ri * synContrib;
+            s[at + SUM_OFF] -= g.ri * synContrib;
             restart(t);
-            non += synContrib;
+            s[at + NON] += synContrib;
             g.on = true;
         }
         g.t = t;
@@ -301,13 +349,13 @@ public final class SynapseGroup {
 
     /** Ends the pulse of a synapse: what its start put in Ron, with the fraction it has now, moves to Roff. */
     private void stop(double t, Synapse g) {
-        g.ri = rInf + (g.ri - rInf) * expFinish;
+        g.ri = s[at + R_INF] + (g.ri - s[at + R_INF]) * expFinish;
         g.on = false;
 
-        sumsAt(t);
-        sumOn -= g.ri * g.contribution;
-        sumOff += g.ri * g.contribution;
+        sumsAt(s, at, t);
+        s[at + SUM_ON] -= g.ri * g.contribution;
+        s[at + SUM_OFF] += g.ri * g.contribution;
         restart(t);
-        non -= g.contribution;
+        s[at + NON] -= g.contribution;
     }
 }

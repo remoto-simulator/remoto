@@ -186,6 +186,37 @@ class PulseChannelShortcutsTest {
         }
     }
 
+    /** A channel at rest may be left out (issue #254): it gives 0, and goes on giving it until it opens. */
+    @Test
+    void aChannelIsAtRestOnlyWhileItIsClosedWithTheGatesAtZero() {
+        for (int exponent : new int[] {0, 1, 2, 4}) {
+            PulseChannel channel = channel(exponent, 3, new double[] {22, 0.5}, new double[] {13, 4});
+            assertThat(channel.atRest()).as("before the first evaluation, which can find an impossible gmax").isFalse();
+            assertThat(channel.value(0)).isZero();
+            assertThat(channel.atRest()).isTrue();
+
+            channel.start(1);
+            assertThat(channel.value(1)).as("the gates only start to rise").isZero();
+            assertThat(channel.atRest()).as("in the pulse, although the conductance is still 0").isFalse();
+            channel.value(1 + PULSE / 2);
+            assertThat(channel.atRest()).as("in the pulse").isFalse();
+            channel.value(1 + 2 * PULSE);
+            assertThat(channel.atRest()).as("while the gates decay").isFalse();
+
+            double t = 2 + 2 * PULSE;
+            // the power of a gate comes to 0 before the gate does, and there the channel is not at rest yet
+            while (!channel.atRest() && t < 5000) {
+                t += STEP;
+                channel.value(t);
+            }
+            assertThat(channel.atRest()).as("the gates come to 0 in the end").isTrue();
+            assertThat(channel.value(t + 100)).isZero();
+        }
+        PulseChannel impossible = channel(4, 5, new double[] {22}, new double[] {-1});
+        impossible.value(0);
+        assertThat(impossible.atRest()).as("the rate gives NaN in the end, and that must stop the run").isFalse();
+    }
+
     /**
      * The plain formula of a gate with a negative rate ends in 0 times infinity, and the run stops there with an
      * error. A shortcut that gave 0 would let it go on to the end.

@@ -199,66 +199,90 @@ public class Motoneuron extends SpinalNeuron
 
 			atualizeDendrite(t);
 			atualizeSoma(t);
-			// before the stimulus, so that a discharge that passes the point of the stimulus in this
-			// step leaves the axon there refractory to it (issue #129)
-			if( fasciculating != null )
-				fasciculate(t);
-			atualizeAxon(t);
-
-			double tAntidromicSpike = ReMoto.T_MAX;
-			double tOrthodromicSpike = -ReMoto.T_MAX;
-
-			// Verify antidromic propagation of axonal spikes and collision
-			if( indexAntidromicSpike < antidromicSpikeTrain.size() )
-			{
-				tAntidromicSpike = ((Double)antidromicSpikeTrain.get(indexAntidromicSpike)).doubleValue();
-
-				if( t > tAntidromicSpike + latencyStimulusSpinal )
-				{
-					// Verify collision between soma spike and axon spike
-					if( t - membrane.tSomaSpike() >= miscellaneous.getMnSomaRefractoryPeriod() - ReMoto.T_TOLERANCE )
-					{
-						addSomaSpike(t);
-
-						// The recurrent discharge, the F wave (issue #125): it leaves the soma after the
-						// turnaround and goes down the axon as a spike of the soma does, with the same
-						// collisions; without the option nothing is drawn
-						if( backfiring != null && backfiring.nextDouble() < recurrentDischarge )
-							addOrthodromicSpike( t + TURNAROUND_MS );
-					}
-
-					indexAntidromicSpike++;
-				}
-			}
-
-			// Verify orthodromic propagation of soma spikes and collision
-			if( indexOrthodromicSpike < orthodromicSpikeTrain.size() )
-			{
-				tOrthodromicSpike = ((Double)orthodromicSpikeTrain.get(indexOrthodromicSpike)).doubleValue();
-
-				if( t > tOrthodromicSpike + latencyStimulusSpinal )
-				{
-					// Verify collision between soma spike and axon spike
-					if( t - tAxonSpike >= miscellaneous.getMnAxonRefractoryPeriod() - ReMoto.T_TOLERANCE )
-					{
-						addAxonSpike(t);
-					}
-
-					indexOrthodromicSpike++;
-				}
-			}
-
-			// Verify collision in the middle of the axon
-			if( Math.abs( tAntidromicSpike - tOrthodromicSpike ) < latencyStimulusSpinal )
-			{
-				// Increase indexes in order to collide both spikes
-				indexAntidromicSpike++;
-				indexOrthodromicSpike++;
-			}
+			atualizeAfterMembrane(t);
 		}
 		catch (RuntimeException e)
 		{
 			throw new IllegalStateException("Error while atualizing MN: " + cd + ": " + e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * Whether a step of this motoneuron is only that of the membrane, as long as its nerve is not active and it does
+	 * not fire: nothing to store, to inject or to draw, and no spike in the axon ({@link NeuronLoop}, issue #254).
+	 */
+	boolean onlyMembrane()
+	{
+		return !lost && !storedSignals && current == null && fasciculating == null
+				&& indexAntidromicSpike >= antidromicSpikeTrain.size()
+				&& indexOrthodromicSpike >= orthodromicSpikeTrain.size();
+	}
+
+	/** The error of a step of the membrane that was made outside {@link #atualize}, with the same message. */
+	IllegalStateException failed(String where, RuntimeException e)
+	{
+		IllegalStateException step = new IllegalStateException(where + e.getMessage(), e);
+		return new IllegalStateException("Error while atualizing MN: " + cd + ": " + step.getMessage(), step);
+	}
+
+	/** The part of a step that comes after the membrane: the axon, and the spikes that go up and down it. */
+	void atualizeAfterMembrane(double t)
+	{
+		// before the stimulus, so that a discharge that passes the point of the stimulus in this
+		// step leaves the axon there refractory to it (issue #129)
+		if( fasciculating != null )
+			fasciculate(t);
+		atualizeAxon(t);
+
+		double tAntidromicSpike = ReMoto.T_MAX;
+		double tOrthodromicSpike = -ReMoto.T_MAX;
+
+		// Verify antidromic propagation of axonal spikes and collision
+		if( indexAntidromicSpike < antidromicSpikeTrain.size() )
+		{
+			tAntidromicSpike = ((Double)antidromicSpikeTrain.get(indexAntidromicSpike)).doubleValue();
+
+			if( t > tAntidromicSpike + latencyStimulusSpinal )
+			{
+				// Verify collision between soma spike and axon spike
+				if( t - membrane.tSomaSpike() >= miscellaneous.getMnSomaRefractoryPeriod() - ReMoto.T_TOLERANCE )
+				{
+					addSomaSpike(t);
+
+					// The recurrent discharge, the F wave (issue #125): it leaves the soma after the
+					// turnaround and goes down the axon as a spike of the soma does, with the same
+					// collisions; without the option nothing is drawn
+					if( backfiring != null && backfiring.nextDouble() < recurrentDischarge )
+						addOrthodromicSpike( t + TURNAROUND_MS );
+				}
+
+				indexAntidromicSpike++;
+			}
+		}
+
+		// Verify orthodromic propagation of soma spikes and collision
+		if( indexOrthodromicSpike < orthodromicSpikeTrain.size() )
+		{
+			tOrthodromicSpike = ((Double)orthodromicSpikeTrain.get(indexOrthodromicSpike)).doubleValue();
+
+			if( t > tOrthodromicSpike + latencyStimulusSpinal )
+			{
+				// Verify collision between soma spike and axon spike
+				if( t - tAxonSpike >= miscellaneous.getMnAxonRefractoryPeriod() - ReMoto.T_TOLERANCE )
+				{
+					addAxonSpike(t);
+				}
+
+				indexOrthodromicSpike++;
+			}
+		}
+
+		// Verify collision in the middle of the axon
+		if( Math.abs( tAntidromicSpike - tOrthodromicSpike ) < latencyStimulusSpinal )
+		{
+			// Increase indexes in order to collide both spikes
+			indexAntidromicSpike++;
+			indexOrthodromicSpike++;
 		}
 	}
 
@@ -281,11 +305,7 @@ public class Motoneuron extends SpinalNeuron
 			// Verify soma spike generation
 			if( membrane.stepSoma(t) )
 			{
-				// o instante interpolado, e não o da grade: ver Membrane.somaSpikeTime
-				double tSpike = membrane.somaSpikeTime();
-				addSomaSpike(tSpike);
-				if( !blockedToSpinal )
-					orthodromicSpikeTrain.add( new Double(tSpike) );
+				somaFired();
 			}
 
 			// Verify PIC activation
@@ -295,6 +315,16 @@ public class Motoneuron extends SpinalNeuron
 		{
 			throw new IllegalStateException("MN.atualizeSoma: " + e.getMessage(), e);
 		}
+	}
+
+	/** The soma fired in the step just made: the spike goes down the axon. */
+	void somaFired()
+	{
+		// o instante interpolado, e não o da grade: ver Membrane.somaSpikeTime
+		double tSpike = membrane.somaSpikeTime();
+		addSomaSpike(tSpike);
+		if( !blockedToSpinal )
+			orthodromicSpikeTrain.add( new Double(tSpike) );
 	}
 
 	public void atualizeAxon(double t)
