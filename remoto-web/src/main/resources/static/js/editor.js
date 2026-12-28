@@ -353,6 +353,10 @@
       var e = cartao.querySelector('[name$=".' + campo + '"]');
       return e ? e.value : null;
     };
+    // a field the save refused stays in sight until the next save: its mark goes at the first key of the correction
+    var comRecusa = Array.prototype.filter.call(tratos.querySelectorAll('.campo-trato'), function (campo) {
+      return campo.querySelector('[data-recusado]');
+    });
     var mostrarCampos = function () {
       tratos.querySelectorAll('.cartao-trato').forEach(function (cartao) {
         var sinal = doTrato(cartao, 'cdSignal');
@@ -364,7 +368,7 @@
           var vale = !(r.t && trens)
             && (!r.d || r.d.indexOf(distribuicao) >= 0 || distribuicao === MANTER)
             && (!r.s || r.s.indexOf(sinal) >= 0 || sinal === MANTER || (r.z && semMedia && sinal === 'none'));
-          campo.hidden = !vale && !campo.querySelector('[data-recusado]');
+          campo.hidden = !vale && comRecusa.indexOf(campo) < 0;
           if (campo.dataset.nomes) {
             var nomes = JSON.parse(campo.dataset.nomes);
             var nome = nomes.v[doTrato(cartao, nomes.k)];
@@ -402,7 +406,12 @@
     form.addEventListener('input', mudouTrato);
     form.addEventListener('change', mudouTrato);
     mostrarCampos();
-    if (form.dataset.naoSalvo) pedirTaxas(); // a save refused: the values of the page are not the saved ones
+    // after a save refused, or a reload that kept what was typed, the values of the page are not the saved ones
+    var outroValor = function (e) {
+      if (e.type === 'checkbox') return e.checked !== e.defaultChecked;
+      return e.tagName === 'SELECT' ? e.value !== e.dataset.salvo : e.value !== e.defaultValue;
+    };
+    if (form.dataset.naoSalvo || Array.prototype.some.call(tratos.querySelectorAll('input, select'), outroValor)) pedirTaxas();
     // the link of a card to the import of trains chooses its tract there
     tratos.querySelectorAll('a[data-importar]').forEach(function (a) {
       a.addEventListener('click', function () {

@@ -81,7 +81,9 @@ class TractCardsHtmlTest {
         MockHttpSession session = new MockHttpSession();
         String id = copy(session);
         Map<String, String> form = form(screen(session, id, "en-US"));
-        form.put("p0.i0.mean", "1.0");
+        // the mean ISI of 0 of this scenario stays 0: the handler raises it to 0.1 ms, and the file keeps whole ms
+        assertThat(JsonPath.<String>read(commands(session, id, form), "$[0].rate")).isEqualTo("up to 140 spikes/s in each axon");
+        form.put("p0.i0.mean", "1.5");
         String json = commands(session, id, form);
         assertThat(JsonPath.<String>read(json, "$[0].rate")).isEqualTo("up to 1,140 spikes/s in each axon");
         assertThat(JsonPath.<String>read(json, "$[0].interval")).isEqualTo("= 1,000 spikes/s");
