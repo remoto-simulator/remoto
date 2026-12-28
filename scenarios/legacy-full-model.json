@@ -4994,7 +4994,7 @@
             "noiseEMG",
             24,
             "Noise/EMG relation",
-            0.7,
+            0.175,
             63,
             1
           ],

@@ -629,13 +629,21 @@ of section 7 of CONTRIBUTING):
 filters and the sum are those of Cisi (2007, equations 31 to 39). The exponential attenuation is a proposal of that thesis: in Hermens et al.
 (1992) the amplitude falls as a power of the distance. Three things to know:
 
-- **The white noise of `emg-<muscle>` is smaller than `noiseEMG` says** (issue #241). It is uniform from 0 to `noiseEMG` times the mean of |EMG|, so its
-  mean is half of that ratio, and most of it is a constant level that the filter removes. After the filter, what is left is a quarter of what a
-  noise of zero mean with that ratio would leave (0.052 against 0.210 of the mean of |EMG|, at 0.7). The original program does the same. The raw EMG
-  has no noise. For a noise of a known size, use the layered one.
+- **The white noise of `emg-<muscle>` was smaller than `noiseEMG` says, up to the engine `hfv1`** (issue #241). It was uniform from 0 to `noiseEMG` times
+  the mean of |EMG|, as in the original program, so most of it was a constant level that the filter removes. *Corrected on 2026-12-28, engine `wno1`,
+  in every scenario:* it is uniform from −2 to 2 times that value, with zero mean, and its mean absolute value is `noiseEMG` times the mean of |EMG|.
+  After the filter it is four times what it was (0.210 against 0.052 of the mean of |EMG|, at 0.7). The raw EMG has no noise.
+- **The public scenarios say 0.175, and not 0.7** (the maintainer, 2026-12-28). A quarter of the ratio, with the noise of now, leaves after the filter the noise
+  of before: with the same draws the two differ by a constant, which the filter removes. So the filtered EMG of the public scenarios is that of before after the first
+  milliseconds of a run, and the measures taken from it stand. @EQ@
+  - A scenario of one's own, or one exported from the original database, that says 0.7 now has the noise that it asks for, four times that of before.
+  - With 0.7, a large H reflex puts noise in the window of an M wave that does not exist, because the noise follows the mean of |EMG| of the whole run: in
+    `h-reflex-m-wave` at 8 mA, with no motor axon firing, 0.69 mV from peak to peak, against 0.18 with 0.175. To find the threshold of a wave use `emg-raw-<muscle>`.
+  - Neither ratio was compared with recordings of people.
 - **The linear distribution of the units** (`muDistribution` 3) ends at the thickness of the muscle, and not at the thickness plus the skin,
   as the random one does. No public scenario uses it.
-- **A type with one unit** (issue #242) takes the first value of each of its ranges, and the thesis gives it the mean. It happens in the lateral
+- **A type with one unit** (issue #242) took the first value of each of its ranges, and the thesis gives it the mean. *Corrected on 2026-12-28, engine
+  `one1`:* it has the middle of each range. It happens in the lateral
   gastrocnemius of `legacy-identification-soleus` and `legacy-identification-soleus-renshaw`, which study the soleus.
 
 ### 21.4 Where the narrow peak comes from: every synapse of a fibre at the same instant
@@ -1079,7 +1087,7 @@ to 1; engine `xtk1`). For each muscle with a fraction above 0 onto it, the run w
 `emg-eletrodo-bruto-<muscle>`, the sum of the MUAPs of that muscle (with the attenuation, as
 `emg-bruto-<muscle>`) plus, for each other muscle, the fraction times the sum of the MUAPs of that
 muscle, sample by sample; and `emg-eletrodo-<muscle>`, that sum with the noise and the filter of
-`emg-<muscle>`: uniform noise of mean |EMG| × `noiseEMG`, from the generator of the noise of the
+`emg-<muscle>`: uniform noise of zero mean and mean absolute value |EMG| × `noiseEMG`, from the generator of the noise of the
 muscle under the electrode, and the band-pass of 50 to 1000 Hz. A muscle whose EMG is not written,
 because it has no active unit, adds nothing. The EMG of each muscle, its force and every other output
 do not change.

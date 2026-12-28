@@ -114,12 +114,26 @@ class LegacyEngineTest {
         if (GAMMA_AS_POISSON.contains(id)) {
             assertThat(gammaTractsAsPoisson(exported)).isNotEmpty();
         }
+        // the database says 0.7 and gave a quarter of it; the public files say what they had (issue #241)
+        noiseOfTheEmg(exported, 0.7, 0.175);
         // the database has no settings: the public files have the rule of the persistent calcium current (issue #226), and some one more
         Map<String, Object> settings = new java.util.HashMap<>(SETTINGS_ADDED.getOrDefault(id, Map.of()));
         settings.put("persistentCalcium", "sustained");
         assertThat(((Map<?, ?>) published.get("legacy")).remove("settings")).isEqualTo(settings);
 
         assertThat(exported).usingRecursiveComparison().isEqualTo(published);
+    }
+
+    /** Changes the ratio between the noise and the EMG of an exported scenario, which has to be {@code from}. */
+    @SuppressWarnings("unchecked")
+    private static void noiseOfTheEmg(Map<?, ?> scenario, double from, double to) {
+        Map<String, Object> tables = (Map<String, Object>) ((Map<String, Object>) scenario.get("legacy")).get("tables");
+        Map<String, Object> table = (Map<String, Object>) tables.get("MISCELLANEOUS");
+        List<String> columns = (List<String>) table.get("columns");
+        List<List<Object>> rows = ((List<List<Object>>) table.get("rows")).stream()
+                .filter(row -> "noiseEMG".equals(row.get(columns.indexOf("PROPERTY")))).toList();
+        assertThat(rows).hasSize(1);
+        assertThat(rows.getFirst().set(columns.indexOf("VALUE"), to)).isEqualTo(from);
     }
 
     static Stream<String> publishedConfigurations() throws IOException {

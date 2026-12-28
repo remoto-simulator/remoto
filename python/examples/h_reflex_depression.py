@@ -137,7 +137,7 @@ def one(folder: Path, name: str, options: dict) -> None:
     work = Path(tempfile.mkdtemp(prefix="run-", dir=folder / "runs"))
     try:
         r = run_local(scenario(**options), work / "out", seed=seed, threads=2)
-        e = r.series("emg-raw-SOL")
+        e = r.series("emg-SOL")
         t, v = np.asarray(e.times_ms, float), np.asarray(e.values, float)
 
         def peak_to_peak(pulse: int, lo: float, hi: float) -> float:

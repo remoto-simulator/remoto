@@ -57,6 +57,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Results changed
 
+- **The white noise of the filtered EMG has the size that its setting says** (engine suffix `wno1`, issue #241; section 21 of the model notes). *Noise/EMG relation* is the mean
+  absolute value of the noise over that of the EMG. The engine, like the original program, drew the noise from 0 to that value: most of it was a constant level that the
+  band-pass filter removes, and a quarter of the noise was left. It now has zero mean and the size asked for, in the engine and on the results screen.
+  - **The 90 public scenarios now say 0.175, and not 0.7,** which gives after the filter the noise that they had. Their `emg-<muscle>` changes in the first milliseconds of a run
+    and in the last digits after them. @EQ@
+  - **A scenario of your own that says 0.7 has four times the noise of before in `emg-<muscle>`.** To keep the noise that it had, set the relation to 0.175
+    (*Miscellaneous* in the editor, `noiseEMG` in the file).
+  - **Nothing else changes:** the raw EMG, the force, the torque and the spikes are the same, bit for bit. @FULL@
+- **A type with one motoneuron or one motor unit has the middle of each of its ranges, and not the first value** (engine suffix `one1`, issue #242), as Cisi (2007) describes.
+  Of the public scenarios it changes two, `legacy-identification-soleus` and `legacy-identification-soleus-renshaw`: the only unit of their lateral gastrocnemius, of type S, has a
+  peak twitch of 0.86 N, and not of 0.015 N. The soleus, which they study, has 900 units. In the other 88 no active type has one unit and a range.
 - **The Hill type muscle switches from the formula of the shortening to that of the lengthening at 0, and not at 0.1 L0/s** (engine suffix `hfv1`, issue #240;
   `MODEL-NOTES.md`, section 7). Its sources, Cheng, Brown and Loeb (2000) and Elias (2013), switch at 0, where the two formulas meet. The engine, like the Fortran
   ReMoto_AIDP, kept the formula of the shortening up to 0.1.

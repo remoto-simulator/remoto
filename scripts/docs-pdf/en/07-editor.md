@@ -381,7 +381,7 @@ What each motoneuron spike produces in the muscle. One muscle at a time.
 | **MUAP scale factor [mV]**, **MUAP duration factor [ms]** | The amplitude and the width of the potential of each type of unit |
 | **Mean thickness** of each muscle and **Thickness of the skin layer [mm]** | The geometry of the volume conductor |
 | **Constant of the MUAP amplitude attenuation [mm]** and **of the MUAP duration widening [1/mm]** | How much the potential falls and widens with the depth of the unit |
-| **Noise/EMG relation** | The white noise added to the EMG, as a fraction of the signal |
+| **Noise/EMG relation** | The white noise added to the EMG, before the filter: its mean absolute value over that of the EMG |
 | **Curves of the MUAP** (new in ReMoto 4) | One choice for the muscle: those of the original or those of the Fortran ReMoto, whose two curves are not normalized to the peak (about 0.51 and 0.69 of the scale factor) and whose curve, amplitude and duration are drawn for each unit. It changes the EMG and no spike or force |
 
 **The choice of the muscle model decides what the proprioceptors see.** Only the Hill-type model computes

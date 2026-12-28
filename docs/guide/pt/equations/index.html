@@ -800,7 +800,7 @@
       <div class="eq">
         <math display="block"><mi>A</mi><mo>′</mo><mo>=</mo><mi>c</mi><mo>⁢</mo><mi>A</mi><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi><mo>/</mo><msub><mi>τ</mi><mi>a</mi></msub></mrow></msup><mo>,</mo><mspace width="1.5em"/><mi>λ</mi><mo>′</mo><mo>=</mo><mi>λ</mi><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>c</mi><mi>e</mi></msub><mo>⁢</mo><mi>x</mi><mo>)</mo></mrow></math>
       </div>
-      <p>com <math><mi>c</mi></math> o fator da <a href="#loss">reinervação</a>. O EMG da tela de resultados soma ruído e passa uma banda de 50 a 1000 Hz, com <math><mi>U</mi></math> um número sorteado entre 0 e 1 a cada passo:</p>
+      <p>com <math><mi>c</mi></math> o fator da <a href="#loss">reinervação</a>. O EMG da tela de resultados soma ruído e passa uma banda de 50 a 1000 Hz, com <math><mi>U</mi></math> um número sorteado entre −2 e 2 a cada passo, para que o tamanho médio do ruído seja <math><mi>ν</mi></math> vezes o do EMG:</p>
       <div class="eq">
         <math display="block"><mtext>EMG</mtext><mo>=</mo><mtext>BP</mtext><mo>⁡</mo><mrow><mo>(</mo><mi>e</mi><mo>+</mo><mi>ν</mi><mtext>média</mtext><mo>⁡</mo><mrow><mo>(</mo><mrow><mo>|</mo><mi>e</mi><mo>|</mo></mrow><mo>)</mo></mrow><mo>⁢</mo><mi>U</mi><mo>)</mo></mrow></math>
       </div>
@@ -822,7 +822,7 @@
         <tr id="constant-skin-layer"><td><math><mi>h</mi></math></td><th scope="row">Espessura da camada de pele</th><td><code>MISCELLANEOUS.<wbr>skinLayer</code></td><td>1.5</td><td>mm</td><td>Sempre</td></tr>
         <tr id="constant-tau-attenuation"><td><math><msub><mi>τ</mi><mi>a</mi></msub></math></td><th scope="row">Constante da atenuação da amplitude do MUAP</th><td><code>MISCELLANEOUS.<wbr>tauAttenuation</code></td><td>5</td><td>mm</td><td>Sempre</td></tr>
         <tr id="constant-cte-enlargement"><td><math><msub><mi>c</mi><mi>e</mi></msub></math></td><th scope="row">Constante do alargamento da duração do MUAP</th><td><code>MISCELLANEOUS.<wbr>cteEnlargement</code></td><td>0.1</td><td>1/mm</td><td>Sempre</td></tr>
-        <tr id="constant-noise-emg"><td><math><mi>ν</mi></math></td><th scope="row">Relação ruído/EMG</th><td><code>MISCELLANEOUS.<wbr>noiseEMG</code></td><td>0.7</td><td>—</td><td>Sempre</td></tr>
+        <tr id="constant-noise-emg"><td><math><mi>ν</mi></math></td><th scope="row">Relação ruído/EMG</th><td><code>MISCELLANEOUS.<wbr>noiseEMG</code></td><td>0.175</td><td>—</td><td>Sempre</td></tr>
         <tr id="motorunit-fraction"><td><math><mi>κ</mi></math></td><th scope="row">Fração no eletrodo</th><td><code>settings.<wbr>emgCrosstalk.<wbr>*</code></td><td>0</td><td>—</td><td>Sempre</td></tr>
         </tbody></table></div>
       </div>

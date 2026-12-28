@@ -2037,3 +2037,11 @@ the first reading: the limit of that note stays.
 **2026-12-27, the base of the triangle, and the rule written in the public scenarios** (issue #226). The note of 2026-12-25 makes the triangle of measures 1 to 3 start from zero
 where the persistent calcium current lasts, and the code read it from the rule alone (`persistentCalcium` `"sustained"`). The public scenarios now have that rule written, with the current off.
 So `python/gate` also asks for `gammaCa` above 0, and each measure keeps the triangle that it had. No measure of the list was run.
+
+**2026-12-28, two corrections of the engine before the gate** (issues #241 and #242). The note of 2026-12-27 on the second reading left them for after the gate.
+The maintainer decided on this day that they are part of release 4.14.0, so the engine that the gate freezes has them (suffixes `wno1` and `one1`).
+
+- **What they change.** The size of the white noise of the filtered EMG (section 21), and the values of a type with one motoneuron or one motor unit.
+- **What reaches the list.** Nothing. The measures on the EMG use the raw one, and no scenario of the list has a type with one unit and a range. @FULL@
+- **What was seen.** No measure of the list or of the reserves was run or read to decide it.
+- **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.

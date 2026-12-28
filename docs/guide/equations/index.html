@@ -800,7 +800,7 @@
       <div class="eq">
         <math display="block"><mi>A</mi><mo>′</mo><mo>=</mo><mi>c</mi><mo>⁢</mo><mi>A</mi><mo>⁢</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi><mo>/</mo><msub><mi>τ</mi><mi>a</mi></msub></mrow></msup><mo>,</mo><mspace width="1.5em"/><mi>λ</mi><mo>′</mo><mo>=</mo><mi>λ</mi><mo>⁢</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>c</mi><mi>e</mi></msub><mo>⁢</mo><mi>x</mi><mo>)</mo></mrow></math>
       </div>
-      <p>with <math><mi>c</mi></math> the factor of the <a href="#loss">reinnervation</a>. The EMG of the results screen adds noise and passes a band from 50 to 1000 Hz, with <math><mi>U</mi></math> a random number between 0 and 1 at each step:</p>
+      <p>with <math><mi>c</mi></math> the factor of the <a href="#loss">reinnervation</a>. The EMG of the results screen adds noise and passes a band from 50 to 1000 Hz, with <math><mi>U</mi></math> a random number between −2 and 2 at each step, so that the mean of the size of the noise is <math><mi>ν</mi></math> times that of the EMG:</p>
       <div class="eq">
         <math display="block"><mtext>EMG</mtext><mo>=</mo><mtext>BP</mtext><mo>⁡</mo><mrow><mo>(</mo><mi>e</mi><mo>+</mo><mi>ν</mi><mtext>mean</mtext><mo>⁡</mo><mrow><mo>(</mo><mrow><mo>|</mo><mi>e</mi><mo>|</mo></mrow><mo>)</mo></mrow><mo>⁢</mo><mi>U</mi><mo>)</mo></mrow></math>
       </div>
@@ -822,7 +822,7 @@
         <tr id="constant-skin-layer"><td><math><mi>h</mi></math></td><th scope="row">Thickness of the skin layer</th><td><code>MISCELLANEOUS.<wbr>skinLayer</code></td><td>1.5</td><td>mm</td><td>Always</td></tr>
         <tr id="constant-tau-attenuation"><td><math><msub><mi>τ</mi><mi>a</mi></msub></math></td><th scope="row">Constant of the MUAP amplitude attenuation</th><td><code>MISCELLANEOUS.<wbr>tauAttenuation</code></td><td>5</td><td>mm</td><td>Always</td></tr>
         <tr id="constant-cte-enlargement"><td><math><msub><mi>c</mi><mi>e</mi></msub></math></td><th scope="row">Constant of the MUAP duration widening</th><td><code>MISCELLANEOUS.<wbr>cteEnlargement</code></td><td>0.1</td><td>1/mm</td><td>Always</td></tr>
-        <tr id="constant-noise-emg"><td><math><mi>ν</mi></math></td><th scope="row">Noise/EMG relation</th><td><code>MISCELLANEOUS.<wbr>noiseEMG</code></td><td>0.7</td><td>—</td><td>Always</td></tr>
+        <tr id="constant-noise-emg"><td><math><mi>ν</mi></math></td><th scope="row">Noise/EMG relation</th><td><code>MISCELLANEOUS.<wbr>noiseEMG</code></td><td>0.175</td><td>—</td><td>Always</td></tr>
         <tr id="motorunit-fraction"><td><math><mi>κ</mi></math></td><th scope="row">Fraction at the electrode</th><td><code>settings.<wbr>emgCrosstalk.<wbr>*</code></td><td>0</td><td>—</td><td>Always</td></tr>
         </tbody></table></div>
       </div>

@@ -255,7 +255,8 @@ public final class LegacyEngine implements SimulationEngine {
      *   scenarios with the Hill type muscle in which a muscle is active, 24 of the 26, and no other.</li>
      *   <li>{@code wno1}: the white noise of the filtered EMG has zero mean and the size that {@code noiseEMG} says (issue
      *   #241). It was drawn from 0 to that value, so most of it was a constant level that the filter removes, and a quarter
-     *   of the noise was left. It changes {@code emg-<muscle>} and {@code emg-eletrodo-<muscle>}, and no other output.</li>
+     *   of the noise was left. It changes {@code emg-<muscle>} and {@code emg-eletrodo-<muscle>}, and no other output. The
+     *   public scenarios went from 0.7 to 0.175, which keeps the size that their noise had after the filter.</li>
      *   <li>{@code one1}: a type with one motoneuron or one motor unit has the middle of each of its ranges, and not the
      *   first value (issue #242). It changes the two public scenarios of the identification of the soleus, whose lateral
      *   gastrocnemius has one unit S.</li>

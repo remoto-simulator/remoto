@@ -633,6 +633,14 @@ corrections made since, each with a suffix of its own in the engine version:
   of up to 131 m/s² that the spindle received. The switch is now at 0, where both formulas give 1. It changes 24 of the 26
   public scenarios with the Hill type muscle (two never activate a muscle), and no other. `HillForceVelocitySwitchTest` holds the values of the
   sources and the slow ramp; measures in `MODEL-NOTES.md`, section 7.
+- **The white noise of the filtered EMG (suffix `wno1`, issue #241):** the original drew it from 0 to the mean of |EMG| times `noiseEMG`.
+  Most of it was a constant level, which the band-pass filter removes, and a quarter of the noise was left. It now goes from −2 to 2 times that
+  value: zero mean, and the mean absolute value that Cisi (2007) gives to the ratio. It reaches `emg-<nucleus>`, `emg-eletrodo-<muscle>` and the EMG
+  of the results screen; the raw EMG has no noise and does not change. The public scenarios say 0.175 in the place of the 0.7 of the database, so
+  their noise after the filter keeps its size. `WhiteEmgNoiseTest`.
+- **A type with one motoneuron or motor unit (suffix `one1`, issue #242):** the original gave it the first value of each of its ranges, and now
+  it has the middle, as Cisi (2007) says. Of the public scenarios it changes `legacy-identification-soleus` and
+  `legacy-identification-soleus-renshaw`, whose lateral gastrocnemius has one unit S. `SingleUnitTypeTest`.
 - **A queue per delay in the groups of synapses (suffix `sqo2`, issue #172):** the synapses of one
   compartment of a neuron share one queue of the spikes received, which the original takes out in
   the order they were fired, so where their delays differ a spike through the short delay waited for
@@ -677,11 +685,10 @@ corrections made since, each with a suffix of its own in the engine version:
   - `emg-bruto-<nucleus>`: the sum of the MUAPs of the motor units (the original
     `instantMuscleEMG`, with attenuation);
   - `emg-<nucleus>`: what the results screen of the old site showed by default — the raw EMG with
-    noise (the mean of |EMG| times the `noiseEMG` of the configuration) and a 50 to 1000 Hz
+    noise (uniform, of zero mean, with a mean absolute value of the mean of |EMG| times the `noiseEMG` of the configuration) and a 50 to 1000 Hz
     band-pass (`emg.BandPassFilter`, the original `ButterworthImpulseInvariance`). In the original code that calculation lived in the
     charting layer (`ResultDisplay`); now the engine does it at the end of the simulation. The
-    only difference is the noise, which comes from a generator with the scenario's seed instead of
-    `Math.random()`.
+    noise comes from a generator with the scenario's seed instead of `Math.random()`, and has zero mean (engine `wno1`, below).
 
   Besides those, the engine records the data of the [results screen](#results-screen): the series
   of the muscle (length, velocity, acceleration, activations, forces of the elements, pennation
@@ -1545,7 +1552,7 @@ original:
   `xtk1`): the electrode over a muscle picks up that fraction of the EMG of the source muscle. A muscle
   with a fraction above 0 onto it gets `emg-eletrodo-bruto-<muscle>`, the sum of its MUAPs (with the
   attenuation, as `emg-bruto-<muscle>`) plus, sample by sample, each fraction times the sum of the MUAPs
-  of its source, and `emg-eletrodo-<muscle>`, that sum with the noise of mean |EMG| × `noiseEMG`, from
+  of its source, and `emg-eletrodo-<muscle>`, that sum with the noise of mean absolute value |EMG| × `noiseEMG`, from
   the generator of the noise of the muscle under the electrode, and the band-pass of 50 to 1000 Hz of
   `emg-<muscle>`. A muscle whose EMG is not written adds nothing. The EMG of each muscle and every other
   output do not change. The fraction is of the signal of the source at its own electrode, as De Luca and

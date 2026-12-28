@@ -377,7 +377,7 @@ O que cada disparo de motoneurônio produz no músculo. Um músculo de cada vez.
 | **Fator de escala do MUAP [mV]**, **Fator de duração do MUAP [ms]** | A amplitude e a largura do potencial de cada tipo de unidade |
 | **Espessura média** de cada músculo e **da camada de pele [mm]** | A geometria do volume condutor |
 | **Constante da atenuação da amplitude [mm]** e **do alargamento da duração do MUAP [1/mm]** | Quanto o potencial cai e se alarga com a profundidade da unidade |
-| **Relação ruído/EMG** | O ruído branco somado ao EMG, como fração do sinal |
+| **Relação ruído/EMG** | O ruído branco somado ao EMG, antes do filtro: a média do seu valor absoluto sobre a do EMG |
 | **Curvas do MUAP** (novo no ReMoto 4) | Uma escolha para o músculo: as do original ou as do ReMoto em Fortran, cujas duas curvas não são normalizadas pelo pico (cerca de 0,51 e 0,69 do fator de escala) e cuja curva, amplitude e duração são sorteadas para cada unidade. Muda o EMG e nenhum disparo ou força |
 
 **A escolha do modelo de músculo decide o que os proprioceptores veem.** Só o modelo do tipo Hill calcula
