@@ -186,6 +186,13 @@ ReMoto declares the subject of the scenarios 1.70 m tall. It is a convention of 
 The tracts that come down from the brain and drive the pools. Each tract is a set of independent axons;
 each axon fires according to a random process whose mean rate the scenario commands.
 
+Each tract has a card. Those that are on come first, open; one that is off takes one line, and **Turn on** opens
+it. A card shows only the fields that the choices made in it use: the width, for one, comes into view with a ramp
+and not with a constant command. A field out of sight keeps its value when the scenario is saved. A tract that is
+off keeps its axons and its process, and not its modulation. At the top of the card is the highest rate that the
+command asks of each axon, over 100 ms, which follows what is typed; it turns red above 100 spikes/s, more than
+a descending neuron is known to sustain. *All parameters* has the tracts side by side, with every field.
+
 | Tract | Who it reaches |
 |---|---|
 | **CM_ext**, **CM_flex** | Direct corticomotor: the motoneurons of the extensors (SOL, MG, LG) and of the flexor (TA) |
@@ -195,17 +202,17 @@ each axon fires according to a random process whose mean rate the scenario comma
 
 | Field | What it is |
 |---|---|
-| **Active** | Turns the tract on |
+| **Turn on**, **On** | Whether the tract is in the simulation |
 | **Axons** | How many axons the tract has |
 | **Distribution** | Of the intervals between spikes of each axon: *Poisson* (irregular, CV 1), *Gamma* (more regular the higher the order) or *Gaussian* |
-| **ISI mean [ms]** | The mean interval between spikes of each axon. The rate in spikes/s is 1000 divided by it: 10 ms is 100 spikes/s |
-| **Std** | In the Gaussian, the standard deviation of the interval, in ms. In the **gamma, the order of the process** (the CV of the intervals is 1/√order). The Poisson does not use it |
+| **ISI mean [ms]** | The mean interval between spikes of each axon. The rate in spikes/s is 1000 divided by it: 10 ms is 100 spikes/s, as the line under the field says |
+| **Order of the gamma process**, **Standard deviation of the ISI [ms]** | One field, *Std* in *All parameters*. In the **gamma**, the order of the process (the CV of the intervals is 1/√order). In the Gaussian, the standard deviation of the interval. The Poisson does not use it |
 | **Modulation** | How the command varies in time: any of the signals described above, including AM and series |
 | **Target** | What the signal modulates: *ISI* (the Peak is added to the ISI mean, in ms) or *rate* (the Peak is added to the rate, in spikes/s) |
 | **Start, Stop, Peak, Frequency, Delay, Width, Modulating frequency, Modulating factor** | The fields of the signal |
 | **Series modulation** (new in ReMoto 4) | The points, time [ms] and value. With the target *rate* and the ISI mean at 0, the value is the rate itself: any rate profile |
-| **Order of the gamma process over time** (new in ReMoto 4) | For a tract with the gamma process, pairs of a time [ms] and an order, as `0 10; 2000 1`: each order holds from its time to the next, and the Std before the first. It is the command of ReMoto_AIDP, with order 10 in the first 2 s. Empty, the order of the Std for the whole run |
-| **Imported spike trains** (new in ReMoto 4.6) | Each tract given trains made outside ReMoto (`tractSpikeTrains`, written by **Spike trains from a CSV file**, below, or by `Scenario.set_tract_trains` of pyremoto), with the number of trains and of spikes, and *Trains*: *Kept* or *Removed*. Such a tract fires its trains, one per axon: its distribution, ISI mean, Std and modulation do not reach the synapses, though they still set the numbers its generator draws (changing them gives another realization of the rest of the run, as another seed would), and its **Axons** must stay the number of trains; to change them, remove the trains and save first |
+| **Order of the gamma process over time** (new in ReMoto 4), in *Advanced* | For a tract with the gamma process, pairs of a time [ms] and an order, as `0 10; 2000 1`: each order holds from its time to the next, and the Std before the first. It is the command of ReMoto_AIDP, with order 10 in the first 2 s. Empty, the order of the Std for the whole run |
+| **Imported spike trains** (new in ReMoto 4.6), in *Advanced* | Each tract given trains made outside ReMoto (`tractSpikeTrains`, written by **Spike trains from a CSV file**, below, or by `Scenario.set_tract_trains` of pyremoto), with the number of trains and of spikes, and *Trains*: *Kept* or *Removed*. Such a tract fires its trains, one per axon: its distribution, ISI mean, Std and modulation do not reach the synapses, though they still set the numbers its generator draws (changing them gives another realization of the rest of the run, as another seed would), and its **Axons** must stay the number of trains; to change them, remove the trains and save first |
 | **Spike trains from a CSV file** (new in ReMoto 4.7), below the screen | Gives the chosen tract the trains of a CSV file and saves the scenario at once. One spike per line, `axon,time_ms`: the axons counted from 0, in any order, and a header line allowed, by the same rules as `Scenario.set_tract_trains`, so the same file gives the same trains in both. The tract gets as many axons as the highest axon plus one, or the number in *Axons*, which keeps the axons without spikes at the end. A file that breaks a rule is refused with the number of its line, and the scenario stays as it was; a tract takes at most 1,000 axons and 1,000,000 spikes. The page says when the axons of the tract changed, when spikes come after the end of the simulation (they do not reach the synapses) and when the tract is not active. *Download the trains of …* gives the trains of each tract as such a file, which imports back as the same trains |
 
 Mind the direction: with the target *ISI*, a **negative** Peak shortens the interval and therefore

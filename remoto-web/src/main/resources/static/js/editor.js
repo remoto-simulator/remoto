@@ -343,6 +343,75 @@
       e.preventDefault();
     }
   });
+  // Descending Commands, one card for each tract (TractCards, issue #246): of the fields of a tract, those that
+  // its present choices use are in sight, by the rule each field carries (data-regra), the same the server
+  // applied to the saved values. A field out of sight stays in the form with its value. The rate of each axon
+  // is asked to the server with the form as typed: the rule of a command is one, and it is there.
+  var tratos = form.querySelector('.cartoes-tratos');
+  if (tratos) {
+    var doTrato = function (cartao, campo) {
+      var e = cartao.querySelector('[name$=".' + campo + '"]');
+      return e ? e.value : null;
+    };
+    var mostrarCampos = function () {
+      tratos.querySelectorAll('.cartao-trato').forEach(function (cartao) {
+        var sinal = doTrato(cartao, 'cdSignal');
+        var distribuicao = doTrato(cartao, 'distribution');
+        var semMedia = numero(doTrato(cartao, 'mean')) <= 0.001;
+        var trens = doTrato(cartao, 'trains') === 'kept';
+        cartao.querySelectorAll('.campo-trato').forEach(function (campo) {
+          var r = JSON.parse(campo.dataset.regra);
+          var vale = !(r.t && trens)
+            && (!r.d || r.d.indexOf(distribuicao) >= 0 || distribuicao === MANTER)
+            && (!r.s || r.s.indexOf(sinal) >= 0 || sinal === MANTER || (r.z && semMedia && sinal === 'none'));
+          campo.hidden = !vale && !campo.querySelector('[data-recusado]');
+          if (campo.dataset.nomes) {
+            var nomes = JSON.parse(campo.dataset.nomes);
+            var nome = nomes.v[doTrato(cartao, nomes.k)];
+            if (nome) {
+              campo.querySelector('.nome-campo').textContent = nome;
+              campo.querySelector('input').setAttribute('aria-label', nomes.tract + ' — ' + nome);
+            }
+          }
+        });
+      });
+    };
+    var pedido = 0;
+    var espera = null;
+    var pedirTaxas = function () {
+      var este = ++pedido;
+      fetch(tratos.dataset.taxas, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .catch(function () { return []; })
+        .then(function (comandos) {
+          if (este !== pedido) return; // something was typed after it
+          tratos.querySelectorAll('.cartao-trato').forEach(function (cartao) {
+            var c = comandos[+cartao.dataset.trato];
+            var taxa = cartao.querySelector('.taxa-trato');
+            taxa.textContent = c ? c.rate : tratos.dataset.semTaxa;
+            taxa.classList.toggle('acima', !!c && c.above);
+            cartao.querySelector('.taxa-isi').textContent = c ? c.interval : '';
+          });
+        });
+    };
+    var mudouTrato = function () {
+      mostrarCampos();
+      clearTimeout(espera);
+      espera = setTimeout(pedirTaxas, 250);
+    };
+    form.addEventListener('input', mudouTrato);
+    form.addEventListener('change', mudouTrato);
+    mostrarCampos();
+    if (form.dataset.naoSalvo) pedirTaxas(); // a save refused: the values of the page are not the saved ones
+    // the link of a card to the import of trains chooses its tract there
+    tratos.querySelectorAll('a[data-importar]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var escolha = document.querySelector('#trens select[name="tract"]');
+        if (escolha) escolha.value = a.dataset.importar;
+      });
+    });
+  }
+
   // Run uses the saved scenario: the warning says the changes on screen are not in the run,
   // instead of the one about leaving a selection
   document.querySelectorAll('form').forEach(function (f) {

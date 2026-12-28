@@ -42,6 +42,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The editor shows its messages first in the page, before the menu of the screens** (issue #244). The notice of a tract above 100 spikes/s was below the first table,
   out of sight after a save, and in a phone "Saved." was out of sight too. The notice of the persistent calcium current stays by its choice, and a line at the top leads
   to it. No result of the simulator changes.
+- **The screen Descending Commands has one card for each tract** (issue #246). A tract that is off takes one line. A card shows only the fields that its choices use,
+  and the highest rate that its command asks of each axon, by the rule of the notice of 100 spikes/s, as the person types. The Std of a gamma process is called its
+  order. A field out of sight keeps its value on a save, and *All parameters* still has every field side by side. The scenarios, their files and the results do not change.
 
 ### Results changed
 

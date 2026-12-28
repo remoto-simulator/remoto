@@ -342,6 +342,20 @@ class EditorController {
     }
 
     /**
+     * The rate of each tract with the values of the form as they are typed, for the cards of Descending Commands (issue
+     * #246). Nothing is saved. It is asked here, and not computed in the page, so that there is one rule for the rate of a
+     * command. Empty when a value of the form would be refused.
+     */
+    @PostMapping("/tract-commands")
+    @org.springframework.web.bind.annotation.ResponseBody
+    List<LegacyEditor.TractCommand> tractCommands(Caller caller, @PathVariable String id, @RequestParam Map<String, String> form) {
+        Scenario scenario = find(caller, id).value();
+        requireLegacy(scenario);
+        LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(), scenario.stepMs());
+        return editor.apply(INPUT, Map.of(), form).isEmpty() ? editor.tractCommands() : List.of();
+    }
+
+    /**
      * The spike trains of a tract as a CSV file that the import above, and pyremoto, read back as the
      * same trains (issue #138).
      */
@@ -465,6 +479,8 @@ class EditorController {
             // Descending Commands: the tracts the spike trains of a CSV file can go to (issue #138)
             if (INPUT.equals(screen)) {
                 model.addAttribute("tratos", editor.tracts());
+                model.addAttribute("cartoesTratos",
+                        br.remoto.web.editor.TractCards.of(view, editor.tracts(), editor.tractCommands()));
                 model.addAttribute("avisosTaxa", editor.tractRateNotices());
                 model.addAttribute("taxaLimite", br.remoto.web.editor.TractRateNotice.LIMIT);
                 model.addAttribute("maxEixos", TractTrainsCsv.MAX_AXONS);

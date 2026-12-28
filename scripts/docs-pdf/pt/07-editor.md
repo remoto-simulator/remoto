@@ -183,6 +183,13 @@ O ReMoto declara o sujeito dos cenários com 1,70 m de altura. É uma convençã
 Os tratos que descem do cérebro e movem os núcleos. Cada trato é um conjunto de axônios independentes; cada
 axônio dispara segundo um processo aleatório cuja taxa média o cenário comanda.
 
+Cada trato tem um cartão. Os ligados vêm primeiro, abertos; um desligado ocupa uma linha, e **Ligar** o abre. O
+cartão mostra só os campos que as escolhas feitas nele usam: a largura, por exemplo, aparece com uma rampa e não
+com um comando constante. Um campo fora da vista guarda o valor quando o cenário é salvo. Um trato desligado
+guarda os axônios e o processo, mas não a modulação. No alto do cartão fica a maior taxa que o comando pede a
+cada axônio, em 100 ms, que acompanha o que se digita; ela fica vermelha acima de 100 disparos/s, mais do que se
+sabe que um neurônio descendente sustenta. *Todos os parâmetros* tem os tratos lado a lado, com todos os campos.
+
 | Trato | Quem ele alcança |
 |---|---|
 | **CM_ext**, **CM_flex** | Corticomotor direto: os motoneurônios dos extensores (SOL, MG, LG) e do flexor (TA) |
@@ -192,17 +199,17 @@ axônio dispara segundo um processo aleatório cuja taxa média o cenário coman
 
 | Campo | O que é |
 |---|---|
-| **Ativo** | Liga o trato |
+| **Ligar**, **Ligado** | Se o trato entra na simulação |
 | **Axônios** | Quantos axônios o trato tem |
 | **Distribuição** | Dos intervalos entre disparos de cada axônio: *Poisson* (irregular, CV 1), *Gama* (mais regular quanto maior a ordem) ou *Gaussiano* |
-| **Média do ISI [ms]** | O intervalo médio entre disparos de cada axônio. A taxa em disparos/s é 1000 dividido por ele: 10 ms são 100 disparos/s |
-| **Desvio padrão** | Na gaussiana, o desvio-padrão do intervalo, em ms. Na **gama, a ordem do processo** (o CV dos intervalos é 1/√ordem). A de Poisson não o usa |
+| **Média do ISI [ms]** | O intervalo médio entre disparos de cada axônio. A taxa em disparos/s é 1000 dividido por ele: 10 ms são 100 disparos/s, como diz a linha sob o campo |
+| **Ordem do processo gama**, **Desvio padrão do ISI [ms]** | Um campo só, *Desvio padrão* em *Todos os parâmetros*. Na **gama**, a ordem do processo (o CV dos intervalos é 1/√ordem). Na gaussiana, o desvio-padrão do intervalo. A de Poisson não o usa |
 | **Modulação** | Como o comando varia no tempo: qualquer um dos sinais descritos acima, incluindo AM e série |
 | **Alvo** | O que o sinal modula: *ISI* (o Pico é somado à média do ISI, em ms) ou *taxa* (o Pico é somado à taxa, em disparos/s) |
 | **Início, Fim, Pico, Frequência, Atraso, Largura, Frequência da modulante, Fator de modulação** | Os campos do sinal |
 | **Modulação por série** (novo no ReMoto 4) | Os pontos, tempo [ms] e valor. Com o alvo *taxa* e a média do ISI em 0, o valor é a própria taxa: qualquer perfil de taxa |
-| **Ordem do processo gama no tempo** (novo no ReMoto 4) | Para um trato com processo gama, pares de um tempo [ms] e uma ordem, como `0 10; 2000 1`: cada ordem vale do seu tempo até o próximo, e o Std antes do primeiro. É o comando do ReMoto_AIDP, com ordem 10 nos primeiros 2 s. Vazio, a ordem do Std a simulação inteira |
-| **Trens de disparo importados** (novo no ReMoto 4.6) | Cada trato que recebeu trens feitos fora do ReMoto (`tractSpikeTrains`, gravado por **Trens de disparo de um arquivo CSV**, abaixo, ou pelo `Scenario.set_tract_trains` do pyremoto), com o número de trens e de disparos, e *Trens*: *Mantidos* ou *Retirados*. Esse trato dispara os seus trens, um por axônio: a distribuição, a média do ISI, o desvio padrão e a modulação dele não chegam às sinapses, mas ainda definem os números que o gerador sorteia (mudá-los dá outra realização do resto da corrida, como outra semente daria), e os **Axônios** têm de continuar sendo o número de trens; para mudá-los, retire os trens e salve antes |
+| **Ordem do processo gama no tempo** (novo no ReMoto 4), em *Avançado* | Para um trato com processo gama, pares de um tempo [ms] e uma ordem, como `0 10; 2000 1`: cada ordem vale do seu tempo até o próximo, e o Std antes do primeiro. É o comando do ReMoto_AIDP, com ordem 10 nos primeiros 2 s. Vazio, a ordem do Std a simulação inteira |
+| **Trens de disparo importados** (novo no ReMoto 4.6), em *Avançado* | Cada trato que recebeu trens feitos fora do ReMoto (`tractSpikeTrains`, gravado por **Trens de disparo de um arquivo CSV**, abaixo, ou pelo `Scenario.set_tract_trains` do pyremoto), com o número de trens e de disparos, e *Trens*: *Mantidos* ou *Retirados*. Esse trato dispara os seus trens, um por axônio: a distribuição, a média do ISI, o desvio padrão e a modulação dele não chegam às sinapses, mas ainda definem os números que o gerador sorteia (mudá-los dá outra realização do resto da corrida, como outra semente daria), e os **Axônios** têm de continuar sendo o número de trens; para mudá-los, retire os trens e salve antes |
 | **Trens de disparo de um arquivo CSV** (novo no ReMoto 4.7), abaixo da tela | Dá ao trato escolhido os trens de um arquivo CSV e salva o cenário na hora. Um disparo por linha, `axônio,instante_ms`: os axônios contados a partir de 0, em qualquer ordem, e uma linha de cabeçalho permitida, pelas mesmas regras do `Scenario.set_tract_trains`, de modo que o mesmo arquivo dá os mesmos trens nos dois. O trato fica com tantos axônios quanto o maior axônio mais um, ou o número em *Axônios*, que guarda os axônios sem disparos no fim. Um arquivo que quebra uma regra é recusado com o número da linha, e o cenário fica como estava; um trato recebe no máximo 1.000 axônios e 1.000.000 de disparos. A página avisa quando os axônios do trato mudaram, quando há disparos depois do fim da simulação (eles não chegam às sinapses) e quando o trato não está ativo. *Baixar os trens de …* dá os trens de cada trato num arquivo assim, que importado de novo dá os mesmos trens |
 
 Atenção ao sentido: com o alvo *ISI*, um Pico **negativo** diminui o intervalo e, portanto, **aumenta** a

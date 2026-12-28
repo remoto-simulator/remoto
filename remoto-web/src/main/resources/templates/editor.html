@@ -279,9 +279,14 @@
           </section>
         </div>
 
+        <!-- Descending Commands: one card for each tract, over the fields of the lists of the screen (TractCards).
+             Of the lists, only that of the synaptic noise is drawn below -->
+        <th:block th:if="${cartoesTratos != null}"><div th:replace="~{editor-tratos :: cartoes(${cartoesTratos})}"></div></th:block>
+
         <!-- numa tela com mais de um grupo de parâmetros, cada grupo é um cartão -->
         <section th:each="sec, st : ${view.sections}"
-                 th:unless="${(cartoesRede != null or cartoesSinapse != null) and st.index == 0}" class="secao-editor"
+                 th:unless="${((cartoesRede != null or cartoesSinapse != null) and st.index == 0) or (cartoesTratos != null and st.index != 1)}"
+                 class="secao-editor"
                  th:classappend="${(#lists.size(view.sections) > 1 ? 'cartao secao-cartao' : '')
                      + (screen == 'stimulation' ? ' secao-compacta' : '')}">
           <h3 th:if="${sec.title != null}" th:text="${sec.title}">Seção</h3>
