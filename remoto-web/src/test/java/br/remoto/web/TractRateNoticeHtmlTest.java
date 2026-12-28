@@ -59,6 +59,29 @@ class TractRateNoticeHtmlTest {
         assertThat(screen(session, id, "motoneuron", "en-US")).as("only where the tracts are").doesNotContain("aviso-taxa");
     }
 
+    /**
+     * Beside "Saved." and before the menu of the screens, which in a narrow window is above the content: below the table
+     * the notice was out of sight after a save, and in a phone "Saved." was too (issue #244).
+     */
+    @Test
+    void afterASaveTheNoticeComesWithSavedBeforeTheMenuAndTheTables() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = copy(session, "maximal-contraction-triceps");
+        for (String language : List.of("en-US", "pt-BR")) {
+            String html = body(get("/editor/" + id).param("screen", "input").param("saved", "1").session(session)
+                    .header("Accept-Language", language));
+            assertThat(html).containsSubsequence("class=\"recados-editor\"", language.equals("en-US") ? "Saved." : "Salvo.",
+                    "id=\"aviso-taxa\"", "class=\"menu-editor", "<main", "id=\"form-tela\"");
+            assertThat(html).as("only once").containsOnlyOnce("id=\"aviso-taxa\"");
+        }
+    }
+
+    @Test
+    void aScreenWithNothingToSayHasNoMessages() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        assertThat(screen(session, copy(session, "h-reflex-m-wave"), "input", "en-US")).doesNotContain("recados-editor");
+    }
+
     @Test
     void aScenarioBelowTheLimitHasNoNotice() throws Exception {
         MockHttpSession session = new MockHttpSession();

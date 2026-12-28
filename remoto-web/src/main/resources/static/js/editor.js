@@ -124,7 +124,7 @@
       var vale = campoCalcio(calcio.dataset.modelo).value === calcio.dataset.modeloAviso
         && campoCalcio(calcio.dataset.regra).value === calcio.dataset.regraAviso
         && numero(campoCalcio(calcio.dataset.nivel).value) > 0;
-      form.querySelectorAll('.aviso-calcio').forEach(function (e) { e.hidden = !vale; });
+      document.querySelectorAll('.aviso-calcio').forEach(function (e) { e.hidden = !vale; });
     };
     form.addEventListener('input', atualizarCalcio);
     form.addEventListener('change', atualizarCalcio);

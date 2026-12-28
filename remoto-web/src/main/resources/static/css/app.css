@@ -825,6 +825,16 @@ kbd {
 @media (max-width: 760px) {
   .editor { grid-template-columns: 1fr; }
 }
+/* the messages of a save come first in the page: above the content, beside the menu, or above the menu in a
+   narrow window, where the menu would push them out of sight (issue #244) */
+.recados-editor { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.recados-editor > * { margin: 0; }
+.recados-editor:not(:has(> :not([hidden]))) { display: none; }
+@media (min-width: 761px) {
+  .editor:has(> .recados-editor > :not([hidden])) { grid-template-rows: auto 1fr; }
+  .recados-editor { grid-column: 2; }
+  .recados-editor:has(> :not([hidden])) + .menu-editor { grid-column: 1; grid-row: 1 / span 2; }
+}
 .menu-editor { display: flex; flex-direction: column; gap: 2px; align-self: start; }
 .menu-editor h4 { margin: 10px 0 2px; font-size: .8rem; text-transform: uppercase; color: var(--suave); }
 .menu-editor a { color: var(--primaria); text-decoration: none; padding: 2px 6px; border-radius: var(--raio-controle); }

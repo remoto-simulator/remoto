@@ -39,6 +39,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The texts of the scenarios give the level in % of the whole pool, and say how to read a fast descending command** (issue #243). A14 and A15 said that the force
   fluctuates as in people; at the level of people it fluctuates less, as the validity matrix already said. A11 to A18 and A25 to A27 open with their level in % of the
   maximum of the whole pool, and the 30 scenarios whose tract goes above 100 spikes/s say what that rate stands for. No parameter and no result of the simulator changes.
+- **The editor shows its messages first in the page, before the menu of the screens** (issue #244). The notice of a tract above 100 spikes/s was below the first table,
+  out of sight after a save, and in a phone "Saved." was out of sight too. The notice of the persistent calcium current stays by its choice, and a line at the top leads
+  to it. No result of the simulator changes.
 
 ### Results changed
 

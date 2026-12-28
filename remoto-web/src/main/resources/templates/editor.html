@@ -43,6 +43,35 @@
 </div>
 
 <div class="editor">
+  <!-- What the screen has to say about the save and about the scenario as saved. It comes before the menu
+       of the screens: in a narrow window the menu is above the content, and below it even the
+       confirmation of a save was out of sight (issue #244) -->
+  <div class="recados-editor"
+       th:if="${saved == true or param.erro != null or !#lists.isEmpty(errors) or avisoCalcio != null
+                or (avisosTaxa != null and !avisosTaxa.isEmpty())}">
+    <p th:if="${saved == true and (adjusted == null or #lists.isEmpty(adjusted))}" class="ok" th:text="#{editor.saved}">Salvo.</p>
+    <!-- what the save stored differently from what was typed (limits, rounding, a longer run) -->
+    <div th:if="${saved == true and adjusted != null and !#lists.isEmpty(adjusted)}" class="aviso ajustes-salvos">
+      <p th:text="#{editor.saved.adjusted}">Salvo, com mudanças:</p>
+      <ul><li th:each="a : ${adjusted}" th:text="${a}">ajuste</li></ul>
+    </div>
+    <p th:if="${param.erro}" class="erro" th:text="${param.erro}">erro</p>
+    <ul th:if="${!#lists.isEmpty(errors)}" class="erro">
+      <li th:each="e : ${errors}" th:text="${e}">erro</li>
+    </ul>
+    <!-- Descending Commands: a tract above the rate that a descending neuron sustains (TractRateNotice, issue
+         #230). It reads the scenario as saved, and stops nothing -->
+    <div th:if="${avisosTaxa != null and !avisosTaxa.isEmpty()}" id="aviso-taxa" class="aviso-calcio" role="status">
+      <p><strong th:text="#{editor.tractRate.title(${taxaLimite})}">Acima de 100 disparos/s em cada axônio.</strong>
+        <th:block th:each="a, i : ${avisosTaxa}"
+                  th:text="|#{editor.tractRate.tract(${a.tract()}, ${a.rate()})}${i.last ? '.' : ';'} |">CM_ext: 300 disparos/s.</th:block></p>
+      <p th:text="#{editor.tractRate.why(${taxaLimite})}">Nenhum neurônio descendente…</p>
+    </div>
+    <!-- Motoneurons: the notice itself stays by the choice it is about, and this line leads to it -->
+    <p th:if="${avisoCalcio != null}" id="recado-calcio" class="aviso-calcio" th:hidden="${!avisoCalcio.shown()}">
+      <strong th:text="#{editor.calcium.title}">O resultado depende do passo de integração.</strong>
+      <a href="#aviso-calcio" th:text="#{editor.calcium.see}">Ver o aviso</a></p>
+  </div>
   <nav class="menu-editor cartao" th:aria-label="#{editor.menu.aria}">
     <!-- every parameter in one page, by functional block (issue #227): it is no screen of `menu()`, it
          has all of them -->
@@ -72,17 +101,6 @@
        every screen, and not on the selector form, which 9 screens and the Scenario screen do not
        have: there the warning was an empty confirm(''). -->
   <main class="cartao conteudo-editor" th:attr="data-aviso-sair=#{editor.unsaved.leave},data-aviso-rodar=#{editor.unsaved.run}">
-    <p th:if="${saved == true and (adjusted == null or #lists.isEmpty(adjusted))}" class="ok" th:text="#{editor.saved}">Salvo.</p>
-    <!-- what the save stored differently from what was typed (limits, rounding, a longer run) -->
-    <div th:if="${saved == true and adjusted != null and !#lists.isEmpty(adjusted)}" class="aviso ajustes-salvos">
-      <p th:text="#{editor.saved.adjusted}">Salvo, com mudanças:</p>
-      <ul><li th:each="a : ${adjusted}" th:text="${a}">ajuste</li></ul>
-    </div>
-    <p th:if="${param.erro}" class="erro" th:text="${param.erro}">erro</p>
-    <ul th:if="${!#lists.isEmpty(errors)}" class="erro">
-      <li th:each="e : ${errors}" th:text="${e}">erro</li>
-    </ul>
-
     <th:block th:if="${screen == 'all'}" th:insert="~{editor-todos :: pagina}"></th:block>
 
     <!-- Scenario (general.jsp): nome, descrição, seed -->
@@ -343,8 +361,8 @@
           </div>
           <!-- Motoneurons: with the original rule of the persistent calcium current and the current on, the
                result depends on the integration step (CalciumNotice, issue #222). The notice stays by the
-               choice, and a line by the neuromodulation level leads to it, since the two are far apart on
-               the screen. Both are always in the page: editor.js shows and hides them as the fields change -->
+               choice; a line by the neuromodulation level and one at the top lead to it, since they are far
+               apart on the screen. The three are always in the page: editor.js shows and hides them as the fields change -->
           <div th:if="${avisoCalcio != null and st.index == 0}" id="aviso-calcio" class="aviso-calcio" role="status"
                th:hidden="${!avisoCalcio.shown()}"
                th:attr="data-modelo=${avisoCalcio.model()},data-modelo-aviso=${avisoCalcio.noticedModel()},
@@ -358,14 +376,6 @@
              class="aviso-calcio" th:hidden="${!avisoCalcio.shown()}">
             <th:block th:text="#{editor.calcium.level}">Este nível liga a corrente…</th:block>
             <a href="#aviso-calcio" th:text="#{editor.calcium.level.see}">Ver o aviso</a></p>
-          <!-- Descending Commands: a tract above the rate that a descending neuron sustains (TractRateNotice, issue
-               #230). It reads the scenario as saved, and stops nothing -->
-          <div th:if="${st.index == 0 and avisosTaxa != null and !avisosTaxa.isEmpty()}" id="aviso-taxa" class="aviso-calcio" role="status">
-            <p><strong th:text="#{editor.tractRate.title(${taxaLimite})}">Acima de 100 disparos/s em cada axônio.</strong>
-              <th:block th:each="a, i : ${avisosTaxa}"
-                        th:text="|#{editor.tractRate.tract(${a.tract()}, ${a.rate()})}${i.last ? '.' : ';'} |">CM_ext: 300 disparos/s.</th:block></p>
-            <p th:text="#{editor.tractRate.why(${taxaLimite})}">Nenhum neurônio descendente…</p>
-          </div>
         </section>
 
         <ul th:if="${!#lists.isEmpty(view.notes)}" class="notas" id="notas-tela"

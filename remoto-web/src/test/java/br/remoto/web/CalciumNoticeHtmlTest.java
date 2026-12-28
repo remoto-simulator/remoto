@@ -90,6 +90,20 @@ class CalciumNoticeHtmlTest {
         assertThat(en + pt).as("a message without its text").doesNotContain("??editor.calcium");
     }
 
+    /** The notice stays by the choice, out of sight in a phone; the line that leads to it is at the top, and shows with it (issue #244). */
+    @Test
+    void aLineBeforeTheMenuLeadsToTheNotice() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String html = screen(session, storedWithoutTheRule(session), "en-US");
+        assertThat(html).containsSubsequence("id=\"recado-calcio\"", "href=\"#aviso-calcio\"", "class=\"menu-editor", "id=\"aviso-calcio\"");
+        assertThat(tag(html, "p", "id=\"recado-calcio\"")).doesNotContain("hidden");
+
+        MockHttpSession other = new MockHttpSession();
+        mvc.perform(post("/api/scenarios/public/" + PUBLIC + "/copy").session(other).with(csrf()));
+        List<String> ids = JsonPath.read(body(get("/api/scenarios").session(other)), "$[*].id");
+        assertThat(tag(screen(other, ids.get(0), "en-US"), "p", "id=\"recado-calcio\"")).as("with the rule of the article").contains("hidden");
+    }
+
     /** What the script needs to follow the fields: their names, which exist in the form, and the values the notice is about. */
     @Test
     void theNoticeNamesTheThreeFieldsOfTheForm() throws Exception {
