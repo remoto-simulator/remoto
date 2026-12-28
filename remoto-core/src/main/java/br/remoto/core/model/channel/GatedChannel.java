@@ -34,6 +34,9 @@ public final class GatedChannel extends PulseChannel {
     @Override
     double conductance(double t, boolean rising) {
         double x = rising ? gate.rising(t) : gate.decaying(t);
+        if (x == 0) {
+            return gmax * 0.0;    // the power of 0, without computing it; NaN with an impossible gmax
+        }
         // constant exponents, as in the original; StrictMath.pow, so that the result does not depend on
         // the platform
         return switch (exponent) {

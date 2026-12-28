@@ -22,6 +22,8 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
     private boolean held;
     private double t0;
     private double value;
+    /** The instant of {@link #value} while the state is the one it was computed with; NaN otherwise. */
+    private double valueAt = Double.NaN;
 
     protected PulseChannel(double gmax, double e, double pulseDuration) {
         this.gmax = gmax;
@@ -45,6 +47,9 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
      * delay on to the next (issue #219).
      */
     public final double value(double t) {
+        if (t == valueAt) {
+            return value;     // the end of a step is the start of the next one, in two steps out of three
+        }
         endPulse(t);
         double computed = conductance(t, inPulse);
         if (Double.isNaN(computed)) {
@@ -58,6 +63,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
                     + ", pulse duration=" + pulseDuration + " ms): check the parameters of the channel");
         }
         value = computed;
+        valueAt = t;
         return value;
     }
 
@@ -102,6 +108,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
     /** Back to a channel just made: the instant of the last run too, from which {@link #start} moves the gates. */
     public final void reset() {
         value = 0.0;
+        valueAt = Double.NaN;
         inPulse = false;
         held = false;
         t0 = 0.0;
@@ -124,6 +131,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
     private void changeState(double t) {
         inPulse = !inPulse;
         t0 = t;
+        valueAt = Double.NaN;
         changeGates(t);
     }
 

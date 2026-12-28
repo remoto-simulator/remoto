@@ -40,6 +40,11 @@ public final class SynapseGroup {
     private final Map<String, Synapse> synapses = new HashMap<>();
     private final ArrayDeque<Synapse> pulsing = new ArrayDeque<>();
     private final PriorityQueue<Received> received = new PriorityQueue<>(ARRIVAL);
+    /**
+     * When the first of the two queues has something to do, an arrival or the end of a pulse, or an instant before it:
+     * {@link #value} looks at the queues only when something may be due (issue #252).
+     */
+    private double nextEvent = Double.POSITIVE_INFINITY;
     private long fired;
     private int spikesReceived;
     private double gMaxTot;
@@ -109,7 +114,9 @@ public final class SynapseGroup {
     public void receiveSpike(double t, Synapse synapse) {
         active = true;
         spikesReceived++;
-        received.add(new Received(t + synapse.delay, fired++, synapse));
+        double arrival = t + synapse.delay;
+        received.add(new Received(arrival, fired++, synapse));
+        nextEvent = StrictMath.min(nextEvent, arrival);
         cachedT = Double.NaN;
     }
 
@@ -133,12 +140,13 @@ public final class SynapseGroup {
             return cachedValue;
         }
 
-        while (true) {
+        while (!(nextEvent > t)) {
             Received spike = received.peek();
             Synapse ending = pulsing.peekFirst();
             double arrival = spike == null ? Double.POSITIVE_INFINITY : spike.time();
             double finish = ending == null ? Double.POSITIVE_INFINITY : ending.endOfPulse;
-            if (StrictMath.min(arrival, finish) > t) {
+            nextEvent = StrictMath.min(arrival, finish);
+            if (nextEvent > t) {
                 break;
             }
             if (arrival <= finish) {
@@ -218,6 +226,7 @@ public final class SynapseGroup {
         cachedT = Double.NaN;
         pulsing.clear();
         received.clear();
+        nextEvent = Double.POSITIVE_INFINITY;
         spikesReceived = 0;
         for (Synapse s : synapses.values()) {
             s.reset();

@@ -54,6 +54,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of `TAU` and `VARIATION` gives the pairs of pulses and the trains at 1 Hz together, because in the engine the losses of a train add up and in people
   they hardly do. The notes have the pair of values nearest to each protocol, and `python/examples/h_reflex_depression.py` replicates it. The calibrated
   profile of the ankle keeps 2500 ms and 7.5%. No result of the simulator changes.
+- **The engine leaves out the exponentials whose result it already knows** (issue #252): those of a channel that is closed and stays closed, such as every channel of a motoneuron
+  that has not fired, and those of an instant that was already computed. A synapse looks at the spikes it received only when one is due. The results are the same, bit for bit, so
+  the engine keeps its version. `PulseChannelShortcutsTest` and `SynapseGroupShortcutsTest` compare each part with the plain formulas over random sequences of spikes.
 
 ### Results changed
 

@@ -9,6 +9,8 @@ final class PulseGate {
 
     private final double alpha;
     private final double beta;
+    /** With an impossible {@code beta} the formula ends up giving NaN, which stops the run: nothing is left out then. */
+    private final boolean decays;
     private double value;
     private double v0;
     private double t0;
@@ -16,6 +18,7 @@ final class PulseGate {
     PulseGate(double alpha, double beta) {
         this.alpha = alpha;
         this.beta = beta;
+        this.decays = beta >= 0 && beta < Double.POSITIVE_INFINITY;
         reset();
     }
 
@@ -27,7 +30,9 @@ final class PulseGate {
 
     /** Fora do pulso: decai para 0. */
     double decaying(double t) {
-        value = v0 * StrictMath.exp(-beta * (t - t0));
+        // a gate at 0 stays there: the same bits without the exponential, which is most of the gates of a
+        // pool, those of the motoneurons that have not fired (issue #252)
+        value = v0 == 0 && decays ? 0 : v0 * StrictMath.exp(-beta * (t - t0));
         return value;
     }
 
