@@ -898,6 +898,35 @@ kbd {
 /* a type left unticked is not built: its quantity steps back */
 .tipo-rede:has(input[type=checkbox]:not(:checked)) input.numero { opacity: .45; }
 .secao-cartao { margin-bottom: 14px; }
+/* Descending Commands in cards, one for each tract (TractCards, issue #246). A tract that is off is one line: the
+   body of its card opens with the box, with no script */
+.cartao-trato { margin-bottom: 14px; }
+.cartao-trato > header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.cartao-trato h3 { margin: 0; }
+.taxa-trato { color: var(--suave); font-variant-numeric: tabular-nums; }
+.taxa-trato.acima { color: var(--erro); font-weight: 600; }
+.cartao-trato > header h3 { margin-right: auto; }
+.ligar-trato { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.ligar-trato:has(input:checked) .rotulo-ligar, .ligar-trato:not(:has(input:checked)) .rotulo-ligado { display: none; }
+.cartao-trato:has(.ligar-trato input:not(:checked)) .taxa-trato { display: none; }
+.cartao-trato:not(.com-recusa):has(.ligar-trato input:not(:checked)) .corpo-trato { display: none; }
+.campos-trato { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 16px; align-items: start; margin-top: 12px; }
+@media (max-width: 760px) { .campos-trato { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); } }
+.campos-trato + .campos-trato { padding-top: 12px; border-top: 1px solid var(--borda); }
+.campo-trato .rotulo-campo { display: block; margin-bottom: 4px; font-size: .85rem; color: var(--suave); }
+.campo-trato input, .campo-trato select {
+  width: 100%; box-sizing: border-box; font: inherit; padding: 4px 8px; background: var(--cartao); color: var(--texto);
+  border: 1px solid var(--borda-forte); border-radius: var(--raio-controle);
+}
+.campo-trato .faixa, .taxa-isi { display: block; margin-top: 2px; font-size: .75rem; color: var(--suave); }
+.campo-trato[data-campo="rateSeries"], .campo-trato[data-campo="orderSeries"] { grid-column: 1 / -1; }
+.campo-trato[hidden] { display: none; }
+.avancado-trato { margin-top: 12px; }
+.avancado-trato > summary { cursor: pointer; color: var(--suave); }
+.tratos-desligados { margin: 18px 0 2px; }
+.nota-tratos { margin: 0 0 8px; color: var(--suave); font-size: .85rem; }
+.cartao-trato.desligado { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
+.cartao-trato.desligado h3 { font-size: 1rem; font-weight: 400; }
 .secao-cartao h3 { margin-top: 0; }
 .secao-cartao > .vazio { margin: 0; }
 /* um parâmetro só no cartão (a ordem de recrutamento, na estimulação): o rótulo numa linha e o combo do tamanho
@@ -993,7 +1022,7 @@ kbd {
 .form-geral button { align-self: flex-start; }
 /* Descending Commands: the spike trains of a tract from a CSV file, and the download (issue #138) */
 .form-trens { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; margin-bottom: 10px; }
-.form-trens label { display: flex; flex-direction: column; gap: 4px; }
+.form-trens label { display: flex; flex-direction: column; gap: 4px; max-width: 100%; }
 .form-trens select, .form-trens input {
   font: inherit;
   background: var(--cartao);
@@ -1003,6 +1032,7 @@ kbd {
   padding: 2px 4px;
 }
 .form-trens input.numero { width: 7em; }
+.form-trens select, .form-trens input[type="file"] { max-width: 100%; }
 .baixar-trens { margin: 0; padding-left: 20px; }
 .baixar-trens small { color: var(--suave); margin-left: 6px; }
 /* two short fields side by side while they fit (the two seeds), one under the other when not */

@@ -20,7 +20,7 @@ public record TractRateNotice(String tract, long rate) {
     /** A rate held for less than this is a burst, for which the limit is higher. */
     static final int WINDOW_MS = 100;
     /** The shortest mean interval of the generator, in ms. */
-    private static final double MIN_INTERVAL = 0.5;
+    static final double MIN_INTERVAL = 0.5;
     /** The six tracts of the original; the axon that stimulates one motoneuron is not a descending one. */
     private static final Set<String> TRACTS = Set.of("CM_ext", "CM_flex", "RBE_ext", "RBE_flex", "RBI_ext", "RBI_flex");
 

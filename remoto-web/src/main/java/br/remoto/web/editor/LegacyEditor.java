@@ -167,6 +167,37 @@ public final class LegacyEditor {
     }
 
     /**
+     * What a tract asks of each of its axons, in words, for its card on the screen Descending Commands (issue #246).
+     *
+     * @param rate     the highest mean rate over 100 ms, by the rule of the notice ({@link TractRateNotice}), or the trains it
+     *                 fires instead of its command
+     * @param interval the mean ISI as a rate
+     * @param above    the notice of the rate is about this tract
+     */
+    public record TractCommand(String rate, String interval, boolean above) {
+    }
+
+    /** The commands of the tracts with the values of this configuration, in the order of {@link #tracts}. */
+    public List<TractCommand> tractCommands() {
+        return LegacyScreens.tracts(conf).stream().map(n -> {
+            double mean = n.getMean();
+            String interval = mean <= br.remoto.core.model.signal.Modulation.T_TOLERANCE ? br.remoto.web.i18n.Messages.msg("editor.tracts.isi.none")
+                    : br.remoto.web.i18n.Messages.msg("editor.tracts.isi", rounded(1000 / Math.max(TractRateNotice.MIN_INTERVAL, mean)));
+            String rate = n.hasSpikeTrains() ? br.remoto.web.i18n.Messages.msg("editor.tracts.trains", n.getSpikeTrainCount())
+                    : br.remoto.web.i18n.Messages.msg("editor.tracts.rate", rounded(TractRateNotice.highestRate(n, conf.getTFin())));
+            return new TractCommand(rate, interval, TractRateNotice.of(n, conf.getTFin()) != null);
+        }).toList();
+    }
+
+    /** A rate as a person reads it: whole from 10 spikes/s on, with one decimal place below. */
+    private static Number rounded(double rate) {
+        if (rate >= 10) {
+            return Math.round(rate);
+        }
+        return Math.round(rate * 10) / 10.0;
+    }
+
+    /**
      * The spike trains of a tract, one array of times (ms) per axon, or {@code null} when it has none.
      *
      * @throws NoSuchElementException when the scenario has no such tract
