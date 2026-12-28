@@ -634,8 +634,11 @@ filters and the sum are those of Cisi (2007, equations 31 to 39). The exponentia
   in every scenario:* it is uniform from −2 to 2 times that value, with zero mean, and its mean absolute value is `noiseEMG` times the mean of |EMG|.
   After the filter it is four times what it was (0.210 against 0.052 of the mean of |EMG|, at 0.7). The raw EMG has no noise.
 - **The public scenarios say 0.175, and not 0.7** (the maintainer, 2026-12-28). A quarter of the ratio, with the noise of now, leaves after the filter the noise
-  of before: with the same draws the two differ by a constant, which the filter removes. So the filtered EMG of the public scenarios is that of before after the first
-  milliseconds of a run, and the measures taken from it stand. @EQ@
+  of before: with the same draws the two differ by a constant, of which the filter leaves 0.8%. So the filtered EMG of the public scenarios is that of before after the first
+  milliseconds of a run, and the measures taken from it stand.
+  - Measured in the soleus of `h-reflex-m-wave`, whose EMG has a peak of 4.0 mV: the two differ by up to 0.20 mV in the first 5 ms, 0.047 from 5 to 10 ms, 0.0084 from
+    10 to 20 ms, and after that by a constant 0.0018 mV, which no peak-to-peak value sees. In 2 s of `legacy-soleus-contraction`, with a peak of 0.13 mV, by 0.0045 mV in the first 5 ms and a constant 0.00004 after 20 ms. The curve of the H reflex and
+    the M wave of the guides, with three seeds and six intensities, moves by 0.01 mV at most.
   - A scenario of one's own, or one exported from the original database, that says 0.7 now has the noise that it asks for, four times that of before.
   - With 0.7, a large H reflex puts noise in the window of an M wave that does not exist, because the noise follows the mean of |EMG| of the whole run: in
     `h-reflex-m-wave` at 8 mA, with no motor axon firing, 0.69 mV from peak to peak, against 0.18 with 0.175. To find the threshold of a wave use `emg-raw-<muscle>`.

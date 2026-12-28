@@ -1,6 +1,7 @@
 package br.remoto.web.api;
 
 import br.remoto.core.model.emg.LayeredEmgNoise;
+import br.remoto.core.model.emg.WhiteEmgNoise;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
@@ -289,7 +290,7 @@ class ResultsController {
             linha(sb, "emg filter", o.emgFilter() + " [" + valor(o.fcLow()) + ", " + valor(o.fcHigh()) + "] Hz");
         }
         if ("EMG".equals(o.graphic())) {
-            linha(sb, "emg noise", emgNoise(o));
+            linha(sb, "emg noise", emgNoise(o, m.engineVersion()));
         }
         if ("neural".equals(o.type()) && Graphics.UNIT_STATISTICS.contains(o.graphic())) {
             // the window and the pause rule decide which units are measured and with which
@@ -313,13 +314,15 @@ class ResultsController {
     }
 
     /** The noise of an EMG view, as the file must say it: it changes every number of the series. */
-    static String emgNoise(ResultViews.Options o) {
+    static String emgNoise(ResultViews.Options o, String engineVersion) {
         if (!o.emgNoise()) {
             return "off";
         }
         LayeredEmgNoise.Profile p = o.emgLayers();
         if (p == null) {
-            return "white, uniform, zero mean, mean absolute value |EMG| x noiseEMG of the scenario";
+            return WhiteEmgNoise.zeroMean(engineVersion)
+                    ? "white, uniform, zero mean, mean absolute value |EMG| x noiseEMG of the scenario"
+                    : "white, uniform, from 0 to mean |EMG| x noiseEMG of the scenario";
         }
         return "layered: floor " + number(p.floorUv()) + " uV RMS, slope " + number(p.slope()) + ", AC coupling "
                 + number(p.acCouplingHz()) + " Hz, up to " + number(p.floorUpToHz()) + " Hz; mains "
@@ -394,7 +397,7 @@ class ResultsController {
     private ResultViews views(Caller caller, String id) {
         RunManifest m = find(caller, id);
         Path dir = runs.resultsDir(caller.id(), id);
-        return new ResultViews(dir, catalog(caller, id, dir), m.seed());
+        return new ResultViews(dir, catalog(caller, id, dir), m.seed(), m.engineVersion());
     }
 
     private ResultCatalog catalog(Caller caller, String id, Path dir) {

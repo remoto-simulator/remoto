@@ -86,15 +86,16 @@ class LayeredNoiseParamsTest {
     void theCsvSaysWhichNoiseMadeItsNumbers() {
         ResultViews.Options white = params(null, null, null, null).options();
         ResultViews.Options layered = params("layered", 8.0, null, null).options();
-        assertThat(ResultsController.emgNoise(white)).startsWith("white");
-        assertThat(ResultsController.emgNoise(layered)).startsWith("layered").contains("floor 8.0 uV RMS")
+        assertThat(ResultsController.emgNoise(white, null)).startsWith("white");
+        assertThat(ResultsController.emgNoise(white, "a-hfv1")).contains("from 0 to mean |EMG|");
+        assertThat(ResultsController.emgNoise(layered, null)).startsWith("layered").contains("floor 8.0 uV RMS")
                 .contains("at 60.0 Hz").contains("20.0 dB below the RMS of the simulated EMG");
-        assertThat(ResultsController.emgNoise(params("layered", 8.0, null, null, "none").options()))
+        assertThat(ResultsController.emgNoise(params("layered", 8.0, null, null, "none").options(), null))
                 .endsWith("levels as given");
         ResultViews.Options off = new ResultsController.ViewParams("biomechanical", "", "SOL", "todos", "EMG", "",
                 null, null, null, false, true, null, null, null, null, null, null, null, null, null, null, null,
                 null, null, "layered", null, null, null, null, null, null, null, null, null, null, null, null).options();
-        assertThat(ResultsController.emgNoise(off)).isEqualTo("off");
+        assertThat(ResultsController.emgNoise(off, null)).isEqualTo("off");
     }
 
     /**

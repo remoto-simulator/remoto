@@ -93,8 +93,9 @@ class NewScenarioTest {
 
     /**
      * A file stored before the rule existed, or while it was written only when it was not the default, with the pulse
-     * membrane and the current on. The digest is that of the engine before the default changed (nap1-jst1, 2026-12-26). It
-     * changes only with a suffix of the engine that reaches the pulse membrane, and never because of what the file means.
+     * membrane and the current on. The digest was that of the engine before the default changed (nap1-jst1, 2026-12-26) until
+     * the noise of the EMG changed (wno1, with 0.175 in the scenario, issue #241). It changes only with a suffix of the engine
+     * that reaches this scenario, or with the scenario, and never because of what the file means.
      */
     @Test
     void aFileWithoutTheRuleKeepsItsResult() throws Exception {
@@ -102,7 +103,7 @@ class NewScenarioTest {
         String before = run(old, 200);
 
         assertThat(before).as("the result it had before the default changed")
-                .isEqualTo("3e041bb9eac5b62bd2b04caad32d076bb90ed036696508cb3abbbc74e9fa3177");
+                .isEqualTo("99f6b49c58c23c3780ca77b21d06c7a0a291c37148270c1d2b5079cf5e1b450a");
         assertThat(before).as("the same as with the rule of the original written")
                 .isEqualTo(run(withLevel(old, 0.3, "original"), 200));
         assertThat(before).as("and not that of the other rule, which this run tells apart")

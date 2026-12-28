@@ -54,7 +54,7 @@ class WhiteEmgNoiseTest {
         int settled = 20_000;
         for (int i = 0; i < SAMPLES; i++) {
             double a = Math.abs(now.next(WhiteEmgNoise.next(RATIO, random)));
-            double b = Math.abs(before.next(RATIO * same.nextDouble()));
+            double b = Math.abs(before.next(WhiteEmgNoise.nextBeforeWno1(RATIO, same)));
             if (i >= settled) {
                 sumNow += a;
                 sumBefore += b;
@@ -64,6 +64,36 @@ class WhiteEmgNoiseTest {
         System.out.printf("after the filter: %.4f, before %.4f%n", after, sumBefore / (SAMPLES - settled));
         assertThat(after).isCloseTo(0.210, within(0.005));
         assertThat(after / (sumBefore / (SAMPLES - settled))).isCloseTo(4, within(0.01));
+    }
+
+    /**
+     * What the public scenarios count on: a quarter of the ratio leaves after the filter the noise of before. The two
+     * differ by a constant, the 0.8% of the level of the old noise, half of its ratio, that the filter lets through.
+     */
+    @Test
+    void aQuarterOfTheRatioIsTheNoiseOfBefore() {
+        BandPassFilter now = new BandPassFilter(50, 1000, 0.05e-3);
+        BandPassFilter before = new BandPassFilter(50, 1000, 0.05e-3);
+        RandomGenerator random = Seeds.stream(1, "white noise");
+        RandomGenerator same = Seeds.stream(1, "white noise");
+        double constant = Double.NaN;
+        for (int i = 0; i < 100_000; i++) {
+            double a = now.next(WhiteEmgNoise.next(RATIO / 4, random));
+            double b = before.next(WhiteEmgNoise.nextBeforeWno1(RATIO, same));
+            if (i == 20_000) {
+                constant = a - b;
+            }
+            if (i >= 20_000) {
+                assertThat(a - b).isCloseTo(constant, within(1e-9));
+            }
+        }
+        assertThat(Math.abs(constant)).isLessThan(0.01 * RATIO / 2);
+    }
+
+    @Test
+    void theVersionOfTheEngineSaysWhichNoiseARunHas() {
+        assertThat(WhiteEmgNoise.zeroMean(br.remoto.core.engine.legacy.LegacyEngine.VERSION)).isTrue();
+        assertThat(WhiteEmgNoise.zeroMean(br.remoto.core.engine.legacy.LegacyEngine.VERSION.replace("-wno1-one1", ""))).isFalse();
     }
 
     @Test

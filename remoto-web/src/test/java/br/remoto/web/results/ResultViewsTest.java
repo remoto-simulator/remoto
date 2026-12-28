@@ -198,6 +198,29 @@ class ResultViewsTest {
         assertThat(b).containsExactly(a);
     }
 
+    /** A run of an engine before {@code wno1} is drawn with the noise it had, and not with four times it (issue #241). */
+    @Test
+    void aRunOfAnEarlierEngineKeepsItsNoise() throws Exception {
+        ResultCatalog catalog = catalog(soleus);
+        java.util.function.BiFunction<String, Boolean, double[]> emg = (version, noise) ->
+                new ResultViews(soleus, catalog, SEED, version).view(new ResultViews.Options("biomechanical", "", "SOL",
+                        "todos", "EMG", "", "noFiltering", 50, 1000, noise, true, 1, null, 0, false, null, null, null, null,
+                        null, null, null, null, ResultViews.ALL_POINTS)).series().get(0).y();
+        String now = br.remoto.core.engine.legacy.LegacyEngine.VERSION;
+        double[] raw = emg.apply(now, false);
+        double[] current = emg.apply(now, true);
+        double[] earlier = emg.apply(now.replace("-wno1-one1", ""), true);
+        double level = 0;
+        for (int i = 0; i < raw.length; i++) {
+            level = Math.max(level, (4 * (earlier[i] - raw[i]) - (current[i] - raw[i])) / 2);
+        }
+        assertThat(level).isPositive();
+        for (int i = 0; i < raw.length; i++) {
+            assertThat(earlier[i] - raw[i]).isBetween(-1e-9, level + 1e-9);
+            assertThat(current[i] - raw[i]).isCloseTo(4 * (earlier[i] - raw[i]) - 2 * level, org.assertj.core.data.Offset.offset(1e-9));
+        }
+    }
+
     @Test
     void correnteInjetadaEOValorQueAMembranaUsou() throws Exception {
         ResultViews views = new ResultViews(soleus, catalog(soleus), SEED);

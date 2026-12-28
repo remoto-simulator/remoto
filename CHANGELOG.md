@@ -60,10 +60,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The white noise of the filtered EMG has the size that its setting says** (engine suffix `wno1`, issue #241; section 21 of the model notes). *Noise/EMG relation* is the mean
   absolute value of the noise over that of the EMG. The engine, like the original program, drew the noise from 0 to that value: most of it was a constant level that the
   band-pass filter removes, and a quarter of the noise was left. It now has zero mean and the size asked for, in the engine and on the results screen.
-  - **The 90 public scenarios now say 0.175, and not 0.7,** which gives after the filter the noise that they had. Their `emg-<muscle>` changes in the first milliseconds of a run
-    and in the last digits after them. @EQ@
+  - **The 90 public scenarios now say 0.175, and not 0.7,** which gives after the filter the noise that they had. Their `emg-<muscle>` changes in the first milliseconds of a run,
+    and after 20 ms by a constant of less than 0.002 mV in the two scenarios compared. The curve of the H reflex and the M wave of the guides moves by 0.01 mV at most.
   - **A scenario of your own that says 0.7 has four times the noise of before in `emg-<muscle>`.** To keep the noise that it had, set the relation to 0.175
-    (*Miscellaneous* in the editor, `noiseEMG` in the file).
+    (*Noise/EMG relation* in the editor, `noiseEMG` in the file).
+  - **A run stored by an earlier version** keeps on the results screen the noise that it had; the engine version of its manifest says which it is.
   - **Nothing else changes:** the raw EMG, the force, the torque and the spikes are the same, bit for bit. @FULL@
 - **A type with one motoneuron or one motor unit has the middle of each of its ranges, and not the first value** (engine suffix `one1`, issue #242), as Cisi (2007) describes.
   Of the public scenarios it changes two, `legacy-identification-soleus` and `legacy-identification-soleus-renshaw`: the only unit of their lateral gastrocnemius, of type S, has a

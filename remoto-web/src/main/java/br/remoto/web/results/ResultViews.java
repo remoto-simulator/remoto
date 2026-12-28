@@ -189,14 +189,22 @@ public final class ResultViews {
     private final Path dir;
     private final ResultCatalog catalog;
     private final long seed;
+    /** False for a run of an engine before {@code wno1}, whose EMG is drawn again with the noise it had (issue #241). */
+    private final boolean zeroMeanNoise;
     private final Map<String, ResultFiles.Table> tables = new HashMap<>();
     // com as opções padrão, devolve o emg-<músculo> gravado; os testes desligam para conferir o cálculo
     private boolean storedDefaultEmg = true;
 
     public ResultViews(Path resultsDir, ResultCatalog catalog, long seed) {
+        this(resultsDir, catalog, seed, null);
+    }
+
+    /** @param engineVersion the engine that wrote the run, from its manifest; null for the current one */
+    public ResultViews(Path resultsDir, ResultCatalog catalog, long seed, String engineVersion) {
         this.dir = resultsDir;
         this.catalog = catalog;
         this.seed = seed;
+        this.zeroMeanNoise = WhiteEmgNoise.zeroMean(engineVersion);
     }
 
     ResultViews recomputingDefaultEmg() {
@@ -724,6 +732,10 @@ public final class ResultViews {
         };
     }
 
+    private double whiteSample(double level, RandomGenerator noise) {
+        return zeroMeanNoise ? WhiteEmgNoise.next(level, noise) : WhiteEmgNoise.nextBeforeWno1(level, noise);
+    }
+
     /**
      * The noise of the engine ({@link WhiteEmgNoise}), before the filter in "1st2nd" and after it in
      * "3rd3rd", as in the original screen.
@@ -736,18 +748,18 @@ public final class ResultViews {
             case "3rd3rd" -> {
                 double[] filtered = ThirdOrderBandPass.bandPass(x, o.fcLow(), o.fcHigh(), step * 1e-3);
                 for (int i = 0; i < x.length; i++) {
-                    y[i] = filtered[i] + WhiteEmgNoise.next(level, noise);
+                    y[i] = filtered[i] + whiteSample(level, noise);
                 }
             }
             case "noFiltering" -> {
                 for (int i = 0; i < x.length; i++) {
-                    y[i] = x[i] + WhiteEmgNoise.next(level, noise);
+                    y[i] = x[i] + whiteSample(level, noise);
                 }
             }
             default -> {
                 BandPassFilter filter = new BandPassFilter(o.fcLow(), o.fcHigh(), step * 1e-3);
                 for (int i = 0; i < x.length; i++) {
-                    y[i] = filter.next(x[i] + WhiteEmgNoise.next(level, noise));
+                    y[i] = filter.next(x[i] + whiteSample(level, noise));
                 }
             }
         }
