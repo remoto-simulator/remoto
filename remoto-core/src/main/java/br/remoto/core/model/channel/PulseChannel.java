@@ -48,7 +48,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
      */
     public final double value(double t) {
         if (t == valueAt) {
-            return value;     // the end of a step is the start of the next one, in two steps out of three
+            return value;     // the end of a step is the start of the next one
         }
         endPulse(t);
         double computed = conductance(t, inPulse);

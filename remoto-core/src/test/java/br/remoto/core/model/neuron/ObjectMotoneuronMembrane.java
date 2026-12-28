@@ -100,7 +100,7 @@ final class ObjectMotoneuronMembrane {
     final void advanceSoma(double t) {
         read(t, start);
         read(t + settings.stepByTwo(), middle);
-        read(t + settings.step(), end);
+        read(settings.endOfStep(t), end);
         vs = advance(vs, settings.step() / capacitanceSoma, start, middle, end);
     }
 
@@ -302,7 +302,7 @@ final class ObjectMotoneuronMembrane {
     public void stepDendrite(double t) {
         readDendrite(t, start);
         readDendrite(t + settings.stepByTwo(), middle);
-        readDendrite(t + settings.step(), end);
+        readDendrite(settings.endOfStep(t), end);
         vd = advance(vd, settings.step() / capacitanceDend, start, middle, end);
     }
 
@@ -321,7 +321,7 @@ final class ObjectMotoneuronMembrane {
         }
         double instant = Membrane.spikeInstant(t, settings.step(), vsBefore, vs, threshold,
                 tSomaSpike, settings.motoneuronSomaRefractoryPeriod());
-        if (instant > t + settings.step()) {
+        if (instant > settings.endOfStep(t)) {
             return false;   // o refratário só expira depois deste passo
         }
         somaSpikeTime = instant;
@@ -344,7 +344,7 @@ final class ObjectMotoneuronMembrane {
             if (calciumSustained) {
                 boolean above = vs > thresholdCa;
                 double crossing = above == (vsBefore > thresholdCa)
-                        ? t + settings.step()
+                        ? settings.endOfStep(t)
                         : t + settings.step() * (thresholdCa - vsBefore) / (vs - vsBefore);
                 if (ca.hold(crossing, above)) {
                     tDendritePIC = t;

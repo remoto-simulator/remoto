@@ -1,5 +1,6 @@
 package br.remoto.core.model.neuron;
 
+import br.remoto.core.model.Exponential;
 import br.remoto.core.model.synapse.SynapseGroup;
 
 import java.util.function.DoubleUnaryOperator;
@@ -93,11 +94,11 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private static final double L_HALF = -30.0;
 
     // What the rates that share a slope have in common: exp((V - v)/K) = exp(V/K) exp(-v/K)
-    private static final double M_ALPHA_E = StrictMath.exp(M_ALPHA_V / M_ALPHA_K);
-    private static final double P_ALPHA_E = StrictMath.exp(P_ALPHA_V / P_ALPHA_K);
-    private static final double M_BETA_E = StrictMath.exp(-M_BETA_V / M_BETA_K);
-    private static final double P_BETA_E = StrictMath.exp(-P_BETA_V / P_BETA_K);
-    private static final double H_BETA_E = StrictMath.exp(H_BETA_V / H_BETA_K);
+    private static final double M_ALPHA_E = Exponential.exp(M_ALPHA_V / M_ALPHA_K);
+    private static final double P_ALPHA_E = Exponential.exp(P_ALPHA_V / P_ALPHA_K);
+    private static final double M_BETA_E = Exponential.exp(-M_BETA_V / M_BETA_K);
+    private static final double P_BETA_E = Exponential.exp(-P_BETA_V / P_BETA_K);
+    private static final double H_BETA_E = Exponential.exp(H_BETA_V / H_BETA_K);
 
     /**
      * The soma above this level over {@link #vTraubSoma} (mV), or moving faster than this (mV/ms), is in an action potential.
@@ -142,7 +143,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private double gKsBar;
     /** Half-activation of the opening rate of the slow potassium gate, above {@link #vTraubSoma} (mV). */
     private double rAlphaV = R_ALPHA_V;
-    private double rAlphaE = StrictMath.exp(R_ALPHA_V / R_ALPHA_K);
+    private double rAlphaE = Exponential.exp(R_ALPHA_V / R_ALPHA_K);
     private double eNa = 120.0;
     private double eK = -10.0;
     private double vTraubSoma = 0.0;
@@ -240,8 +241,9 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         int parts = (step <= LONGEST_PART ? 1 : (int) StrictMath.ceil(step / LONGEST_PART)) * (fast ? SPIKE_PARTS : 1);
         boolean fired = false;
         double from = t;
+        double end = settings.endOfStep(t);
         for (int i = 1; i <= parts; i++) {
-            double to = i == parts ? t + step : t + step * i / parts;
+            double to = i == parts ? end : t + step * i / parts;
             if (i > 1) {
                 derivatives(from, y, k1);
             }
@@ -301,8 +303,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     }
 
     /**
-     * The derivatives {@code k} of the eight variables {@code x} at the instant {@code t}. The synapses ask that it does not go back;
-     * it can do so by a rounding, from the end of a step to the start of the next, and no event is lost or repeated.
+     * The derivatives {@code k} of the eight variables {@code x} at the instant {@code t}. The synapses ask that it does not go back.
      */
     private void derivatives(double t, double[] x, double[] k) {
         double soma = saturate(x[VS]);
@@ -387,25 +388,25 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
      */
     private void rates(double vSoma) {
         double v = vSoma - vTraubSoma;
-        double falling = StrictMath.exp(-v / M_ALPHA_K);
-        double rising = StrictMath.exp(v / M_BETA_K);
+        double falling = Exponential.exp(-v / M_ALPHA_K);
+        double rising = Exponential.exp(v / M_BETA_K);
         alphaM = M_ALPHA_A * vtrap(M_ALPHA_V - v, M_ALPHA_K, falling * M_ALPHA_E);
         alphaP = P_ALPHA_A * vtrap(P_ALPHA_V - v, P_ALPHA_K, falling * P_ALPHA_E);
         alphaR = R_ALPHA_A / (falling * rAlphaE + 1);
         betaM = M_BETA_A * vtrap(v - M_BETA_V, M_BETA_K, rising * M_BETA_E);
         betaP = P_BETA_A * vtrap(v - P_BETA_V, P_BETA_K, rising * P_BETA_E);
         betaH = H_BETA_A / (H_BETA_E / rising + 1);
-        alphaH = H_ALPHA_A * StrictMath.exp((H_ALPHA_V - v) / H_ALPHA_TAU);
+        alphaH = H_ALPHA_A * Exponential.exp((H_ALPHA_V - v) / H_ALPHA_TAU);
         alphaN = N_ALPHA_A * vtrap(N_ALPHA_V - v, N_ALPHA_K);
-        betaN = N_BETA_A * StrictMath.exp((N_BETA_V - v) / N_BETA_TAU);
+        betaN = N_BETA_A * Exponential.exp((N_BETA_V - v) / N_BETA_TAU);
     }
 
     private double lInf(double v) {
-        return 1 / (StrictMath.exp(-((v - vTraubDend) - L_HALF)) + 1);
+        return 1 / (Exponential.exp(-((v - vTraubDend) - L_HALF)) + 1);
     }
 
     static double vtrap(double x, double y) {
-        return vtrap(x, y, StrictMath.exp(x / y));
+        return vtrap(x, y, Exponential.exp(x / y));
     }
 
     /** x / (exp(x/y) - 1), whose exponential is {@code exp}, with the 0 kept out of the denominator as in napp.mod. */
@@ -707,7 +708,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
 
     public void setSlowPotassiumActivation(double mV) {
         this.rAlphaV = mV;
-        this.rAlphaE = StrictMath.exp(mV / R_ALPHA_K);
+        this.rAlphaE = Exponential.exp(mV / R_ALPHA_K);
     }
 
     /** Condutância máxima do cálcio tipo L no dendrito (µS). */

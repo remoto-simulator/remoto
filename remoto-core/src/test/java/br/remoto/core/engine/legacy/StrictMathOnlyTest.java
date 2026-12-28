@@ -22,6 +22,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * scenarios gave other results on macOS arm64 than on x86-64 until {@code tsw2}. A failure names
  * the file and the line; {@code Math.max}, {@code Math.abs}, {@code Math.sqrt} and the like are
  * exact on every machine and are not checked.
+ *
+ * <p>Since engine {@code exp1} (issue #253) the core has an exponential of its own,
+ * {@link br.remoto.core.model.Exponential}, for the channels and the synapses. It is allowed because it has only plain
+ * arithmetic, which since Java 17 gives the same bits everywhere, and because {@code ExponentialTest} holds those bits
+ * on Linux, Windows and macOS arm64. Another function of this kind needs both things too.
  */
 class StrictMathOnlyTest {
 
@@ -46,7 +51,7 @@ class StrictMathOnlyTest {
                 }
             }
         }
-        assertThat(found).as("calls of Math that may give another bit on another machine; use StrictMath").isEmpty();
+        assertThat(found).as("calls of Math that may give another bit on another machine; use StrictMath, or Exponential.exp").isEmpty();
     }
 
     /** The line without what follows //, and without a line of a block comment or of javadoc. */

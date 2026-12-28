@@ -260,6 +260,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   <li>{@code one1}: a type with one motoneuron or one motor unit has the middle of each of its ranges, and not the
      *   first value (issue #242). It changes the two public scenarios of the identification of the soleus, whose lateral
      *   gastrocnemius has one unit S.</li>
+     *   <li>{@code exp1}: the exponentials of the channels of the motoneurons and of the synapses are those of
+     *   {@link br.remoto.core.model.Exponential}, which takes a quarter of the time of {@code StrictMath.exp}, the powers of
+     *   the gates are multiplications, and the end of a step is exactly the start of the next (issue #253). No equation
+     *   changes, only the rounding of the last bit, and with it every public scenario in which a neuron receives a spike or
+     *   fires one.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -268,7 +273,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

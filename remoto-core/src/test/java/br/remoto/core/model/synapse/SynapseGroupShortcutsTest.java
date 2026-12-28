@@ -1,5 +1,6 @@
 package br.remoto.core.model.synapse;
 
+import br.remoto.core.model.Exponential;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ class SynapseGroupShortcutsTest {
         static final double R_INF = ALPHA / (ALPHA + BETA);
         static final double TAU_ON = 1.0 / (ALPHA + BETA);
         static final double TAU_OFF = 1.0 / BETA;
-        static final double EXP_FINISH = StrictMath.exp(-PULSE / TAU_ON);
+        static final double EXP_FINISH = Exponential.exp(-PULSE / TAU_ON);
 
         final double[] gmax;
         final double[] ri;
@@ -82,10 +83,10 @@ class SynapseGroupShortcutsTest {
         private void start(double t, int i) {
             if (on[i]) {
                 pulsing.remove(Integer.valueOf(i));
-                ri[i] = R_INF + (ri[i] - R_INF) * StrictMath.exp(-(t - last[i]) / TAU_ON);
+                ri[i] = R_INF + (ri[i] - R_INF) * Exponential.exp(-(t - last[i]) / TAU_ON);
             } else {
                 double share = gmax[i] / total;
-                ri[i] = ri[i] * StrictMath.exp(-(t - last[i] - PULSE) / TAU_OFF);
+                ri[i] = ri[i] * Exponential.exp(-(t - last[i] - PULSE) / TAU_OFF);
                 sums(t);
                 sumOn += ri[i] * share;
                 sumOff -= ri[i] * share;
@@ -110,8 +111,8 @@ class SynapseGroupShortcutsTest {
         }
 
         private void sums(double t) {
-            sumOn = non * R_INF + (ron - non * R_INF) * StrictMath.exp(-(t - t0) / TAU_ON);
-            sumOff = roff * StrictMath.exp(-(t - t0) / TAU_OFF);
+            sumOn = non * R_INF + (ron - non * R_INF) * Exponential.exp(-(t - t0) / TAU_ON);
+            sumOff = roff * Exponential.exp(-(t - t0) / TAU_OFF);
         }
 
         private void restart(double t) {
