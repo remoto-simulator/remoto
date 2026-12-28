@@ -26,11 +26,12 @@ class SingleUnitTypeTest {
         Recorder r = new Recorder();
         new LegacyEngine(1).run(scenario.withDuration(5), r);
 
-        // the ranges of the type S of the lateral gastrocnemius in the scenario
+        // the ranges of the type S of the lateral gastrocnemius in the scenario; that of the contraction time ends
+        // halfway to the first FR (73.5 ms), as the engine joins the types of a pool
         assertThat(ofTheOnlyS(r, "tabela-unidades-motoras-LG", "pico_abalo[N]")).isCloseTo((0.015 + 1.7) / 2, within(1e-9));
-        assertThat(ofTheOnlyS(r, "tabela-unidades-motoras-LG", "tempo_contracao[ms]")).isCloseTo((110 + 100) / 2.0, within(1e-9));
+        assertThat(ofTheOnlyS(r, "tabela-unidades-motoras-LG", "tempo_contracao[ms]")).isCloseTo((110 + (100 + 73.5) / 2) / 2, within(1e-9));
         assertThat(ofTheOnlyS(r, "tabela-unidades-motoras-LG", "amplitude_muap[mV]")).isCloseTo((0.0015 + 0.17) / 2, within(1e-9));
-        assertThat(ofTheOnlyS(r, "tabela-motoneuronios-LG", "limiar[mV]")).isCloseTo((12.35 + 16.45) / 2, within(1e-9));
+        assertThat(ofTheOnlyS(r, "tabela-motoneuronios-LG", "velocidade_axonio[m/s]")).isCloseTo((44 + 51) / 2.0, within(1e-9));
     }
 
     private static double ofTheOnlyS(Recorder r, String table, String column) {
