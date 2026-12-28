@@ -673,6 +673,20 @@ python python/examples/h_reflex_input_output.py report --out results/h-reflex-in
 The 2 900 runs take about 45 min on a desktop of 12 threads, six at a time; `run` can be stopped and started again.
 
 
+### The depression of the H reflex by pairs of pulses and by trains
+
+`python/examples/h_reflex_depression.py` measures whether one pair of values of the depression of the Ia synapses gives what people show in trains
+at 1 Hz and in pairs of pulses 1 to 5 s apart, on `legacy-h-reflex-m-wave` with the profile of the ankle (issue #213; section 14.7 of
+`MODEL-NOTES.md`). Its report has the pair of values nearest to each study. The values of the people are published ones, so there is nothing to
+download.
+
+```bash
+python python/examples/h_reflex_depression.py run    --out results/h-reflex-depression
+python python/examples/h_reflex_depression.py report --out results/h-reflex-depression
+```
+
+The 1 060 runs take about 50 min on a desktop of 12 threads, six at a time; `run` can be stopped and started again.
+
 ### Three inhibitions of the soleus against people at rest
 
 `python/examples/spinal_inhibition.py` measures the reciprocal, the recurrent and the Ib inhibition of the soleus,

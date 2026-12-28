@@ -50,6 +50,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   its threshold, 3 nA at most, moves the start of the curve to 20 to 30% of the fibres and not its width, and no conductance of the Ia synapses from 300 to 360 nS brings
   the curve to that of people. The profile keeps its Ia synapses and gets no background; the validity matrix has a new row, *does not reproduce*.
   `python/examples/h_reflex_input_output.py` replicates it. No result of the simulator changes.
+- **The model notes compare the depression of the H reflex by pairs of pulses 1 to 5 s apart with people** (issue #213; section 14.7). No pair of values
+  of `TAU` and `VARIATION` gives the pairs of pulses and the trains at 1 Hz together, because in the engine the losses of a train add up and in people
+  they hardly do. The notes have the pair of values nearest to each protocol, and `python/examples/h_reflex_depression.py` replicates it. The calibrated
+  profile of the ankle keeps 2500 ms and 7.5%. No result of the simulator changes.
 
 ### Results changed
 

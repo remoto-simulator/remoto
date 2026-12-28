@@ -1330,7 +1330,8 @@ scenarios.
 | Krenn et al., OSF ykhmj, `osf-ykhmj` | the same 12 people; SOL, TA | posterior root reflexes by pairs of pulses | matrix; sections 14.4 and 14.5; B14 | tuned |
 | McComas, de Bruin and Fu (2018); McComas et al. (1979) | 16 relaxed people, and those of the 1979 study (its abstract); SOL | the H reflex against the fraction of the Ia fibres that fire; the Ia EPSPs that fire a motoneuron | matrix; section 14.6 | compared |
 | Ceñal Cisneros et al. (2026) | 21 people; SOL | depression of the H reflex from 0.1 to 5 Hz | matrix; section 14.1; the synaptic depression of B13 and of the profile | tuned |
-| Floeter and Kohn (1997) | people; SOL | depression of the H reflex by trains | matrix; section 14.1; through the thesis that described the original program | tuned |
+| Floeter and Kohn (1997) | 8 people; SOL | depression of the H reflex by trains at 1 Hz, two sizes of the reflex | matrix; sections 14.1 and 14.7; until 2026-12-25 through the thesis that described the original program | tuned |
+| Özyurt et al. (2020); Field-Fote, Brown and Lindley (2006); Stein et al. (2007) | 10 and 11, 7 and 12 people; SOL | depression of the H reflex by pairs of pulses 1 to 5 s apart; the intervals below 1 s of the first and the third were left out | matrix; section 14.7 | compared |
 | Lagerquist and Collins (2008) | 12 people; SOL | Hmax/Mmax against the width | section 14.2 | compared |
 | Mogyoros, Kiernan and Burke (1996) | people; median nerve | strength–duration time constants | section 14.2, the two time constants of `nerveStimulus` | tuned |
 | Fisher (1978) | people; SOL, TA | persistence, amplitude and latency of the F wave | matrix; sections 20 and 37.3; `recurrentDischarge` of B11 and of the profile | tuned |

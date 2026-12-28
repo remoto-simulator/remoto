@@ -23,6 +23,8 @@ notes, so a section cited here and not found here is in the
   fibres fire; in relaxed people a tenth of the fibres already gives a tenth of the reflex. A constant
   current that brings the pool near its threshold moves the start of the curve, and not its width
   (section 14.6).
+- No pair of values of the depression gives both the pairs of pulses 1 to 5 s apart and the trains of people.
+  The profile follows the trains (section 14.7).
 - In a train whose period is not a whole number of steps, the first pulse of 1 ms lasts one step more
   than most of the others (section 14.3).
 - There is no F wave unless `recurrentDischarge` is set. Its persistence grows with that probability
@@ -965,6 +967,140 @@ every condition is "inside" only because the spread of the people reaches zero: 
 - **The people.** The input of the article is an estimate with a normal curve, and its curve is the mean of 16 people of whom 11 were concave
   and 4 convex: one person had 1% of the pool at 10% of the fibres. The data of each person are not published, so the model is compared with
   the mean alone.
+
+### 14.7 The depression of the H reflex by pairs of pulses and by trains: one pair of values does not give both (issue #213)
+
+**In people the second pulse of a train at 1 Hz has most of the fall, and in the engine each pulse takes a fraction of what the last one left,
+so the fall builds up along the train. No pair of `TAU` and `VARIATION` from 700 to 5000 ms and from 5.5 to 50% brings the trains of Floeter
+and Kohn (1997) and the pairs of Özyurt et al. (2020) within 10 points together. The profile keeps 2500 ms and 7.5%: it follows the trains of
+Ceñal Cisneros et al. (2026), and gives a fifth to two fifths of the fall that people have in pairs 1 to 2.5 s apart.** (Engine of `master` on
+2026-12-27, with `hfv1`; version 3 of the profile; seeds 1 to 5.)
+
+**The people**, all healthy, at rest. What is left of the first reflex of the soleus, in %; most of the values were read off figures, to 1 or 2 points.
+
+- **Trains of 10 pulses at 1 Hz:** Floeter and Kohn (1997), 8 people sitting, in the original (section 14.1). A first reflex of 19% of Mmax keeps
+  37% at the second pulse and 24% from the fourth or fifth on; one of 42% of Mmax, 61 and 47%.
+- **Pairs of pulses:**
+  - Özyurt et al. (2020), prone. Half of Hmax, 10 people: 40 ± 13% at 1 s, 56 ± 12% at 2 s, 90 ± 17% at 5 s and 109 ± 12% at 10 s. In another
+    session, 11 people at 1 s: 25% with a fifth of Hmax, 32% with half of it and 59% with Hmax.
+  - Field-Fote, Brown and Lindley (2006), 7 people sitting. 20% of Mmax: 52% at 2.5 s and 80% at 5 s. 40% of Mmax: 61 and 82%.
+  - Stein et al. (2007), 12 people sitting, half of Hmax: 60, 76, 87 and 98% at 1, 2, 4 and 5 s. It is the study with the smallest fall.
+- **They do not agree at 1 s with half of Hmax:** 32 and 40% in one study and 60% in the other. The posture differs, and the studies do not say why.
+- **Left out:** the intervals below 1 s that Özyurt et al. and Stein et al. also have. One of them is a measure of the gate (section 42.5), so they
+  were not compared with the model.
+
+**The measure, and the criterion, written before the runs.**
+
+- *The scenario:* `legacy-h-reflex-m-wave` with the profile, pulses of 1 ms. In each seed the recruitment curve gives the current of three
+  sizes of the first reflex: 19% of Mmax (small), half of Hmax, and 42% of Mmax (large).
+- *The fit:* four targets. The second pulse and the plateau of Floeter and Kohn with the small reflex, and the pairs of Özyurt et al. at 2 and
+  5 s. The error is their rms. All the other values are predictions, the effect of the size of the reflex among them.
+- *A line is inside* within 10 points, the step that section 37.11 gives to this fall.
+- *The choice:* the pair of values with the smallest error in the range of section 37.11 goes to version 4 if the four targets are inside and
+  the trains of Ceñal Cisneros et al. from 0.1 to 0.5 Hz stay inside. Otherwise the profile keeps its pair.
+- *The short cut* of section 14.1 gives the reflex for any pair of values: that of a single pulse with the conductances of the Ia synapses
+  times the fraction that is left. Whole runs check it, and those that decide a value are repeated at half the step.
+
+**To replicate it:** `python/examples/h_reflex_depression.py` (`run`, then `report`). The 1 060 runs take about 50 min on a desktop of 12 threads.
+
+**The runs against the short cut.** What is left of the first reflex, in %, mean of the seeds (lowest and highest seed).
+
+| first reflex | protocol | the profile: runs | half the step | short cut | 1600 ms, 29.5%: runs | half the step | short cut |
+|---|---|---:|---:|---:|---:|---:|---:|
+| small | train at 1 Hz, second pulse | 80 (76–83) | 80 (75–83) | 79 | 37 (28–47) | 37 (28–47) | 37 |
+| small | train at 1 Hz, plateau | 48 (42–57) | 48 (42–57) | 48 | 16 (10–21) | 16 (10–21) | 16 |
+| large | train at 1 Hz, second pulse | 83 (79–88) | 83 (78–88) | 85 | 52 (49–55) | 52 (48–55) | 52 |
+| large | train at 1 Hz, plateau | 62 (57–69) | 62 (57–69) | 63 | 30 (26–32) | 30 (26–33) | 30 |
+| half | pair, 1 s | 83 (78–88) | – | 83 | 46 (39–51) | – | 46 |
+| half | pair, 2 s | 91 (87–94) | 91 (87–94) | 90 | 72 (65–78) | 72 (65–79) | 71 |
+| half | pair, 5 s | 97 (96–100) | 97 (96–100) | 97 | 95 (91–98) | 95 (91–98) | 96 |
+| large | pair, 1 s | 83 (79–88) | – | 85 | 52 (49–55) | – | 52 |
+| small | pair, 2.5 s | 90 (83–95) | – | 89 | 75 (71–79) | – | 74 |
+| small | pair, 5 s | 96 (93–100) | – | 96 | 94 (91–98) | – | 95 |
+| large | pair, 2.5 s | 92 (88–96) | – | 92 | 81 (75–84) | – | 81 |
+| large | pair, 5 s | 98 (94–100) | – | 97 | 98 (94–103) | – | 96 |
+| half | pair, 4 s | 94 (91–98) | – | 95 | 93 (89–96) | – | 92 |
+
+The runs are within 2 points of the short cut. Half the step moves the means of the lines it was run on, those of the targets and of the train with the large
+reflex, by less than 1 point; the lowest and the highest seed are up to 19 points apart. At half the step the width of the pulse is 1.03 ms, so that it lasts
+1.05 ms at both steps (section 14.1).
+
+**People and the short cut.** What is left of the first reflex, in %. The third column is the fraction of the conductance of the Ia synapses at
+which the model has the reflex of the people, mean of the seeds.
+
+| | people | conductance (%) | the profile: 2500 ms, 7.5% | nearest: 1600 ms, 29.5% |
+|---|---:|---:|---:|---:|
+| Floeter and Kohn, small, second pulse (target) | 37 | 84 | 79 * | 37 |
+| the same, plateau (target) | 24 | 79 | 48 * | 16 |
+| Özyurt et al., half of Hmax, 2 s (target) | 56 | 87 | 90 * | 71 * |
+| the same, 5 s (target) | 90 | 97 | 97 | 96 |
+| Floeter and Kohn, large, second pulse | 61 | 88 | 85 * | 52 |
+| the same, plateau | 47 | 83 | 63 * | 30 * |
+| Özyurt et al., half of Hmax, 1 s | 40 and 32 | 82 | 83 * | 46 |
+| the same, Hmax, 1 s | 59 | 87 | 85 * | 52 |
+| Field-Fote et al., small, 2.5 s | 52 | 89 | 89 * | 74 * |
+| the same, 5 s | 80 | 95 | 96 * | 95 * |
+| Field-Fote et al., large, 2.5 s | 61 | 88 | 92 * | 81 * |
+| the same, 5 s | 82 | 94 | 97 * | 96 * |
+| Stein et al., half of Hmax, 1 s | 60 | 89 | 83 * | 46 * |
+| the same, 2 s | 76 | 93 | 90 * | 71 |
+| the same, 4 s | 87 | 96 | 95 | 92 |
+| the same, 5 s | 98 | 99 | 97 | 96 |
+| Ceñal Cisneros et al., trains at 0.1, 0.2 and 0.3125 Hz | 100, 98, 92 | 100, 99, 97 | 100, 96, 91 | 100, 95, 86 |
+| the same, 0.5 Hz | 76 | 93 | 80 | 63 * |
+| the same, 1 Hz | 43 | 83 | 58 * | 22 * |
+| the same, 2 and 5 Hz | 32, 30 | 79, 78 | 36, 21 | 0 *, 0 * |
+| rms error of the four targets | | | 29.7 | 8.9 |
+
+An asterisk marks a value more than 10 points from the people. Of the 3 960 pairs of values of the grid none has the four targets inside; the one
+with the smallest largest miss, 1500 ms and 35%, misses one by 12 points.
+
+**Which protocol each pair of values is good for.** The nearest pair for each study alone, and its rms error, in points, in the others:
+
+| fitted to | `TAU` (ms) | `VARIATION` (%) | Floeter and Kohn, trains | Özyurt et al., pairs | Field-Fote et al., pairs | Stein et al., pairs | Ceñal Cisneros et al., trains |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| the profile | 2500 | 7.5 | 28.1 | 31.9 | 26.5 | 14.1 | 6.8 |
+| Floeter and Kohn, trains | 1200 | 33 | **4.6** | 14.8 | 24.0 | 6.7 | 16.4 |
+| Özyurt et al., pairs | 2600 | 26 | 21.9 | **1.2** | 6.2 | 14.8 | 28.1 |
+| Field-Fote et al., pairs | 3000 | 27 | 25.1 | 5.7 | **2.4** | 19.9 | 33.0 |
+| Stein et al., pairs | 2100 | 18.5 | 9.3 | 16.0 | 18.9 | **2.9** | 17.6 |
+| Ceñal Cisneros et al., trains | 3300 | 7 | 25.5 | 31.0 | 24.8 | 13.3 | **5.1** |
+
+- **Each study alone is within reach of the engine**, with an rms error of 1 to 5 points.
+- **For pairs of pulses 1 to 5 s apart, use 2600 ms and 26%.** That pair gives Özyurt et al. and Field-Fote et al. together. In a train it takes
+  far too much.
+- **For trains at 1 Hz with a small and a large reflex, use 1200 ms and 33%.** It recovers too fast for the pairs at 2 and 2.5 s, except those of
+  Stein et al.
+- **For trains from 0.1 to 5 Hz, keep 2500 ms and 7.5%.**
+
+**Why no pair gives both.** The third column of the table of the people says it. With the small reflex of Floeter and Kohn the synapse has lost 16%
+at the second pulse and 21% at the plateau: all the pulses after it add 5 points. In the engine a pulse takes a fraction of what is left, before the
+synapse has recovered, and the losses add up: with 1600 ms and 29.5% they go from 16 to 25%. The recovery that the pairs ask for, 18% lost at 1 s,
+13% at 2 s and 3% at 5 s, is slow, and a slow recovery makes them add up more.
+
+**The effect of the size of the first reflex comes out in part, as a prediction.** With the nearest pair the large reflex keeps 15 points more than
+the small one at the second pulse and 14 more at the plateau, against 24 and 23 in Floeter and Kohn. It comes from the slope: the small reflex halves
+when the conductance falls by 12% (10 to 14), and the large one by 16% (15 to 17).
+
+**A calculation made after seeing this, and not run: a pulse that takes the synapse to a fixed value.** If each pulse left the synapse at
+1 − `VARIATION`, whatever it had before, the losses of a train would not add up, and a pair would fall as it does now. By the short cut, on the same
+four targets, the nearest pair is 2300 ms and 29.5%, with an error of 4.6 points in place of 8.9. The small reflex keeps 30% at the second pulse and
+at the plateau (people 37 and 24), and the pairs at 2 and 5 s keep 57 and 90% (56 and 90). All four are inside, and so are they with 184 pairs of the grid.
+Those of Field-Fote et al. are within 8 points. It is not better at everything: the trains of Ceñal Cisneros et al. have an error of 11.8 points,
+against 6.8 in the profile, the large reflex keeps no more at the second pulse than at the plateau (44%, against 61 and 47), and Stein et al. are missed by
+up to 24. The engine does not have this rule. It was chosen after the data were seen, so it needs its own test, as an option that is off by default.
+
+**What is decided.**
+
+- **The profile keeps 2500 ms and 7.5%,** and so does version 4. The criterion written before the runs is not met: the nearest pair misses the pair of
+  pulses at 2 s by 15 points, and it takes the trains of Ceñal Cisneros et al. at 0.5 Hz outside.
+- **No scenario and no result changes.** The row of the pairs in the validity matrix is *does not reproduce*.
+
+**What this means for who uses the model.** With the profile, do not read the fall of the H reflex by a conditioning pulse 1 to 5 s before: it is
+17% at 1 s with half of Hmax, where people have 40 to 68%. Take the pair of values of the protocol that is simulated, from the table above, and say so.
+
+**What stays open.** Whether the rule of the fixed value holds in runs, and with the intervals below 1 s once the gate is done; and the slope of the
+reflex against the conductance, which follows the width of the recruitment (section 14.6) and through which every number here is read.
 
 ## 20. The F wave: the recurrent discharge and the waves it gives
 
