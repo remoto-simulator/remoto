@@ -2,6 +2,7 @@ package br.remoto.core.engine.legacy;
 
 import br.remoto.core.model.random.Rng;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.SimulationCancelledException;
@@ -11,6 +12,8 @@ import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.Simulation;
 import br.remoto.core.simulation.util.SpillScope;
 
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -351,9 +354,21 @@ public final class LegacyEngine implements SimulationEngine {
             runInScope(conf, seed, context);
             return;
         }
-        try (SpillScope spill = SpillScope.open(context.scratchDir())) {
+        try (SpillScope spill = SpillScope.open(context.scratchDir(), discarded(context.leftOut()))) {
             runInScope(conf, seed, context);
         }
+    }
+
+    /** The stored series that no saved output reads: the run does not keep them (issue #255). */
+    private static Set<SpillScope.Kind> discarded(Set<OutputGroup> leftOut) {
+        Set<SpillScope.Kind> kinds = EnumSet.noneOf(SpillScope.Kind.class);
+        if (leftOut.contains(OutputGroup.FORCE)) {
+            kinds.add(SpillScope.Kind.MECHANICS);
+        }
+        if (leftOut.contains(OutputGroup.MEMBRANE)) {
+            kinds.add(SpillScope.Kind.MEMBRANE);
+        }
+        return kinds;
     }
 
     private void runInScope(Configuration conf, long seed, RunContext context) {
@@ -390,8 +405,9 @@ public final class LegacyEngine implements SimulationEngine {
             throw new SimulationCancelledException();
         }
         NamedSink sink = new NamedSink(context.results());
-        LegacyOutputs.write(sim, conf, seed, sink);
-        LegacyResults.write(sim, conf, sink, sink.names);
+        Set<OutputGroup> leftOut = context.leftOut();
+        LegacyOutputs.write(sim, conf, seed, sink, leftOut);
+        LegacyResults.write(sim, conf, sink, sink.names, leftOut);
         context.progress(1.0);
     }
 

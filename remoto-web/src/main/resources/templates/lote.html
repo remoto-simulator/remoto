@@ -35,6 +35,8 @@
   </p>
   <p class="lote-andamento" th:if="${pending}" th:text="#{batch.pending(${finished}, ${total}, ${refreshS})}">
     3 de 10 terminaram; esta página se atualiza sozinha.</p>
+  <!-- what no run of the batch saved, by choice (issue #255) -->
+  <p class="nota-nao-salvas" th:if="${!#strings.isEmpty(notSaved)}" th:text="#{batch.notSaved(${notSaved})}">Não foi salvo: EMG.</p>
   <p class="erro" th:if="${error}" th:text="${error}">erro</p>
 
   <section class="cartao">

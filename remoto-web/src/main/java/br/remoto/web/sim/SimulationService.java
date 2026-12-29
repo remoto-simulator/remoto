@@ -1,6 +1,7 @@
 package br.remoto.web.sim;
 
 import br.remoto.core.engine.MemoryGuard;
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.SimulationCancelledException;
@@ -29,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -84,7 +86,8 @@ public class SimulationService implements DisposableBean {
     private final Map<String, Job> jobs = new ConcurrentHashMap<>();
     private int running;
 
-    record Job(UserId owner, String origin, String runId, Scenario scenario, SimulationEngine engine, AtomicBoolean cancelled) {
+    record Job(UserId owner, String origin, String runId, Scenario scenario, SimulationEngine engine, AtomicBoolean cancelled,
+               Set<OutputGroup> leftOut) {
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -124,6 +127,11 @@ public class SimulationService implements DisposableBean {
      * @param origin endereço de quem pediu, para o limite por origem; null não conta
      */
     public RunManifest submit(UserId owner, String origin, Scenario scenario) {
+        return submit(owner, origin, scenario, Set.of());
+    }
+
+    /** @param leftOut the groups of outputs that the run does not save (issue #255); none, for a complete run */
+    public RunManifest submit(UserId owner, String origin, Scenario scenario, Set<OutputGroup> leftOut) {
         List<String> errors = ScenarioValidator.validate(scenario);
         if (!errors.isEmpty()) {
             throw new InvalidScenarioException(errors);
@@ -140,8 +148,8 @@ public class SimulationService implements DisposableBean {
             if (maxQueuedTotal > 0 && jobs.size() - running >= maxQueuedTotal) {
                 throw new QuotaExceededException(Messages.msg("quota.queueFull"));
             }
-            RunManifest manifest = runs.create(owner, scenario, engine.version());
-            Job job = new Job(owner, origin, manifest.runId(), scenario, engine, new AtomicBoolean());
+            RunManifest manifest = runs.create(owner, scenario, engine.version(), null, OutputGroup.keys(leftOut));
+            Job job = new Job(owner, origin, manifest.runId(), scenario, engine, new AtomicBoolean(), leftOut);
             jobs.put(job.runId(), job);
             queue.offer(owner, job);
             progressHub.publish(job.runId(), RunStatus.QUEUED, 0);
@@ -161,6 +169,12 @@ public class SimulationService implements DisposableBean {
      * @return the manifests of the runs, in the order of their seeds
      */
     public List<RunManifest> submitBatch(UserId owner, String origin, Scenario scenario, int repetitions) {
+        return submitBatch(owner, origin, scenario, repetitions, Set.of());
+    }
+
+    /** @param leftOut the groups of outputs that no run of the batch saves (issue #255) */
+    public List<RunManifest> submitBatch(UserId owner, String origin, Scenario scenario, int repetitions,
+                                         Set<OutputGroup> leftOut) {
         int max = Math.max(1, simulationProps.maxRepetitions());
         if (repetitions < 1 || repetitions > max) {
             throw new IllegalArgumentException(Messages.msg("batch.repetitions", max, repetitions));
@@ -192,8 +206,9 @@ public class SimulationService implements DisposableBean {
             try {
                 for (int r = 0; r < repetitions; r++) {
                     Scenario seeded = r == 0 ? scenario : scenario.withSeed(scenario.seed() + r);
-                    RunManifest manifest = runs.create(owner, seeded, engine.version(), batchId);
-                    Job job = new Job(owner, origin, manifest.runId(), seeded, engine, new AtomicBoolean());
+                    RunManifest manifest = runs.create(owner, seeded, engine.version(), batchId,
+                            OutputGroup.keys(leftOut));
+                    Job job = new Job(owner, origin, manifest.runId(), seeded, engine, new AtomicBoolean(), leftOut);
                     jobs.put(job.runId(), job);
                     queue.offer(owner, job);
                     created.add(job);
@@ -375,6 +390,11 @@ public class SimulationService implements DisposableBean {
             @Override
             public ResultSink results() {
                 return sink;
+            }
+
+            @Override
+            public Set<OutputGroup> leftOut() {
+                return job.leftOut();
             }
 
             @Override

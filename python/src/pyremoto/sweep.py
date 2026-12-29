@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 from .execute import RunFailed, _find_jar, _find_java, _pass_warnings
-from .output_names import file_measure
+from .output_names import check_measures, file_measure, groups_without
 from .scenario import Scenario, scenario_file
 
 __all__ = ["sweep_local"]
@@ -50,7 +50,7 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
                 design: str | Path | Iterable[Mapping[str, float]] | None = None,
                 references: Mapping[str, str | Path] | None = None, duration_ms: float | None = None,
                 seed: int | None = None, seeds: int | None = None, threads: int | None = None,
-                keep_runs: bool = False, jar: str | Path | None = None,
+                keep_runs: bool = False, without: str | Iterable[str] | None = None, jar: str | Path | None = None,
                 java: str | Path | None = None) -> SweepRows:
     """Runs ``remoto sweep`` and returns one row per run: the parameter and each measure.
 
@@ -89,6 +89,11 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
     ``param`` itself. ``out`` keeps ``sweep.csv`` (and ``sweep-summary.csv``, and with
     ``keep_runs`` each run); without it a temporary folder is used and removed.
 
+    ``without`` leaves groups of outputs out of each simulation, one name or several: ``"force"`` (the forces, the muscle,
+    the tendon, the receptors and the joint), ``"emg"`` and ``"membrane"`` (the signals of the marked neurons).
+    Everything is computed anyway, and what is saved is the same as in the complete run.
+    A measure of an output that is left out is an error, before anything runs.
+
     >>> rows = sweep_local("legacy-soleus-contraction", "seed", [1, 2, 3],
     ...                    {"rate": "rate_mean(spikes-SOL,300,1000)"}, duration_ms=1000)
     >>> [row["rate"] for row in rows]
@@ -104,6 +109,8 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
     for name in named:
         if "=" in name and name != named[name]:
             raise ValueError(f"the name of a measure cannot have '=': {name!r}")
+    left_out = groups_without(without)
+    check_measures(named.values(), left_out)
     table_rows = None
     if design is not None:
         if param is not None or values is not None or seeds is not None:
@@ -169,6 +176,8 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
             cmd.append(f"--threads={threads}")
         if keep_runs:
             cmd.append("--keep-runs")
+        if left_out:
+            cmd.append(f"--without={','.join(left_out)}")
         done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if done.returncode == MODEL_STOPPED and (out_dir / "sweep.csv").is_file():
             said = re.search(r"^\d+ of \d+ simulations stopped.*", done.stderr, re.MULTILINE | re.DOTALL)

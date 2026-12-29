@@ -24,7 +24,7 @@ from typing import Iterator
 
 import numpy as np
 
-from .output_names import english_kind, english_name, file_kind, file_name
+from .output_names import english_kind, english_name, file_kind, file_name, output_group
 
 __all__ = ["Run", "Output", "Neuron", "SpikeOutput", "Series", "Signals"]
 
@@ -70,13 +70,25 @@ class Output:
 
 
 class _Catalog(dict):
-    """The outputs of a run by the names of the files, found by the English ones too."""
+    """The outputs of a run by the names of the files, found by the English ones too.
+
+    ``without`` has the groups that the run did not save, for the error to say why an output is not there."""
+
+    without: tuple[str, ...] = ()
 
     def __missing__(self, name: str) -> Output:
         file = file_name(name)
         if file != name and dict.__contains__(self, file):
             return dict.__getitem__(self, file)
-        raise KeyError(f"no output {name!r} in this run{self.closest(name)}")
+        raise KeyError(self.left_out(name) or f"no output {name!r} in this run{self.closest(name)}")
+
+    def left_out(self, name: str) -> str | None:
+        """Why an output of a group that the run did not save is not there; None for any other name."""
+        group = output_group(name)
+        if group not in self.without:
+            return None
+        return (f"this run did not save {name!r}: it was made without {group!r}. Run it again without leaving "
+                "that group out; what it saved comes out the same")
 
     def __contains__(self, name: object) -> bool:
         return dict.__contains__(self, name) or isinstance(name, str) and dict.__contains__(self, file_name(name))
@@ -176,6 +188,7 @@ class Run:
                 point=row["ponto"], unit=row["unidade"], label=row["rotulo"], index=row["indice"])
             for row in self._rows("catalogo")
         })
+        self.catalog.without = self.without
         params = {row["parametro"]: row["valor"] for row in self._rows("tabela-parametros")} \
             if self._has("tabela-parametros") else {}
         self.step_ms: float = float(params.get("passo", self.scenario.get("stepMs", 0.05)))
@@ -197,6 +210,12 @@ class Run:
         """The seed of the subject (scenario settings "subjectSeed"), or None for a run without one."""
         value = self.manifest.get("subjectSeed")
         return None if value is None else int(value)
+
+    @property
+    def without(self) -> tuple[str, ...]:
+        """The groups of outputs that the run did not save, by choice (``"force"``, ``"emg"``, ``"membrane"``);
+        empty for a complete run."""
+        return tuple(self.manifest.get("without") or ())
 
     @property
     def engine_version(self) -> str:
@@ -227,6 +246,7 @@ class Run:
             "duration_ms": self.duration_ms,
             "started_at": self.manifest.get("startedAt"),
             "finished_at": self.manifest.get("finishedAt"),
+            **({"without": ", ".join(self.without)} if self.without else {}),
         }
 
     # ---------------------------------------------------------------- outputs
@@ -321,7 +341,8 @@ class Run:
         """A table output (``table-*``) as rows of text, as the engine wrote it."""
         file = file_name(name)
         if not self._has(file):
-            raise FileNotFoundError(f"result {name!r} not found in {self.path}{self.catalog.closest(name)}")
+            raise FileNotFoundError(self.catalog.left_out(name)
+                                    or f"result {name!r} not found in {self.path}{self.catalog.closest(name)}")
         return list(self._rows(file))
 
     # ---------------------------------------------------------------- files

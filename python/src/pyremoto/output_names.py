@@ -17,7 +17,8 @@ import re
 from pathlib import Path
 from typing import Iterable
 
-__all__ = ["OUTPUTS", "KINDS", "english_name", "file_name", "english_kind", "file_kind", "file_measure"]
+__all__ = ["OUTPUTS", "KINDS", "GROUPS", "english_name", "file_name", "english_kind", "file_kind", "file_measure",
+           "output_group", "groups_without", "check_measures"]
 
 _TABLE = json.loads(Path(__file__).with_name("output_names.json").read_text(encoding="utf-8"))
 
@@ -26,6 +27,10 @@ OUTPUTS: list[tuple[str, str]] = [(row["english"], row["file"]) for row in _TABL
 
 #: The kinds of the catalog, English and of the file: ``("series", "serie")``.
 KINDS: list[tuple[str, str]] = [(row["english"], row["file"]) for row in _TABLE["kinds"]]
+
+#: The groups of outputs that a run may leave out (``without``), as the runner and the manifest name them.
+#: What is in none of them, the spikes and the tables, is in every run.
+GROUPS: tuple[str, ...] = tuple(dict.fromkeys(row["group"] for row in _TABLE["outputs"] if "group" in row))
 
 # a measure: an optional name of its own, the function, the output (or two joined by +) and the rest
 _MEASURE = re.compile(r"^(\s*(?:[^=()\s]+\s*=\s*)?\w+\(\s*)([^,()]+)([,)].*)$", re.DOTALL)
@@ -45,6 +50,7 @@ def _rules(pairs: Iterable[tuple[str, str]]) -> list[tuple[re.Pattern, str]]:
 
 _TO_ENGLISH = _rules((file, english) for english, file in OUTPUTS)
 _TO_FILE = _rules(OUTPUTS)
+_TO_GROUP = _rules((row["file"], row.get("group", "")) for row in _TABLE["outputs"])
 
 
 def _renamed(name: str, rules: list[tuple[re.Pattern, str]]) -> str:
@@ -67,6 +73,34 @@ def file_name(name: str) -> str:
     """The name of an output in the files of a run, from its English one. A name that is not in the
     table, or is already that of the file, comes back as it is."""
     return _renamed(name, _TO_FILE)
+
+
+def output_group(name: str) -> str | None:
+    """The group of :data:`GROUPS` an output is of, by either name: ``"force"`` for ``"force-SOL"``, ``"torque"``
+    and ``"muscle-length-SOL"``. None for one that every run saves, as ``"spikes-SOL"``."""
+    own = file_name(name).rpartition("/")[2]
+    return next((group for pattern, group in _TO_GROUP if pattern.match(own)), None) or None
+
+
+def groups_without(without: str | Iterable[str] | None) -> list[str]:
+    """The groups that a run is asked to leave out, one or several, checked: an unknown name is an error, so
+    that a misspelled one does not run as if nothing had been asked."""
+    groups = [without] if isinstance(without, str) else list(without or ())
+    for group in groups:
+        if group not in GROUPS:
+            raise ValueError(f"no group of outputs {group!r}: there are {', '.join(GROUPS)}; the spikes are always saved")
+    return groups
+
+
+def check_measures(measures: Iterable[str], without: Iterable[str]) -> None:
+    """Refuses a measure of an output of a group that the runs leave out, before anything runs."""
+    without = set(without)
+    for measure in measures:
+        m = _MEASURE.match(measure)
+        for output in re.split(r"[+\s]+", m.group(2).strip()) if m else ():
+            if output_group(output) in without:
+                raise ValueError(f"the measure {measure!r} needs the output {output!r}, which the runs would not save: "
+                                 f"it is of the group {output_group(output)!r}, given in without")
 
 
 def english_kind(kind: str) -> str:

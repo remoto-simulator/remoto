@@ -39,6 +39,14 @@ public interface RunContext {
         return null;
     }
 
+    /**
+     * The groups of outputs that this run does not save; none, the default, saves everything. It
+     * changes what is written, never what is computed ({@link OutputGroup}).
+     */
+    default java.util.Set<OutputGroup> leftOut() {
+        return java.util.Set.of();
+    }
+
     default void checkCancelled() {
         if (isCancelled()) {
             throw new SimulationCancelledException();

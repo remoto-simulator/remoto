@@ -17,6 +17,7 @@ from pyremoto import (ExamProtocol, Run, RunFailed, Scenario, Subject, calibrate
                       threshold_tracking, to_neo,
                       two_point_conduction, verify_visit, write_nwb)
 from pyremoto.execute import _find_jar, _find_java
+from pyremoto.output_names import output_group
 
 REPO = Path(__file__).resolve().parents[2]
 SOLEUS = REPO / "scenarios" / "legacy-soleus-contraction.json"
@@ -154,6 +155,20 @@ def test_the_english_names_give_what_the_names_of_the_files_give(engine, soleus_
     row = sweep_local(SOLEUS, "seed", [1], english + files, duration_ms=60, jar=jar, java=java)[0]
     assert list(row) == ["seed", *english, *files]          # each column is named as it was asked for
     assert [row[m] for m in english] == [row[m] for m in files] and row[english[0]] > 0
+
+
+def test_a_run_without_some_outputs_is_the_complete_run_in_the_others(engine, soleus_run, tmp_path):
+    jar, java = engine
+    partial = run_local(Scenario.load(SOLEUS), tmp_path / "partial", duration_ms=60, without=("force", "emg", "membrane"),
+                        jar=jar, java=java)
+    assert partial.without == ("force", "emg", "membrane") and soleus_run.without == ()
+    assert partial.scenario_sha256 == soleus_run.scenario_sha256 and partial.engine_version == soleus_run.engine_version
+    saved = [o.name for o in soleus_run.outputs() if output_group(o.name) is None]
+    assert [o.name for o in partial.outputs()] == saved and len(saved) < len(soleus_run.outputs())
+    for name in saved:
+        assert partial._text(name) == soleus_run._text(name), name
+    with pytest.raises(KeyError, match="made without 'force'"):
+        partial.series("force-SOL")
 
 
 def test_a_sweep_with_seeds_repeats_each_value_and_summarises_it(engine, tmp_path):

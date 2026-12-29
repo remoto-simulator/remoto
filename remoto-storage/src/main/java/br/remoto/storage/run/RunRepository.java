@@ -22,7 +22,12 @@ public interface RunRepository {
      * The same, for a run of a batch of repetitions ({@link RunManifest#batchId}); {@code null}
      * for a run on its own.
      */
-    RunManifest create(UserId owner, Scenario scenario, String engineVersion, String batchId);
+    default RunManifest create(UserId owner, Scenario scenario, String engineVersion, String batchId) {
+        return create(owner, scenario, engineVersion, batchId, null);
+    }
+
+    /** The same, for a run that does not save the groups of outputs of {@code without} ({@link RunManifest#without}). */
+    RunManifest create(UserId owner, Scenario scenario, String engineVersion, String batchId, List<String> without);
 
     /** Atualiza o manifesto; não faz nada se a execução foi apagada nesse meio-tempo. */
     void save(UserId owner, RunManifest manifest);

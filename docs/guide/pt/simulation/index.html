@@ -294,7 +294,7 @@
         <div class="prose">
           <p class="lead">Enquanto o laço roda, os elementos que foram marcados para guardar sinais os anotam. O que
             se guarda é uma escolha, porque guardar tudo de todo neurônio de um núcleo grande não caberia.</p>
-          <p>Sempre guardados: a força de cada músculo, os disparos de todos os neurônios, o torque da articulação e
+          <p>Guardados em toda simulação completa: a força de cada músculo, os disparos de todos os neurônios, o torque da articulação e
             o EMG. Deles saem os rasters, as frequências instantâneas, os histogramas de intervalos e as curvas de
             força e torque.</p>
           <p>Guardados para os neurônios que você indicar &mdash; por padrão o primeiro e o do meio de cada tipo
@@ -303,6 +303,9 @@
           <p>Guardados para a periferia: comprimentos de músculo e tendão, a ativação, as saídas do fuso e do órgão
             tendinoso, as propriedades de cada unidade motora e sua posição na secção transversal. Como traçar,
             filtrar, baixar em CSV e exportar em ZIP/NWB está no <a href="../#results">guia rápido</a>.</p>
+          <p>Uma simulação também pode salvar menos, por escolha sua: sem as forças e a periferia, sem o EMG ou sem os
+            sinais dos neurônios indicados. Tudo é calculado de qualquer modo, e os disparos e as tabelas são sempre salvos
+            (<a href="../scripting/#left-out">Salvar menos</a>).</p>
         </div>
         <ul class="links mt-16">
           <li><a class="btn primary" href="../../../simulator/pt/">Abrir o simulador</a></li>

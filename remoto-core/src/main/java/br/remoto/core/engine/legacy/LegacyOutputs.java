@@ -1,5 +1,6 @@
 package br.remoto.core.engine.legacy;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.Seeds;
 import br.remoto.core.simulation.setup.Configuration;
@@ -19,6 +20,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 
@@ -49,10 +51,12 @@ final class LegacyOutputs {
     private LegacyOutputs() {
     }
 
-    static void write(Simulation sim, Configuration conf, long seed, ResultSink sink) {
+    /** @param leftOut the groups that this run does not save ({@link OutputGroup}) */
+    static void write(Simulation sim, Configuration conf, long seed, ResultSink sink, Set<OutputGroup> leftOut) {
+        boolean force = !leftOut.contains(OutputGroup.FORCE);
         for (String nucleus : MOTOR_NUCLEI) {
             ExtrafusalMuscleSuperClass muscle = quietly(() -> sim.getMuscle(nucleus));
-            if (muscle != null) {
+            if (muscle != null && force) {
                 series(sink, "forca-" + nucleus, "N", muscle.getForceStore());
             }
             Neuron[] neurons = quietly(() -> sim.getNeuronsByNucleus(nucleus));
@@ -61,8 +65,11 @@ final class LegacyOutputs {
             }
         }
         Joint joint = quietly(sim::getJoint);
-        if (joint != null) {
+        if (joint != null && force) {
             series(sink, "torque", "N.m", joint.getJointTorqueStore());
+        }
+        if (leftOut.contains(OutputGroup.EMG)) {
+            return;
         }
         // EMG por último: muscle.reset(...) reinicia o estado de leitura dos MUAPs das unidades motoras
         Map<String, double[]> sums = new LinkedHashMap<>();

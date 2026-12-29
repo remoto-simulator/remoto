@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from .bundled import bundled_jar
-from .output_names import file_measure
+from .output_names import check_measures, file_measure, groups_without
 from .run import Run
 from .scenario import Scenario, scenario_file
 
@@ -49,6 +49,7 @@ def _pass_warnings(stderr: str) -> None:
 
 def run_local(scenario: Scenario | str | Path, out: str | Path | None = None, *,
               duration_ms: float | None = None, seed: int | None = None, threads: int | None = None,
+              without: str | Iterable[str] | None = None,
               jar: str | Path | None = None, java: str | Path | None = None) -> Run:
     """Runs a scenario with ``remoto run`` and returns the run.
 
@@ -60,7 +61,12 @@ def run_local(scenario: Scenario | str | Path, out: str | Path | None = None, *,
     the PATH, and then the one of the package ``jdk4py``. An older one in the last two places is passed over.
     ``duration_ms``, ``seed`` and ``threads`` override the scenario without changing the file;
     the number of threads never changes the result.
+
+    ``without`` leaves groups of outputs out of the results, one name or several: ``"force"`` (the forces, the muscle,
+    the tendon, the receptors and the joint), ``"emg"`` and ``"membrane"`` (the signals of the marked neurons).
+    Everything is computed anyway, and what is saved is the same as in the complete run.
     """
+    left_out = groups_without(without)
     scenario_path = None if isinstance(scenario, Scenario) else scenario_file(scenario)
     jar_path = _find_jar(jar)
     java_exe = _find_java(java)
@@ -75,6 +81,8 @@ def run_local(scenario: Scenario | str | Path, out: str | Path | None = None, *,
             cmd.append(f"--seed={seed}")
         if threads is not None:
             cmd.append(f"--threads={threads}")
+        if left_out:
+            cmd.append(f"--without={','.join(left_out)}")
         done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if done.returncode != 0:
         raise RunFailed(f"remoto run exited with {done.returncode}:\n{done.stderr or done.stdout}")
@@ -194,8 +202,10 @@ class Client:
     # ---------------------------------------------------------------- runs
 
     def submit(self, scenario: Scenario | None = None, *, scenario_id: str | None = None,
-               public_scenario_id: str | None = None) -> str:
-        """Submits a simulation and returns the id of the run, without waiting for it."""
+               public_scenario_id: str | None = None, without: str | Iterable[str] | None = None) -> str:
+        """Submits a simulation and returns the id of the run, without waiting for it. ``without`` leaves groups
+        of outputs out of the results, as in :func:`run_local`."""
+        left_out = groups_without(without)
         given = [x is not None for x in (scenario, scenario_id, public_scenario_id)]
         if sum(given) != 1:
             raise ValueError("give exactly one of scenario, scenario_id and public_scenario_id")
@@ -208,6 +218,8 @@ class Client:
             body["scenarioId"] = scenario_id
         else:
             body["publicScenarioId"] = public_scenario_id
+        if left_out:
+            body["without"] = left_out
         return self._send("POST", "/api/runs", json=body).json()["runId"]
 
     def status(self, run_id: str) -> dict:
@@ -239,11 +251,12 @@ class Client:
         return Run(path)
 
     def run(self, scenario: Scenario | None = None, *, scenario_id: str | None = None,
-            public_scenario_id: str | None = None, path: str | Path | None = None,
-            poll_s: float = 1.0, timeout_s: float | None = None,
+            public_scenario_id: str | None = None, without: str | Iterable[str] | None = None,
+            path: str | Path | None = None, poll_s: float = 1.0, timeout_s: float | None = None,
             progress: Callable[[float | None], None] | None = None) -> Run:
         """Submits, waits and downloads: the run, ready to read."""
-        run_id = self.submit(scenario, scenario_id=scenario_id, public_scenario_id=public_scenario_id)
+        run_id = self.submit(scenario, scenario_id=scenario_id, public_scenario_id=public_scenario_id,
+                             without=without)
         manifest = self.wait(run_id, poll_s=poll_s, timeout_s=timeout_s, progress=progress)
         if manifest["status"] != "DONE":
             raise RunFailed(f"run {run_id} ended as {manifest['status']}: {manifest.get('error')}")
@@ -252,13 +265,16 @@ class Client:
     # ---------------------------------------------------------------- batches of repetitions
 
     def submit_batch(self, scenario: Scenario | None = None, *, repetitions: int,
-                     scenario_id: str | None = None, public_scenario_id: str | None = None) -> str:
+                     scenario_id: str | None = None, public_scenario_id: str | None = None,
+                     without: str | Iterable[str] | None = None) -> str:
         """Submits a batch of repetitions and returns its id, without waiting.
 
         The scenario runs ``repetitions`` times, with its seed plus 0, 1, ..., ``repetitions - 1``,
         the rule of ``remoto sweep --seeds`` (and of :func:`sweep_local` with ``seeds``). Each run is
-        an ordinary run of the server, in its queue; the batch goes in whole or not at all.
+        an ordinary run of the server, in its queue; the batch goes in whole or not at all. ``without``
+        leaves groups of outputs out of the results of every run, as in :func:`run_local`.
         """
+        left_out = groups_without(without)
         given = [x is not None for x in (scenario, scenario_id, public_scenario_id)]
         if sum(given) != 1:
             raise ValueError("give exactly one of scenario, scenario_id and public_scenario_id")
@@ -271,6 +287,8 @@ class Client:
             body["scenarioId"] = scenario_id
         else:
             body["publicScenarioId"] = public_scenario_id
+        if left_out:
+            body["without"] = left_out
         return self._send("POST", "/api/batches", json=body).json()["batchId"]
 
     def batch(self, batch_id: str) -> list[dict]:
@@ -318,17 +336,21 @@ class Client:
 
     def run_batch(self, scenario: Scenario | None = None, *, repetitions: int,
                   measures: Iterable[str] | None = None, scenario_id: str | None = None,
-                  public_scenario_id: str | None = None, poll_s: float = 2.0,
+                  public_scenario_id: str | None = None, without: str | Iterable[str] | None = None,
+                  poll_s: float = 2.0,
                   timeout_s: float | None = None,
                   progress: Callable[[int, int], None] | None = None) -> dict:
         """Submits a batch of repetitions, waits for it and returns its summary (:meth:`batch_summary`).
 
         The web counterpart of :func:`sweep_local` with ``seeds``: the same seeds and the same
-        measure give the same numbers.
+        measure give the same numbers. ``without`` is that of :meth:`submit_batch`; a measure of an output that is
+        left out is an error, before anything runs.
         """
         measures = list(measures) if measures is not None else None
+        left_out = groups_without(without)  # once: an iterator would be empty the second time
+        check_measures(measures or [], left_out)
         batch_id = self.submit_batch(scenario, repetitions=repetitions, scenario_id=scenario_id,
-                                     public_scenario_id=public_scenario_id)
+                                     public_scenario_id=public_scenario_id, without=left_out)
         self.wait_batch(batch_id, poll_s=poll_s, timeout_s=timeout_s, progress=progress)
         return self.batch_summary(batch_id, measures)
 

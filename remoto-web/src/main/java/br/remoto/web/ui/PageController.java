@@ -1,5 +1,6 @@
 package br.remoto.web.ui;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.engine.legacy.NewScenario;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
@@ -44,6 +45,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Thymeleaf pages. The lists are fragments that htmx updates; the graphic of the selected run is
@@ -439,10 +441,13 @@ class PageController {
     String submit(Caller caller,
                   @RequestParam(required = false) String publicScenarioId,
                   @RequestParam(required = false) String scenarioId,
+                  @RequestParam(defaultValue = "false") boolean choice,
+                  @RequestParam(required = false) List<String> saved,
                   Model model, HttpServletResponse response) {
         try {
             RunManifest m = simulations.submit(caller.id(), caller.origin(), sources.resolve(caller,
-                    new ScenarioSources.RunRequest(null, scenarioId, publicScenarioId)));
+                    new ScenarioSources.RunRequest(null, scenarioId, publicScenarioId)),
+                    SavedOutputs.leftOut(choice, saved, Set.of()));
             // a página abre a simulação nova na área de resultados
             response.setHeader("HX-Trigger", "{\"abrir-execucao\": \"" + m.runId() + "\"}");
         } catch (QuotaExceededException | InvalidScenarioException | NoSuchElementException | IllegalArgumentException e) {
@@ -510,10 +515,14 @@ class PageController {
      * The same run again, from the scenario it was submitted with, seed included: the result can
      * be compared bit for bit (Phase 5, "research loop": there was no way back from a run to run
      * it again, and its scenario may have been edited or deleted since).
+     *
+     * @param complete saves everything, whatever the run left out: what is missing from a run comes with
+     *                 another one, and the rest of it is the same (issue #255)
      */
     @PostMapping("/ui/runs/{id}/rerun")
-    String rerun(Caller caller, @PathVariable String id, Model model, HttpServletResponse response) {
-        return resubmit(caller, id, false, model, response);
+    String rerun(Caller caller, @PathVariable String id, @RequestParam(defaultValue = "false") boolean complete,
+                 Model model, HttpServletResponse response) {
+        return resubmit(caller, id, false, complete, model, response);
     }
 
     /**
@@ -525,10 +534,12 @@ class PageController {
      */
     @PostMapping("/ui/runs/{id}/rerun-next-seed")
     String rerunNextSeed(Caller caller, @PathVariable String id, Model model, HttpServletResponse response) {
-        return resubmit(caller, id, true, model, response);
+        return resubmit(caller, id, true, false, model, response);
     }
 
-    private String resubmit(Caller caller, String id, boolean nextSeed, Model model, HttpServletResponse response) {
+    /** The run again; it leaves out what the run left out, unless {@code complete}. */
+    private String resubmit(Caller caller, String id, boolean nextSeed, boolean complete, Model model,
+                            HttpServletResponse response) {
         try {
             Scenario scenario = runs.config(caller.id(), id)
                     .orElseThrow(() -> new NoSuchElementException(Messages.msg("run.notFound")));
@@ -538,7 +549,9 @@ class PageController {
                 }
                 scenario = scenario.withSeed(scenario.seed() + 1);
             }
-            RunManifest m = simulations.submit(caller.id(), caller.origin(), scenario);
+            Set<OutputGroup> leftOut = complete ? Set.of() : runs.find(caller.id(), id)
+                    .map(run -> OutputGroup.parse(run.leftOut())).orElse(Set.of());
+            RunManifest m = simulations.submit(caller.id(), caller.origin(), scenario, leftOut);
             response.setHeader("HX-Trigger", "{\"abrir-execucao\": \"" + m.runId() + "\"}");
         } catch (QuotaExceededException | InvalidScenarioException | NoSuchElementException | IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());

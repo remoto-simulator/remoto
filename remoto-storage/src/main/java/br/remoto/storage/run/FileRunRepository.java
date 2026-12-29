@@ -1,5 +1,6 @@
 package br.remoto.storage.run;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.text.Texts;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.DataLayout;
@@ -63,14 +64,15 @@ public final class FileRunRepository implements RunRepository {
     }
 
     @Override
-    public RunManifest create(UserId owner, Scenario scenario, String engineVersion, String batchId) {
+    public RunManifest create(UserId owner, Scenario scenario, String engineVersion, String batchId,
+                              List<String> without) {
         guard.requireRoom(owner);
         String runId = Ids.newId();
         byte[] config = json.toBytes(scenario);
         RunManifest manifest = new RunManifest(runId, owner.value(), scenario.id(), scenario.name(),
                 Hashing.sha256Hex(config), scenario.seed(), engineVersion, RunStatus.QUEUED,
                 Instant.now(), null, null, null, false, null, batchId,
-                br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario));
+                br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario), without);
         return locks.withLock(owner, () -> {
             Path dir = layout.runDir(owner, runId);
             try {
@@ -296,6 +298,8 @@ public final class FileRunRepository implements RunRepository {
                 throw new IllegalArgumentException(Texts.text("import.zip.notFinished", "only finished "
                         + "simulations can be imported"));
             }
+            // a group this version does not know could not be run again: refused here, with the name of it
+            OutputGroup.parse(original.leftOut());
             if (!Hashing.sha256Hex(config).equals(original.scenarioSha256())) {
                 throw new IllegalArgumentException(Texts.text("import.zip.configMismatch", "config.json does not "
                         + "match the manifest"));
@@ -307,7 +311,7 @@ public final class FileRunRepository implements RunRepository {
             RunManifest imported = new RunManifest(runId, owner.value(), original.scenarioId(),
                     original.scenarioName(), original.scenarioSha256(), original.seed(), original.engineVersion(),
                     original.status(), original.createdAt(), original.startedAt(), original.finishedAt(),
-                    original.error(), false, true, null, original.subjectSeed());
+                    original.error(), false, true, null, original.subjectSeed(), original.without());
             byte[] configBytes = config;
             return locks.withLock(owner, () -> {
                 // the results were written outside the lock (a large .zip takes long); if the area

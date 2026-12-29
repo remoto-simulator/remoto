@@ -8,6 +8,7 @@ import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -36,6 +37,14 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class SpillScope implements AutoCloseable {
 
+    /** What a stored series holds, for a run that does not keep all of them (issue #255). */
+    public enum Kind {
+        /** The muscles, the tendons, the receptors and the joint. */
+        MECHANICS,
+        /** The potentials, the conductances and the injected current of the marked neurons. */
+        MEMBRANE
+    }
+
     private static final ThreadLocal<SpillScope> CURRENT = new ThreadLocal<>();
 
     private final Path file;
@@ -43,13 +52,15 @@ public final class SpillScope implements AutoCloseable {
     private final AtomicLong end = new AtomicLong();
     private final SpillScope previous;
     private final Thread owner;
+    private final Set<Kind> discarded;
     private volatile boolean closed;
 
-    private SpillScope(Path file, FileChannel channel, SpillScope previous) {
+    private SpillScope(Path file, FileChannel channel, SpillScope previous, Set<Kind> discarded) {
         this.file = file;
         this.channel = channel;
         this.previous = previous;
         this.owner = Thread.currentThread();
+        this.discarded = Set.copyOf(discarded);
     }
 
     /**
@@ -61,13 +72,22 @@ public final class SpillScope implements AutoCloseable {
      *                  systems have: there the file would take the memory it is meant to free.
      */
     public static SpillScope open(Path directory) {
+        return open(directory, Set.of());
+    }
+
+    /**
+     * As {@link #open(Path)}, for a run that does not save some of the series: those of the
+     * {@code discarded} kinds take no sample, neither in memory nor in the file, and read as empty.
+     * The model writes its series and never reads them during the run, so nothing else changes.
+     */
+    public static SpillScope open(Path directory, Set<Kind> discarded) {
         try {
             Path dir = directory != null ? directory : Path.of(System.getProperty("java.io.tmpdir"));
             Files.createDirectories(dir);
             Path file = Files.createTempFile(dir, ".remoto-series-", ".tmp");
             FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE,
                     StandardOpenOption.DELETE_ON_CLOSE);
-            SpillScope scope = new SpillScope(file, channel, CURRENT.get());
+            SpillScope scope = new SpillScope(file, channel, CURRENT.get(), discarded);
             CURRENT.set(scope);
             return scope;
         } catch (IOException e) {
@@ -78,6 +98,11 @@ public final class SpillScope implements AutoCloseable {
     /** The scope open on this thread, or null. */
     public static SpillScope current() {
         return CURRENT.get();
+    }
+
+    /** Whether the series of this kind take no sample in this run. */
+    boolean discards(Kind kind) {
+        return discarded.contains(kind);
     }
 
     /** Bytes written so far (the size of the file). */

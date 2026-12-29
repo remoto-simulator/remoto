@@ -1310,6 +1310,20 @@ button.ir-todos {
 .repeticoes { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.5rem; }
 .repeticoes input, .repeticoes-lote input { width: 4.5rem; }
 .repeticoes-lote { display: inline-flex; align-items: center; gap: 0.3rem; }
+/* "What to save", beside the buttons that run (issue #255): its boxes open over the page, so that the row of
+   buttons stays where it is */
+.o-que-salvar { position: relative; display: inline-block; font-size: .88rem; }
+.o-que-salvar > summary { cursor: pointer; color: var(--primaria); padding: 6px 4px; }
+.o-que-salvar > summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.quadro-salvar { position: absolute; z-index: 20; left: 0; top: 100%; width: min(20rem, 80vw); padding: 10px 14px; text-align: left;
+  border: 1px solid var(--borda); border-radius: var(--raio); background: var(--cartao); color: var(--texto); box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+.quadro-salvar label { display: flex; align-items: baseline; gap: 8px; margin: 6px 0; }
+.quadro-salvar label span { display: inline-block; }
+.quadro-salvar label span::first-letter { text-transform: uppercase; }
+.quadro-salvar input[type=checkbox] { width: auto; min-height: 0; margin: 0; }
+.quadro-salvar .nota { margin: 8px 0 0; font-size: .82rem; color: var(--suave); }
+.barra-cenario .quadro-salvar { left: auto; right: 0; }
+.nota-nao-salvas { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--aviso-borda); border-radius: var(--raio); background: var(--aviso); }
 
 /* ---- a folha impressa (23/12/2026, asked by the user) ---- */
 /* "Imprimir" shows the results as they go to the paper: 700 px, the width of an A4 or Letter sheet

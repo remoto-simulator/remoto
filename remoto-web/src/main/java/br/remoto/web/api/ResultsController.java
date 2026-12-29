@@ -271,6 +271,9 @@ class ResultsController {
             linha(sb, "subject seed", String.valueOf(m.subjectSeed())); // issue #123
         }
         linha(sb, "engine version", m.engineVersion());
+        if (!m.leftOut().isEmpty()) {
+            linha(sb, "not saved by the run", String.join(", ", m.leftOut())); // issue #255
+        }
         linha(sb, "finished at", m.finishedAt() == null ? null : m.finishedAt().toString());
         linha(sb, "view", fileName(o));
         if (o.xmin() != null || o.xmax() != null) {
@@ -397,7 +400,7 @@ class ResultsController {
     private ResultViews views(Caller caller, String id) {
         RunManifest m = find(caller, id);
         Path dir = runs.resultsDir(caller.id(), id);
-        return new ResultViews(dir, catalog(caller, id, dir), m.seed(), m.engineVersion());
+        return new ResultViews(dir, catalog(caller, id, dir), m.seed(), m.engineVersion(), m.leftOut());
     }
 
     private ResultCatalog catalog(Caller caller, String id, Path dir) {

@@ -1,6 +1,7 @@
 package br.remoto.cli;
 
 import br.remoto.core.engine.SimulationCancelledException;
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.SimulationEngine;
 import br.remoto.core.engine.legacy.LegacyConfigurations;
@@ -173,6 +174,17 @@ final class SweepCommand implements Callable<Integer> {
     @Option(names = "--keep-runs", description = "writes the results of each simulation too (run-1/, run-2/...)")
     boolean keepRuns;
 
+    @Option(names = "--without", split = ",", paramLabel = "GROUP", description = "leaves these groups of outputs out of the results, separated by commas: force (the forces, the"
+            + " muscle, the tendon, the receptors and the joint), emg, membrane (the potentials, the conductances and the"
+            + " injected current of the marked neurons). The spikes and the tables are always saved. Everything is"
+            + " computed anyway, so what is saved is the same, byte for byte. It spares disk, in the results and in the"
+            + " temporary file of the simulation, and the time of writing. A measure of an output"
+            + " that is left out is an error")
+    List<String> without = List.of();
+
+    /** The groups of {@link #without}, read before anything runs. */
+    private Set<OutputGroup> leftOut = Set.of();
+
     @Option(names = "--seed", description = "replaces the seed of the scenario")
     Long seed;
 
@@ -214,6 +226,12 @@ final class SweepCommand implements Callable<Integer> {
     @Override
     public Integer call() throws Exception {
         JsonCodec json = new JsonCodec();
+        try {
+            leftOut = OutputGroup.parse(without);
+        } catch (IllegalArgumentException e) {
+            System.err.println("error: --without: " + e.getMessage());
+            return 2;
+        }
         Scenario scenario = RemotoCli.readScenario(scenarioFile);
         if (scenario == null) {
             return 2;
@@ -271,6 +289,7 @@ final class SweepCommand implements Callable<Integer> {
             // checks the parameter before running
             sweep.parameter().apply(base, list.get(0));
             checkSeeds(sweep, base);
+            Sweep.checkSaved(sweep.measures(), leftOut);
         } catch (IllegalArgumentException e) {
             System.err.println("error: " + e.getMessage());
             return 2;
@@ -312,6 +331,7 @@ final class SweepCommand implements Callable<Integer> {
                 double value = runValues.get(index);
                 Scenario run = sweep.parameter().apply(runSeeded.get(index), value);
                 MemoryLimit.Run watch = memory.start();
+                Kept kept = null;
                 try {
                     if (seeds == null) {
                         System.err.printf("[%d/%d] %s = %s%n", index + 1, total, sweep.parameter().spec(), value);
@@ -319,10 +339,22 @@ final class SweepCommand implements Callable<Integer> {
                         System.err.printf("[%d/%d] %s = %s, seed = %d%n", index + 1, total,
                                 sweep.parameter().spec(), value, runSeeded.get(index).seed());
                     }
-                    ResultSink extra = keepRuns ? keep(json, index, run) : null;
-                    return new Sweep.Row(value, Sweep.measure(run, engine, sweep.measures(), extra, index,
-                            listener(watch, cancellation, memory, stop)));
+                    // a folder without some of the outputs has the manifest that says which; a complete one is as it was
+                    kept = keepRuns && !leftOut.isEmpty() ? keepRow(json, index, run, engine) : null;
+                    ResultSink extra = kept != null ? kept.sink() : keepRuns ? keep(json, index, run) : null;
+                    double[] measured = Sweep.measure(run, engine, sweep.measures(), extra, index,
+                            listener(watch, cancellation, memory, stop), leftOut);
+                    if (kept != null) {
+                        kept.finish(json, RunStatus.DONE, null);
+                    }
+                    return new Sweep.Row(value, measured);
+                } catch (SimulationCancelledException | OutOfMemoryError e) {
+                    finishStopped(kept, json, watch, e);
+                    throw e;
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
                 } catch (ModelStoppedException e) {
+                    finishStopped(kept, json, watch, e);
                     stopped.put(index, sweep.parameter().spec() + " = " + value + ", seed = "
                             + runSeeded.get(index).seed() + ": " + e.getMessage());
                     return new Sweep.Row(value, empty(sweep.measures()));
@@ -412,6 +444,7 @@ final class SweepCommand implements Callable<Integer> {
                         + " design: the column already gives the duration of each row");
             }
             list = measures();
+            Sweep.checkSaved(list, leftOut);
             for (Measure m : list) {
                 if (plan.names().contains(m.name()) || m.name().equals(DesignFile.SEED)
                         || m.name().equals(DesignFile.ENGINE)) {
@@ -483,31 +516,16 @@ final class SweepCommand implements Callable<Integer> {
                     System.err.printf("[%d/%d] %sseed = %d%n", index + 1, total, line, scenario.seed());
                     kept = keepRuns ? keepRow(json, index, scenario, engine) : null;
                     double[] measured = Sweep.measure(scenario, engine, list, kept == null ? null : kept.sink(), index,
-                            listener(watch, cancellation, memory, stop));
+                            listener(watch, cancellation, memory, stop), leftOut);
                     if (kept != null) {
                         kept.finish(json, RunStatus.DONE, null);
                     }
                     return measured;
-                } catch (SimulationCancelledException cancelled) {
-                    // the row that stopped keeps the manifest that remoto run would write; with rows
-                    // side by side, the one the guard stopped fails, and the others were cancelled
-                    if (kept != null) {
-                        if (watch.exceeded()) {
-                            kept.finish(json, RunStatus.FAILED, watch.manifestError());
-                        } else {
-                            kept.finish(json, RunStatus.CANCELED, "cancelled");
-                        }
-                    }
-                    throw cancelled;
-                } catch (OutOfMemoryError e) {
-                    if (kept != null) {
-                        kept.finish(json, RunStatus.FAILED, "memory: ran out of memory");
-                    }
+                } catch (SimulationCancelledException | OutOfMemoryError e) {
+                    finishStopped(kept, json, watch, e);
                     throw e;
                 } catch (ModelStoppedException e) {
-                    if (kept != null) {
-                        kept.finish(json, RunStatus.FAILED, e.getMessage());
-                    }
+                    finishStopped(kept, json, watch, e);
                     stopped.put(index, "line " + row.line() + " of the design, seed = " + scenario.seed() + ": "
                             + e.getMessage());
                     return empty(list);
@@ -644,6 +662,22 @@ final class SweepCommand implements Callable<Integer> {
         }
     }
 
+    /**
+     * The manifest of a kept run that stopped, the one that remoto run would write. With runs side by side,
+     * the one that the memory guard stopped fails, and the others were cancelled.
+     */
+    private static void finishStopped(Kept kept, JsonCodec json, MemoryLimit.Run watch, Throwable e) {
+        if (kept == null) {
+            return;
+        }
+        if (e instanceof SimulationCancelledException && !watch.exceeded()) {
+            kept.finish(json, RunStatus.CANCELED, "cancelled");
+        } else {
+            kept.finish(json, RunStatus.FAILED, e instanceof SimulationCancelledException ? watch.manifestError()
+                    : e instanceof OutOfMemoryError ? "memory: ran out of memory" : e.getMessage());
+        }
+    }
+
     private Kept keepRow(JsonCodec json, int index, Scenario scenario, SimulationEngine engine) throws IOException {
         Path dir = out.resolve("run-" + (index + 1));
         Files.createDirectories(dir.resolve("results"));
@@ -653,7 +687,8 @@ final class SweepCommand implements Callable<Integer> {
         // with the seed of the subject, as remoto run writes it (issue #123): a design may go through subjects
         RunManifest manifest = new RunManifest(Ids.newId(), "cli", scenario.id(), scenario.name(),
                 Hashing.sha256Hex(config), scenario.seed(), engine.version(), RunStatus.RUNNING, now, now, null,
-                null, false, null, null, br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario));
+                null, false, null, null, br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario),
+                OutputGroup.keys(leftOut));
         return new Kept(dir, manifest, new CsvGzResultSink(dir.resolve("results")));
     }
 

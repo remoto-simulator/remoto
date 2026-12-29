@@ -266,6 +266,12 @@ function remoto {
                 <td>How many threads the engine uses; the default is the cores of the machine, and <code>1</code> is the
                   sequential loop. The result is the same with any value.</td>
               </tr>
+              <tr>
+                <th scope="row"><code>--without</code></th>
+                <td>Leaves groups of outputs out of the results: <code>force</code>, <code>emg</code> and
+                  <code>membrane</code>, separated by commas. The spikes and the tables are always saved. See
+                  <a href="#left-out">Saving less</a>.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -329,6 +335,54 @@ disparos-SOL,disparos,neural,motoneuronios,SOL,,spikeTimes,terminal,,MNs at term
             contraction, at 500&nbsp;ms, writes 47, plus the catalog. What each one measures is in
             <a href="../simulation/#outputs">Inside a simulation</a>, and the catalog gives the kind, the nucleus, the
             quantity and the unit of each.</p>
+        </div>
+        <h3 class="mt-14" id="left-out">Saving less: <code>--without</code></h3>
+        <div class="prose">
+          <p>When only the spikes matter, <code>remoto run scenario.json --without force,emg,membrane</code> writes only
+            them and the tables. Each group can be left out on its own:</p>
+        </div>
+        <div class="tbl-wrap mw-58 mt-16">
+          <table>
+            <caption>What each group of <code>--without</code> leaves out.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Group</th>
+                <th scope="col">Files that are not written</th>
+                <th scope="col">What is no longer there</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>force</code></th>
+                <td><code>forca-*</code>, <code>torque</code>, <code>musculo-*</code>, <code>tendao-*</code>,
+                  <code>mt-*</code>, <code>fuso-*</code>, <code>otg-*</code>, <code>articulacao-*</code></td>
+                <td>The force of the muscle and of each motor unit, the torque, the lengths, the activation, the spindle, the
+                  tendon organ and the joint, with their charts and measures.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg</code></th>
+                <td><code>emg-*</code></td>
+                <td>The filtered and the raw EMG, of the muscle and of each motor unit, with the M wave, the H reflex and
+                  the evoked potentials measured on them.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>membrane</code></th>
+                <td><code>sinais-*</code></td>
+                <td>The potentials, the conductances and the injected current of the stored neurons.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p class="mt-14">Everything is computed all the same, the muscle included, so the files that are written are those of
+            the complete run, byte for byte, and the engine version is the same. An output that was left out is not a
+            force of zero: it was not saved. The <code>without</code> of <code>manifest.json</code> lists the groups, and
+            whoever asks for one of their outputs, on the site, in Python or in a measure, is told that the run was made without
+            it. To have it, run the same scenario again, with the same seed and version, without the option.</p>
+          <p>It spares disk and the time of writing. The soleus contraction at 1000&nbsp;ms goes from 7.3 to 0.35&nbsp;MB of
+            results with only the spikes and the tables, and from about 12 to 9&nbsp;s on a laptop with two cores;
+            in another scenario the gain is another. The times of two runs only compare when both save the same. In the
+            simulator, the choice is in <b>What to save</b>, beside the button that runs.</p>
         </div>
       </div>
     </section>
@@ -552,7 +606,9 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             <code>sweep.csv</code>, in the folder of <code>-o</code> (<code>./varredura</code> by default);
             <code>--keep-runs</code> also keeps the whole folder of each simulation (<code>run-1/</code>,
             <code>run-2/</code>...), with the scenario of that value. <code>--seed</code>, <code>--duration-ms</code>
-            and <code>--threads</code> do what they do in <code>run</code>.</p>
+            and <code>--threads</code> do what they do in <code>run</code>, and so does <a
+            href="#left-out"><code>--without</code></a>, with one check more: a measure of an output that would be left
+            out is refused before anything runs.</p>
         </div>
         <h3 class="mt-14">Repetitions with several seeds: <code>--seeds</code></h3>
         <div class="prose">
@@ -996,7 +1052,9 @@ s.save("my-scenario.json")</pre>
             <code>PATH</code> and then the package; in <code>JAVA_HOME</code> and on the <code>PATH</code>, one older
             than 25 is passed over. <code>python -m pyremoto version</code> says which ones it uses.
             <code>duration_ms</code>, <code>seed</code> and <code>threads</code> do what the options of
-            <code>run</code> do, and the folder, as with <code>-o</code>, has to be new or empty; a simulation that
+            <code>run</code> do, and so does <code>without</code>, one group or several
+            (<code>without=("emg", "membrane")</code>), also in <code>sweep_local</code> and in <code>Client</code>;
+            <code>run.without</code> says what a run left out. The folder, as with <code>-o</code>, has to be new or empty; a simulation that
             fails raises <code>RunFailed</code>, with the message of the command.
             Three seeds of the soleus contraction:</p>
         </div>
@@ -1866,7 +1924,8 @@ t_ms,valor[N]
         <div class="prose">
           <p class="mt-11">The body of the submission is <code>{"publicScenarioId": ...}</code>,
             <code>{"scenarioId": ...}</code> (a scenario of the area) or <code>{"scenario": {...}}</code> (the whole
-            JSON). Every request that changes data carries the token in the <code>X-XSRF-TOKEN</code> header, and the
+            JSON), and it may have <code>"without": ["emg", "membrane"]</code>, the groups of
+            <a href="#left-out"><code>--without</code></a>, as in <code>/api/batches</code>. Every request that changes data carries the token in the <code>X-XSRF-TOKEN</code> header, and the
             errors come in the format of RFC 9457, with the explanation in <code>detail</code>; so does the 403 of a
             request without the token, or with an invalid one, whose <code>detail</code> says how to send it. There is
             also the live progress (<code>/events</code>, SSE), each chart of the results screen as JSON or CSV

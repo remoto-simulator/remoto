@@ -8,7 +8,10 @@ import pytest
 
 from pyremoto import Run
 from pyremoto.__main__ import main
-from pyremoto.output_names import KINDS, OUTPUTS, english_kind, english_name, file_kind, file_measure, file_name
+from pyremoto.execute import Client, run_local
+from pyremoto.output_names import (GROUPS, KINDS, OUTPUTS, check_measures, english_kind, english_name, file_kind, file_measure,
+                                   file_name, groups_without, output_group)
+from pyremoto.sweep import sweep_local
 
 REPO = Path(__file__).resolve().parents[2]
 ENGINE = REPO / "remoto-core" / "src" / "main" / "java" / "br" / "remoto" / "core" / "engine" / "legacy"
@@ -81,6 +84,27 @@ def test_the_outputs_of_a_measure():
         assert file_measure(same) == same
 
 
+def test_the_groups_a_run_may_leave_out():
+    assert GROUPS == ("force", "emg", "membrane")
+    for name, group in (("force-SOL", "force"), ("forca-um-SOL-3", "force"), ("torque", "force"), ("joint-angle", "force"),
+                        ("emg-raw-SOL", "emg"), ("emg-bruto-um-SOL-3", "emg"), ("signals-SOL-S-1", "membrane"),
+                        ("spikes-SOL", None), ("table-summary", None), ("not-an-output", None)):
+        assert output_group(name) == group, name
+    assert groups_without(None) == [] and groups_without("emg") == ["emg"]
+    assert groups_without(("emg", "membrane")) == ["emg", "membrane"]
+
+
+def test_what_cannot_be_left_out_is_refused_before_running():
+    for call in (lambda: run_local("no-such-scenario", without="spikes"),
+                 lambda: sweep_local("no-such-scenario", "seed", [1], ["count(spikes-SOL)"], without=["emgs"]),
+                 lambda: Client("http://localhost:1").submit(public_scenario_id="x", without=["emgs"])):
+        with pytest.raises(ValueError, match="there are force, emg, membrane; the spikes are always saved"):
+            call()
+    with pytest.raises(ValueError, match="needs the output 'force-SOL'.*of the group 'force'"):
+        sweep_local("no-such-scenario", "seed", [1], {"f": "mean(force-SOL)"}, without="force")
+    check_measures(["count(spikes-SOL)", "p2p(emg-SOL,7,25)", "not a measure"], ["force"])
+
+
 # ---------------------------------------------------------------- a run
 
 
@@ -150,3 +174,20 @@ def test_info_shows_both_names(run_dir, capsys):
     assert "spikes (5): spikes-SOL (disparos-SOL), " in text
     assert "series (4): force-SOL (forca-SOL), emg-SOL, " in text
     assert "table (3): signals-SOL-S-1 (sinais-SOL-S-1), " in text
+
+
+def test_a_run_says_what_it_did_not_save(run_dir):
+    import json
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    with Run(run_dir) as complete:
+        assert complete.without == () and "without" not in complete.provenance()
+    (run_dir / "manifest.json").write_text(json.dumps(manifest | {"without": ["emg", "membrane"]}), encoding="utf-8")
+    with Run(run_dir) as r:
+        assert r.without == ("emg", "membrane") and r.provenance()["without"] == "emg, membrane"
+        for read in (lambda: r.series("emg-raw-TA"), lambda: r["emg-bruto-TA"], lambda: r.signals("signals-TA-S-1")):
+            with pytest.raises(KeyError, match="did not save .* made without '(emg|membrane)'"):
+                read()
+        with pytest.raises(FileNotFoundError, match="made without 'membrane'"):
+            r.table("sinais-TA-S-1")
+        with pytest.raises(KeyError, match="no output 'force-TA' in this run"):
+            r["force-TA"]

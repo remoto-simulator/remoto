@@ -1,5 +1,6 @@
 package br.remoto.cli;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.SimulationCancelledException;
@@ -22,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.stream.Stream;
 
@@ -54,6 +56,13 @@ final class RunCommand implements Callable<Integer> {
                     + "The result is the same with any value.")
     Integer threads;
 
+    @Option(names = "--without", split = ",", paramLabel = "GROUP", description = "leaves these groups of outputs out of the results, separated by commas: force (the forces, the"
+            + " muscle, the tendon, the receptors and the joint), emg, membrane (the potentials, the conductances and the"
+            + " injected current of the marked neurons). The spikes and the tables are always saved. Everything is"
+            + " computed anyway, so what is saved is the same, byte for byte. It spares disk, in the results and in the"
+            + " temporary file of the simulation, and the time of writing")
+    List<String> without = List.of();
+
     /**
      * The cancellation of this run. Visible so that a test can hand over one already cancelled; in
      * normal use it is created in {@link #call()} and tied to Ctrl+C.
@@ -79,6 +88,13 @@ final class RunCommand implements Callable<Integer> {
     @Override
     public Integer call() throws Exception {
         JsonCodec json = new JsonCodec();
+        Set<OutputGroup> leftOut;
+        try {
+            leftOut = OutputGroup.parse(without);
+        } catch (IllegalArgumentException e) {
+            System.err.println("error: --without: " + e.getMessage());
+            return 2;
+        }
         Scenario scenario = RemotoCli.readScenario(scenarioFile);
         if (scenario == null) {
             return 2;
@@ -117,7 +133,8 @@ final class RunCommand implements Callable<Integer> {
         StorageFiles.writeAtomically(dir.resolve("config.json"), config);
         RunManifest manifest = new RunManifest(runId, "cli", scenario.id(), scenario.name(), Hashing.sha256Hex(config),
                 scenario.seed(), engine.version(), RunStatus.RUNNING, Instant.now(), Instant.now(), null, null, false,
-                null, null, br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario));
+                null, null, br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario),
+                OutputGroup.keys(leftOut));
 
         ResultSink sink = new CsvGzResultSink(results);
         int[] lastDecile = {-1};
@@ -144,6 +161,11 @@ final class RunCommand implements Callable<Integer> {
                 @Override
                 public ResultSink results() {
                     return sink;
+                }
+
+                @Override
+                public Set<OutputGroup> leftOut() {
+                    return leftOut;
                 }
 
                 @Override

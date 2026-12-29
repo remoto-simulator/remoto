@@ -39,9 +39,10 @@ class BatchController {
 
     /**
      * What a batch asks for: the scenario as in {@code POST /api/runs} (inline, by id, or public)
-     * and how many runs.
+     * and how many runs, and the groups of outputs that none of them saves ({@code without}, as there).
      */
-    record BatchRequest(Scenario scenario, String scenarioId, String publicScenarioId, Integer repetitions) {
+    record BatchRequest(Scenario scenario, String scenarioId, String publicScenarioId, Integer repetitions,
+                        List<String> without) {
     }
 
     /** A batch: its id and its runs, in the order of their seeds. */
@@ -86,15 +87,16 @@ class BatchController {
     @Operation(summary = "Submit a batch of repetitions",
             description = "Runs the scenario `repetitions` times, with the seed of the scenario plus 0, 1, ...,"
                     + " repetitions - 1, as `remoto sweep --seeds`. Each run waits in the queue like any other;"
-                    + " the batch goes in whole or not at all. Answers 202 with the batch and its address in Location.")
+                    + " the batch goes in whole or not at all. `without` is that of POST /api/runs. Answers 202 with the batch and its address in Location.")
     @PostMapping
     ResponseEntity<BatchView> submit(Caller caller, @RequestBody BatchRequest request) {
         if (request.repetitions() == null) {
             throw new IllegalArgumentException(Messages.msg("batch.repetitions", "?", "—"));
         }
-        Scenario scenario = sources.resolve(caller,
-                new ScenarioSources.RunRequest(request.scenario(), request.scenarioId(), request.publicScenarioId()));
-        List<RunManifest> runs = simulations.submitBatch(caller.id(), caller.origin(), scenario, request.repetitions());
+        ScenarioSources.RunRequest each = new ScenarioSources.RunRequest(request.scenario(), request.scenarioId(),
+                request.publicScenarioId(), request.without());
+        List<RunManifest> runs = simulations.submitBatch(caller.id(), caller.origin(), sources.resolve(caller, each),
+                request.repetitions(), each.leftOut());
         String batchId = runs.get(0).batchId();
         return ResponseEntity.accepted().location(URI.create("/api/batches/" + batchId))
                 .body(new BatchView(batchId, runs));

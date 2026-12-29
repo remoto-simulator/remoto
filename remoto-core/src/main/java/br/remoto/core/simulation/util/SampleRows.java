@@ -30,6 +30,9 @@ final class SampleRows {
     private final boolean keyed;
     private final SpillScope spill;
 
+    /** Whether the run does not save these rows: nothing is appended, and there are none to read. */
+    private final boolean discarded;
+
     // the block being filled
     private int[] keys;
     private double[] first;
@@ -50,9 +53,10 @@ final class SampleRows {
     private double[] cachedSecond;
     private ByteBuffer io;
 
-    SampleRows(boolean keyed) {
+    SampleRows(boolean keyed, SpillScope.Kind kind) {
         this.keyed = keyed;
         this.spill = SpillScope.current();
+        this.discarded = spill != null && spill.discards(kind);
         boolean memory = spill == null;
         keyBlocks = memory && keyed ? new ArrayList<>() : null;
         firstBlocks = memory ? new ArrayList<>() : null;
@@ -70,6 +74,9 @@ final class SampleRows {
     }
 
     void add(int key, double a, double b) {
+        if (discarded) {
+            return;
+        }
         if (filled == BLOCK) {
             seal();
         }

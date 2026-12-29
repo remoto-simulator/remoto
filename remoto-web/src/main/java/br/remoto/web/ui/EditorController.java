@@ -1,5 +1,6 @@
 package br.remoto.web.ui;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
 import br.remoto.core.text.Texts;
@@ -42,6 +43,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 /**
  * The scenario editor on the model of the old site: a side menu with the same screens (Structure,
@@ -384,18 +386,24 @@ class EditorController {
     /**
      * @param repetitions how many runs, each with a seed (issue #76): one is a run on its own, and
      *                    more is a batch of repetitions, which opens on the page of the batch
+     * @param choice      whether the form has the boxes of what to save ({@link SavedOutputs})
+     * @param saved       the boxes that are ticked
      */
     @PostMapping("/run")
     String run(Caller caller, @PathVariable String id,
                @org.springframework.web.bind.annotation.RequestParam(defaultValue = "1") int repetitions,
+               @RequestParam(defaultValue = "false") boolean choice,
+               @RequestParam(required = false) List<String> saved,
                RedirectAttributes redirect) {
         Scenario scenario = find(caller, id).value();
         try {
+            Set<OutputGroup> leftOut = SavedOutputs.leftOut(choice, saved, Set.of());
             if (repetitions != 1) {
-                List<RunManifest> batch = simulations.submitBatch(caller.id(), caller.origin(), scenario, repetitions);
+                List<RunManifest> batch = simulations.submitBatch(caller.id(), caller.origin(), scenario, repetitions,
+                        leftOut);
                 return "redirect:/batches/" + batch.get(0).batchId();
             }
-            RunManifest m = simulations.submit(caller.id(), caller.origin(), scenario);
+            RunManifest m = simulations.submit(caller.id(), caller.origin(), scenario, leftOut);
             return "redirect:/?run=" + m.runId();
         } catch (QuotaExceededException | InvalidScenarioException | IllegalArgumentException e) {
             redirect.addAttribute("erro", e.getMessage());

@@ -267,6 +267,12 @@ function remoto {
                 <td>Quantas threads o motor usa; o padrão são os núcleos da máquina, e <code>1</code> é o laço
                   sequencial. O resultado é o mesmo com qualquer valor.</td>
               </tr>
+              <tr>
+                <th scope="row"><code>--without</code></th>
+                <td>Deixa grupos de saídas fora dos resultados: <code>force</code>, <code>emg</code> e
+                  <code>membrane</code>, separados por vírgula. Os disparos e as tabelas são sempre salvos. Veja
+                  <a href="#left-out">Salvar menos</a>.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -329,6 +335,54 @@ disparos-SOL,disparos,neural,motoneuronios,SOL,,spikeTimes,terminal,,MNs at term
             500&nbsp;ms, grava 47, além do catálogo. O que cada uma mede está em
             <a href="../simulation/#outputs">Por dentro da simulação</a>, e o catálogo diz o tipo, o núcleo, a
             grandeza e a unidade de cada uma.</p>
+        </div>
+        <h3 class="mt-14" id="left-out">Salvar menos: <code>--without</code></h3>
+        <div class="prose">
+          <p>Quando só os disparos interessam, <code>remoto run cenario.json --without force,emg,membrane</code> grava só
+            eles e as tabelas. Cada grupo pode ficar de fora sozinho:</p>
+        </div>
+        <div class="tbl-wrap mw-58 mt-16">
+          <table>
+            <caption>O que cada grupo de <code>--without</code> deixa de fora.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Grupo</th>
+                <th scope="col">Arquivos que não são gravados</th>
+                <th scope="col">O que deixa de existir</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>force</code></th>
+                <td><code>forca-*</code>, <code>torque</code>, <code>musculo-*</code>, <code>tendao-*</code>,
+                  <code>mt-*</code>, <code>fuso-*</code>, <code>otg-*</code>, <code>articulacao-*</code></td>
+                <td>A força do músculo e de cada unidade motora, o torque, os comprimentos, a ativação, o fuso, o órgão
+                  tendinoso e a articulação, com os gráficos e as medidas deles.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>emg</code></th>
+                <td><code>emg-*</code></td>
+                <td>O EMG filtrado e o bruto, do músculo e de cada unidade motora, com a onda M, o reflexo H e os
+                  potenciais evocados medidos neles.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>membrane</code></th>
+                <td><code>sinais-*</code></td>
+                <td>Os potenciais, as condutâncias e a corrente injetada dos neurônios guardados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p class="mt-14">Tudo é calculado de qualquer modo, inclusive o músculo. Por isso os arquivos gravados são os da
+            simulação completa, byte a byte, e a versão do motor é a mesma. Uma saída que ficou de fora não é uma força
+            zero: ela não foi salva. O <code>without</code> do <code>manifest.json</code> lista os grupos, e quem pede uma
+            das saídas deles, no site, no Python ou numa medida, recebe o aviso de que a simulação rodou sem salvá-la. Para
+            tê-la, rode de novo o mesmo cenário, com a mesma semente e a mesma versão, sem a opção.</p>
+          <p>A opção poupa disco e o tempo de gravar. A contração do sóleo com 1000&nbsp;ms passa de 7,3 para
+            0,35&nbsp;MB de resultados com só os disparos e as tabelas, e de cerca de 12 para 9&nbsp;s num notebook de
+            dois núcleos; em outro cenário o ganho é outro. Os tempos de duas simulações só se comparam quando as duas
+            salvam o mesmo. No simulador, a escolha está em <b>O que salvar</b>, ao lado do botão que roda.</p>
         </div>
       </div>
     </section>
@@ -545,7 +599,9 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             <code>sweep.csv</code>, na pasta de <code>-o</code> (padrão <code>./varredura</code>);
             <code>--keep-runs</code> guarda também a pasta completa de cada simulação (<code>run-1/</code>,
             <code>run-2/</code>...), com o cenário daquele valor. <code>--seed</code>, <code>--duration-ms</code> e
-            <code>--threads</code> fazem o mesmo que no <code>run</code>.</p>
+            <code>--threads</code> fazem o mesmo que no <code>run</code>, e <a
+            href="#left-out"><code>--without</code></a> também, com uma conferência a mais: a medida de uma saída que
+            ficaria de fora é recusada antes de rodar.</p>
         </div>
         <h3 class="mt-14">Repetições com várias sementes: <code>--seeds</code></h3>
         <div class="prose">
@@ -994,7 +1050,9 @@ s.save("meu-cenario.json")</pre>
             pacote; em <code>JAVA_HOME</code> e no <code>PATH</code>, um mais velho que o 25 é pulado. O
             <code>python -m pyremoto version</code> diz quais ele usa.
             <code>duration_ms</code>, <code>seed</code> e <code>threads</code> fazem o mesmo que
-            as opções do <code>run</code>, e a pasta, como no <code>-o</code>, tem de ser nova ou estar vazia; uma
+            as opções do <code>run</code>, e <code>without</code> também, com um grupo ou vários
+            (<code>without=("emg", "membrane")</code>), inclusive em <code>sweep_local</code> e em <code>Client</code>;
+            <code>run.without</code> diz o que uma simulação deixou de fora. A pasta, como no <code>-o</code>, tem de ser nova ou estar vazia; uma
             simulação que falha levanta <code>RunFailed</code>, com a mensagem do comando. Três sementes da contração do sóleo:</p>
         </div>
         <pre class="term">from pyremoto import Scenario, run_local
@@ -1859,7 +1917,9 @@ t_ms,valor[N]
 0.0,0.0</pre>
         <div class="prose">
           <p class="mt-11">O corpo do envio é <code>{"publicScenarioId": ...}</code>, <code>{"scenarioId": ...}</code>
-            (um cenário da área) ou <code>{"scenario": {...}}</code> (o JSON inteiro). Todo pedido que muda dados leva
+            (um cenário da área) ou <code>{"scenario": {...}}</code> (o JSON inteiro), e pode ter
+            <code>"without": ["emg", "membrane"]</code>, os grupos de <a
+            href="#left-out"><code>--without</code></a>, como em <code>/api/batches</code>. Todo pedido que muda dados leva
             o token no cabeçalho <code>X-XSRF-TOKEN</code>, e os erros vêm no formato da RFC 9457, com a explicação em
             <code>detail</code>, inclusive o 403 de um pedido sem o token, ou com um token inválido, cujo
             <code>detail</code> diz como enviá-lo. Há também o progresso ao vivo (<code>/events</code>, SSE), cada

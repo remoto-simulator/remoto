@@ -293,7 +293,7 @@
         <div class="prose">
           <p class="lead">While the loop runs, the elements that were asked to store signals write them down. What is
             kept is a choice, because keeping everything for every neuron of a large pool would not fit.</p>
-          <p>Always kept: the force of each muscle, the spikes of every neuron, the joint torque and the EMG. From
+          <p>Kept in every complete run: the force of each muscle, the spikes of every neuron, the joint torque and the EMG. From
             those come the raster plots, the firing rates, the interval histograms and the force and torque curves.</p>
           <p>Kept for the neurons you nominate &mdash; by default the first and the middle one of each type &mdash;
             the membrane potentials of soma and dendrite, each ionic and synaptic conductance, and the injected
@@ -301,6 +301,9 @@
           <p>Kept for the periphery: muscle and tendon lengths, the activation, the spindle and tendon organ outputs,
             the properties of each motor unit and its position in the cross-section. How to plot, filter, download CSV
             and export ZIP/NWB is in the <a href="../#results">quick guide</a>.</p>
+          <p>A run can also save less, by your choice: without the forces and the periphery, the EMG, or the signals of
+            the nominated neurons. All of it is computed anyway, and the spikes and the tables are always saved
+            (<a href="../scripting/#left-out">Saving less</a>).</p>
         </div>
         <ul class="links mt-16">
           <li><a class="btn primary" href="../../simulator/en/">Open the simulator</a></li>

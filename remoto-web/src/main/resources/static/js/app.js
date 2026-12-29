@@ -54,6 +54,14 @@
   }
   window.ReMotoNotify = notify;
 
+  // "What to save", closed and with every box ticked again
+  function saveEverything(form) {
+    form.querySelectorAll('.o-que-salvar').forEach((d) => {
+      d.open = false;
+      d.querySelectorAll('input[name=saved]').forEach((box) => { box.checked = true; });
+    });
+  }
+
   const offline = document.createElement('div');
   offline.className = 'aviso-offline';
   offline.textContent = T('offline');
@@ -72,6 +80,10 @@
     // after each import, or choosing the same file again would change nothing and send nothing
     const form = event.detail.elt;
     if (form instanceof HTMLFormElement && form.querySelector('input[type="file"]')) form.reset();
+    // each run starts with everything ticked (issue #255): what one run left out is not carried to the next.
+    // Only once it started: a refused one is asked for again, with the choice as it was
+    const started = (event.detail.xhr && event.detail.xhr.getResponseHeader('HX-Trigger') || '').includes('abrir-execucao');
+    if (started && form instanceof HTMLFormElement && form.querySelector('.o-que-salvar')) saveEverything(form);
   });
 
   // ---- three tabs, each with the whole width (approved from a mock-up, 23/12/2026) ----
@@ -439,6 +451,7 @@
     field('meta').textContent = '';
     showContext();
     field('origem').replaceChildren();
+    field('nao-salvas').hidden = true;
     clearFiles();
     field('amostra').hidden = true;
     field('erro').hidden = true;
@@ -566,6 +579,7 @@
     showCompared();
     fillSelectors();
     field('origem').replaceChildren();
+    field('nao-salvas').hidden = true;
     field('fila').hidden = true;
     field('restante').textContent = '';
     field('cancelar').hidden = true;
@@ -616,6 +630,7 @@
     const box = field('origem');
     box.replaceChildren();
     const m = view.run;
+    showLeftOut(m, !view.queue && FINISHED.includes(m.status));
     const button = (text, title, act) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -649,9 +664,12 @@
         go.className = 'pequeno';
         go.textContent = T('run.batch.go');
         go.dataset.rodarLote = '';
-        go.addEventListener('click', () => batch(m.runId, input.value, go));
+        go.addEventListener('click', () => batch(m.runId, input.value, go, span));
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
-        span.append(input, go);
+        // what the runs save, starting from what this one saved (issue #255)
+        const save = document.getElementById('modelo-o-que-salvar').content.firstElementChild.cloneNode(true);
+        save.querySelectorAll('input[name=saved]').forEach((c) => { c.checked = !(m.without || []).includes(c.value); });
+        span.append(input, save, go);
         several.after(span);
         input.focus();
       });
@@ -693,6 +711,26 @@
     list.dataset.filtrarCenario = view.scenarioId;
     list.dataset.contarSimulacoes = '';
     showContext();
+  }
+
+  // what the run did not save, by choice (issue #255): without this the page looked broken, with graphics
+  // missing and no reason. The same run saving everything has them, and the rest of it is the same
+  function showLeftOut(m, finished) {
+    const box = field('nao-salvas');
+    const without = m.without || [];
+    box.hidden = without.length === 0;
+    box.replaceChildren();
+    if (box.hidden) return;
+    box.append(`${T('run.notSaved', without.map((g) => T(`run.save.${g}`)).join('; '))} `);
+    if (!finished) return;
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'secundario pequeno';
+    again.textContent = T('run.again.complete');
+    again.title = T('run.again.complete.title');
+    again.dataset.rodarCompleta = '';
+    again.addEventListener('click', () => rerun(m.runId, again, false, true));
+    box.append(again);
   }
 
   // What the open run is, from its row in the list: where its scenario is, its code and name, when
@@ -752,13 +790,15 @@
 
   // "Several seeds": the server makes the batch from the configuration kept with the run (the seed
   // past 2^53 would lose digits here) and says where its page is
-  async function batch(runId, repetitions, button) {
+  async function batch(runId, repetitions, button, form) {
+    const body = new URLSearchParams({ repetitions: String(repetitions), choice: 'true' });
+    form.querySelectorAll('input[name=saved]:checked').forEach((c) => body.append('saved', c.value));
     button.disabled = true;
     try {
       const r = await send(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/batch`, {
         method: 'POST',
         headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ repetitions: String(repetitions) }),
+        body,
       });
       const to = r.ok && r.headers.get('HX-Redirect');
       if (to) { location.href = to; return; }
@@ -772,10 +812,10 @@
 
   // "Run again", or "Next seed" with nextSeed: the server works out the seed, which past 2^53 a
   // number here would round
-  async function rerun(runId, button, nextSeed) {
+  async function rerun(runId, button, nextSeed, complete) {
     button.disabled = true;
     try {
-      const path = nextSeed ? 'rerun-next-seed' : 'rerun';
+      const path = nextSeed ? 'rerun-next-seed' : complete ? 'rerun?complete=true' : 'rerun';
       const r = await send(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/${path}`, {
         method: 'POST', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
       });

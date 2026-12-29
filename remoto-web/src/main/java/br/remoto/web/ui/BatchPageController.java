@@ -1,11 +1,13 @@
 package br.remoto.web.ui;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.protocol.Measure;
 import br.remoto.core.protocol.SampleStats;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.web.i18n.Messages;
+import br.remoto.web.results.LeftOut;
 import br.remoto.web.results.ResultCatalog;
 import br.remoto.web.results.ResultLabels;
 import br.remoto.web.security.Caller;
@@ -29,6 +31,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.util.Arrays;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 /**
  * The page of a batch of repetitions (issue #76): its runs, the measures chosen and their summary
@@ -101,6 +104,7 @@ class BatchPageController {
         model.addAttribute("scenarioName", texts.runName(batch.get(0)));
         model.addAttribute("scenarioId", batch.get(0).scenarioId());
         model.addAttribute("engineVersion", batch.get(0).engineVersion());
+        model.addAttribute("notSaved", LeftOut.names(batch.get(0).leftOut()));
         model.addAttribute("firstSeed", String.valueOf(batch.get(0).seed())); // no grouping of digits
         model.addAttribute("lastSeed", String.valueOf(batch.get(batch.size() - 1).seed()));
         model.addAttribute("total", batch.size());
@@ -162,16 +166,21 @@ class BatchPageController {
 
     /**
      * "Several seeds" on the results screen: the configuration of a run, seed included, run
-     * {@code repetitions} times with that seed plus 0 to {@code repetitions - 1}. Answers with the
+     * {@code repetitions} times with that seed plus 0 to {@code repetitions - 1}, saving what the boxes
+     * say, or what the run saved when the request has none ({@link SavedOutputs}). Answers with the
      * address of the page of the new batch in {@code HX-Redirect}, or 400 with the reason.
      */
     @PostMapping("/ui/runs/{id}/batch")
     ResponseEntity<String> fromRun(Caller caller, @PathVariable String id, @RequestParam int repetitions,
+                                   @RequestParam(defaultValue = "false") boolean choice,
+                                   @RequestParam(required = false) List<String> saved,
                                    HttpServletRequest request) {
         try {
             Scenario scenario = runs.config(caller.id(), id)
                     .orElseThrow(() -> new NoSuchElementException(Messages.msg("run.notFound")));
-            List<RunManifest> batch = simulations.submitBatch(caller.id(), caller.origin(), scenario, repetitions);
+            Set<OutputGroup> ofTheRun = runs.find(caller.id(), id).map(m -> OutputGroup.parse(m.leftOut())).orElse(Set.of());
+            List<RunManifest> batch = simulations.submitBatch(caller.id(), caller.origin(), scenario, repetitions,
+                    SavedOutputs.leftOut(choice, saved, ofTheRun));
             return ResponseEntity.ok().header("HX-Redirect",
                     request.getContextPath() + "/batches/" + batch.get(0).batchId()).body("");
         } catch (NoSuchElementException e) {

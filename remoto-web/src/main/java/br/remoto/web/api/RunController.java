@@ -7,6 +7,7 @@ import br.remoto.storage.run.RunRepository;
 import br.remoto.storage.run.RunStatus;
 import br.remoto.storage.scenario.FormerScenarios;
 import br.remoto.web.i18n.Messages;
+import br.remoto.web.results.LeftOut;
 import br.remoto.web.security.Caller;
 import br.remoto.web.sim.NwbExport;
 import br.remoto.web.sim.ProgressHub;
@@ -83,10 +84,13 @@ class RunController {
     }
 
     @Operation(summary = "Submit a simulation",
-            description = "Takes a scenario by id or inline. Answers 202 with the manifest of the new run and its address in Location.")
+            description = "Takes a scenario by id or inline. Answers 202 with the manifest of the new run and its address in Location. `without`"
+                    + " lists the groups of outputs not to save: `force` (force, muscle, receptors and joint), `emg`,"
+                    + " `membrane` (the signals of the marked neurons). What is saved is the same as in the complete run.")
     @PostMapping
     ResponseEntity<RunManifest> submit(Caller caller, @RequestBody ScenarioSources.RunRequest request) {
-        RunManifest manifest = simulations.submit(caller.id(), caller.origin(), sources.resolve(caller, request));
+        RunManifest manifest = simulations.submit(caller.id(), caller.origin(), sources.resolve(caller, request),
+                request.leftOut());
         return ResponseEntity.accepted().location(URI.create("/api/runs/" + manifest.runId())).body(manifest);
     }
 
@@ -260,9 +264,10 @@ class RunController {
 
     /** Só aceita nomes que existem de fato na execução do próprio usuário. */
     private Path resultsDir(Caller caller, String id, String name) {
-        find(caller, id);
+        RunManifest m = find(caller, id);
         if (!runs.resultNames(caller.id(), id).contains(name)) {
-            throw new NoSuchElementException(Messages.msg("result.notFound"));
+            throw new NoSuchElementException(LeftOut.message(m.leftOut(), name)
+                    .orElseGet(() -> Messages.msg("result.notFound")));
         }
         return runs.resultsDir(caller.id(), id);
     }

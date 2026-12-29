@@ -169,6 +169,15 @@ def test_run_batch_submits_waits_and_reads_the_summary(export):
     assert summary["summary"][0]["n"] == 2 and summary["summary"][0]["ci95High"] == 16.9
 
 
+def test_a_batch_leaves_out_the_groups_given_even_by_an_iterator(export):
+    server = _BatchServer(export)
+    client = Client("http://host/simulator", session=server)
+    client.run_batch(public_scenario_id="s17", repetitions=2, measures=["mean(forca-SOL)"], poll_s=0,
+                     without=(group for group in ("emg", "membrane")))
+    post = next(c for c in server.calls if c[0] == "POST")
+    assert post[3] == {"repetitions": 2, "publicScenarioId": "s17", "without": ["emg", "membrane"]}
+
+
 def test_a_batch_needs_exactly_one_source(export):
     client = Client("http://host/simulator", session=_BatchServer(export))
     with pytest.raises(ValueError):

@@ -176,6 +176,25 @@ class FileRunRepositoryTest {
      * with a result before the manifest), with the separator Compress-Archive of Windows PowerShell
      * writes, and beside entries that are not of the run.
      */
+    /** The groups a run left out come with it (issue #255); one this version does not know is refused by its name. */
+    @Test
+    void anImportKeepsWhatTheRunLeftOutAndRefusesAnUnknownGroup() throws Exception {
+        for (String group : List.of("emg", "spindle")) {
+            RunManifest m = runs.create(ana, scenario("x"), "motor-1", null, List.of(group));
+            new CsvGzResultSink(runs.resultsDir(ana, m.runId())).series("forca-SOL", "N", new double[] {0}, new double[] {1});
+            runs.save(ana, m.running(Instant.now()).finished(RunStatus.DONE, Instant.now(), null));
+            ByteArrayOutputStream zip = new ByteArrayOutputStream();
+            runs.exportZip(ana, m.runId(), zip);
+            ByteArrayInputStream in = new ByteArrayInputStream(zip.toByteArray());
+            if (group.equals("emg")) {
+                assertThat(runs.importZip(user("bruno"), in).without()).containsExactly("emg");
+            } else {
+                assertThatThrownBy(() -> runs.importZip(user("bruno"), in)).isInstanceOf(IllegalArgumentException.class)
+                        .hasMessageContaining("spindle");
+            }
+        }
+    }
+
     @Test
     void importsARunInsideFoldersOfTheZip() throws Exception {
         RunManifest original = finishedRun();

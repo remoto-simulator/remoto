@@ -1,5 +1,6 @@
 package br.remoto.core.engine.legacy;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.ResultSink.Column;
 import br.remoto.core.model.synapse.SynapseGroup;
@@ -60,18 +61,30 @@ final class LegacyResults {
     private final Configuration conf;
     private final ResultSink sink;
     private final Set<String> written;
+    private final Set<OutputGroup> leftOut;
     private final Catalog catalog = new Catalog();
 
-    private LegacyResults(Simulation sim, Configuration conf, ResultSink sink, Set<String> written) {
+    private LegacyResults(Simulation sim, Configuration conf, ResultSink sink, Set<String> written,
+                          Set<OutputGroup> leftOut) {
         this.sim = sim;
         this.conf = conf;
         this.sink = sink;
         this.written = written;
+        this.leftOut = leftOut;
     }
 
-    /** @param written nomes que as saídas básicas já gravaram (entram no catálogo) */
-    static void write(Simulation sim, Configuration conf, ResultSink sink, Set<String> written) {
-        new LegacyResults(sim, conf, sink, written).writeAll();
+    /**
+     * @param written nomes que as saídas básicas já gravaram (entram no catálogo)
+     * @param leftOut the groups that this run does not save: their outputs are neither in the files nor in
+     *                the catalogue ({@link OutputGroup})
+     */
+    static void write(Simulation sim, Configuration conf, ResultSink sink, Set<String> written,
+                      Set<OutputGroup> leftOut) {
+        new LegacyResults(sim, conf, sink, written, leftOut).writeAll();
+    }
+
+    private boolean saves(OutputGroup group) {
+        return !leftOut.contains(group);
     }
 
     private void writeAll() {
@@ -80,7 +93,9 @@ final class LegacyResults {
             ExtrafusalMuscleSuperClass muscle = quietly(() -> sim.getMuscle(m));
             basicOutputs(m);
             if (muscle != null) {
-                muscle(m, muscle);
+                if (saves(OutputGroup.FORCE)) {
+                    muscle(m, muscle);
+                }
                 motorUnits(m, muscle);
             }
             if (neurons != null) {
@@ -98,7 +113,9 @@ final class LegacyResults {
         if (tracts != null) {
             tracts(tracts);
         }
-        joint();
+        if (saves(OutputGroup.FORCE)) {
+            joint();
+        }
         summary();
         parameters();
         sink.table(CATALOG, catalog.columns());
@@ -269,14 +286,16 @@ final class LegacyResults {
                 "Motor units: twitch, contraction, MUAP, position");
 
         for (MotorUnit mu : units) {
-            if (!mu.isStoredSignals()) {
+            if (!mu.isStoredSignals() || !saves(OutputGroup.FORCE)) {
                 continue;
             }
             String suffix = m + "-" + mu.getIndex();
             series(m, "forca-um-" + suffix, "musculo", "muscleForce", "N", "Force of motor unit " + mu.getCd(),
                     () -> muscle.getMotorUnitForceStore(mu.getCd()), mu.getType(), Integer.toString(mu.getIndex()));
         }
-        emgVariants(m, muscle, units);
+        if (saves(OutputGroup.EMG)) {
+            emgVariants(m, muscle, units);
+        }
     }
 
     /**
@@ -557,6 +576,9 @@ final class LegacyResults {
      * (em nS, como a tela antiga mostrava: ×1000 os µS do modelo) e a corrente injetada.
      */
     private void storedSignals(String nucleus, SpinalNeuron neuron, String element) {
+        if (!saves(OutputGroup.MEMBRANE)) {
+            return;
+        }
         List<?> store = neuron.getSignalStore();
         if (store == null || store.isEmpty()) {
             return;

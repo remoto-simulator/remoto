@@ -280,6 +280,10 @@
         </div>
         <p data-campo="fila" class="fila" hidden></p>
         <p data-campo="erro" class="erro" hidden></p>
+        <!-- what the run did not save, by choice (issue #255), and the way to have it: filled by app.js -->
+        <p data-campo="nao-salvas" class="nota-nao-salvas" hidden></p>
+        <!-- the boxes of "Several seeds", which app.js copies into its form -->
+        <template id="modelo-o-que-salvar"><details th:replace="~{fragments :: oQueSalvar}"></details></template>
         <div data-campo="resultados" class="resultados cartao" hidden></div>
         <div data-campo="graficos"></div>
         <!-- a run is a sample (issue #76): another seed gives other numbers, and "Next seed", among

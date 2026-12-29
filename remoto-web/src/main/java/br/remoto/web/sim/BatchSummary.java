@@ -9,6 +9,7 @@ import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.storage.run.RunStatus;
 import br.remoto.web.i18n.Messages;
+import br.remoto.web.results.LeftOut;
 import br.remoto.web.results.ResultCatalog;
 import org.springframework.stereotype.Component;
 
@@ -231,7 +232,8 @@ public class BatchSummary {
             for (String name : m.outputs()) {
                 if (!stored.contains(name)) {
                     if (!m.function().spikes()) {
-                        throw new IllegalArgumentException(Messages.msg("batch.noOutput", m.name(), name));
+                        throw new IllegalArgumentException(LeftOut.message(run.leftOut(), name)
+                                .orElseGet(() -> Messages.msg("batch.noOutput", m.name(), name)));
                     }
                     continue; // a train that is not there has no spikes, as in the sweep
                 }
@@ -290,6 +292,9 @@ public class BatchSummary {
         sb.append("# scenario: ").append(first.scenarioId()).append('\n');
         sb.append("# scenario name: ").append(first.scenarioName()).append('\n');
         sb.append("# engine version: ").append(first.engineVersion()).append('\n');
+        if (!first.leftOut().isEmpty()) {
+            sb.append("# not saved by the runs: ").append(String.join(", ", first.leftOut())).append('\n');
+        }
         sb.append("# seeds: the seed of the scenario plus 0 to ").append(s.runs().size() - 1)
                 .append(", as remoto sweep --seeds ").append(s.runs().size()).append('\n');
         for (Line line : s.lines()) {

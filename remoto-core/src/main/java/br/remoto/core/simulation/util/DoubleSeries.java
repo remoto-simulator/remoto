@@ -19,7 +19,9 @@ import java.util.AbstractList;
  *
  * <p>The samples are kept in blocks ({@code SampleRows}): with a
  * {@link SpillScope} open when the series is created, the full blocks go to the file of the run
- * instead of staying in memory, and the memory of a series no longer grows with the duration.
+ * instead of staying in memory, and the memory of a series no longer grows with the duration. Every
+ * series of this class is of the mechanics ({@link SpillScope.Kind#MECHANICS}), and takes no sample in a
+ * run that does not save it.
  *
  * <p>Não é sincronizada: cada série pertence a um elemento do modelo e é escrita pela thread que
  * o atualiza, como a lista que ela substitui.
@@ -30,7 +32,7 @@ public final class DoubleSeries extends AbstractList<Signal> {
     private final String type;
 
     /** Instants in the first column, values in the second. */
-    private final SampleRows rows = new SampleRows(false);
+    private final SampleRows rows = new SampleRows(false, SpillScope.Kind.MECHANICS);
 
     public DoubleSeries() {
         this("");

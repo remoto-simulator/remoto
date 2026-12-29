@@ -18,6 +18,12 @@ identifiers below are those of `master`.
 To be released as 4.15.0. Software version on `master`: `4.15.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1`.
 
+### Added
+
+- **A run can save less: `--without force,emg,membrane`** (issue #255, first step). It leaves out of the results the forces with the rest of the muscle, the receptors and the joint; the EMG; or the signals of the stored neurons, in `remoto run`,
+  `remoto sweep`, pyremoto (`without=`), the API (`"without"`) and the simulator (*What to save*). The spikes and the tables are always saved. Everything is computed all the same, so what is saved is byte for byte that of the complete run and the engine version does not change.
+  The manifest has the list in `without`, absent in a complete run, and whoever asks for an output that was left out is told so. The soleus contraction at 1000 ms goes from 7.3 to 0.35 MB of results with only the spikes and the tables. No result of the simulator changes.
+
 ### Changed
 
 - **The page of the ankle model is about version 3, the current one, and is in the menu of the guide** (issue #189). It was about version 1. It has every value of version 3 with its source and its kind, a table of the main measures

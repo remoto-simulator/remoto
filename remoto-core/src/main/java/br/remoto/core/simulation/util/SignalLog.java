@@ -26,9 +26,19 @@ import java.util.Map;
  */
 public final class SignalLog extends AbstractList<Signal> {
 
-    private final SampleRows rows = new SampleRows(true);
+    private final SampleRows rows;
     private final List<String> types = new ArrayList<>();
     private final Map<String, Integer> codes = new HashMap<>();
+
+    /** A log of the signals of a neuron. */
+    public SignalLog() {
+        this(SpillScope.Kind.MEMBRANE);
+    }
+
+    /** @param kind what the log holds, for a run that does not save it */
+    public SignalLog(SpillScope.Kind kind) {
+        rows = new SampleRows(true, kind);
+    }
 
     /** Appends a sample without creating an object. */
     public void add(String type, double value, double time) {

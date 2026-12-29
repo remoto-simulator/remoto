@@ -1,5 +1,6 @@
 package br.remoto.core.protocol;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.SimulationEngine;
@@ -118,6 +119,16 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
      */
     public static double[] measure(Scenario scenario, SimulationEngine engine, List<Measure> measures,
                                    ResultSink extra, int index, Listener listener) {
+        return measure(scenario, engine, measures, extra, index, listener, Set.of());
+    }
+
+    /**
+     * As the other {@code measure}, in a run that does not save the groups of {@code leftOut} (issue
+     * #255). A measure of an output of one of them is an error, before the run starts.
+     */
+    public static double[] measure(Scenario scenario, SimulationEngine engine, List<Measure> measures,
+                                   ResultSink extra, int index, Listener listener, Set<OutputGroup> leftOut) {
+        checkSaved(measures, leftOut);
         Listener l = listener != null ? listener : new Listener() {
         };
         Collector collector = new Collector(measures, extra);
@@ -136,8 +147,30 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
             public ResultSink results() {
                 return collector;
             }
+
+            @Override
+            public Set<OutputGroup> leftOut() {
+                return leftOut;
+            }
         });
         return collector.measure();
+    }
+
+    /**
+     * Refuses a measure of an output that the run does not save: without this the batch would run to
+     * the end of the first simulation to find that there is nothing to measure.
+     */
+    public static void checkSaved(List<Measure> measures, Set<OutputGroup> leftOut) {
+        for (Measure m : measures) {
+            for (String output : m.outputs()) {
+                OutputGroup group = OutputGroup.of(output);
+                if (group != null && leftOut.contains(group)) {
+                    throw new IllegalArgumentException("the measure " + m.name() + " needs the output " + output
+                            + ", which the simulation would not save: it is of the group \"" + group.key()
+                            + "\", left out by the request");
+                }
+            }
+        }
     }
 
     /** As linhas em CSV: o parâmetro e as medidas. */

@@ -1,5 +1,6 @@
 package br.remoto.web.api;
 
+import br.remoto.core.engine.OutputGroup;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.Versioned;
 import br.remoto.storage.run.RunManifest;
@@ -10,14 +11,29 @@ import br.remoto.web.i18n.Messages;
 import br.remoto.web.security.Caller;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 /** De onde vem o cenário de uma execução: enviado inline, salvo na sessão ou público. */
 @Component
 public class ScenarioSources {
 
-    /** Exatamente um dos campos deve ser preenchido. */
-    public record RunRequest(Scenario scenario, String scenarioId, String publicScenarioId) {
+    /**
+     * What a run asks for: the scenario, by exactly one of the first three fields, and the groups of
+     * outputs it does not save, {@code force}, {@code emg} and {@code membrane} (issue #255); null, or
+     * empty, for a complete run.
+     */
+    public record RunRequest(Scenario scenario, String scenarioId, String publicScenarioId, List<String> without) {
+
+        public RunRequest(Scenario scenario, String scenarioId, String publicScenarioId) {
+            this(scenario, scenarioId, publicScenarioId, null);
+        }
+
+        /** @throws IllegalArgumentException for a name that is not of a group */
+        Set<OutputGroup> leftOut() {
+            return without == null ? Set.of() : OutputGroup.parse(without);
+        }
     }
 
     private final ScenarioRepository scenarios;

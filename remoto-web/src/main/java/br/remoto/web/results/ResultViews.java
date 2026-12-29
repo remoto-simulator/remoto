@@ -191,6 +191,8 @@ public final class ResultViews {
     private final long seed;
     /** False for a run of an engine before {@code wno1}, whose EMG is drawn again with the noise it had (issue #241). */
     private final boolean zeroMeanNoise;
+    /** The groups of outputs that the run did not save, from its manifest (issue #255). */
+    private final List<String> leftOut;
     private final Map<String, ResultFiles.Table> tables = new HashMap<>();
     // com as opções padrão, devolve o emg-<músculo> gravado; os testes desligam para conferir o cálculo
     private boolean storedDefaultEmg = true;
@@ -201,6 +203,12 @@ public final class ResultViews {
 
     /** @param engineVersion the engine that wrote the run, from its manifest; null for the current one */
     public ResultViews(Path resultsDir, ResultCatalog catalog, long seed, String engineVersion) {
+        this(resultsDir, catalog, seed, engineVersion, List.of());
+    }
+
+    /** @param leftOut the groups of outputs that the run did not save, from its manifest */
+    public ResultViews(Path resultsDir, ResultCatalog catalog, long seed, String engineVersion, List<String> leftOut) {
+        this.leftOut = leftOut;
         this.dir = resultsDir;
         this.catalog = catalog;
         this.seed = seed;
@@ -675,7 +683,8 @@ public final class ResultViews {
                 ? (o.emgAttenuation() ? "emg-bruto-" : "emg-bruto-sem-atenuacao-") + m
                 : (o.emgAttenuation() ? "emg-bruto-um-" : "emg-bruto-um-sem-atenuacao-") + m + "-" + id[1];
         if (!catalog.has(rawName)) {
-            return empty(o, title, g, "linha", Messages.msg("results.noEmg", rawName));
+            return empty(o, title, g, "linha", LeftOut.message(leftOut, rawName)
+                    .orElseGet(() -> Messages.msg("results.noEmg", rawName)));
         }
         ResultFiles.Columns raw = column(rawName);
         double[] t = raw.x();
@@ -849,7 +858,7 @@ public final class ResultViews {
             if (name.equals("disparos-" + o.nucleus()) && catalog.has("tabela-motoneuronios-" + o.nucleus())) {
                 return null;
             }
-            throw new NoSuchElementException(Messages.msg("results.missing", name));
+            throw new NoSuchElementException(missing(name));
         }
         return name;
     }
@@ -971,15 +980,21 @@ public final class ResultViews {
 
     private View line(Options o, Graphics.Graphic g, String who, String name) {
         if (!catalog.has(name)) {
-            return empty(o, g.title() + " - " + who, g, "linha", Messages.msg("results.noResult", name));
+            return empty(o, g.title() + " - " + who, g, "linha", LeftOut.message(leftOut, name)
+                    .orElseGet(() -> Messages.msg("results.noResult", name)));
         }
         ResultFiles.Columns c = column(name);
         return finish(o, g.title() + " - " + who, g, "linha", List.of(new Series(who, c.x(), c.y())));
     }
 
+    /** Why a graphic cannot be drawn: the run has no such output, or did not save it. */
+    private String missing(String name) {
+        return LeftOut.message(leftOut, name).orElseGet(() -> Messages.msg("results.missing", name));
+    }
+
     private ResultFiles.Columns column(String name) {
         if (!catalog.has(name)) {
-            throw new NoSuchElementException(Messages.msg("results.missing", name));
+            throw new NoSuchElementException(missing(name));
         }
         return ResultFiles.read(dir, name, Integer.MAX_VALUE);
     }
@@ -994,7 +1009,7 @@ public final class ResultViews {
 
     private ResultFiles.Table table(String name) {
         if (!catalog.has(name)) {
-            throw new NoSuchElementException(Messages.msg("results.missing", name));
+            throw new NoSuchElementException(missing(name));
         }
         return tables.computeIfAbsent(name, n -> ResultFiles.readTable(dir, n));
     }

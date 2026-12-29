@@ -12,6 +12,7 @@ import br.remoto.core.simulation.Current;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.NeuronVO;
 import br.remoto.core.simulation.util.SignalLog;
+import br.remoto.core.simulation.util.SpillScope;
 
 /**
  * A spinal neuron of the original model. Its membrane (potentials, channels, synapses and the
@@ -24,7 +25,7 @@ public abstract class SpinalNeuron extends Neuron
 
 	protected ArrayList somaSpikeTrain = new ArrayList();
 	// one row per sample, in blocks that go to the file of the run (SignalLog, SpillScope)
-	protected SignalLog signalStore = new SignalLog();
+	protected SignalLog signalStore = new SignalLog(SpillScope.Kind.MEMBRANE);
 
 	// Injected current
 	protected Current current;

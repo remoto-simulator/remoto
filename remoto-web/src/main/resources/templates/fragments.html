@@ -162,6 +162,7 @@
           <button type="submit" class="rodar" th:title="#{scenario.run.title}"><svg
               class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
               th:text="#{scenario.run}">Rodar</span></button>
+          <details th:replace="~{fragments :: oQueSalvar}"></details>
         </form>
         <a th:href="@{/editor/{id}(id=${s.id},lang=${lang})}" class="botao secundario"
            th:text="#{scenario.edit}">Editar</a>
@@ -185,6 +186,21 @@
    </div>
   </div>
 </th:block>
+
+<!-- what a run saves (issue #255): closed beside the button that runs, and every box ticked, so that nothing
+     changes for who does not open it. The ticked ones go in "saved", and "choice" says that the form has the
+     boxes: with all of them clear it sends no other field. app.js ticks them again after each run, and
+     autocomplete=off keeps the browser from bringing back those of an earlier page -->
+<details th:fragment="oQueSalvar" class="o-que-salvar">
+  <summary th:text="#{run.save}" th:title="#{run.save.title}">O que salvar</summary>
+  <div class="quadro-salvar" role="group" th:aria-label="#{run.save}">
+    <input type="hidden" name="choice" value="true">
+    <label><input type="checkbox" checked disabled> <span th:text="#{run.save.always}">Disparos e tabelas (sempre)</span></label>
+    <label th:each="g : ${ {'force', 'emg', 'membrane'} }"><input type="checkbox" name="saved" th:value="${g}" checked
+        autocomplete="off"> <span th:text="${#messages.msg('js.run.save.' + g)}">EMG</span></label>
+    <p class="nota" th:text="#{run.save.note}">Tudo é calculado de qualquer modo.</p>
+  </div>
+</details>
 
 <!-- the line of a public scenario in the list: its code, its name and how much time it simulates. The
      search matches both languages, and the code (A1, B3...), which is fixed per scenario. In the
@@ -234,6 +250,7 @@
       <button type="submit" class="rodar" th:title="#{scenario.run.title}"><svg
           class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
           th:text="#{scenario.run}">Rodar</span></button>
+      <details th:replace="~{fragments :: oQueSalvar}"></details>
     </form>
     <!--/* o servidor cria a cópia e leva ao editor dela (HX-Redirect), ou devolve a lista
          com a pergunta, quando já existem cópias deste cenário */-->

@@ -12,6 +12,7 @@ import br.remoto.core.simulation.util.Conversion;
 import br.remoto.core.simulation.util.Sample;
 import br.remoto.core.simulation.util.Signal;
 import br.remoto.core.simulation.util.SignalLog;
+import br.remoto.core.simulation.util.SpillScope;
 import br.remoto.core.simulation.musculotendon.MusculotendonSuperClass;
 import br.remoto.core.simulation.musculotendon.MuscleSuperClass;
 import br.remoto.core.simulation.setup.MuscleVO;
@@ -24,7 +25,7 @@ public abstract class ExtrafusalMuscleSuperClass extends MuscleSuperClass
 
 	protected DoubleSeries forceStore = new DoubleSeries();
 	// the force of each stored motor unit, one row per sample (SignalLog, SpillScope)
-	protected SignalLog motorUnitForceStore = new SignalLog();
+	protected SignalLog motorUnitForceStore = new SignalLog(SpillScope.Kind.MECHANICS);
 
 	protected double optimalLength;
 
