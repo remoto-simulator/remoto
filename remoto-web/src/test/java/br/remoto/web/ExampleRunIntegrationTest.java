@@ -65,15 +65,16 @@ class ExampleRunIntegrationTest {
         assertThat(page).as("the home page offers the example, and names it by the Portuguese name of its scenario")
                 .contains("/ui/runs/example", "Abrir um exemplo", "O exemplo é Curva do reflexo H e da onda M:");
 
-        // before the server has a copy, the button runs the scenario, as "Run" would
-        String ran = submitExample(session);
-        assertThat(waitUntilFinished(session, ran)).as("without a copy, the scenario runs").isEqualTo("DONE");
-
-        // a copy of an older engine is in the folder: it goes when the current one is made
+        // a copy of an older engine is in the folder: it goes when the current one is made. It is there before the
+        // first click, which starts to make the current one in the background (#258)
         Path examples = data.resolve("examples");
         Files.createDirectories(examples);
         Path stale = examples.resolve(SCENARIO + "--0.0.1--000000000000.zip");
         Files.writeString(stale, "an old engine");
+
+        // before the server has a copy, the button runs the scenario, as "Run" would
+        String ran = submitExample(session);
+        assertThat(waitUntilFinished(session, ran)).as("without a copy, the scenario runs").isEqualTo("DONE");
 
         Path copy = prepare();
         assertThat(copy.getFileName().toString()).as("named after the scenario, the engine and the scenario hash")
