@@ -27,8 +27,9 @@ class AnkleModelPageTest {
     private static final Path DOCS = ROOT.resolve("docs");
     private static final String EN = "guide/ankle-model/index.html";
     private static final String PT = "guide/pt/ankle-model/index.html";
-    private static final Map<?, ?> PROFILE = new JsonCodec()
-            .read(ROOT.resolve("scenarios/calibrated/profiles/ankle-1.profile.json"), Map.class);
+    /** The page is about the current version; the public scenarios use version 1 until issue #194. */
+    private static final Map<?, ?> PROFILE = profile("ankle");
+    private static final Map<?, ?> USED = profile("ankle-1");
 
     /** The page in the repository is that of the profile as it is: who changes a value builds it again. */
     @Test
@@ -71,21 +72,34 @@ class AnkleModelPageTest {
         assertThat(read(PT)).contains("Tentada e não adotada.");
     }
 
+    /** The title has no version, so the top says which one the page is about, and it is the current one. */
+    @Test
+    void thePageIsAboutTheCurrentVersion() throws IOException {
+        int version = ((Number) PROFILE.get("version")).intValue();
+        assertThat(read(EN)).contains("This page describes version " + version + ", the current one")
+                .contains("profiles/ankle-" + version + ".profile.json").contains("<table class=\"am-results\">");
+        assertThat(read(PT)).contains("Esta página descreve a versão " + version + ", a atual")
+                .contains("profiles/ankle-" + version + ".profile.json").contains("<table class=\"am-results\">");
+    }
+
     @Test
     void theNameTheVersionAndTheStatusAreTheSameEverywhere() throws IOException {
-        String version = String.valueOf(((Number) PROFILE.get("version")).intValue());
-        String english = PROFILE.get("name") + ", version " + version + ", " + PROFILE.get("status");
+        String version = String.valueOf(((Number) USED.get("version")).intValue());
+        String english = USED.get("name") + ", version " + version + ", " + USED.get("status");
         String portuguese = "Modelo do tornozelo do ReMoto, versão " + version + ", em teste";
-        assertThat(PROFILE.get("status")).as("what the Portuguese says").isEqualTo("under test");
-        assertThat(read(EN)).contains("<title>" + english + "</title>");
-        assertThat(read(PT)).contains("<title>" + portuguese + "</title>");
+        assertThat(USED.get("status")).as("what the Portuguese says").isEqualTo("under test");
+        assertThat(PROFILE.get("status")).as("the state of the page").isEqualTo("under test");
+        String englishName = String.valueOf(PROFILE.get("name"));
+        String portugueseName = "Modelo do tornozelo do ReMoto";
+        assertThat(read(EN)).contains("<title>" + englishName + "</title>", "<h1>" + englishName + ".</h1>");
+        assertThat(read(PT)).contains("<title>" + portugueseName + "</title>", "<h1>" + portugueseName + ".</h1>");
         assertThat(bundle("messages.properties").getProperty("scenario.model").replace("{0}", version)).isEqualTo(english);
         assertThat(bundle("messages_pt.properties").getProperty("scenario.model").replace("{0}", version))
                 .isEqualTo(portuguese);
         assertThat(read("index.html").replaceAll("\\s+", " ")).as("the home")
-                .contains("<a href=\"guide/ankle-model/\">" + english + "</a>");
+                .contains("<a href=\"guide/ankle-model/\">" + englishName + "</a>");
         assertThat(read("pt/index.html").replaceAll("\\s+", " ")).as("the home in Portuguese")
-                .contains("<a href=\"../guide/pt/ankle-model/\">m" + portuguese.substring(1) + "</a>");
+                .contains("<a href=\"../guide/pt/ankle-model/\">m" + portugueseName.substring(1) + "</a>");
 
         // the scenarios: those of the catalog, those of the page and those marked in the guide are the same
         Map<String, PublicScenarioCatalog.Origin> origins =
@@ -124,6 +138,10 @@ class AnkleModelPageTest {
                 }
             }
         }
+    }
+
+    private static Map<?, ?> profile(String name) {
+        return new JsonCodec().read(ROOT.resolve("scenarios/calibrated/profiles/" + name + ".profile.json"), Map.class);
     }
 
     private static String number(Object value) {

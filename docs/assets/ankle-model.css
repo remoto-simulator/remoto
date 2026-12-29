@@ -3,6 +3,9 @@
 .am-gate { max-width: 34rem; }
 .am-versions { max-width: 58rem; }
 .am-versions td:first-child, .am-versions td:last-child { white-space: nowrap; }
+.am-results { max-width: 64rem; }
+.am-results td:first-child { width: 38%; }
+.am-results td:last-child { white-space: nowrap; }
 .am-value { max-width: 58rem; margin: 1.5rem 0 0; padding: 0 0 1.2rem; border-bottom: 1px solid var(--rule); }
 .am-name { margin: 0; color: var(--ink); }
 .am-name code { margin-left: .4rem; font-size: .8rem; color: var(--ink-3); overflow-wrap: anywhere; }

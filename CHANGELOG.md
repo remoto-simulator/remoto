@@ -18,6 +18,11 @@ identifiers below are those of `master`.
 To be released as 4.15.0. Software version on `master`: `4.15.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1`.
 
+### Changed
+
+- **The page of the ankle model is about version 3, the current one, and is in the menu of the guide** (issue #189). It was about version 1. It has every value of version 3 with its source and its kind, a table of the main measures
+  against people, read from section 37.12 of the model notes, and the history of the versions. The title is *ReMoto ankle model*, without the version. The public scenarios still use version 1. No scenario and no result changes.
+
 ## 4.14.0 (2026-12-29, 5:49 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25769213](https://doi.org/10.5281/zenodo.25769213).

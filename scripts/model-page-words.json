@@ -1,9 +1,8 @@
 {
-  "status": { "under test": "em teste", "tried, not adopted": "tentada, não adotada" },
-  "verdict": { "none": { "en": "not run yet", "pt": "ainda não rodou" } },
-  "groups": {
-    "motor pool": "núcleo motor", "nerve": "nervo", "H reflex": "reflexo H", "stretch reflex": "reflexo de estiramento"
-  },
+  "status": {"under test": "em teste", "tried, not adopted": "tentada, não adotada"},
+  "verdict": {"none": {"en": "no verdict yet", "pt": "ainda sem veredito"}},
+  "classes": {"measured in people": "medido em pessoas", "from another model": "de outro modelo", "tuned here": "ajustado aqui"},
+  "groups": {"motor pool": "núcleo motor", "nerve": "nervo", "H reflex": "reflexo H", "stretch reflex": "reflexo de estiramento"},
   "versions": {
     "1": { "section": "37.1",
       "en": ["Gathers values that were found one at a time, in separate studies of the calibration.", "Used by the public scenarios of this page."],
@@ -20,24 +19,137 @@
   },
   "parts": [
     { "en": "Muscles and EMG", "pt": "Músculos e EMG", "values": {
-      "MOTORUNIT_TYPE TWITCH_TENSION1 TWITCH_TENSION2": { "en": "Twitch tension of the motor units, from the first to the last of the type", "pt": "Tensão do abalo das unidades motoras, da primeira à última do tipo" },
-      "muapModel": { "en": "Curves of the motor unit action potential (MUAP)", "pt": "Curvas do potencial de ação da unidade motora (MUAP)" },
-      "MOTORUNIT_TYPE AMP_EMG1 AMP_EMG2 DUR_EMG1 DUR_EMG2": { "en": "Amplitude and duration of the MUAP, from the first to the last unit of the type", "pt": "Amplitude e duração do MUAP, da primeira à última unidade do tipo" },
-      "MISCELLANEOUS VALUE": { "en": "Thickness of the tissue between the muscle and the electrode (mm)", "pt": "Espessura do tecido entre o músculo e o eletrodo (mm)" }
+      "MOTORUNIT_TYPE TWITCH_TENSION1 TWITCH_TENSION2": {
+        "en": "Twitch tension of the motor units, from the first to the last of the type",
+        "pt": "Tensão do abalo das unidades motoras, da primeira à última do tipo" },
+      "muapModel": {
+        "en": "Curves of the motor unit action potential (MUAP)",
+        "pt": "Curvas do potencial de ação da unidade motora (MUAP)" },
+      "MOTORUNIT_TYPE AMP_EMG1 AMP_EMG2 DUR_EMG1 DUR_EMG2": {
+        "en": "Amplitude and duration of the MUAP, from the first to the last unit of the type",
+        "pt": "Amplitude e duração do MUAP, da primeira à última unidade do tipo" },
+      "MISCELLANEOUS VALUE": {
+        "en": "Thickness of the tissue between the muscle and the electrode (mm)",
+        "pt": "Espessura do tecido entre o músculo e o eletrodo (mm)" },
+      "HILL_TYPE_MUSCULOTENDON_PARAMETERS MAXIMUM_MUSCLE_FORCE": {
+        "en": "Maximal force of the Hill type muscle (N)",
+        "pt": "Força máxima do músculo de Hill (N)" }
     } },
     { "en": "Motoneurons and descending command", "pt": "Motoneurônios e comando descendente", "values": {
-      "MARKOV_TYPE GMAX": { "en": "Maximal conductance of the slow potassium of the motoneurons", "pt": "Condutância máxima do potássio lento dos motoneurônios" },
-      "tractSizeWeight": { "en": "Exponent of the weight of the descending tract by the size of the motoneuron", "pt": "Expoente do peso do trato descendente pelo tamanho do motoneurônio" },
-      "recurrentDischarge": { "en": "Probability of the recurrent discharge, which makes the F wave", "pt": "Probabilidade da descarga recorrente, que faz a onda F" }
+      "MARKOV_TYPE GMAX": {
+        "en": "Maximal conductance of the slow potassium of the motoneurons",
+        "pt": "Condutância máxima do potássio lento dos motoneurônios" },
+      "tractSizeWeight": {
+        "en": "Exponent of the weight of the descending tract by the size of the motoneuron",
+        "pt": "Expoente do peso do trato descendente pelo tamanho do motoneurônio" },
+      "recurrentDischarge": {
+        "en": "Probability of the recurrent discharge, which makes the F wave",
+        "pt": "Probabilidade da descarga recorrente, que faz a onda F" },
+      "NEURON_TYPE QUANTITY": {
+        "en": "Number of descending axons: an effective number, not an anatomical count",
+        "pt": "Número de axônios descendentes: um número efetivo, não uma contagem anatômica" },
+      "persistentCalcium": {
+        "en": "How long the persistent calcium current of the dendrite lasts",
+        "pt": "Duração da corrente persistente de cálcio do dendrito" },
+      "MISCELLANEOUS VALUE gammaCa": {
+        "en": "Size of the persistent calcium current",
+        "pt": "Tamanho da corrente persistente de cálcio" }
     } },
     { "en": "Nerve", "pt": "Nervo", "values": {
-      "axonVelocityDistribution": { "en": "Conduction velocities of the axons, a Gaussian cut at both ends (m/s)", "pt": "Velocidades de condução dos axônios, uma gaussiana cortada nas duas pontas (m/s)" },
-      "nerveStimulus": { "en": "Threshold of the axons to the stimulus of the nerve", "pt": "Limiar dos axônios ao estímulo do nervo" },
-      "NEURON_TYPE AXON_THRESHOLD1 AXON_THRESHOLD2": { "en": "Threshold of the Ia afferents, from the first to the last (mA, pulse of 1 ms)", "pt": "Limiar dos aferentes Ia, do primeiro ao último (mA, pulso de 1 ms)" }
+      "axonVelocityDistribution": {
+        "en": "Conduction velocities of the axons, a Gaussian cut at both ends (m/s)",
+        "pt": "Velocidades de condução dos axônios, uma gaussiana cortada nas duas pontas (m/s)" },
+      "nerveStimulus": {
+        "en": "Threshold of the axons to the stimulus of the nerve",
+        "pt": "Limiar dos axônios ao estímulo do nervo" },
+      "NEURON_TYPE AXON_THRESHOLD1 AXON_THRESHOLD2": {
+        "en": "Threshold of the Ia afferents, from the first to the last (mA, pulse of 1 ms)",
+        "pt": "Limiar dos aferentes Ia, do primeiro ao último (mA, pulso de 1 ms)" }
     } },
-    { "en": "Ia synapses", "pt": "Sinapses Ia", "values": {
-      "CONDUCTANCE_TYPE GMAX": { "en": "Maximal conductance of the Ia synapses on the motoneurons (nS)", "pt": "Condutância máxima das sinapses Ia nos motoneurônios (nS)" },
-      "SYNAPTIC_DYNAMICS DYNAMIC_TYPE TAU VARIATION": { "en": "Depression of the Ia synapses with repeated use", "pt": "Depressão das sinapses Ia com o uso repetido" }
+    { "en": "Spindle, Ia synapses and inhibition", "pt": "Fuso, sinapses Ia e inibição", "values": {
+      "CONDUCTANCE_TYPE GMAX": {
+        "en": "Maximal conductance of the Ia synapses on the motoneurons (nS)",
+        "pt": "Condutância máxima das sinapses Ia nos motoneurônios (nS)" },
+      "SYNAPTIC_DYNAMICS DYNAMIC_TYPE TAU VARIATION": {
+        "en": "Depression of the Ia synapses with repeated use",
+        "pt": "Depressão das sinapses Ia com o uso repetido" },
+      "spindleChain": {
+        "en": "Gains and fusimotor drive of the chain fibre of the spindle",
+        "pt": "Ganhos e comando fusimotor da fibra de cadeia do fuso" },
+      "CONDUCTANCE_TYPE GMAX IaIn": {
+        "en": "Maximal conductance of the reciprocal inhibition on the motoneurons of the soleus (nS)",
+        "pt": "Condutância máxima da inibição recíproca nos motoneurônios do sóleo (nS)" }
     } }
+  ],
+  "results": [
+    { "en": "Contractions of the triceps surae", "pt": "Contrações do tríceps sural", "rows": [
+      { "row": "plateau rate of the SOL at 10, 30 and 50% (spikes/s)", "mark": "reproduces",
+        "en": ["Plateau rate of the soleus at 10, 30 and 50% MVC (spikes/s)", "reproduces"],
+        "pt": ["Taxa no platô do sóleo a 10, 30 e 50% da CVM (disparos/s)", "reproduz"] },
+      { "row": "rate at recruitment at 10, 30 and 50% MVC, SOL (spikes/s)", "mark": "open",
+        "en": ["Rate at recruitment of the soleus at 10, 30 and 50% MVC (spikes/s)", "in part: not at 30%"],
+        "pt": ["Taxa no recrutamento do sóleo a 10, 30 e 50% da CVM (disparos/s)", "em parte: não a 30%"] },
+      { "row": "rate at recruitment at 10, 30 and 50% MVC, SOL (spikes/s) > the same, GM", "mark": "open",
+        "en": ["The same, medial gastrocnemius", "in part: only at 10%"],
+        "pt": ["O mesmo, gastrocnêmio medial", "em parte: só a 10%"] },
+      { "row": "slope of the rate against the force at 10, 30 and 50%, SOL (Hz per % MVC)", "mark": "reproduces",
+        "en": ["Slope of the rate against the force, soleus (Hz per % MVC)", "reproduces"],
+        "pt": ["Inclinação da taxa contra a força, sóleo (Hz por % da CVM)", "reproduz"] },
+      { "row": "slope of the rate against the force at 10, 30 and 50%, SOL (Hz per % MVC) > the same, GM", "mark": "does-not-reproduce",
+        "en": ["The same, medial gastrocnemius", "does not reproduce"],
+        "pt": ["O mesmo, gastrocnêmio medial", "não reproduz"] },
+      { "row": "maximal torque of the triceps surae at 0° (N·m)", "mark": "reproduces",
+        "en": ["Maximal torque at 0° (N·m)", "reproduces, by calibration"],
+        "pt": ["Torque máximo a 0° (N·m)", "reproduz, por calibração"] },
+      { "row": "maximal torque of the triceps surae at 0° (N·m) > the same at 20°", "mark": "does-not-reproduce",
+        "en": ["Maximal torque at 20° (N·m)", "does not reproduce"],
+        "pt": ["Torque máximo a 20° (N·m)", "não reproduz"] },
+      { "row": "SD of the force at 10 and 30%, constant command (% MVC)", "mark": "does-not-reproduce",
+        "en": ["Fluctuation of the force at 10 and 30% MVC, constant command (SD, % MVC)", "does not reproduce"],
+        "pt": ["Oscilação da força a 10 e 30% da CVM, comando constante (DP, % da CVM)", "não reproduz"] },
+      { "row": "median frequency of the EMG at 5, 10 and 20%, SOL (Hz)", "mark": "reproduces",
+        "en": ["Median frequency of the EMG of the soleus at 5, 10 and 20% MVC (Hz)", "reproduces"],
+        "pt": ["Frequência mediana do EMG do sóleo a 5, 10 e 20% da CVM (Hz)", "reproduz"] },
+      { "row": "median frequency of the EMG at 5, 10 and 20%, SOL (Hz) > the same, GM", "mark": "open",
+        "en": ["The same, medial gastrocnemius", "in part: only at 20%"],
+        "pt": ["O mesmo, gastrocnêmio medial", "em parte: só a 20%"] },
+      { "row": "stiffness K (N·m/rad)", "mark": "does-not-reproduce",
+        "en": ["Stiffness of the ankle (N·m/rad)", "does not reproduce"],
+        "pt": ["Rigidez do tornozelo (N·m/rad)", "não reproduz"] },
+      { "row": "reflex gain G (N·m·s/rad)", "mark": "does-not-reproduce",
+        "en": ["Reflex gain of the ankle (N·m·s/rad)", "does not reproduce"],
+        "pt": ["Ganho reflexo do tornozelo (N·m·s/rad)", "não reproduz"] }
+    ] },
+    { "en": "Contractions of the tibialis anterior", "pt": "Contrações do tibial anterior", "rows": [
+      { "row": "**TA:** maximal torque at −15° (N·m)", "mark": "reproduces",
+        "en": ["Maximal torque at −15° (N·m)", "reproduces"],
+        "pt": ["Torque máximo a −15° (N·m)", "reproduz"] },
+      { "row": "**TA:** maximal torque at −15° (N·m) > median frequency of the EMG at 5, 10 and 20% (Hz)", "mark": "reproduces",
+        "en": ["Median frequency of the EMG at 5, 10 and 20% MVC (Hz)", "reproduces, at the limit at 5%"],
+        "pt": ["Frequência mediana do EMG a 5, 10 e 20% da CVM (Hz)", "reproduz, no limite a 5%"] },
+      { "row": "ΔF of the TA at 20% (spikes/s)", "mark": "does-not-reproduce",
+        "en": ["ΔF at 20% MVC (spikes/s)", "does not reproduce"],
+        "pt": ["ΔF a 20% da CVM (disparos/s)", "não reproduz"] }
+    ] },
+    { "en": "Nerve and reflexes", "pt": "Nervo e reflexos", "rows": [
+      { "row": "threshold of the H reflex over that of the M wave, 50 and 2000 µs", "mark": "reproduces",
+        "en": ["Threshold of the H reflex over that of the M wave, pulses of 50 and 2000 µs", "reproduces"],
+        "pt": ["Limiar do reflexo H sobre o da onda M, pulsos de 50 e 2000 µs", "reproduz"] },
+      { "row": "Hmax/Mmax, 50 to 2000 µs", "mark": "reproduces",
+        "en": ["Hmax/Mmax, pulses of 50 to 2000 µs", "reproduces"],
+        "pt": ["Hmax/Mmax, pulsos de 50 a 2000 µs", "reproduz"] },
+      { "row": "maximal M wave of the soleus (mV)", "mark": "reproduces",
+        "en": ["Maximal M wave of the soleus (mV)", "reproduces"],
+        "pt": ["Onda M máxima do sóleo (mV)", "reproduz"] },
+      { "row": "fall of the H reflex at 0.1, 0.2, 0.3125 and 0.5 Hz (%) > the same at 1, 2 and 5 Hz", "mark": "open",
+        "en": ["Fall of the H reflex at 1, 2 and 5 Hz (%)", "in part: only at 2 Hz"],
+        "pt": ["Queda do reflexo H a 1, 2 e 5 Hz (%)", "em parte: só a 2 Hz"] },
+      { "row": "second posterior root reflex over the first, SOL, at 25, 50, 200 and 400 ms", "mark": "open",
+        "en": ["Second posterior root reflex over the first, soleus, at 25, 50, 200 and 400 ms", "in part: at 50 and 200 ms"],
+        "pt": ["Segundo reflexo das raízes posteriores sobre o primeiro, sóleo, a 25, 50, 200 e 400 ms", "em parte: a 50 e 200 ms"] },
+      { "row": "recurrent inhibition, units that fire again; Ib inhibition, reflex over the test", "mark": "does-not-reproduce",
+        "en": ["Recurrent inhibition (units that fire again) and Ib inhibition (reflex over the test)", "does not reproduce"],
+        "pt": ["Inibição recorrente (unidades que disparam de novo) e inibição Ib (reflexo sobre o teste)", "não reproduz"] }
+    ] }
   ]
 }
