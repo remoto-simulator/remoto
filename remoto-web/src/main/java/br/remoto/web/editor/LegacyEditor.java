@@ -160,6 +160,11 @@ public final class LegacyEditor {
                 .toList();
     }
 
+    /** The codes of the tracts whose axons stand for the whole descending command, for the note beside their names (issue #239). */
+    public java.util.Set<String> wholeCommand() {
+        return WholeCommand.tracts(original);
+    }
+
     /** The tracts whose axons are asked for more than a descending neuron sustains, for the screen Descending Commands (issue #230). */
     public List<TractRateNotice> tractRateNotices() {
         return LegacyScreens.tracts(conf).stream().map(n -> TractRateNotice.of(n, conf.getTFin()))

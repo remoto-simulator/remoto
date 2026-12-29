@@ -53,6 +53,21 @@ public final class ResultMenu {
         public Menu withInitial(Initial chosen) {
             return new Menu(types, muscles, biomechanical, motorUnits, neural, properties, presets, complete, chosen);
         }
+
+        /**
+         * This menu, with a note beside the names of the tracts whose axons stand for the whole descending command
+         * ({@link br.remoto.web.editor.WholeCommand}, issue #239). What the page sends back is still the code of the tract.
+         */
+        public Menu withWholeCommand(Set<String> tracts) {
+            List<Element> marked = new ArrayList<>();
+            for (Element e : neural) {
+                Map<String, List<Option>> names = new LinkedHashMap<>();
+                e.neurons().forEach((nucleus, list) -> names.put(nucleus, list.stream()
+                        .map(o -> tracts.contains(o.value()) ? new Option(o.value(), o.label() + WHOLE_COMMAND) : o).toList()));
+                marked.add(new Element(e.value(), e.label(), e.nuclei(), names, e.graphics()));
+            }
+            return new Menu(types, muscles, biomechanical, motorUnits, marked, properties, presets, complete, initial);
+        }
     }
 
     /**
@@ -62,6 +77,8 @@ public final class ResultMenu {
     public record Initial(String type, String nucleus, String graphic) {
     }
 
+    /** After the name of a tract; {@code result-labels_pt.properties} has it with the name. */
+    private static final String WHOLE_COMMAND = " (whole descending command)";
     static final List<String> MUSCLES = List.of("SOL", "MG", "LG", "TA");
     private static final Map<String, String> MUSCLE_NAMES = Map.of("SOL", "Soleus", "MG", "Medial Gastrocnemius",
             "LG", "Lateral Gastrocnemius", "TA", "Tibialis Anterior");

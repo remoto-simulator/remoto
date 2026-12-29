@@ -105,10 +105,11 @@ public record TractCards(List<Card> on, List<Card> off) {
 
     /**
      * @param index    the place of the tract on the lists, which is that of its rate in {@link LegacyEditor#tractCommands}
+     * @param whole    its axons stand for the whole descending command ({@link WholeCommand}), which a note beside the name says
      * @param advanced the fields few scenarios use; {@code open} when one of them has a value that counts
      */
-    public record Card(int index, String key, String label, ScreenView.Cell active, List<Item> process, List<Item> signal,
-                       List<Item> advanced, boolean open, LegacyEditor.TractCommand command) {
+    public record Card(int index, String key, String label, boolean whole, ScreenView.Cell active, List<Item> process,
+                       List<Item> signal, List<Item> advanced, boolean open, LegacyEditor.TractCommand command) {
 
         /** Whether a save refused a value of this card, which then has to be in sight even with the tract off. */
         public boolean refused(java.util.Collection<String> names) {
@@ -126,9 +127,11 @@ public record TractCards(List<Card> on, List<Card> off) {
      * @param view     the screen, as {@link LegacyEditor#view} gives it
      * @param tracts   {@link LegacyEditor#tracts}
      * @param commands {@link LegacyEditor#tractCommands}
+     * @param whole    {@link LegacyEditor#wholeCommand}
      * @return {@code null} when the lists are not what the cards expect: the page keeps the lists
      */
-    public static TractCards of(ScreenView view, List<LegacyEditor.Tract> tracts, List<LegacyEditor.TractCommand> commands) {
+    public static TractCards of(ScreenView view, List<LegacyEditor.Tract> tracts, List<LegacyEditor.TractCommand> commands,
+                                java.util.Set<String> whole) {
         List<ScreenView.Section> sections = view.sections();
         if (sections.size() != 6 || List.of(COMMAND, SERIES, ORDER, DELAYS).stream()
                 .anyMatch(s -> sections.get(s).rows().size() != tracts.size())
@@ -182,8 +185,9 @@ public record TractCards(List<Card> on, List<Card> off) {
             boolean open = tract.trains() > 0 || items.get("orderSeries").shown() && !cells.get("orderSeries").value().isBlank()
                     || number(cells.get("synapticDelaySpread").value()) != 0;
             ScreenView.Cell active = cells.get("active");
-            (active.checked() ? on : off).add(new Card(i, tract.key(), tract.label(), active, PROCESS.stream().map(items::get).toList(),
-                    command, advanced, open, commands.get(i)));
+            (active.checked() ? on : off).add(new Card(i, tract.key(), tract.label(),
+                    whole.contains(tract.key().substring(tract.key().indexOf(':') + 1)), active,
+                    PROCESS.stream().map(items::get).toList(), command, advanced, open, commands.get(i)));
         }
         return new TractCards(List.copyOf(on), List.copyOf(off));
     }

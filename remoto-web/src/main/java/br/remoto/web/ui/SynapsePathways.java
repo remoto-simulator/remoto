@@ -5,6 +5,8 @@ import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.simulation.setup.NeuronVO;
 import br.remoto.web.editor.EditorTexts;
+import br.remoto.web.editor.WholeCommand;
+import br.remoto.web.i18n.Messages;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -202,9 +204,11 @@ public final class SynapsePathways {
             }
         }
         List<String> boxGroup = new ArrayList<>();   // which boxes start a new group (a gap above)
+        Set<String> whole = WholeCommand.tracts(config);
         for (String t : tracts) {
+            String name = EditorTexts.t(NeuronVO.convertName(t, true));
             columns.get(0).add(new String[] {box("DT", "TR", t), NeuronVO.convertName(t, false).replace('_', ' '),
-                    "tr", EditorTexts.t(NeuronVO.convertName(t, true))});
+                    "tr", whole.contains(t) ? name + ": " + Messages.msg("editor.tracts.whole") : name});
         }
         boolean first = !tracts.isEmpty();
         for (String n : ordered(nucleiWithAfferents, NUCLEI)) {

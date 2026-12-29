@@ -33,6 +33,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The search finds phrases between quotes and the parts of the editor screens** (issue #259). `"F wave"` gives only what has the phrase whole, without accents or case; the rest of what is typed is searched as before. Each part of a screen
   of the editor that has a name, as *F wave*, *Fasciculations* and *Conduction block*, is a result of its own and opens the screen at that part. The button *+ N more* shows the rest of the group, where it used to close the list. No result of the simulator changes.
 - **The simulator holds about 85 MB less memory** (issue #257). The home page and the lists of runs kept every public scenario read whole, when they only use the names; now they keep the names. What the pages show does not change, and neither does any result.
+- **A note says when the axons of `CM_ext` and `CM_flex` stand for the whole descending command** (issue #239). The name is still *Direct corticomotor*, as in the original. The note is beside it in the editor and in the results, where the tract gives each
+  motoneuron more than the 140 axons that the direct connections from the cortex can explain and has the weight by size of the calibrated scenarios: that is version 3 of the profile of the ankle, with about 360. No public scenario has it yet, since they use version 1 or
+  no profile, and the legacy scenarios keep the name alone. No scenario and no result changes.
 
 ## 4.14.0 (2026-12-29, 5:49 PM UTC-03:00)
 

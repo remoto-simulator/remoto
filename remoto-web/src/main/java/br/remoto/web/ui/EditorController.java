@@ -493,7 +493,8 @@ class EditorController {
             if (INPUT.equals(screen)) {
                 model.addAttribute("tratos", editor.tracts());
                 model.addAttribute("cartoesTratos",
-                        br.remoto.web.editor.TractCards.of(view, editor.tracts(), editor.tractCommands()));
+                        br.remoto.web.editor.TractCards.of(view, editor.tracts(), editor.tractCommands(),
+                                editor.wholeCommand()));
                 model.addAttribute("avisosTaxa", editor.tractRateNotices());
                 model.addAttribute("taxaLimite", br.remoto.web.editor.TractRateNotice.LIMIT);
                 model.addAttribute("maxEixos", TractTrainsCsv.MAX_AXONS);

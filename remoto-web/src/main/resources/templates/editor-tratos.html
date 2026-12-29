@@ -18,6 +18,8 @@
          th:classappend="${(desligado ? 'desligado' : '') + (c.refused(recusados) ? ' com-recusa' : '')}">
   <header>
     <h3 th:text="${c.label}">Corticomotor direto (CM_ext)</h3>
+    <a th:if="${c.whole}" class="comando-inteiro" th:href="#{editor.tracts.whole.url}" target="_blank" rel="noopener"
+       th:text="#{editor.tracts.whole}">representa o comando descendente inteiro</a>
     <span class="taxa-trato" aria-live="polite" th:classappend="${c.command.above} ? 'acima'"
           th:text="${c.command.rate}">até 140 disparos/s em cada axônio</span>
     <label class="ligar-trato"><th:block th:replace="~{editor-campo :: campo(${c.active}, false)}"></th:block>

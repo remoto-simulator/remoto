@@ -1,10 +1,12 @@
 package br.remoto.web.api;
 
+import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.model.emg.LayeredEmgNoise;
 import br.remoto.core.model.emg.WhiteEmgNoise;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
+import br.remoto.web.editor.WholeCommand;
 import br.remoto.web.i18n.Messages;
 import br.remoto.web.results.Graphics;
 import br.remoto.web.results.InitialGraphic;
@@ -61,7 +63,8 @@ class ResultsController {
         if (!original) {
             return ResultMenu.none();
         }
-        ResultMenu.Menu menu = ResultMenu.build(catalog(caller, id, dir), dir);
+        ResultMenu.Menu menu = ResultMenu.build(catalog(caller, id, dir), dir)
+                .withWholeCommand(WholeCommand.tracts(LegacyJson.toConfig(scenario.get().legacy())));
         // labels in the language of the page; the values the page sends back stay as codes
         return ResultLabels.localize(menu.withInitial(InitialGraphic.choose(menu, scenario.get().legacy(), dir)));
     }

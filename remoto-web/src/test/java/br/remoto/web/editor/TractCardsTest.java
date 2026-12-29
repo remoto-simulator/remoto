@@ -43,7 +43,7 @@ class TractCardsTest {
         Scenario s = new JsonCodec().read(file, Scenario.class);
         LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(s.legacy()), s.durationMs(), s.stepMs());
         ScreenView view = editor.view("input", Map.of());
-        TractCards cards = TractCards.of(view, editor.tracts(), editor.tractCommands());
+        TractCards cards = TractCards.of(view, editor.tracts(), editor.tractCommands(), editor.wholeCommand());
         List<String> lists = new ArrayList<>();
         for (int p = 0; p < view.sections().size(); p++) {
             if (p != TractCards.NOISE) {

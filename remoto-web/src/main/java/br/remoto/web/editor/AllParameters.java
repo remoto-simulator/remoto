@@ -87,7 +87,8 @@ public record AllParameters(List<Topic> topics, List<String> reasons, CalciumNot
      *
      * @param chosen the choice of the selectors of the screen, for the link that opens it there
      * @param fixed  no screen edits it ({@link LegacyScreens#onlyInTheFile}): shown, and not changed
-     * @param note   what the asterisk of a column says at the foot of its screen; {@code null} without one
+     * @param note   what the asterisk of a column says at the foot of its screen, or which tracts stand for the whole
+     *               descending command ({@link WholeCommand}); {@code null} without one
      */
     public record Group(String title, ScreenView.Section section, String screen, String screenTitle,
                         Map<String, String> chosen, boolean fixed, String note) {
@@ -166,6 +167,10 @@ public record AllParameters(List<Topic> topics, List<String> reasons, CalciumNot
         String where = visit.shared(p) ? "" : String.join(", ", visit.place());
         String note = section.headers().stream().noneMatch(h -> h.contains("*")) ? null
                 : visit.view().notes().stream().filter(n -> n.startsWith("*")).findFirst().orElse(null);
+        if (screen.equals("input") && p == TractCards.COMMAND && !editor.wholeCommand().isEmpty()) {
+            note = Messages.msg("editor.all.whole", String.join(", ", editor.wholeCommand()));
+        }
+        String below = note;
         java.util.function.Function<ScreenView.Row, String> absent = absent(editor, visit, p, section);
         for (Block block : Block.values()) {
             Predicate<ScreenView.Row> here = row -> row.header() || !repeated(screen, accessor(row))
@@ -173,7 +178,7 @@ public record AllParameters(List<Topic> topics, List<String> reasons, CalciumNot
             ScreenView.Section own = named(section, prefix(visit), where, here, absent);
             if (own.rows().stream().anyMatch(row -> !row.header())) {
                 blocks.get(block).computeIfAbsent(pool, k -> new ArrayList<>())
-                        .add(new Group(title, own, screen, visit.view().title(), visit.chosen(), false, note));
+                        .add(new Group(title, own, screen, visit.view().title(), visit.chosen(), false, below));
             }
         }
     }

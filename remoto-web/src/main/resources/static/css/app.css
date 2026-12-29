@@ -912,6 +912,8 @@ kbd {
 .taxa-trato { color: var(--suave); font-variant-numeric: tabular-nums; }
 .taxa-trato.acima { color: var(--erro); font-weight: 600; }
 .cartao-trato > header h3 { margin-right: auto; }
+.cartao-trato > header h3:has(+ .comando-inteiro) { margin-right: 0; }
+.comando-inteiro { margin-right: auto; font-size: .85rem; }
 .ligar-trato { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .ligar-trato:has(input:checked) .rotulo-ligar, .ligar-trato:not(:has(input:checked)) .rotulo-ligado { display: none; }
 .cartao-trato:has(.ligar-trato input:not(:checked)) .taxa-trato { display: none; }

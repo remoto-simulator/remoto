@@ -131,7 +131,10 @@
             <dd>Nomes dos tratos descendentes em <i>Estrutura &rarr; Comandos descendentes</i> e nas conexões: o
               comando que chega aos motoneurônios sem passar por um interneurônio do modelo (<code>CM_ext</code>,
               <code>CM_flex</code>), cujos axônios <a href="../models/#tract-axons">representam o comando descendente
-              inteiro</a>: córtex, tronco encefálico e interneurônios; e o comando indireto por interneurônios
+              inteiro</a>: córtex, tronco encefálico e interneurônios. O número deles é efetivo, e não uma contagem
+              anatômica: com o perfil calibrado do tornozelo, da versão 3 em diante, cada motoneurônio recebe cerca de 360, mais
+              do que as conexões diretas do córtex, e o simulador diz isso ao lado do nome do trato, que continua
+              &ldquo;Corticomotor direto&rdquo;, como no original. Há também o comando indireto por interneurônios
               excitatórios e inibitórios (<code>ExcINs_ext</code>, <code>ExcINs_flex</code>, <code>InhINs_ext</code>,
               <code>InhINs_flex</code>) para extensores e flexores. Nos arquivos de cenário, os tratos indiretos mantêm
               os códigos originais, <code>RBE</code> e <code>RBI</code>. Ver
