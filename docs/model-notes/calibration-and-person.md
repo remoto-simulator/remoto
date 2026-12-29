@@ -2230,4 +2230,4 @@ The maintainer decided on this day that they are part of release 4.14.0, so the 
 **2026-12-29, the repository of the predictions is Zenodo.** The note of 2026-12-24 on the three additions had it as provisional, and the maintainer confirmed it on this day, after the tag `v4.14.0`.
 
 - **What was seen.** The runs of the gate on this tag had started. No value of them was read, and no file of predictions was written, deposited or compared.
-- **What does not change.** The list, the intervals, the rule of the hit, the reserves, the comparator, and the order: the predictions are deposited, and then compared.
+- **What does not change.** The list, the intervals, the rule of the hit, the reserves, the comparator, and the order: the predictions are deposited, and then compared. The frozen commit of the gate is still that of the tag `v4.14.0` (`44e350bb`), and the runs use it: this note is not part of it.
