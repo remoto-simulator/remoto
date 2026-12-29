@@ -2001,7 +2001,7 @@ list was run. The twelve measures, the rule of the hit and the verdict of each g
   of each measure, for each seed and each step, with the tag and the SHA-256 of the code of the analysis. The file
   goes to a public repository kept by a third party, which sets the date, before the program that compares it with
   the quartiles is run. This does not make the test blind: whoever tuned the model could read the values of people
-  in section 42.2. It shows that the outputs came before the comparison. *Provisional:* the repository is Zenodo.
+  in section 42.2. It shows that the outputs came before the comparison. The repository is Zenodo.
 - **Sources published after the tag.** They are the only ones that nobody who tuned the model could have read.
   - They enter by the criteria of section 42.2, follow the rules of section 42.3 and use the frozen version.
   - The words, the bases and the dates of the search, the measures chosen, their quartiles and the way ReMoto
@@ -2226,3 +2226,8 @@ The maintainer decided on this day that they are part of release 4.14.0, so the 
 - **Which rules of the note on version 3 hold.** The three, as written there: the tracts of the gastrocnemii, the search of a command and the slow input of measure 6.
 - **What was seen.** No measure of the list or of the reserves was run or read in the search or in the decision.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.
+
+**2026-12-29, the repository of the predictions is Zenodo.** The note of 2026-12-24 on the three additions had it as provisional, and the maintainer confirmed it on this day, after the tag `v4.14.0`.
+
+- **What was seen.** The runs of the gate on this tag had started. No value of them was read, and no file of predictions was written, deposited or compared.
+- **What does not change.** The list, the intervals, the rule of the hit, the reserves, the comparator, and the order: the predictions are deposited, and then compared.
