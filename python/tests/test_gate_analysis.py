@@ -917,7 +917,7 @@ def test_the_calibrated_scenarios_must_be_of_one_model(monkeypatch):
             return Scenario(data)
         return one
 
-    last = {"name": "ankle", "version": 3}
+    last = {"name": "ankle", "version": 4}
     monkeypatch.setattr(c, "base", base(lambda k: last))
     assert predict.one_model() == last
     monkeypatch.setattr(c, "base", base(lambda k: last if k != 6 else {"name": "ankle", "version": 1}))
@@ -927,5 +927,5 @@ def test_the_calibrated_scenarios_must_be_of_one_model(monkeypatch):
     with pytest.raises(predict.NotReady, match="names no profile"):
         predict.one_model()
     monkeypatch.setattr(c, "base", base(lambda k: {"name": "ankle", "version": 1}))
-    with pytest.raises(predict.NotReady, match="tests version 3 of the profile, and ankle is version 1"):
+    with pytest.raises(predict.NotReady, match="tests version 4 of the profile, and ankle is version 1"):
         predict.one_model()

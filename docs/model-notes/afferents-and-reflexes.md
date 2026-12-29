@@ -2339,8 +2339,8 @@ the highest seed. H1 is that of 5.1, 5.3, 5.6, 6 and 10 mA.
   pulse makes fire alone, 1 to 4.
 - **It is not the inhibition of the Renshaw cells, since without them H′ is absent too.** What stops the
   second discharge 10 ms after the first is the slow potassium current of the motoneuron, the
-  afterhyperpolarisation. The profile has it six times stronger than the database (`gKQ`, sections 15.3 and
-  37), but that factor is not the cause: with the conductances of the database, 17, 37.5 and 8 nS, H′ is
+  afterhyperpolarisation. The profile of these runs, up to version 3, has it six times stronger than the database (`gKQ`, sections 15.3 and
+  37; version 4 has it four times, section 37.12), but that factor is not the cause: with the conductances of the database, 17, 37.5 and 8 nS, H′ is
   absent in the five seeds as well, and every measure is that of the profile.
 - **The second discharge needs a slow potassium current about half that of the database.** Without Renshaw
   cells, seed 1:

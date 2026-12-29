@@ -1,6 +1,6 @@
 {
   "name": "ReMoto ankle model",
-  "version": 3,
+  "version": 4,
   "status": "under test",
   "gate": {
     "motor pool": null,
@@ -8,7 +8,7 @@
     "H reflex": null,
     "stretch reflex": null
   },
-  "description": "One set of values for the four muscles of the ankle (SOL, MG, LG and TA), in any task, chosen together after the corrections of the engine (issue #202), with a descending tract that reaches the maximal force without passing 100 spikes/s in each axon (issue #230). Each value has its source (why) and its class: measured in people, from another model, or tuned here against people. The axons of the tract stand for the whole descending command, that is, cortex, brain stem and interneurons, and their number is an effective one, not an anatomical count. The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario; with the persistent calcium current a command starts from 0. A command of version 2 has to be found again: each axon now fires three times (triceps surae) or four and a half times (tibialis anterior) more slowly for about the same torque. Versions 1 and 2 are ankle-1 and ankle-2.",
+  "description": "One set of values for the four muscles of the ankle (SOL, MG, LG and TA), in any task, chosen together after the corrections of the engine (issue #202), with a descending tract that reaches the maximal force without passing 100 spikes/s in each axon (issue #230) and a slow potassium conductance of the triceps surae chosen again by a rule written before the runs (issue #237). Each value has its source (why) and its class: measured in people, from another model, or tuned here against people. The axons of the tract stand for the whole descending command, that is, cortex, brain stem and interneurons, and their number is an effective one, not an anatomical count. The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario; with the persistent calcium current a command starts from 0. A command of version 2 has to be found again: each axon now fires three times (triceps surae) or four and a half times (tibialis anterior) more slowly for about the same torque. A command of version 3 for the triceps surae has to be found again too: the maximal torque is 3% larger. Versions 1, 2 and 3 are ankle-1, ankle-2 and ankle-3.",
   "settings": {
     "muapModel": {
       "SOL": "fortran",
@@ -335,9 +335,9 @@
         "CD_MARKOV_TYPE": "gKQ-S"
       },
       "set": {
-        "GMAX": 102
+        "GMAX": 68
       },
-      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the S units of the three nuclei of the triceps surae, 6 times that of configuration 24 (17); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)",
+      "why": "the GMAX of the slow potassium conductance of the S units of the three nuclei of the triceps surae, 4 times that of configuration 24 (17); the BETA does not change. Issue #237 chose it with seeds 1 to 5 among 29 sets of this factor (4 to 8) and gammaCa (0.20 to 0.45), by a rule written before the runs (MODEL-NOTES.md sections 37.11 and 37.12). At the 6 times of version 3 (clone A22, issue #161) the rates at recruitment of the medial gastrocnemius at 30 and 50% MVC and of the soleus at 30% were below people; at 4 they are inside. It takes out two lines, accepted by the maintainer: the rate at recruitment of the soleus at 10% MVC and the maximal torque at 0°",
       "class": "tuned here"
     },
     {
@@ -351,9 +351,9 @@
         "CD_MARKOV_TYPE": "gKQ-FR"
       },
       "set": {
-        "GMAX": 225.0
+        "GMAX": 150.0
       },
-      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FR units of the three nuclei of the triceps surae, 6 times that of configuration 24 (37.5); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)",
+      "why": "the GMAX of the slow potassium conductance of the FR units of the three nuclei of the triceps surae, 4 times that of configuration 24 (37.5); the BETA does not change. Issue #237 chose it with seeds 1 to 5 among 29 sets of this factor (4 to 8) and gammaCa (0.20 to 0.45), by a rule written before the runs (MODEL-NOTES.md sections 37.11 and 37.12). At the 6 times of version 3 (clone A22, issue #161) the rates at recruitment of the medial gastrocnemius at 30 and 50% MVC and of the soleus at 30% were below people; at 4 they are inside. It takes out two lines, accepted by the maintainer: the rate at recruitment of the soleus at 10% MVC and the maximal torque at 0°",
       "class": "tuned here"
     },
     {
@@ -367,9 +367,9 @@
         "CD_MARKOV_TYPE": "gKQ-FF"
       },
       "set": {
-        "GMAX": 48
+        "GMAX": 32
       },
-      "why": "A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FF units of the three nuclei of the triceps surae, 6 times that of configuration 24 (8); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)",
+      "why": "the GMAX of the slow potassium conductance of the FF units of the three nuclei of the triceps surae, 4 times that of configuration 24 (8); the BETA does not change. Issue #237 chose it with seeds 1 to 5 among 29 sets of this factor (4 to 8) and gammaCa (0.20 to 0.45), by a rule written before the runs (MODEL-NOTES.md sections 37.11 and 37.12). At the 6 times of version 3 (clone A22, issue #161) the rates at recruitment of the medial gastrocnemius at 30 and 50% MVC and of the soleus at 30% were below people; at 4 they are inside. It takes out two lines, accepted by the maintainer: the rate at recruitment of the soleus at 10% MVC and the maximal torque at 0°",
       "class": "tuned here"
     },
     {

@@ -1,7 +1,7 @@
 """The amplitude of the surface MUAP of the triceps surae against people: the comparison of issue #217.
 
 Five sets of amplitudes of the MUAP (``AMP_EMG1`` and ``AMP_EMG2`` of ``MOTORUNIT_TYPE``) in the soleus and
-the two gastrocnemii, on the calibrated profile of the ankle (``scenarios/calibrated/profiles/``), against the
+the two gastrocnemii, on version 3 of the calibrated profile of the ankle (``scenarios/calibrated/profiles/``), against the
 surface MUAPs and the surface EMG of de Freitas and Kohn (2024, PLOS ONE 19(4):e0302632; data OSF MXTQG,
 CC BY 4.0, ``datasets/defreitas2024.md``). It regenerates the tables of section 21.6 of ``MODEL-NOTES.md``:
 
@@ -104,9 +104,9 @@ def calibrated():
 
 
 def with_profile(original: str, name: str) -> Scenario:
-    """The original scenario with the profile of the ankle and nothing else."""
+    """The original scenario with version 3 of the profile of the ankle, that of the comparison, and nothing else."""
     return Scenario.from_json(calibrated().build_text(
-        {"from": original, "profile": "ankle", "name": name, "description": "issue #217",
+        {"from": original, "profile": "ankle-3", "name": name, "description": "issue #217",
          "origin": {"name": name, "source": "ReMoto 4"}}, name))
 
 

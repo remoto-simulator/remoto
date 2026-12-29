@@ -92,7 +92,7 @@ def scenario(label: str, current_ma: float | None) -> Scenario:
     background_na, gmax_ns = CONDITIONS[label]
     name = f"212 {label}"
     s = Scenario.from_json(calibrated().build_text(
-        {"from": "legacy-h-reflex-m-wave", "profile": "ankle", "name": name, "description": "issue #212",
+        {"from": "legacy-h-reflex-m-wave", "profile": "ankle-3", "name": name, "description": "issue #212",
          "origin": {"name": name, "source": "ReMoto 4"}}, name))
     pulse_ms = PULSE_MS if current_ma is not None else REST_MS
     end_ms = pulse_ms + END_MS - PULSE_MS

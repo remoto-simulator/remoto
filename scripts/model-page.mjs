@@ -5,7 +5,7 @@
 //
 // Nothing of the model is typed here. Its name, version, status and values, each with its source, are
 // those of scenarios/calibrated/profiles/ankle-1.profile.json, version 1, which the public scenarios use
-// until issue #194 makes those of version 2 (ankle.profile.json); the scenarios that use it are the
+// until issue #194 makes those of the last version (ankle.profile.json); the scenarios that use it are the
 // lists of changes that name the profile; and the rows about it are read from the page of the validity
 // matrix, so scripts/validity-page.mjs runs first at a release. The names of the values in the two
 // languages are in scripts/model-page-words.json: a value without a name stops this script. The

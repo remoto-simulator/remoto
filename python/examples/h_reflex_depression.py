@@ -99,7 +99,7 @@ def scenario(current_ma: float, scale: float = 1.0, pulses: int = 1, period_ms: 
              values: tuple[float, float] = PROFILE, half_step: bool = False) -> Scenario:
     """The soleus at rest with the profile and ``pulses`` pulses of ``current_ma``, ``period_ms`` apart."""
     s = Scenario.from_json(calibrated().build_text(
-        {"from": "legacy-h-reflex-m-wave", "profile": "ankle", "name": "213", "description": "issue #213",
+        {"from": "legacy-h-reflex-m-wave", "profile": "ankle-3", "name": "213", "description": "issue #213",
          "origin": {"name": "213", "source": "ReMoto 4"}}, "213"))
     last_ms = FIRST_MS + (pulses - 1) * period_ms
     s.duration_ms = last_ms + AFTER_MS

@@ -26,7 +26,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 ### Changed
 
 - **The model notes have the rule of version 4 of the calibrated profile of the ankle** (issue #237; section 37.11), written before any run of it and accepted by the maintainer on 2026-12-27:
-  which constants may move and how far, the tolerance of each measure, the order of the steps, and what is done when two measures cannot both be met. Version 3 stays the profile of the scenarios until version 4 is complete. No result of the simulator changes.
+  which constants may move and how far, the tolerance of each measure, the order of the steps, and what is done when two measures cannot both be met. No result of the simulator changes.
+- **Version 4 of the calibrated profile of the ankle** (issue #237; section 37.12 of the model notes). The slow potassium conductance of the motoneurons of the triceps surae (`GMAX` of `gKQ`) is 4 times that of configuration 24, and not 6,
+  chosen by that rule among 29 sets. The rates at recruitment of the medial gastrocnemius at 30 and 50% of the maximal contraction and of the soleus at 30% come into the range of people.
+  Two lines are lost, and the maintainer accepted them: the rate at recruitment of the soleus at 10% (6.3 spikes/s, with people up to 6.0) and the maximal torque of the triceps surae at 0° (114.3 N·m, with people up to 114).
+  - **What uses version 4:** `"profile": "ankle"` in a diff of `scenarios/calibrated/`, and the gate of the ankle model (`python/gate`), with a dated note in section 42.5.
+  - **What stays in version 3:** the results of sections 14.6, 14.7, 15.4, 21.6 and 37.10, and the examples `h_reflex_input_output.py`, `h_reflex_depression.py` and `muap_amplitude.py`. It is now `"profile": "ankle-3"`, with the same bytes. A diff of one's own that named `"ankle"` has to name `"ankle-3"` to give the same scenario.
+  - **What does not change:** the engine, the original model and every published scenario.
 - **The model notes say why the soleus has no second reflex 10 ms after a first one** (issue #210; section 15.4). In the motoneuron one slow potassium conductance
   sets both the firing rate of a contraction and the time before a second discharge. A slower opening with a larger conductance gives the same rate and the same
   time, in an S, an FR and an FF unit alone. The second reflex is absent with the continuous membrane and at half the step as well. The firing rates prevail: the profile
