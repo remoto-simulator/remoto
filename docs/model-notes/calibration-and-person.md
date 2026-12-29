@@ -31,8 +31,9 @@ notes, so a section cited here and not found here is in the
 - A new study of the ankle can start from the profile (`"profile": "ankle"` in a diff of
   `scenarios/calibrated/`) or from a public clone that has it: E18, E19 (section 37.6) or A41
   (section 23.10).
-- `"ankle"` is version 3 of the profile. To repeat a result of version 1 or 2, use `"ankle-1"` or
-  `"ankle-2"`. Sections 37.9 and 37.10 say what changed, and 37.1 which values the profile leaves out.
+- `"ankle"` is a shortcut to the current version of the profile, which is 3. In work that others will repeat, write
+  `"ankle-3"`: a name with a number never changes its values. `"ankle-1"` and `"ankle-2"` repeat the results of versions 1
+  and 2, and `"ankle-4"` is the one tried and not adopted (section 37.12). Sections 37.9 and 37.10 say what changed, and 37.1 which values the profile leaves out.
 - Until the gate, do not compare ReMoto with a source of the list or of the reserves of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject

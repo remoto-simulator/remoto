@@ -121,11 +121,22 @@ def test_a_change_that_matches_other_rows_than_it_says_is_refused(tmp_path):
 PROFILES = sorted(calibrated.PROFILES.glob(f"*{calibrated.PROFILE_SUFFIX}"))
 
 
-def test_there_are_the_three_versions_of_the_profile_of_the_ankle():
-    # the last version has the name alone, which the gate reads; version 1 stays for the scenarios that use it, and
-    # version 2 for the results of the notes
-    assert [p.name for p in PROFILES] == ["ankle-1.profile.json", "ankle-2.profile.json", "ankle.profile.json"]
-    assert [calibrated.profile(n)["version"] for n in ("ankle-1", "ankle-2", "ankle")] == [1, 2, 3]
+def test_each_version_of_the_profile_of_the_ankle_has_a_name_with_its_number():
+    # issue #189: a name with a number never changes its values, and the name alone, which the gate reads, is a shortcut
+    # to the current version
+    assert [p.name for p in PROFILES] == [f"ankle{n}.profile.json" for n in ("-1", "-2", "-3", "-4", "")]
+    assert [calibrated.profile(f"ankle-{n}")["version"] for n in (1, 2, 3, 4)] == [1, 2, 3, 4]
+    assert calibrated.profile("ankle") == calibrated.profile("ankle-3")
+
+
+def test_version_4_was_tried_and_not_adopted():
+    # issue #237: version 3 with the slow potassium of the triceps surae at 4 times configuration 24, and nothing else
+    three, four = calibrated.profile("ankle-3"), calibrated.profile("ankle-4")
+    assert four["status"] == "tried, not adopted" and "TRIED AND NOT ADOPTED" in four["description"]
+    assert four["settings"] == three["settings"] and len(four["tables"]) == len(three["tables"])
+    moved = [(a["set"], b["set"]) for a, b in zip(three["tables"], four["tables"]) if a["set"] != b["set"]]
+    assert moved == [({"GMAX": 102}, {"GMAX": 68}), ({"GMAX": 225.0}, {"GMAX": 150.0}), ({"GMAX": 48}, {"GMAX": 32})]
+    assert [(c["table"], c["where"]) for c in four["tables"]] == [(c["table"], c["where"]) for c in three["tables"]]
 
 
 def test_version_3_is_version_2_with_more_axons():
@@ -139,7 +150,7 @@ def test_version_3_is_version_2_with_more_axons():
         assert "not an anatomical count" in change["why"] and "cortex, brain stem and interneurons" in change["why"]
 
 
-@pytest.mark.parametrize("name", ["ankle-2", "ankle"])
+@pytest.mark.parametrize("name", ["ankle-2", "ankle-3", "ankle-4", "ankle"])
 def test_every_value_from_version_2_on_has_a_class(name):
     data = calibrated.profile(name)
     assert sorted(data["class"]) == sorted(data["settings"])
@@ -198,6 +209,8 @@ def test_every_value_of_version_1_is_that_of_a_calibrated_clone():
 # "version" in the profile and add its digest here; the digest of a version never changes.
 VERSIONS = {"ankle-1": {1: "2644b09a1b080ca6d751faf3e99f37b6c68bc119aa110f1f332e1115121abe8f"},
             "ankle-2": {2: "a82dbd8046a1bed109ab09079ee9f3d660d302f21b7ca3992a81588628aa5098"},
+            "ankle-3": {3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b"},
+            "ankle-4": {4: "6cb2e28ec1cde219a97eaffe83933f6ea0b804a207230275d19dd4b2dccd516d"},
             "ankle": {2: "a82dbd8046a1bed109ab09079ee9f3d660d302f21b7ca3992a81588628aa5098",
                       3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b"}}
 

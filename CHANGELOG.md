@@ -23,6 +23,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **Delete all the simulations, or all of one's own scenarios, at once** (issue #245). *My data*, at the foot of the simulator, has a button for each beside
   *Erase all*, which removes both. The question says how many go. The simulations waiting or running stay, and so do the public scenarios. No result of the simulator changes.
 
+- **Each version of the calibrated profile of the ankle has a name with its number, whose values never change** (issue #189): `ankle-1`, `ankle-2`, `ankle-3` and `ankle-4`. `ankle` is a shortcut to the current version, which is 3,
+  so whoever wrote it gets the same values as before. `ankle-4` is the version that the search of issue #237 tried and did not adopt, kept so that the search can be repeated. The page of the ankle model has a short history of the versions. No scenario and no result of the simulator changes.
+
 ### Changed
 
 - **The model notes have the rule of version 4 of the calibrated profile of the ankle** (issue #237; section 37.11), written before any run of it and accepted by the maintainer on 2026-12-27:

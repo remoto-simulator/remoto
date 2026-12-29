@@ -54,6 +54,23 @@ class AnkleModelPageTest {
         }
     }
 
+    /** The history of the versions: one line for each file with a number, and version 4 as tried and not adopted. */
+    @Test
+    void eachVersionOfTheModelHasItsLine() throws IOException {
+        List<String> names;
+        try (var files = Files.list(ROOT.resolve("scenarios/calibrated/profiles"))) {
+            names = files.map(f -> f.getFileName().toString()).filter(n -> n.matches("ankle-\\d+\\.profile\\.json"))
+                    .map(n -> n.replace(".profile.json", "")).sorted().toList();
+        }
+        assertThat(names).contains("ankle-1", "ankle-2", "ankle-3", "ankle-4");
+        for (String page : List.of(EN, PT)) {
+            String table = read(page).split("<table class=\"am-versions\">")[1].split("</table>")[0];
+            assertThat(found("<code>(ankle-\\d+)</code>", table)).as(page).isEqualTo(names);
+        }
+        assertThat(read(EN)).contains("Tried and not adopted.");
+        assertThat(read(PT)).contains("Tentada e não adotada.");
+    }
+
     @Test
     void theNameTheVersionAndTheStatusAreTheSameEverywhere() throws IOException {
         String version = String.valueOf(((Number) PROFILE.get("version")).intValue());

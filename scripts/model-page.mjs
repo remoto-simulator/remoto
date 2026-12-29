@@ -5,10 +5,11 @@
 //
 // Nothing of the model is typed here. Its name, version, status and values, each with its source, are
 // those of scenarios/calibrated/profiles/ankle-1.profile.json, version 1, which the public scenarios use
-// until issue #194 makes those of version 2 (ankle.profile.json); the scenarios that use it are the
+// until issue #194 makes those of the version the gate tests; the scenarios that use it are the
 // lists of changes that name the profile; and the rows about it are read from the page of the validity
 // matrix, so scripts/validity-page.mjs runs first at a release. The names of the values in the two
-// languages are in scripts/model-page-words.json: a value without a name stops this script. The
+// languages are in scripts/model-page-words.json, with the short history of the versions: a value
+// without a name, or a file of a version without its line in the history, stops this script. The
 // sources and the rows are in English in both pages.
 //
 //   --version  the release the page is built for: its links go to the tag vX.Y.Z, and to master
@@ -90,6 +91,15 @@ const named = WORDS.parts.flatMap((part) => Object.keys(part.values));
 for (const key of values.keys()) if (!named.includes(key)) fail(`scripts/model-page-words.json has no name for "${key}"`);
 for (const key of named) if (!values.has(key)) fail(`${PROFILE} no longer has "${key}", which scripts/model-page-words.json names`);
 
+// ---------------------------------------------------------------- the versions, each in a file with its number
+
+const PROFILES = `${CALIBRATED}/profiles`;
+const versions = readdirSync(join(ROOT, PROFILES)).map((name) => name.match(/^(ankle-(\d+))\.profile\.json$/)).filter(Boolean)
+  .map(([file, name, number]) => ({ file, name, number, status: JSON.parse(read(`${PROFILES}/${file}`)).status }))
+  .sort((a, b) => a.number - b.number);
+if (versions.map((v) => v.number).join() !== Object.keys(WORDS.versions).join()) fail('the history in scripts/model-page-words.json and the files of the versions are not the same');
+const current = JSON.parse(read(`${PROFILES}/ankle.profile.json`)).version;
+
 // ---------------------------------------------------------------- the scenarios and the rows
 
 const scenarios = readdirSync(join(ROOT, CALIBRATED)).filter((name) => name.endsWith('.diff.json')).sort()
@@ -130,13 +140,16 @@ const TEXT = {
     lede: 'One set of parameters for the soleus, the two gastrocnemii and the tibialis anterior, found or checked against '
       + 'data from people. This page has every value with its source, the scenarios that use it, and what it reproduces and does not.',
     onThisPage: 'On this page',
-    h: { state: 'Under test, and what that means', values: 'The values, each with its source', results: 'What it reproduces, and what it does not', scenarios: 'The scenarios that use it', use: 'Use it and cite it' },
-    rail: { state: 'State', values: 'Values', results: 'Results', scenarios: 'Scenarios', use: 'Use' },
+    h: { state: 'Under test, and what that means', versions: 'The versions of the model', values: 'The values, each with its source', results: 'What it reproduces, and what it does not', scenarios: 'The scenarios that use it', use: 'Use it and cite it' },
+    rail: { state: 'State', versions: 'Versions', values: 'Values', results: 'Results', scenarios: 'Scenarios', use: 'Use' },
     state: `<p class="lead">Version ${model.version} is <b>${esc(model.status)}</b>: no group of its measures has passed the gate yet.</p>
           <p>Its values were each found or checked against data from people, one or a few at a time. Whether the whole set also gives `
       + `what people give in data it has never seen is what the ${out(sectionUrl('42'), 'gate')} asks, a test with its measures `
       + 'and rules written before it runs. Each group of measures gets a verdict of its own:</p>',
     groupHead: ['Group of measures', 'Verdict of the gate'],
+    versionsLead: `This page is about version ${model.version}. A name with a number never changes its values, so it is the one to use in work that `
+      + `others will repeat. The name <code>ankle</code> alone is a shortcut to the current version, now ${current}. The original scenarios use no version of the model.`,
+    versionsHead: ['Version', 'What changed', 'Where it stands', 'Notes'], section: 'section',
     valuesLead: `The model is a list of changes to a scenario: what is not here stays as the scenario has it. `
       + `The names in <code>code</code> are those of the file. What was left out, and why, is in ${out(sectionUrl('37.1'), 'section 37.1')} of the model notes.`,
     head: ['Where', 'Value'], source: 'Where it comes from',
@@ -164,8 +177,8 @@ const TEXT = {
     lede: 'Um conjunto de parâmetros para o sóleo, os dois gastrocnêmios e o tibial anterior, encontrado ou conferido com '
       + 'dados de pessoas. Esta página traz cada valor com a sua fonte, os cenários que o usam, o que ele reproduz e o que não reproduz.',
     onThisPage: 'Nesta página',
-    h: { state: 'Em teste, e o que isso quer dizer', values: 'Os valores, cada um com a sua fonte', results: 'O que ele reproduz, e o que não reproduz', scenarios: 'Os cenários que o usam', use: 'Como usar e citar' },
-    rail: { state: 'Estado', values: 'Valores', results: 'Resultados', scenarios: 'Cenários', use: 'Uso' },
+    h: { state: 'Em teste, e o que isso quer dizer', versions: 'As versões do modelo', values: 'Os valores, cada um com a sua fonte', results: 'O que ele reproduz, e o que não reproduz', scenarios: 'Os cenários que o usam', use: 'Como usar e citar' },
+    rail: { state: 'Estado', versions: 'Versões', values: 'Valores', results: 'Resultados', scenarios: 'Cenários', use: 'Uso' },
     get state() {
       return `<p class="lead">A versão ${model.version} está <b>${esc(this.status(model.status))}</b>: nenhum grupo das suas medidas passou ainda pelo marco.</p>
           <p>Cada valor foi encontrado ou conferido com dados de pessoas, um ou poucos de cada vez. Se o conjunto inteiro também dá o que as `
@@ -173,6 +186,9 @@ const TEXT = {
         + 'escritas antes de rodar. Cada grupo de medidas recebe o seu próprio veredito:</p>';
     },
     groupHead: ['Grupo de medidas', 'Veredito do marco'],
+    versionsLead: `Esta página é sobre a versão ${model.version}. Um nome com número nunca muda os seus valores, então é o que se deve usar em trabalho que `
+      + `outros vão repetir. O nome <code>ankle</code>, sozinho, é um atalho para a versão atual, hoje a ${current}. Os cenários originais não usam nenhuma versão do modelo.`,
+    versionsHead: ['Versão', 'O que mudou', 'Situação', 'Notas'], section: 'seção',
     valuesLead: 'O modelo é uma lista de mudanças sobre um cenário: o que não está aqui fica como o cenário tem. '
       + `Os nomes em <code>código</code> são os do arquivo. O que ficou de fora, e por quê, está na ${out(sectionUrl('37.1'), 'seção 37.1')} das notas do modelo.`,
     head: ['Onde', 'Valor'], source: 'De onde vem',
@@ -259,6 +275,18 @@ ${sources.map((why) => `            <p${inEnglish}>${source(why)}</p>`).join('\n
             <thead><tr><th>${esc(t.groupHead[0])}</th><th>${esc(t.groupHead[1])}</th></tr></thead>
             <tbody>
 ${gate}
+            </tbody>
+        </table></div>`,
+    versions: `        <div class="prose">
+          <p>${t.versionsLead}</p>
+        </div>
+        <div class="tbl-wrap"><table class="am-versions">
+            <thead><tr>${t.versionsHead.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+            <tbody>
+${versions.map(({ file, name, number }) => {
+    const { section, [lang]: [what, stands] } = WORDS.versions[number];
+    return `              <tr><td>${out(`${BLOB}${PROFILES}/${file}`, `<code>${name}</code>`)}</td><td>${esc(what)}</td><td>${esc(stands)}</td><td>${out(sectionUrl(section), `${t.section} ${section}`)}</td></tr>`;
+  }).join('\n')}
             </tbody>
         </table></div>`,
     values: `        <div class="prose">

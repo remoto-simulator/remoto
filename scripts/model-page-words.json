@@ -1,8 +1,22 @@
 {
-  "status": { "under test": "em teste" },
+  "status": { "under test": "em teste", "tried, not adopted": "tentada, não adotada" },
   "verdict": { "none": { "en": "not run yet", "pt": "ainda não rodou" } },
   "groups": {
     "motor pool": "núcleo motor", "nerve": "nervo", "H reflex": "reflexo H", "stretch reflex": "reflexo de estiramento"
+  },
+  "versions": {
+    "1": { "section": "37.1",
+      "en": ["Gathers values that were found one at a time, in separate studies of the calibration.", "Used by the public scenarios of this page."],
+      "pt": ["Reúne valores encontrados um de cada vez, em estudos separados da calibração.", "Usada pelos cenários públicos desta página."] },
+    "2": { "section": "37.9",
+      "en": ["The values chosen together, after corrections of the engine, each with its source.", "Kept, to repeat earlier results."],
+      "pt": ["Os valores escolhidos em conjunto, depois de correções do motor, cada um com a sua fonte.", "Guardada, para repetir resultados anteriores."] },
+    "3": { "section": "37.10",
+      "en": ["Version 2 with more axons in the descending tracts, so that the maximal force does not ask more than 100 spikes/s of each axon.", "The current one, which the gate will test."],
+      "pt": ["A versão 2 com mais axônios nos tratos descendentes, para que a força máxima não peça mais de 100 disparos/s de cada axônio.", "A atual, que o marco vai testar."] },
+    "4": { "section": "37.12",
+      "en": ["Version 3 with a smaller slow potassium conductance in the motoneurons of the triceps surae. It gained three comparisons with people and lost three.", "Tried and not adopted. Kept so that the search can be repeated."],
+      "pt": ["A versão 3 com uma condutância menor do potássio lento nos motoneurônios do tríceps sural. Ganhou três comparações com pessoas e perdeu três.", "Tentada e não adotada. Guardada para que a busca possa ser repetida."] }
   },
   "parts": [
     { "en": "Muscles and EMG", "pt": "Músculos e EMG", "values": {
