@@ -434,5 +434,10 @@ changes. A new section takes the next number, in the file of its theme.
   - <a name="464-the-comparisons-made-again-at-the-level-of-people"></a>[46.4 The comparisons made again at the level of people](docs/model-notes/muscle-and-torque.md#464-the-comparisons-made-again-at-the-level-of-people)
   - <a name="465-the-maximal-forces-of-version-2-of-the-ankle-profile"></a>[46.5 The maximal forces of version 2 of the ankle profile](docs/model-notes/muscle-and-torque.md#465-the-maximal-forces-of-version-2-of-the-ankle-profile)
   - <a name="466-what-the-maximum-is-without-the-weight-of-the-tract-by-size"></a>[46.6 What the maximum is without the weight of the tract by size](docs/model-notes/muscle-and-torque.md#466-what-the-maximum-is-without-the-weight-of-the-tract-by-size)
+- <a name="47-the-validity-matrix-by-cause-and-what-was-chosen-or-predicted"></a>[47. The validity matrix by cause, and what was chosen or predicted](docs/model-notes/calibration-and-person.md#47-the-validity-matrix-by-cause-and-what-was-chosen-or-predicted)
+  - <a name="471-by-cause"></a>[47.1 By cause](docs/model-notes/calibration-and-person.md#471-by-cause)
+  - <a name="472-chosen-or-predicted"></a>[47.2 Chosen or predicted](docs/model-notes/calibration-and-person.md#472-chosen-or-predicted)
+  - <a name="473-what-would-raise-the-count-without-telling-more"></a>[47.3 What would raise the count without telling more](docs/model-notes/calibration-and-person.md#473-what-would-raise-the-count-without-telling-more)
+  - <a name="474-the-rows"></a>[47.4 The rows](docs/model-notes/calibration-and-person.md#474-the-rows)
 
 <!-- end of the index -->
