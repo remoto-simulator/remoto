@@ -796,7 +796,10 @@ afferents of the soleus, the volley of the root itself.
   scale section 14.2 gave the thresholds of the Ia afferents, the pulse fires them with the Ia afferents
   and there is no first reflex: 0.00 mV in the soleus in the three seeds, 0.002 to 0.03 mV in the TA.
 - **The group II afferents** (excitatory interneurons, thresholds of 18 to 36 mA) move the ratios by at
-  most 0.03.
+  most 0.03. *Added on 2026-12-29* (issue #237): this column is of an engine before `sqo2`, which corrected the queue of
+  the synapses that these interneurons share with the others (section 21.5). On the engine of release 4.14.0, with the
+  same pulses and seeds, it is 0.21, 0.38, 0.86, 0.90 and 0.91 in the soleus: only the value at 50 ms changes, from 0.40.
+  That is at most 0.05 below the clone, and the reading is the same.
 - **The Renshaw cells** take the second reflex away at every interval, but not as a depression by the
   first: with the first pulse at 300 ms the first reflex itself is 0.05 mV (seed 1). With their drive of
   configuration 24 the cells fire at about 150 to 200 spikes/s each from 100 ms on, and the first
@@ -951,7 +954,7 @@ every condition is "inside" only because the spread of the people reaches zero: 
 
 **What is decided.**
 
-- **The Ia synapses of the profile stay at 330 nS,** and the range of the search of version 4 stays 300 to 360 nS: no value in it brings a line
+- **The Ia synapses of the profile stay at 330 nS,** and the range of the rule of section 37.11 stays 300 to 360 nS: no value in it brings a line
   of this curve inside, so this measure does not narrow it. Hmax/Mmax does (section 37.9).
 - **The profile gets no background.** A constant current is a hypothesis without a direct source. It helps one line of three at the cost of
   Hmax/Mmax, and with the synapse fitted again it helps none. It stays as the conditions of the example, and no scenario has it.
@@ -1092,7 +1095,7 @@ up to 24. The engine does not have this rule. It was chosen after the data were 
 
 **What is decided.**
 
-- **The profile keeps 2500 ms and 7.5%,** and so does version 4. The criterion written before the runs is not met: the nearest pair misses the pair of
+- **The profile keeps 2500 ms and 7.5%.** The criterion written before the runs is not met: the nearest pair misses the pair of
   pulses at 2 s by 15 points, and it takes the trains of Ceñal Cisneros et al. at 0.5 Hz outside.
 - **No scenario and no result changes.** The row of the pairs in the validity matrix is *does not reproduce*.
 

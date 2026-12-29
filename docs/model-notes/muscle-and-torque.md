@@ -144,9 +144,8 @@ that of the shortening up to 0.1 L0/s, as the Fortran ReMoto_AIDP does. This sec
   | `ankle-perturbations` | 22 | 122 of 199 | 35 | −7.87 → −7.94 | fixed or imposed | SOL +1.1%, MG 0.0%, LG +0.1%, TA +0.1% | 51157 → 51018 (−0.3%) |
   | `legacy-ankle-perturbations` | 22 | 137 of 199 | 35 | −8.58 → −8.78 | fixed or imposed | SOL +2.6%, MG 0.0%, LG +0.1%, TA +0.5% | 39668 → 39102 (−1.4%) |
 
-- **What was not measured again.** The comparisons with people made in these scenarios are those of the engine that ran them, before `hfv1`: the stiffness and the reflex gain
-  of the ankle perturbations (section 25), the clonus, and the position and force tasks. The rows of the validity matrix keep the numbers of their runs. Issue #240 corrects the engine
-  and does not compare it with people again.
+- **What was measured again** (*added on 2026-12-29*, issue #237). Issue #240 corrected the engine and compared nothing with people. The rows of the validity matrix made with this muscle were measured once more on the engine of release 4.14.0: the stiffness and the reflex gain
+  of the ankle perturbations (section 25.9), the clonus (section 28.2) and the EMG of the position task, whose three subjects move by 1.5 Hz at most. No row of the matrix compares the force tasks with people.
 
 **Read against the sources** (issue #238, 2026-12-27). The rest of the Hill type muscle and the tendon are equations 9 to 16 and Tables 4 to 6 of Elias (2013) and
 Table 1 of Cheng et al. (2000). As in that thesis, the acceleration leaves out the term of a pennate muscle in the square of the velocity, `v²·tan²α/l`:

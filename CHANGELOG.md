@@ -26,7 +26,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 ### Changed
 
 - **The model notes have the rule of version 4 of the calibrated profile of the ankle** (issue #237; section 37.11), written before any run of it and accepted by the maintainer on 2026-12-27:
-  which constants may move and how far, the tolerance of each measure, the order of the steps, and what is done when two measures cannot both be met. Version 3 stays the profile of the scenarios until version 4 is complete. No result of the simulator changes.
+  which constants may move and how far, the tolerance of each measure, the order of the steps, and what is done when two measures cannot both be met. No result of the simulator changes.
+- **The calibrated profile of the ankle stays in version 3** (issue #237; section 37.12 of the model notes). The search by that rule tried 29 sets of two constants of the motoneurons of the triceps surae. The best one brings three rates at recruitment into the range of people and takes three other lines out of it,
+  and the maintainer kept version 3. The gate of the ankle model tests version 3, with the tag of this release. What the model lacks, a rate at recruitment that grows more with the force, is issue #260. No profile, scenario or result of the simulator changes.
+- **The rows of the validity matrix made with the Hill type muscle are measured again on the engine of this release** (issue #237; sections 25.9 and 28.2 of the model notes): the stiffness and the reflex gain of the ankle, the M1 and M2 reflexes, the clonus and the EMG of the position task. Two verdicts change, and both come nearer to people:
+  the reflex gain with the Ia synapses at half strength, and the size of the M2 of the soleus with the group II afferents on. The clonus swings the foot 5.3° in `legacy-clonus`, and not 2.9, still below people. The loop of the stretch reflex stays outside the validity of the model.
+  The likely cause of the second is the correction of the queue of the synapses in `sqo2` (issue #172). The entry of that correction says that no row of the validity matrix uses groups with two delays; that was wrong for this row, whose runs turn on the interneurons of the group II afferents in a variant of a public scenario.
+  The texts of the scenarios E8, E9, E10, E18 and E19 and the teaching guide give the new numbers.
 - **The model notes say why the soleus has no second reflex 10 ms after a first one** (issue #210; section 15.4). In the motoneuron one slow potassium conductance
   sets both the firing rate of a contraction and the time before a second discharge. A slower opening with a larger conductance gives the same rate and the same
   time, in an S, an FR and an FF unit alone. The second reflex is absent with the continuous membrane and at half the step as well. The firing rates prevail: the profile

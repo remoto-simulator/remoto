@@ -13,14 +13,14 @@ notes, so a section cited here and not found here is in the
   of cats and rats, the shape of the ramp, the plateau and the release reproduces; the effect of
   the history of the stretch is absent (section 22).
 - In perturbations of the ankle the stiffness is less than half that of people and the
-  reflex gain 2.7 times theirs (sections 25 and 25.6). No combination of the options gives both: the loop is
-  outside the validity (sections 25.7 and 25.8).
+  reflex gain 2.9 times theirs (section 25.9). No combination of the options gives both: the loop is
+  outside the validity (section 25.7).
 - The M1 is later, larger and more dependent on the velocity than in people. Without the mass of the
   intrafusal fibres, an option, its size in the soleus is inside their range, but not its latency (section
   25.5).
-- The group II afferents give the M2 its latency, but not its size (section 25.4).
+- The group II afferents give the M2 its latency, and its size only in the soleus (section 25.9).
 - The stretch reflex alone sustains a clonus of the ankle, at less than half the frequency
-  of people (section 28).
+  of people (section 28.2).
 - At rest the reciprocal inhibition is far stronger than in people, and the protocols of the recurrent and
   the Ib inhibition give none (section 45).
 
@@ -1298,6 +1298,8 @@ gastrocnemii their dependence on the ramp. With either set of synapses of the au
 give the size of M2 in all three muscles, nor its order between them. In the soleus they do not give
 its dependence on the velocity.
 
+*Added on 2026-12-29* (issue #237): on the engine of release 4.14.0 the M2 of this section is smaller, and that of the soleus is inside the range of people (section 25.9).
+
 **What a loop through the cortex would ask of the model.** In ReMoto the afferents end in the cord,
 on the motoneurons and on the interneurons of their side. The descending tracts take no input. The
 rate of each is its plateau (`MEAN`) plus a signal of time: a sine, an AM, or trains read from a
@@ -1850,6 +1852,76 @@ validity.** The engine, the profile of today and the results of the public scena
 **What this does not show.** One seed in the test of the spindle. A short-range stiffness of the relaxed muscle, which is what Loram et al. describe, is not in the model:
 `hillShortRangeStiffness` follows the active force and gives nothing at rest. By the test above it would also take stretch from the spindle.
 
+### 25.9 The stiffness and the reflex gain measured again on the engine of release 4.14.0
+
+**Why** (issue #237, 2026-12-29). Sections 25 to 25.7 ran on engines before the correction of the force-velocity relation of the Hill type muscle (`hfv1`, section 7). The runs behind the rows of the validity matrix were made once more on the engine of release 4.14.0 (`exp1`),
+with the same seeds and step and the same commands (found again for the same torque in the 18 combinations), and the identification of section 25.6 with the mean of the torque taken out. The tables of the earlier sections stay as the record of their engines.
+
+| variant | command, spikes/s | torque from rest, N·m | K, N·m/rad | G, N·m·s/rad | before: K, G |
+|---|---|---|---|---|---|
+| `legacy-ankle-perturbations` (E8), seeds 1 to 5 | 53 | −4.9 (−5.1 to −4.8) | 30.2 (27.6 to 34.2) | 21.9 (21.1 to 22.8) | 34.3, 18.7 |
+| short-range stiffness, τ = 30 ms | 62 | −4.8 | 84.8 | −2.3 | 82.4, −1.8 |
+| the same, 100 ms | 62 | −5.2 | 116.6 | 0.5 | 109.2, 0.5 |
+| the same, 300 ms | 62 | −5.2 | 135.3 | 2.6 | 121.1, 2.7 |
+| Ia synapses × 0.55 | 66.1 | −4.9 | 26.6 | 6.6 | 25.5, 6.5 |
+| Ia synapses × 0.5, seeds 1 and 2 | 67 | −4.7 (−4.9 to −4.6) | 24.0 (21.9 to 26.0) | 6.1 (5.9 to 6.2) | 30.5, 4.3 |
+| Ia synapses × 0.25 | 70.5 | −4.7 | 25.6 | −0.9 | 27.7, −0.6 |
+| without the mass of the spindle, seeds 1 to 3 | 64 | −5.1 (−5.4 to −5.1) | 28.4 (27.5 to 28.7) | 6.8 (5.2 to 7.0) | 27.4, 5.8 |
+| `ankle-perturbations` (E18), seeds 1 to 5 | 69.0283 | −4.4 (−4.6 to −4.3) | 25.2 (17.3 to 28.5) | 4.0 (2.9 to 4.5) | 26.0, 2.9 |
+| people at −5 N·m | | −4.91 | 85.3 (66.2–96.4) | 7.46 (4.86–17.06) | |
+
+In the rows with more than one seed, the median and, in parentheses, the lowest and the highest seed. *Before* is what sections 25.6 and 25.7 give; the short-range stiffness was there interpolated to the torque of E8. At rest K is 15.5 with the option and without it, and G is 0.04 to 0.08.
+
+The 18 combinations of section 25.7, seed 1, by the short-range stiffness, the mass of the spindle and the fusimotor drive (dynamic and static) or, in the round of refinement, by γ and δ:
+
+| variant | command, spikes/s | torque from rest, N·m | K, N·m/rad | G, N·m·s/rad | before: K, G |
+|---|---|---|---|---|---|
+| none, original mass, 0 and 0 | 69.56 | −5.1 | 22.0 | 6.5 | 29.2, 4.3 |
+| none, original mass, 50 and 48 | 67.32 | −4.9 | 26.1 | 6.0 | 24.1, 5.9 |
+| none, no mass, 0 and 0 | 71.37 | −4.9 | 28.9 | 1.9 | 29.2, 0.4 |
+| none, no mass, 50 and 48 | 67.64 | −4.9 | 27.4 | 5.0 | 31.9, 3.2 |
+| whole muscle, original mass, 0 and 0 | 70.48 | −5.0 | 30.2 | 3.2 | 28.6, 2.7 |
+| whole muscle, original mass, 50 and 48 | 67.95 | −5.1 | 34.6 | 4.1 | 33.2, 2.9 |
+| whole muscle, no mass, 0 and 0 | 71.06 | −4.9 | 34.0 | 0.5 | 35.0, −0.7 |
+| whole muscle, no mass, 50 and 48 | 67.43 | −4.9 | 43.9 | 2.8 | 31.4, 2.4 |
+| fibre, original mass, 0 and 0 | 69.69 | −4.8 | 78.1 | −1.7 | 76.0, −2.6 |
+| fibre, original mass, 50 and 48 | 67.04 | −4.8 | 77.5 | −1.6 | 78.1, −0.7 |
+| fibre, no mass, 0 and 0 | 70.40 | −5.2 | 80.2 | −1.3 | 78.2, −2.1 |
+| fibre, no mass, 50 and 48 | 66.87 | −4.7 | 79.5 | −2.1 | 78.4, −1.7 |
+| γ 23.4, δ 0.025 | 67.73 | −5.0 | 36.4 | 4.0 | 37.5, 3.5 |
+| γ 80, δ 0.012 | 68.08 | −5.1 | 49.8 | 2.0 | 54.0, 0.5 |
+| γ 80, δ 0.025 | 67.96 | −5.1 | 51.9 | 1.6 | 51.5, 0.3 |
+| γ 150, δ 0.025 | 67.88 | −5.2 | 68.4 | 0.8 | 65.2, 0.2 |
+| γ 280, δ 0.0057 | 67.62 | −5.2 | 90.8 | −0.6 | 84.9, −0.9 |
+| γ 280, δ 0.025 | 66.84 | −4.9 | 88.1 | −0.3 | 89.2, −1.2 |
+
+- **One verdict of the matrix changes:** with the Ia synapses at half strength G is inside the range of people in the two seeds, and no longer just below it. K stays below every subject.
+- **The others stand.** The stiffness of the two scenarios is below every subject, the reflex gain of E8 above every one and that of E18 below every one.
+- **No combination has both.** With K inside the range, at 68.4 to 90.8 N·m/rad, G is −2.1 to 0.8; with G inside, at 5.0 to 6.5 N·m·s/rad, K is 22.0 to 27.4. So the loop of the stretch reflex stays outside the validity of the model.
+
+**The ramps and the pulses.** The same 49 ramps in each of the twelve trials and the pulses of the identification, by the rules of sections 25.3 and 25.4. The size is what the EMG rises above the background, in times of it.
+
+| measure | people, median (range) | now | before |
+|---|---|---|---|
+| ramps, M1 of the soleus | 6.5 (3.3–24.7) | 33.7 | 32.4 |
+| ramps, M2 of the soleus | 3.02 (1.30–6.23) | 1.28 | 1.09 |
+| with the group II afferents, M2 of the soleus | 3.02 (1.30–6.23) | 3.9 | 11.7 |
+| the same, medial gastrocnemius | 1.24 (0.06–3.06) | 12.7 | 18.6 |
+| the same, lateral gastrocnemius | 1.91 (0.70–3.94) | 21.9 | 26.9 |
+| pulses, M1 of the soleus, seeds 1 to 3 | 9.1 (3.4–26.7) | 31.6 | 29.5 |
+
+- **With the group II afferents the M2 of the soleus is now of the size of that of people,** about a third of what it was, when it was above every subject. The paragraph below says why. In the two gastrocnemii it stays above every subject, and in the soleus it still depends on the acceleration, the velocity and the duration of the ramp in another way than theirs.
+- **The M1 stays too large and too late,** and depends too much on the velocity. The M2 of the soleus without the group II afferents is just below the lowest subject.
+
+**Why the M2 of the group II afferents changed so much.** The lines of the table without those afferents move by less than 20%.
+
+- **The runs are the same ones.** The scenario, field by field, differs from that of section 25.4 only in the rule of the persistent calcium current, now written in the file, and in the noise of the filtered EMG, which these measures do not use. The synapses of the group II afferents, the twelve trials, their seeds, the
+  background (the 40 ms before each ramp) and the window of M2 are the same.
+- **It is the M2 that falls, and not the background that rises.** The motoneurons of the soleus fire 1.91 spikes/s each before the first ramp, and 1.96 before; the M1, over the same background, is 33.0 times it, and 30.1 before. The ranges of the twelve trials do not meet: 3.0 to 4.4 now, 9.1 to 14.6 before.
+- **It is not the input.** The interneurons gII fire more than before over the ramps, 0.66 spikes/s each against 0.47.
+- **The likely cause is a correction of the engine,** `sqo2` (section 21.5, issue #172, 2026-12-21, one day after those runs). The interneurons reach the motoneurons through a delay of 5 ms and the other synapses of the dendrite through 0.3 ms. Before the correction the spikes through the short delay waited for one of an interneuron and
+  started together with it, so the conductances added up at one instant. The burst now comes about 5 ms earlier, is lower and shorter, and only the runs with the interneurons on change so. It is a hypothesis: no run of the ramps was made with and without that correction alone.
+
 ## 28. Ankle clonus: the oscillation of the stretch reflex
 
 **In people.** Clonus of the ankle is a rhythmic contraction of the triceps surae that a quick
@@ -2162,6 +2234,44 @@ change of their types; the stiffness of the joint is linear, where that of peopl
 
 No default of the model and no public scenario changed: every run here is a variation of E9 in its
 settings.
+
+### 28.2 The clonus measured again on the engine of release 4.14.0
+
+**Why** (issue #237, 2026-12-29). The runs of sections 28 and 28.1 are of the engines of 2026-12-18 and 2026-12-20. Those that the validity matrix cites were made once more on the engine of release 4.14.0 (`exp1`), with the same keys, seeds and steps. The frequency in Hz and the excursion in
+degrees from peak to peak; the map is that of section 28.1, by the stiffness of the joint and the conductance of the Ia synapses, against the viscosity:
+
+| stiffness, N·m/rad | Ia→MN, µS | viscosity 0.3 | 1.1 | 2.2 |
+|---|---|---|---|---|
+| 20 | 0.6 | 2.58, 15.0 | 2.53, 11.3 | 2.54, 7.2 |
+| 20 | 0.9 | 2.45, 25.9 | 2.37, 21.7 | 2.36, 15.5 |
+| 40 | 0.9 | 2.62, 19.5 | 2.56, 17.9 | 2.52, 14.4 |
+| 40 | 1.35 | 2.63, 23.4 | 2.53, 22.1 | 2.49, 19.1 |
+| 80 | 1.35 | 2.84, 16.0 | 2.79, 15.7 | 2.71, 14.9 |
+| 80 | 2.0 | 2.84, 17.6 | 2.77, 17.2 | 2.74, 15.8 |
+
+| run (conductance, stiffness and viscosity) | now | before |
+|---|---|---|
+| `legacy-clonus` (E9), seed 1 | 2.32, 5.3 | 2.46, 2.9 |
+| the twitches of the triceps 0.6 times as long | 3.45, 5.4 | 3.58, 3.7 |
+| twitches of a paralysed muscle, 0.6 µS, 20 and 1.1 | 2.97, 10.8 | 3.03, 8.0 |
+| the same, 0.9 µS, 40 and 0.3 | 3.17, 19.6 | 3.16, 18.3 |
+| the same, 0.9 µS, 80 and 0.3 | 3.42, 13.3 | 3.44, 11.6 |
+| the same, 1.35 µS, 80 and 0.3 | 3.41, 16.5 | 3.40, 15.9 |
+| the gastrocnemii only, 2 µS, 20 and 1.1 | 3.88, 4.5 | 3.87, 4.0 |
+| the same, 3 µS, 20 and 0.3 | 4.04, 9.9 | 4.04, 9.2 |
+| the gastrocnemii only, with the twitches of a paralysed muscle, 1.4 µS, 20 and 0.3 | 4.52, 3.6 | 4.44, 2.7 |
+| the same, 2 µS, 20 and 0.3 | 4.48, 6.4 | 4.53, 5.6 |
+| the same, 3 µS, 40 and 0.3 | 4.85, 7.9 | 4.84, 7.0 |
+| without the mass of the spindle, 0.6 µS | 2.29, 5.0 | 2.42, 2.6 |
+| the same, 0.9 µS | 2.04, 14.3 | 2.11, 11.6 |
+| the push and the held torque twice as large | 2.54, 19.1 | 2.64, 14.4 |
+
+- **The verdict does not change.** With the soleus in the loop it beats at 2.0 to 3.5 Hz, below the 4.5 to 7.0 Hz of people. The two measures are inside the range of people together only in the row of the gastrocnemii at 3 µS, as before.
+- **The excursion is larger.** It rises in the 18 points of the map, by 0.2 to 3.5°, and in E9 from 2.9 to 5.3°. The frequency of the map falls by 0.11 Hz at most. The point that section 28.1 calls the best, 0.6 µS, 20 N·m/rad and 0.3 N·m·s/rad, gives now 2.58 Hz and 15.0° (seed 2, 15.5°; half the step, 15.4°), above the
+  7 to 13° of people; at 1.1 N·m·s/rad it gives 11.3° and at 2.2, 7.2°, inside.
+- **The two public scenarios.** In E9 the push fires 706 spikes of the soleus from 2.0 to 2.4 s, against 592; a burst lasts about 100 ms, against 70, and its torque peaks about 270 ms after its start, against 250. With the healthy gain (`legacy-clonus-healthy-gain`) the push fires 138 spikes, against 29, and none after; the foot stops at 10.44°, as before. With the joint of E9 at 80 and 320 N·m/rad there is no clonus, as before.
+- **Which change of the engine does it was not looked for.** It is not `exp1`: the engine before it gives the same frequency and excursion in E9. It is probably not mainly the force-velocity relation (`hfv1`), which moved the SD of the angle of E9 by 1% (section 7). No run separates the other changes between the two dates.
+- **`clonus` (E19) still has none:** two volleys of the soleus as published and one with the chain fibre and the corrected depression, and the foot stops at 10.4°.
 
 ## 44. The Golgi tendon organ: a filter in seconds
 

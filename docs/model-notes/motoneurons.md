@@ -752,7 +752,7 @@ of the first reflex that fire again with the supramaximal pulse, over those of t
   passed in the unit alone.
 
 **What is decided.** The rates prevail, as the issue recommended: more rows of the validity matrix depend on them. The `gKQ` of the triceps surae stays at six times
-configuration 24, to be moved only by the search of version 4, inside its 4 to 8 times. The row of the recurrent inhibition stays *does not reproduce*, with this cause,
+configuration 24, and the search of section 37.11, from 4 to 8 times, left it there (section 37.12). The row of the recurrent inhibition stays *does not reproduce*, with this cause,
 and the protocol still says nothing of the strength of the Renshaw cells.
 
 **What a change of the model would need.** Two parts in the slow potassium current: one that a single spike opens little and that closes fast enough to leave the

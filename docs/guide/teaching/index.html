@@ -516,20 +516,20 @@
           <details class="data">
             <summary>Expected answers</summary>
             <ol>
-              <li>With the healthy gain the push fires 29 spikes of the soleus, all between 2.04 and 2.06 s, and
+              <li>With the healthy gain the push fires 138 spikes of the soleus, all at about 2.06 s, and
                 none afterwards: the foot goes from 7.3&deg; to a peak of 13.3&deg; and stops at 10.4&deg;, where the
-                2 N&middot;m held keep it, until the end. With the doubled gain the same push fires 592 spikes in
+                2 N&middot;m held keep it, until the end. With the doubled gain the same push fires 706 spikes in
                 the first 0.4 s, and then a burst of the soleus about every 0.4 s until the end, while the foot
-                oscillates: 407 ms per cycle (2.46 Hz) and 2.9&deg; from peak to peak from 3 to 6 s.</li>
+                oscillates: 432 ms per cycle (2.32 Hz) and 5.3&deg; from peak to peak from 3 to 6 s.</li>
               <li>Each dorsiflexion stretches the soleus and its spindles fire the Ia afferents; with the doubled
-                gain they bring enough motoneurons to threshold for a burst of about 70 ms, whose force turns the
-                foot down about 250 ms later and unloads the spindles; the torque held brings the foot back up, and
+                gain they bring enough motoneurons to threshold for a burst of about 100 ms, whose force turns the
+                foot down about 270 ms later and unloads the spindles; the torque held brings the foot back up, and
                 the stretch fires the next burst. With the healthy gain the first stretch recruits too few
                 motoneurons to turn the foot, and the loop never starts.</li>
               <li>In people the clonus of the ankle beats at 4.5 to 7 Hz (Wallace et al., 2012), about twice as
                 fast. In the model the frequency is set by the twitch of the units that make the bursts, here those of
                 the slow soleus: over 18 combinations of gain, joint stiffness and viscosity, with twitches that
-                relax as fast as those of people, the cycle stays at 2.4 to 2.9 Hz, while the gastrocnemii alone in
+                relax as fast as those of people, the cycle stays at 2.4 to 2.8 Hz, while the gastrocnemii alone in
                 the loop, faster, beat at 3.9 to 4.0 Hz (section 28.1 of the model notes).</li>
               <li>With the healthy gain the H reflex first appears at 4.5 mA, and is 0.96 mV at 5 mA; Hmax is 7.62 mV
                 at 11.5 mA, with 648 motoneurons, and Hmax/Mmax is 0.48, near the medians of 0.47 to 0.54 of the
@@ -543,8 +543,8 @@
                 the gain is the only change; in a person each could change for reasons of its own.</li>
             </ol>
             <p>Seed 1, the default step of 0.05 ms. The H reflex curves are those of the hm protocol from 2 to
-              30 mA in steps of 0.5 mA; the numbers of <i>Ankle clonus</i> are those of section 28 of the model
-              notes.</p>
+              30 mA in steps of 0.5 mA; the numbers of the two clonus scenarios are those of the
+              engine of release 4.14.0 (section 28.2 of the model notes).</p>
           </details>
           <p><b>Variations for students to explore:</b></p>
           <ul>
@@ -556,9 +556,9 @@
               that of people at rest (section 28 of the model notes). Its stiffness is not on a screen of the editor; on the command line,
               <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/legacy-clonus.json --param settings.positionJoint.stiffness --values 20,80,320 --measure "p2p(articulacao-angulo,3000,6000)" --measure "count(disparos-SOL,3000,6000)" -o results/clonus-stiffness</code>.
               At seed 1,
-              with 20 N&middot;m/rad the angle spans 3.99&deg; from 3 to 6 s (<code>p2p</code> takes the highest and
-              the lowest angle of the whole window, more than the 2.9&deg; of one cycle) and the soleus fires 2051
-              times in that window; with 80 N&middot;m/rad the foot swings over 0.04&deg; and the soleus does not fire, and
+              with 20 N&middot;m/rad the angle spans 6.42&deg; from 3 to 6 s (<code>p2p</code> takes the highest and
+              the lowest angle of the whole window, more than the 5.3&deg; of one cycle) and the soleus fires 3046
+              times in that window; with 80 N&middot;m/rad the foot swings over 0.12&deg; and the soleus does not fire, and
               with 320 N&middot;m/rad the foot stands still. The same doubled gain gives no clonus in a stiff
               joint.</li>
           </ul>
@@ -638,7 +638,7 @@
               continuous kinetics. Over five seeds the torque of S2 is 0.483 of that of S0, against 0.484 with the
               pulse membrane of G1 to G3: the effect of the block does not depend on the membrane.</li>
             <li><b>The position task:</b> G4 to G6 hold a position instead of a force. The mean frequency of the EMG
-              of the soleus rises from S0 to S2, 126.9, 148.0 and 154.2 Hz over ten seeds, against 122.6, 146.6 and
+              of the soleus rises from S0 to S2, 126.1, 148.5 and 154.6 Hz over ten seeds, against 122.6, 146.6 and
               145.3 Hz in the article.</li>
           </ul>
         </div>

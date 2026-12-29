@@ -995,7 +995,7 @@ The other end: the maximal M wave of the soleus (mV) and the median frequency of
 
 **What is decided.**
 
-- **The profile keeps the amplitudes of ReMoto_AIDP, and version 4 takes them** (section 37.11). It is the only set that keeps the seven lines
+- **The profile keeps the amplitudes of ReMoto_AIDP** (sections 37.11 and 37.12). It is the only set that keeps the seven lines
   of the other end.
 - **The scenarios without the profile keep theirs.** The issue recommended those of 2008 unless the measure contradicted them, and it does:
   with them the EMG of the soleus and the medial gastrocnemius leaves the range of people at 5 and 10% MVC and grows too little, and the

@@ -456,7 +456,8 @@ pairs where both units fire:
 - **The Renshaw cells of `legacy-full-model`**, with a spontaneous firing of 7 Hz each, fired at 157
   to 159 spikes/s from 0.2 to 1 s, and now at 80 to 83. With less recurrent inhibition, after the
   pulse at 1 s, 94 to 241 units of the soleus fire against 54 to 62, and its mean force from 1 to
-  2 s goes from 68 to 71 N to 74 to 102 N.
+  2 s goes from 68 to 71 N to 74 to 102 N. *Added on 2026-12-29:* both engines are from before `sqo2`, which changes
+  this scenario too (section 21.5), and the comparison was not made again.
 
 Not measured: the inhibitory noise of the motoneurons and the noises `excitatory_RC` and
 `inhibitory_RC` of the Renshaw cells, which no public scenario turns on; `NoiseWiringTest` checks

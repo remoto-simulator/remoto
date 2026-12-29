@@ -19,8 +19,8 @@ notes, so a section cited here and not found here is in the
 - The values the calibration measured one at a time were gathered in version 1 of a profile of the
   ankle (sections 37.1 to 37.3). Version 2 is chosen as a whole: five of its values hold most of the
   comparisons with people (section 37.9). Version 3 has more descending axons, an effective number, so
-  that each fires at 100 spikes/s at the maximal force (section 37.10). The rule that chooses version 4 was
-  written before its runs (section 37.11).
+  that each fires at 100 spikes/s at the maximal force (section 37.10). A search for a version 4, by a
+  rule written before its runs, left the profile in version 3 (sections 37.11 and 37.12).
 - The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
   (section 42). It tests version 3, and its date is not set (section 42.5).
 
@@ -1146,6 +1146,8 @@ Written on 2026-12-27, before issue #210 chooses a value and before any run of r
 Version 4 is the profile that the gate freezes (section 42.5). It is version 3 with what the issues of release 4.14.0 decide (#210, #217, #212 and #213), on the engine with the correction of issue #240, and then one search. This rule says which values may move,
 what they move for, what may not be lost, and when the search stops. `ankle.profile.json` changes only at the end, in issue #237.
 
+*Added on 2026-12-29:* the search ended with no version 4, and the gate freezes version 3 (sections 37.12 and 42.5). The rule stays below as it was written.
+
 **What had been seen when this was written.** Versions 2 and 3, as in sections 37.9 and 37.10, and the numbers in the texts of issues #210, #212, #213 and #217, which are of engines before that of release 4.12.0 and of versions 1 and 2 of the profile. No run of
 release 4.14.0. No measure reserved for the gate (section 42.2) was calculated, and none has a part in this rule.
 
@@ -1280,6 +1282,103 @@ says so.
 - one tract for the effective axons;
 - seeds 6 to 10 as the check, and *at the edge* for a line that changes side in one group only;
 - the grids of the search, and that they run once.
+
+### 37.12 The search for version 4, and why the profile stays in version 3 (issue #237)
+
+The search of section 37.11 ran, and no set of it took the place of version 3. `ankle.profile.json` is still version 3, value for value, and `"profile": "ankle"` still gives it.
+
+**How the search ran.** By the rule of section 37.11, in the stages that it names, on the engine `hfv1` (that of `master` on 2026-12-27) and at 0.05 ms. The measures reserved for the gate (section 42.2) were not calculated.
+
+- **The base** is version 3: the issues #210, #212, #213 and #217 moved no value. It has 6 of the twelve lines of targets 1 and 2 inside.
+- **Stage 1,** nine sets, and **stage 2,** twenty, since no set of stage 1 lost nothing and had the twelve lines inside. The screen stopped ten: `gammaCa` 0.20 and 0.25 with 5, 6, 7 and 8 times, and 0.30 with 7 and 8.
+- **Stage 3 does not exist.** It asked for a source, read in full before the base was measured, by which the afterhyperpolarization of the motoneurons of the gastrocnemii differs from that of the soleus. Two searches in PubMed on
+  2026-12-28 (afterhyperpolarization, motoneurons, soleus and gastrocnemius, 73 results, the first 30 looked at; the same with human motor units, 3 results) gave two candidates in the cat, Eccles, Eccles and Lundberg (1958) and
+  Foehring, Sypert and Munson (1987). Neither was read in full, so neither is used.
+
+The sets with five seeds, in the order of the rule. The rates are at recruitment, in spikes/s; the sum is that of the distances outside of the twelve lines; the torque is that of the triceps surae at 0°.
+
+| `gammaCa` | times `gKQ` | of the 12, inside | sum | GM at 30% (6.4–9.0) | SOL at 10% (5.1–6.0) | ΔF of the TA (3.36–4.98) | torque (89–114 N·m) | guard |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **0.30** | **4** | **9** | **0.45** | **6.78** | **6.33** | **2.73** | **114.3** | passes |
+| 0.35 | 6 | 8 | 0.97 | 6.79 | 6.26 | 2.66 | 111.2 | passes |
+| 0.35 | 5 | 8 | 1.03 | 7.00 | 6.45 | 2.66 | 112.7 | passes |
+| 0.35 | 4 | 8 | 1.18 | 7.25 | 6.73 | 2.66 | 114.4 | passes |
+| 0.40 | 8 | 8 | 1.26 | 6.86 | 6.25 | 2.73 | 109.0 | out |
+| 0.40 | 7 | 8 | 1.30 | 7.00 | 6.39 | 2.73 | 110.1 | passes |
+| 0.40 | 5 | 8 | 1.53 | 7.40 | 6.76 | 2.73 | 112.8 | passes |
+| 0.40 | 6 | 8 | 1.57 | 7.17 | 6.59 | 2.73 | 111.3 | passes |
+| 0.45 | 8 | 8 | 1.67 | 7.10 | 6.49 | 2.79 | 109.0 | out |
+| 0.40 | 4 | 8 | 1.77 | 7.68 | 7.11 | 2.73 | 114.6 | passes |
+| 0.45 | 7 | 8 | 1.78 | 7.25 | 6.69 | 2.79 | 110.2 | out |
+| 0.45 | 6 | 8 | 1.99 | 7.48 | 6.87 | 2.79 | 111.4 | out |
+| 0.45 | 5 | 8 | 2.08 | 7.71 | 7.10 | 2.79 | 112.9 | passes |
+| 0.35 | 8 | 7 | 1.07 | 6.50 | 5.98 | 2.66 | 108.9 | passes |
+| 0.45 | 4 | 7 | 2.31 | 8.05 | 7.41 | 2.79 | 114.7 | passes |
+| 0.30 | 5 | 6 | 0.52 | 6.54 | 6.06 | 2.73 | 112.5 | passes |
+| 0.35 | 7 | 6 | 0.91 | 6.65 | 6.10 | 2.66 | 109.9 | passes |
+| 0.25 | 4 | 9 | 0.65 | 6.22 | 5.78 | 2.82 | 114.1 | passes |
+| 0.20 | 4 | 8 | 1.94 | 5.58 | 5.15 | 2.88 | 114.0 | out |
+| 0.30 | 6 (version 3) | 6 | 0.80 | 6.37 | 5.85 | 2.73 | 111.1 | |
+
+**Why there is a conflict.** A larger `gammaCa` and a smaller `gKQ` raise the rates of the soleus and of the GM together, and at all levels. The soleus of people starts its units 1.2 spikes/s faster at 30% than at 10% (medians of 7.2
+and 6.0), and that of the model 0.5. So a set that takes the GM at 30% up to people takes the SOL at 10% above them. Only 0.35 with 8 times holds both, with 0.02 spikes/s to spare in the SOL.
+
+**What was found, and who decided.** The set ahead in the order, 4 times `gKQ`, has 9 of the twelve lines of targets 1 and 2 inside, against 6 in version 3, and loses three lines. The rule says that a set that loses a line goes to the maintainer, or gives its place to the next that
+loses nothing. That one, `gammaCa` 0.35 with 8 times `gKQ`, lost nothing in the lines of the search, and takes six of the others out. The maintainer had accepted 4 times with the first two losses below; when the third was measured, the maintainer kept version 3 (2026-12-29). The rule was not changed.
+
+The three lines that 4 times `gKQ` loses, in the two groups of seeds and at half the step:
+
+- **The rate at recruitment of the SOL at 10% MVC:** 6.33 spikes/s with seeds 1 to 5, 6.33 with seeds 6 to 10, and 6.31 at half the step, with the highest person at 6.0. It is above in each of the ten seeds.
+- **The maximal torque of the triceps surae at 0°:** 114.3 N·m in the two groups of seeds, with people up to 114.
+- **The rate of the SOL at 30% MVC with the command of A42:** 10.65, 10.58 and 10.63 spikes/s, against 9.84 and 9.80 in version 3, with the fastest of 14 people at 10.3. It rises in each of the ten seeds, by 0.75 to 0.84, which is less than the 1.0 that counts.
+
+Their cause is the same: the smaller `gKQ` lets every unit fire faster, also at the maximum.
+
+**The lines of the search.** In each cell, the median of seeds 1 to 5, that of seeds 6 to 10 and, in the two sets, that of seeds 1 to 5 at 0.025 ms.
+
+| line | people | version 3 | 0.30 and 4 times | 0.35 and 8 times |
+|---|---|---:|---:|---:|
+| lines of targets 1 and 2 inside | 12 | 6; 6 | 9; 10; 9 | 7; 7; 7 |
+| sum of the distances outside | 0 | 0.80; 0.83 | 0.45; 0.40; 0.44 | 1.07; 1.08; 1.03 |
+| rate at recruitment of the GM at 30% | 6.4–9.0 | 6.37; 6.35 | 6.78; 6.77; 6.80 | 6.50; 6.52; 6.53 |
+| the same at 50% | 7.0–10.0 | 6.67; 6.73 | 7.07; 7.10; 7.10 | 6.81; 6.79; 6.81 |
+| rate at recruitment of the SOL at 30% | 6.7–7.9 | 6.35; 6.32 | 6.79; 6.75; 6.78 | 6.49; 6.45; 6.49 |
+| the same at 10% | 5.1–6.0 | 5.85; 5.90 | 6.33; 6.33; 6.31 | 5.98; 5.99; 5.95 |
+| slope of the GM at 10% (Hz per % MVC) | 0.45–0.88 | 0.391; 0.419 | 0.426; 0.459; 0.438 | 0.368; 0.370; 0.376 |
+| the same at 30% | 0.26–0.45 | 0.242; 0.243 | 0.256; 0.263; 0.260 | 0.210; 0.213; 0.212 |
+| the same at 50% | 0.22–0.34 | 0.202; 0.192 | 0.221; 0.216; 0.211 | 0.174; 0.176; 0.176 |
+| ΔF of the TA at 20% | 3.36–4.98 | 2.73; 2.77 | 2.73; 2.77; 2.73 | 2.66; 2.70; 2.74 |
+
+What 4 times `gKQ` wins, in the two groups of seeds and at half the step, is the rate at recruitment of the GM at 30 and 50% MVC and of the SOL at 30%.
+
+**The lines that the search did not measure,** on the engine `exp1`, that of release 4.14.0. In each cell, the median of seeds 1 to 5 and that of seeds 6 to 10; 0.35 and 8 times has only seeds 1 to 5. A † is outside people. In the lines with *, the range is from the lowest to the highest person.
+
+| line | people | version 3 | 0.30 and 4 times | 0.35 and 8 times |
+|---|---|---:|---:|---:|
+| rate of the SOL at 30%, command of A42 (spikes/s) | to 10.3* | 9.84; 9.80 | 10.65†; 10.58† | 9.42 |
+| variation of the intervals, the same runs: SOL | 0.11–0.17 | 0.118; 0.118 | 0.125; 0.123 | 0.106† |
+| the same, GM | 0.11–0.17 | 0.115; 0.116 | 0.124; 0.125 | 0.109† |
+| the same, GL | 0.11–0.17 | 0.117; 0.117 | 0.127; 0.125 | 0.106† |
+| coherence from 1 to 5 Hz, the same runs: GM | 0.24–0.80* | 0.250; 0.235† | 0.271; 0.263 | 0.251 |
+| the same, GL | 0.15–0.55* | 0.157; 0.165 | 0.148†; 0.176 | 0.138† |
+| the same, between SOL and GL | from 0.115* | 0.1193; 0.1241 | 0.1149†; 0.1361 | 0.1053† |
+| the same, between GM and GL | from 0.138* | 0.123†; 0.123† | 0.122†; 0.142 | 0.123† |
+| SD of the force, command of A28 (% MVC) | from 0.21* | 0.221 | 0.218 | 0.203† |
+| SD of the force at 10%, tract with a gamma process of order 1 (% MVC) | 0.14–0.17 | 0.169; 0.184† | 0.135†; 0.149 | 0.167 |
+
+At half the step, measured with the command of A42 and with order 1, 4 times `gKQ` has the same sides as with seeds 1 to 5. So the SD of the force with order 1, the coherence of the GL and that between the SOL and the GL, inside in one group of seeds only, are *at the edge*, neither won nor lost, and so are the three slopes of the GM in the table above.
+
+**What stays open** (issue #260). In version 3 the rate at recruitment of the GM at 30% MVC is 0.03 spikes/s below every person, and those of the SOL at 30% and of the GM at 50% are below them too. The two values that the search moved raise the rates of all the levels together, and people need more
+at 30% than at 10%. What the model lacks is a rate at recruitment that grows more with the force.
+
+**The median frequency of the EMG of the TA at 5% MVC,** the other line that version 3 had lost (section 37.10), is inside: 111.4 Hz with seeds 1 to 5 and 107.2 with seeds 6 to 10, with people up to 111.7. No value moved for it.
+What changed is the level: here it is 5% of the maximum of version 3 itself, and in section 37.10 it was that of version 2.
+
+**The maximal force under the limit of the axons.** The two pools fire whole at 100 spikes/s in each of seeds 1 to 10. At 50 spikes/s 85% of the units of the triceps surae and 87% of those of the TA fire.
+
+**Version 3 on the engine of release 4.14.0.** The search ran on `hfv1`. Every line of version 3 with a contraction, and its stiffness and reflex gain, was measured again on `exp1` with seeds 1 to 5: the medians are the same.
+
+Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Munson, J Neurophysiol 57:1227.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
@@ -2001,6 +2100,7 @@ them (issue #237): a verdict on version 3 would not hold for the model that foll
   `v4.13.0`, and it is not the tag of the gate.
 - **The tag of the gate.** One that holds the version of the profile that issue #237 leaves. A dated note names the tag and the version before the first run, and
   says which rules of the note above (the tracts, the search of a command, the slow input) hold for that version. Until then `python/gate` accepts only version 3.
+  *Added on 2026-12-29:* the version is 3 and the tag is `v4.14.0` (last note).
 - **What was seen.** No measure of the list or of the reserves was run or read to decide it.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s. The reserved sources stay out of the
   issues of release 4.14.0.
@@ -2045,4 +2145,12 @@ The maintainer decided on this day that they are part of release 4.14.0, so the 
 - **What reaches the list.** Nothing. The measures on the EMG use the raw one, and no scenario of the list has a type with one unit and a range. In the public scenarios at their full duration, the raw EMG, the force and the
   spikes came out the same, bit for bit, apart from the two scenarios with such a type.
 - **What was seen.** No measure of the list or of the reserves was run or read to decide it.
+- **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.
+
+**2026-12-29, the gate tests version 3 of the profile, and its tag is that of release 4.14.0** (issue #237, section 37.12). The next tag, `v4.14.0`, freezes version 3. The search for a version 4 ended with no set in its place, and the maintainer kept version 3 on this day.
+`python/gate` accepts only version 3, as it did.
+
+- **What it takes the place of.** "A verdict on version 3 would not hold for the model that follows", in the first note of 2026-12-27 on the release of 4.14.0: the model that follows has version 3.
+- **Which rules of the note on version 3 hold.** The three, as written there: the tracts of the gastrocnemii, the search of a command and the slow input of measure 6.
+- **What was seen.** No measure of the list or of the reserves was run or read in the search or in the decision.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.
