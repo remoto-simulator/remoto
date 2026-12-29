@@ -99,8 +99,8 @@ after, and with two other seeds in the engine before:
 | Stored series, with it (the sodium conductance of a unit) | 1.3·10⁻⁶ |
 
 Of the spikes, 34 move by more than 10⁻⁶ ms, in three scenarios of the continuous membrane; the integration step is
-0.05 ms. The files that change are those of the signals of the stored neurons and of the instants of the spikes. The
-force, the torque, the EMG and the angle are the same, bit for bit, in the 90 scenarios. From one seed to another
+0.05 ms. The files that change are those of the signals of the stored neurons and of the instants of the spikes, and in
+seven scenarios the table of the summary, whose rates come from those instants. The force, the torque, the EMG and the angle are the same, bit for bit, in the 90 scenarios. From one seed to another
 the mean forces and torques change by 2.4% in the median of the scenarios. Four scenarios give the same bytes in every file:
 `legacy-ankle-impedance`, `legacy-descending-axon`, `legacy-descending-tract` and `legacy-spindle-ramp-stretch`.
 

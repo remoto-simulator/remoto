@@ -68,7 +68,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   model notes). `Exponential` is plain Java, a table and a polynomial: a quarter of the time of `StrictMath.exp`, a smaller error (0.51 ulp at most, against 0.85) and the same bits
   on Linux, Windows and macOS arm64. The powers of the gates are multiplications, and the end of a step is exactly the start of the next. No equation and no parameter changes.
   - **The force, the torque, the EMG and the angle are the same, bit for bit,** in the 90 public scenarios at their full duration. What changes is the last digits of the
-    signals of the stored neurons and of the instants of the spikes. No spike of 70 million appears or vanishes. The largest difference in the instant of one is 0.00001 ms,
+    signals of the stored neurons and of the instants of the spikes, and in seven scenarios of the rates of the summary. No spike of 70 million appears or vanishes. The largest difference in the instant of one is 0.00001 ms,
     with the continuous membrane, and 0.00000002 ms without it; no signal changes by more than 1.3 millionths of its maximum.
   - **Two runs compared byte by byte differ in 86 of the 90 scenarios.** `legacy-ankle-impedance`, `legacy-descending-axon`, `legacy-descending-tract` and `legacy-spindle-ramp-stretch`
     give the same files.
