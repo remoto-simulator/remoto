@@ -78,9 +78,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     with the continuous membrane, and 0.00000002 ms without it; no signal changes by more than 1.3 millionths of its maximum.
   - **Two runs compared byte by byte differ in 86 of the 90 scenarios.** `legacy-ankle-impedance`, `legacy-descending-axon`, `legacy-descending-tract` and `legacy-spindle-ramp-stretch`
     give the same files.
-  - **Time:** on top of issue #254, 21% less in the contraction of the soleus (300 ms; 13 to 24% in four pairs of runs), 11% less with the continuous membrane at 10% MVC (50 ms; 9 to 13%, four
-    pairs) and 3% less in the force task (150 ms; 2 to 4%, two pairs), whose time goes elsewhere. A partial measure, on a notebook in use (Intel Core i5-10210U, Windows 11, Java 25.0.2), with one
-    thread and the two engines side by side, each on cores of its own.
+  - **Time, with one thread:** on top of issue #254, 21% less in the contraction of the soleus (300 ms; 13 to 24% in four pairs of runs), 11% less with the continuous membrane at
+    10% MVC (50 ms; 9 to 13%, four pairs) and 3% less in the first 150 ms of the force task (2 to 4%, two pairs), in which no motoneuron fires yet. With all 8 threads the gain of this
+    change alone is not clear: 13% in the soleus, 3% in the contraction of four muscles and none in the force task, with more noise than gain in the last two. Partial measures, on a
+    notebook in use (Intel Core i5-10210U, Windows 11, Java 25.0.2).
   - `ExponentialTest` holds the error and the exact bits, and `MembraneSettingsTest` the instants of the steps. The references that change are new.
 - **The white noise of the filtered EMG has the size that its setting says** (engine suffix `wno1`, issue #241; section 21 of the model notes). *Noise/EMG relation* is the mean
   absolute value of the noise over that of the EMG. The engine, like the original program, drew the noise from 0 to that value: most of it was a constant level that the
