@@ -54,7 +54,7 @@ Every contribution must preserve two invariants:
 
 1. **Published models remain reproducible bit for bit.**
    - A scenario run with the same configuration, random seed and engine version must produce byte-identical output across Linux, Windows (`x86-64`) and macOS (`arm64`), and with any `--threads` count.
-   - Use `StrictMath` — never `Math` — in `remoto-core` so transcendental functions do not vary across architectures.
+   - Use `StrictMath` or `Exponential.exp`, the exponential of the core — never `Math` — in `remoto-core` so transcendental functions do not vary across architectures.
    - Public scenario outputs are pinned by characterization and golden-master tests (`remoto-core` and `remoto-web`). A failing test is a real difference, never platform noise.
    - Implementation defects in the `legacy` engine are fixed deliberately with an engine-version bump, an entry in [CHANGELOG.md](CHANGELOG.md) (under *Results changed*) and a dedicated commit regenerating golden-master references with the reason written into the reference file. Archived releases (such as `v4.0.0` on Zenodo) preserve earlier published numbers.
 2. **Every new feature or model option is off by default and selectable by the scenario.**

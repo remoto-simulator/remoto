@@ -48,7 +48,7 @@ public final class SodiumChannel extends PulseChannel {
             valueH = h.rising(t);
         }
         inactivationDue = false;
-        return gmax * StrictMath.pow(valueM, 3) * valueH;
+        return gmax * (valueM * valueM * valueM) * valueH;
     }
 
     @Override

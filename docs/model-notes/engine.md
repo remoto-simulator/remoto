@@ -64,6 +64,46 @@ the weight with `StrictMath.pow`, and the references of those five scenarios wer
 other scenarios do not use the setting and kept theirs. `StrictMathOnlyTest` now fails on any
 transcendental function of `Math` in the core, with the file and the line.
 
+**An exponential of the core** (28/12/2026, engine `exp1`, issue #253). What makes a result the same on
+every machine is not `StrictMath` itself, but that each operation is specified to the bit. Since Java 17
+that holds for the plain arithmetic of `double` too, so a function made only of it is as portable as
+`StrictMath`. The exponentials of the channels of the motoneurons and of the synapses now come from
+`Exponential`: a table of 2^(j/128), each value with the remainder that the double leaves out, and a
+polynomial of degree 5 for the rest, the method of Tang (1989, *ACM Trans. Math. Softw.* 15, 144–157).
+
+| | Largest error found, against the exact value | Time of one call |
+|---|---|---|
+| `StrictMath.exp` | 0.85 ulp | 19 to 21 ns |
+| `Exponential.exp` | 0.51 ulp | 5 to 7 ns |
+
+The error is over 60 000 arguments from −700 to 700, a third of them from −5 to 0; the time, over 4096
+arguments from −20 to 0, on a notebook with an Intel Core i5-10210U, Windows 11 and Java 25.0.2. The two
+functions give the same double in 90% of 3 million arguments from −700 to 0, and never differ by more than
+1 ulp. `ExponentialTest` holds the error and the exact bits, and is what allows the function in the core:
+another one needs a test like it. The other functions stay in `StrictMath`, because no profile showed them.
+
+Two changes of the same kind came with it. The powers of the gates, m³, n⁴ and q², are multiplications, and
+not `StrictMath.pow`. And the end of a step is computed as (k + 1) h, exactly the start of the next one, and
+not as t + h, which in 31% of the steps was another number by a rounding: the conductances at the end of a
+step then serve for the start of the next, instead of being computed again.
+
+The 90 public scenarios, at their full duration and with their own seeds, were run with the engine before and
+after, and with two other seeds in the engine before:
+
+| | Largest difference between the two engines |
+|---|---|
+| Spikes that appear or vanish, of 70.1 million | none |
+| Instant of a spike, the 80 scenarios without the continuous membrane | 2·10⁻⁸ ms |
+| Instant of a spike, the 10 with it | 1.1·10⁻⁵ ms |
+| Stored series, relative to the maximum of each, without the continuous membrane | 7·10⁻⁹ |
+| Stored series, with it (the sodium conductance of a unit) | 1.3·10⁻⁶ |
+
+Of the spikes, 34 move by more than 10⁻⁶ ms, in three scenarios of the continuous membrane; the integration step is
+0.05 ms. The files that change are those of the signals of the stored neurons and of the instants of the spikes. The
+force, the torque, the EMG and the angle are the same, bit for bit, in the 90 scenarios. From one seed to another
+the mean forces and torques change by 2.4% in the median of the scenarios. Four scenarios give the same bytes in every file:
+`legacy-ankle-impedance`, `legacy-descending-axon`, `legacy-descending-tract` and `legacy-spindle-ramp-stretch`.
+
 The numbers that sections 2.1, 15.3, 17, 23.7, 23.8 and 35 give for A19 to A22 and A24 were measured
 again with `tsw2`, by the commands of their campaigns. The runs part from those of `tsw1` only from
 the fourth or fifth significant figure, and three numbers moved in the last figure they show: the

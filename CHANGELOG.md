@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.14.0. Software version on `master`: `4.14.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1`.
 
 ### Added
 
@@ -64,6 +64,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Results changed
 
+- **The channels of the motoneurons and the synapses take their exponentials from the core, and not from `StrictMath`** (engine suffix `exp1`, issue #253; section 1 of the
+  model notes). `Exponential` is plain Java, a table and a polynomial: a quarter of the time of `StrictMath.exp`, a smaller error (0.51 ulp at most, against 0.85) and the same bits
+  on Linux, Windows and macOS arm64. The powers of the gates are multiplications, and the end of a step is exactly the start of the next. No equation and no parameter changes.
+  - **The force, the torque, the EMG and the angle are the same, bit for bit,** in the 90 public scenarios at their full duration. What changes is the last digits of the
+    signals of the stored neurons and of the instants of the spikes. No spike of 70 million appears or vanishes. The largest difference in the instant of one is 0.00001 ms,
+    with the continuous membrane, and 0.00000002 ms without it; no signal changes by more than 1.3 millionths of its maximum.
+  - **Two runs compared byte by byte differ in 86 of the 90 scenarios.** `legacy-ankle-impedance`, `legacy-descending-axon`, `legacy-descending-tract` and `legacy-spindle-ramp-stretch`
+    give the same files.
+  - **Time:** on top of issue #254, 21% less in the contraction of the soleus (300 ms; 13 to 24% in four pairs of runs), 11% less with the continuous membrane at 10% MVC (50 ms; 9 to 13%, four
+    pairs) and 3% less in the force task (150 ms; 2 to 4%, two pairs), whose time goes elsewhere. A partial measure, on a notebook in use (Intel Core i5-10210U, Windows 11, Java 25.0.2), with one
+    thread and the two engines side by side, each on cores of its own.
+  - `ExponentialTest` holds the error and the exact bits, and `MembraneSettingsTest` the instants of the steps. The references that change are new.
 - **The white noise of the filtered EMG has the size that its setting says** (engine suffix `wno1`, issue #241; section 21 of the model notes). *Noise/EMG relation* is the mean
   absolute value of the noise over that of the EMG. The engine, like the original program, drew the noise from 0 to that value: most of it was a constant level that the
   band-pass filter removes, and a quarter of the noise was left. It now has zero mean and the size asked for, in the engine and on the results screen.

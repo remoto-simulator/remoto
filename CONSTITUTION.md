@@ -43,10 +43,15 @@ output on any architecture.** This is tested in CI on Linux and Windows on every
 changes more than the documentation, the interface or the Python package, and, whatever changed, on
 every release tag and once a week, on macOS arm64 too.
 
-- **Use `StrictMath`, never `Math`, in the simulation core.** `Math.pow` and `Math.exp` are allowed
-  1 to 2 ulp of error with a platform-specific implementation, and the JVM uses architecture
-  intrinsics. Before the migration, the engine suite scored 59/59 on x86-64 and 50/59 on arm64. The
-  migration cost 11.8% in simulation time and that price is paid on purpose.
+- **Use `StrictMath` or the exponential of the core, never `Math`, in the simulation core.** `Math.pow`
+  and `Math.exp` are allowed 1 to 2 ulp of error with a platform-specific implementation, and the JVM
+  uses architecture intrinsics. Before the migration, the engine suite scored 59/59 on x86-64 and
+  50/59 on arm64. The migration cost 11.8% in simulation time and that price is paid on purpose.
+- **A function of our own needs two things: only plain arithmetic, and a test of its exact bits on
+  the three systems.** Since Java 17 additions, multiplications and divisions of `double` give the
+  same bits on every machine. `Exponential.exp` (engine `exp1`, issue #253) is the one there is, for
+  the channels and the synapses, and `ExponentialTest` holds its bits. `Math.fma` and the vector
+  instructions stay out until a measure shows that they are worth a rule of their own.
 - **A red suite after a code change is not platform noise.** Do not re-run hoping for green. The
   reproducibility contract means a difference is a real difference.
 - **Regenerating golden-master references is a deliberate act.** It happens in a single commit that

@@ -41,7 +41,7 @@ public final class InterneuronMembrane extends SpinalMembrane {
         }
         double instant = Membrane.spikeInstant(t, settings.step(), vsBefore, vs(), threshold(),
                 tSomaSpike(), somaRefractoryPeriod);
-        if (instant > t + settings.step()) {
+        if (instant > settings.endOfStep(t)) {
             return false;
         }
         s[at + SOMA_SPIKE_TIME] = instant;
@@ -97,7 +97,7 @@ public final class InterneuronMembrane extends SpinalMembrane {
     private void advanceSoma(double t) {
         read(t, start);
         read(t + settings.stepByTwo(), middle);
-        read(t + settings.step(), end);
+        read(settings.endOfStep(t), end);
         s[at + VS] = advance(s[at + VS], settings.step() / s[at + CAPACITANCE_SOMA],
                 start.conductance, start.current, middle.conductance, middle.current, end.conductance, end.current);
     }

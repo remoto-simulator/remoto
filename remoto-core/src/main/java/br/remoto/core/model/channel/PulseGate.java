@@ -1,5 +1,7 @@
 package br.remoto.core.model.channel;
 
+import br.remoto.core.model.Exponential;
+
 /**
  * Uma comporta (m, h, n...) no modelo de pulsos: durante o pulso que segue um disparo ela relaxa
  * para 1 com taxa {@code alpha}; fora dele, para 0 com taxa {@code beta}. Cada trecho tem solução
@@ -37,13 +39,13 @@ final class PulseGate {
     double decaying(double t) {
         // a gate at 0 stays there: the same bits without the exponential, which is most of the gates of a
         // pool, those of the motoneurons that have not fired (issue #252)
-        value = v0 == 0 && decays ? 0 : v0 * StrictMath.exp(-beta * (t - t0));
+        value = v0 == 0 && decays ? 0 : v0 * Exponential.exp(-beta * (t - t0));
         return value;
     }
 
     /** Durante o pulso: sobe para 1. */
     double rising(double t) {
-        value = 1 + (v0 - 1) * StrictMath.exp(-alpha * (t - t0));
+        value = 1 + (v0 - 1) * Exponential.exp(-alpha * (t - t0));
         return value;
     }
 

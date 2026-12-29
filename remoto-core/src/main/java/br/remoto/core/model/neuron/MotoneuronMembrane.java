@@ -111,7 +111,7 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
         if (calciumSustained) {
             boolean above = vs > thresholdCa;
             double crossing = above == (vsBefore > thresholdCa)
-                    ? t + settings.step()
+                    ? settings.endOfStep(t)
                     : t + settings.step() * (thresholdCa - vsBefore) / (vs - vsBefore);
             if (ca.hold(crossing, above)) {
                 setTDendritePIC(t);

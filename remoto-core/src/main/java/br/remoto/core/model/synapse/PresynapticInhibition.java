@@ -1,5 +1,6 @@
 package br.remoto.core.model.synapse;
 
+import br.remoto.core.model.Exponential;
 import java.util.Arrays;
 
 /**
@@ -84,7 +85,7 @@ public final class PresynapticInhibition {
             arrival = Arrays.copyOf(arrival, 2 * count);
             level = Arrays.copyOf(level, 2 * count);
         }
-        double before = count == 0 ? 0 : level[count - 1] * StrictMath.exp(-(at - arrival[count - 1]) / tau);
+        double before = count == 0 ? 0 : level[count - 1] * Exponential.exp(-(at - arrival[count - 1]) / tau);
         arrival[count] = at;
         level[count] = before + increment;
         count++;
@@ -108,7 +109,7 @@ public final class PresynapticInhibition {
         if (last < 0) {
             return 1;
         }
-        double inhibition = level[last] * StrictMath.exp(-(t - arrival[last]) / tau);
+        double inhibition = level[last] * Exponential.exp(-(t - arrival[last]) / tau);
         return Math.max(0, 1 - inhibition);
     }
 

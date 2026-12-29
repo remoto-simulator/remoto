@@ -1,5 +1,6 @@
 package br.remoto.core.model.channel;
 
+import br.remoto.core.model.Exponential;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -87,15 +88,16 @@ class PulseChannelShortcutsTest {
             move(0, t, inPulse);
             if (exponent == 0) {
                 move(1, t, !inPulse);
-                return gmax * StrictMath.pow(gate[0], 3) * gate[1];
+                return gmax * (gate[0] * gate[0] * gate[0]) * gate[1];
             }
-            return exponent == 1 ? gmax * gate[0] : gmax * StrictMath.pow(gate[0], exponent);
+            double square = gate[0] * gate[0];
+            return gmax * (exponent == 1 ? gate[0] : exponent == 2 ? square : square * square);
         }
 
         private void move(int i, double t, boolean rising) {
             gate[i] = rising
-                    ? 1 + (v0[i] - 1) * StrictMath.exp(-alpha[i] * (t - t0))
-                    : v0[i] * StrictMath.exp(-beta[i] * (t - t0));
+                    ? 1 + (v0[i] - 1) * Exponential.exp(-alpha[i] * (t - t0))
+                    : v0[i] * Exponential.exp(-beta[i] * (t - t0));
         }
     }
 

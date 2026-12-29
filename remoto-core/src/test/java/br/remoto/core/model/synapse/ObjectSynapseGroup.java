@@ -1,5 +1,6 @@
 package br.remoto.core.model.synapse;
 
+import br.remoto.core.model.Exponential;
 import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -64,7 +65,7 @@ public final class ObjectSynapseGroup {
         this.rInf = (alpha * tmax) / (alpha * tmax + beta);
         this.tauOn = 1.0 / (alpha * tmax + beta);
         this.tauOff = 1.0 / beta;
-        this.expFinish = StrictMath.exp(-pulseDuration / tauOn);
+        this.expFinish = Exponential.exp(-pulseDuration / tauOn);
         this.active = active;
         reset();
     }
@@ -157,8 +158,8 @@ public final class ObjectSynapseGroup {
             sumOff = roff;
             return;
         }
-        sumOn = non * rInf + (ron - non * rInf) * StrictMath.exp(-(t - t0) / tauOn);
-        sumOff = roff * StrictMath.exp(-(t - t0) / tauOff);
+        sumOn = non * rInf + (ron - non * rInf) * Exponential.exp(-(t - t0) / tauOn);
+        sumOff = roff * Exponential.exp(-(t - t0) / tauOff);
     }
 
     /** The sums as they are now are the start of the solution from {@code t} on. */
@@ -234,10 +235,10 @@ public final class ObjectSynapseGroup {
                 if (g.dynamics.kind() == SynapticDynamics.Kind.DEPRESSING) {
                     // variation/100 = 1 - p in Capek and Esplin (1977) and Kohn et al. (1995)
                     lastGmax = lastGmax * (1 - variation / 100);
-                    gMax = lastGmax + (gMax - lastGmax) * (1 - StrictMath.exp(-(t - lastSpike) / tauDynamics));
+                    gMax = lastGmax + (gMax - lastGmax) * (1 - Exponential.exp(-(t - lastSpike) / tauDynamics));
                 } else {
                     lastGmax = lastGmax * (1 + variation / 100);
-                    gMax = lastGmax + (gMax - lastGmax) * (1 - StrictMath.exp(-(t - lastSpike) / tauDynamics));
+                    gMax = lastGmax + (gMax - lastGmax) * (1 - Exponential.exp(-(t - lastSpike) / tauDynamics));
                 }
             }
             synContrib = gMax / gMaxTot;
@@ -248,7 +249,7 @@ public final class ObjectSynapseGroup {
                 double fast = 1;
                 if (lastSpike > 0) {
                     double lastFast = g.lastFast * (1 - g.dynamics.fastVariation() / 100);
-                    fast = lastFast + (1 - lastFast) * (1 - StrictMath.exp(-(t - lastSpike) / g.dynamics.fastTau()));
+                    fast = lastFast + (1 - lastFast) * (1 - Exponential.exp(-(t - lastSpike) / g.dynamics.fastTau()));
                 }
                 g.lastFast = fast;
                 synContrib *= fast;
@@ -261,13 +262,13 @@ public final class ObjectSynapseGroup {
         if (g.on) {
             // a spike during the pulse only makes it last longer: a whole duration from here
             pulsing.remove(g);
-            g.ri = rInf + (g.ri - rInf) * StrictMath.exp(-(t - g.t) / tauOn);
+            g.ri = rInf + (g.ri - rInf) * Exponential.exp(-(t - g.t) / tauOn);
         } else {
             // presynaptic inhibition (issue #92): the release of the whole pulse, read at its start
             if (g.presynaptic != null) {
                 synContrib *= g.presynaptic.factor(t);
             }
-            g.ri = g.ri * StrictMath.exp(-(t - g.t - pulseDuration) / tauOff);
+            g.ri = g.ri * Exponential.exp(-(t - g.t - pulseDuration) / tauOff);
             g.contribution = synContrib;
 
             sumsAt(t);

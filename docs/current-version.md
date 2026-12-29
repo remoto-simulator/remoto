@@ -553,6 +553,10 @@ corrections made since, each with a suffix of its own in the engine version:
   by an intrinsic of the architecture. Before it the same scenario gave different output on x86-64
   and on arm64. It moved the output on x86-64 as well, and eleven golden-master references were
   regenerated, which is why it is a suffix of the version and not only a note about platforms.
+- **An exponential of the core (suffix `exp1`, issue #253):** the channels of the motoneurons and the synapses take
+  their exponentials from `Exponential`, in plain Java, whose bits are the same on every machine as those of
+  `StrictMath` are. The powers of the gates are multiplications, and the end of a step is exactly the start of the
+  next. No equation changes, only the last bit of the results. Details in `MODEL-NOTES.md`, section 1.
 - **Each synaptic noise reaches its own neuron (suffix `nsw1`, issue #168):** the engine makes one
   noise generator of each type that is on for each motoneuron and each Renshaw cell, but the
   original wired a motoneuron to the generator at its own place in its nucleus, counted among the
@@ -1087,7 +1091,7 @@ The original engine is heavy: one simulated second of scenarios 17, 24 and 42 to
 threads (the table below), and the scenarios with more neurons on take longer. The long scenarios (5 to 30 simulated seconds) take minutes; the progress appears live and
 the CLI accepts `--duration-ms` for quick tests.
 
-The result is the same, bit for bit, before and after what follows.
+The result is the same, bit for bit, before and after what follows, except where it says otherwise.
 
 Profiled with JFR, the time went to the synapses (`getValue`/`getCurrent`, 4 groups × 4 stages of
 the Runge-Kutta per motoneuron at every step), to lookups in a `Hashtable` by a text key assembled
@@ -1099,6 +1103,9 @@ at every spike, and to the muscle force. It now goes like this:
 - **motoneurons side by side in memory** (`MotoneuronRow`, `NeuronLoop`): the potentials and the synapses of the
   motoneurons of pulse channels are in one array, in the order they are updated, and a motoneuron that has only
   its membrane to update does not go through its axon and its options (issue #254);
+- **an exponential of the core** (`Exponential`): a table of 128 powers and a polynomial, 5 ns against 20 ns of
+  `StrictMath.exp` on a notebook with an Intel Core i5-10210U (issue #253). It is the one part of this list that
+  changes the last bit of the results, and has a suffix in the version of the engine;
 - **parallel update of the neurons** (`NeuronUpdater`): motoneurons and interneurons go to several
   threads; tracts, afferents and whatever else draws random numbers stay on the simulation's
   thread, in the original order, so that the random sequence does not change; the spikes of each

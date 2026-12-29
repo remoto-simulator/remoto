@@ -175,7 +175,7 @@ public final class MotoneuronRow {
         int m = places[c];
         int marks = places[c + MARKS];
         double middle = t + settings.stepByTwo();
-        double end = t + settings.step();
+        double end = settings.endOfStep(t);
         // the sum of the conductances (µS), and the current that they and the injection give at the resting potential
         // (nA), at the start, the middle and the end of the step
         double g1 = 0;
@@ -248,7 +248,7 @@ public final class MotoneuronRow {
         int marks = places[c + MARKS];
         double step = settings.step();
         double middle = t + settings.stepByTwo();
-        double end = t + step;
+        double end = settings.endOfStep(t);
         double g1 = 0;
         double g2 = 0;
         double g3 = 0;

@@ -37,11 +37,11 @@ public final class GatedChannel extends PulseChannel {
         if (x == 0) {
             return gmax * 0.0;    // the power of 0, without computing it; NaN with an impossible gmax
         }
-        // constant exponents, as in the original; StrictMath.pow, so that the result does not depend on
-        // the platform
+        // the constant exponents of the original, by multiplication: the same bits on every machine
+        double square = x * x;
         return switch (exponent) {
-            case 4 -> gmax * StrictMath.pow(x, 4);
-            case 2 -> gmax * StrictMath.pow(x, 2);
+            case 4 -> gmax * (square * square);
+            case 2 -> gmax * square;
             default -> gmax * x;
         };
     }
