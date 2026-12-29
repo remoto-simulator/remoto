@@ -708,7 +708,7 @@ one: the table has the shortest interval, in steps of 0.5 ms, at which the unit 
 | 1, configuration 24 | 17.2, 31.1, 45.5 | 29.0; 4.5 | 26.9, 52.6, 82.6 | 16.5; 4.5 | 39.1, 89.1, 169.5 | 9.0; 4.5 |
 | 2 | 14.6, 23.9, 32.0 | 40.5; 15.5 | 22.4, 38.6, 53.9 | 25.0; 7.5 | 31.3, 59.2, 90.4 | 16.5; 4.5 |
 | 4 | 12.6, 19.2, 24.4 | 51.5; 26.5 | 19.2, 30.3, 39.5 | 33.0; 15.5 | 26.1, 43.8, 60.2 | 23.5; 9.0 |
-| 6, the profile | 11.7, 17.2, 21.4 | 58.0; 33.5 | 17.7, 26.8, 34.0 | 37.5; 20.5 | 23.7, 37.9, 49.9 | 27.5; 13.0 |
+| 6, the profile up to version 3 | 11.7, 17.2, 21.4 | 58.0; 33.5 | 17.7, 26.8, 34.0 | 37.5; 20.5 | 23.7, 37.9, 49.9 | 27.5; 13.0 |
 | 8 | 11.1, 16.1, 19.6 | 63.0; 38.0 | 16.7, 24.8, 30.9 | 41.0; 23.5 | 22.2, 34.5, 44.5 | 30.5; 16.0 |
 
 An interval of 4.5 ms is the shortest that the pulse membrane allows after a spike, whatever the `gKQ`.
@@ -752,7 +752,8 @@ of the first reflex that fire again with the supramaximal pulse, over those of t
   passed in the unit alone.
 
 **What is decided.** The rates prevail, as the issue recommended: more rows of the validity matrix depend on them. The `gKQ` of the triceps surae stays at six times
-configuration 24, to be moved only by the search of version 4, inside its 4 to 8 times. The row of the recurrent inhibition stays *does not reproduce*, with this cause,
+configuration 24, to be moved only by the search of version 4, inside its 4 to 8 times. (*2026-12-29:* the search chose 4 times, section 37.12. With 4 times, the S unit of
+the table above does not fire again before 26 ms, so the cause stands.) The row of the recurrent inhibition stays *does not reproduce*, with this cause,
 and the protocol still says nothing of the strength of the Renshaw cells.
 
 **What a change of the model would need.** Two parts in the slow potassium current: one that a single spike opens little and that closes fast enough to leave the

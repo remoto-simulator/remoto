@@ -121,16 +121,16 @@ def test_a_change_that_matches_other_rows_than_it_says_is_refused(tmp_path):
 PROFILES = sorted(calibrated.PROFILES.glob(f"*{calibrated.PROFILE_SUFFIX}"))
 
 
-def test_there_are_the_three_versions_of_the_profile_of_the_ankle():
+def test_there_are_the_four_versions_of_the_profile_of_the_ankle():
     # the last version has the name alone, which the gate reads; version 1 stays for the scenarios that use it, and
-    # version 2 for the results of the notes
-    assert [p.name for p in PROFILES] == ["ankle-1.profile.json", "ankle-2.profile.json", "ankle.profile.json"]
-    assert [calibrated.profile(n)["version"] for n in ("ankle-1", "ankle-2", "ankle")] == [1, 2, 3]
+    # versions 2 and 3 for the results of the notes
+    assert [p.name for p in PROFILES] == ["ankle-1.profile.json", "ankle-2.profile.json", "ankle-3.profile.json", "ankle.profile.json"]
+    assert [calibrated.profile(n)["version"] for n in ("ankle-1", "ankle-2", "ankle-3", "ankle")] == [1, 2, 3, 4]
 
 
 def test_version_3_is_version_2_with_more_axons():
     # issue #230: 360 axons on each motoneuron, an effective number for the whole descending command, and nothing else
-    two, three = calibrated.profile("ankle-2"), calibrated.profile("ankle")
+    two, three = calibrated.profile("ankle-2"), calibrated.profile("ankle-3")
     assert three["settings"] == two["settings"] and three["tables"][:-2] == two["tables"]
     connectivity = {"CM_ext": 30, "CM_flex": 20}
     for change, (tract, axons) in zip(three["tables"][-2:], (("CM_ext", 1200), ("CM_flex", 1800))):
@@ -139,7 +139,20 @@ def test_version_3_is_version_2_with_more_axons():
         assert "not an anatomical count" in change["why"] and "cortex, brain stem and interneurons" in change["why"]
 
 
-@pytest.mark.parametrize("name", ["ankle-2", "ankle"])
+def test_version_4_is_version_3_with_another_slow_potassium_in_the_triceps():
+    # issue #237: 4 times the GMAX of configuration 24 in place of 6, in the three types, and nothing else
+    three, four = calibrated.profile("ankle-3"), calibrated.profile("ankle")
+    assert four["settings"] == three["settings"] and len(four["tables"]) == len(three["tables"])
+    changed = {}
+    for old, new in zip(three["tables"], four["tables"]):
+        if (old["where"], old["set"]) != (new["where"], new["set"]):
+            assert old["table"] == new["table"] == "MARKOV_TYPE" and old["where"] == new["where"]
+            assert new["where"]["CD_NUCLEUS"] == ["SOL", "MG", "LG"] and set(new["set"]) == {"GMAX"}
+            changed[new["where"]["CD_MARKOV_TYPE"]] = (old["set"]["GMAX"], new["set"]["GMAX"])
+    assert changed == {f"gKQ-{t}": (6 * g, 4 * g) for t, g in (("S", 17), ("FR", 37.5), ("FF", 8))}
+
+
+@pytest.mark.parametrize("name", ["ankle-2", "ankle-3", "ankle"])
 def test_every_value_from_version_2_on_has_a_class(name):
     data = calibrated.profile(name)
     assert sorted(data["class"]) == sorted(data["settings"])
@@ -198,8 +211,10 @@ def test_every_value_of_version_1_is_that_of_a_calibrated_clone():
 # "version" in the profile and add its digest here; the digest of a version never changes.
 VERSIONS = {"ankle-1": {1: "2644b09a1b080ca6d751faf3e99f37b6c68bc119aa110f1f332e1115121abe8f"},
             "ankle-2": {2: "a82dbd8046a1bed109ab09079ee9f3d660d302f21b7ca3992a81588628aa5098"},
+            "ankle-3": {3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b"},
             "ankle": {2: "a82dbd8046a1bed109ab09079ee9f3d660d302f21b7ca3992a81588628aa5098",
-                      3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b"}}
+                      3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b",
+                      4: "6cb2e28ec1cde219a97eaffe83933f6ea0b804a207230275d19dd4b2dccd516d"}}
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda p: p.name)
@@ -250,7 +265,7 @@ def test_a_diff_with_a_profile_takes_the_profile_and_then_its_own_changes():
     markov = with_profile["tables"]["MARKOV_TYPE"]
     cols = markov["columns"]
     gkq = {(r[cols.index("CD_NUCLEUS")], r[cols.index("CD_MARKOV_TYPE")]): r[cols.index("GMAX")] for r in markov["rows"]}
-    assert gkq[("SOL", "gKQ-S")] == 102 and gkq[("MG", "gKQ-FR")] == 225.0 and gkq[("LG", "gKQ-FF")] == 48
+    assert gkq[("SOL", "gKQ-S")] == 68 and gkq[("MG", "gKQ-FR")] == 150.0 and gkq[("LG", "gKQ-FF")] == 32
 
 
 def test_a_profile_that_counts_its_rows_is_refused(tmp_path, monkeypatch):

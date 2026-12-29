@@ -319,8 +319,8 @@ Or from the shell: `python -m pyremoto maximal maximal-contraction-ta --muscle T
 the lowest rate, in steps of 25 spikes/s, at which every motoneuron fires twice or more in that second, in
 most of the seeds 1 to 5 (section 46 of `MODEL-NOTES.md`). Read the rates of the units beside those of
 people: a pool can need rates that no person reaches to fire whole. When the pool is already whole at the
-first rate of the grid, a warning says to start lower (`from_hz`, `--from-hz`): with the axons of version 3 of
-the ankle profile it is whole at 100 spikes/s, so start at 25. Another warning says when the tract of the
+first rate of the grid, a warning says to start lower (`from_hz`, `--from-hz`): with the axons that
+the ankle profile has from version 3 on it is whole at 100 spikes/s, so start at 25. Another warning says when the tract of the
 maximum fires above 100 spikes/s, more than a descending axon is known to sustain (section 26.4).
 
 ## Read a run
@@ -702,7 +702,7 @@ python python/examples/spinal_inhibition.py ib         --out results/inhibition
 ```
 
 Each writes a CSV with one line per run and a table of the means. With `--set` any number of the scenario changes, to find
-what a result depends on. `--profile ankle-1` repeats the tables of section 45, which are of version 1 of the profile, and `ankle-2` the rows of section 37.9. Five seeds take 3 to 9 minutes on a notebook of 4 cores.
+what a result depends on. `--profile ankle-1` repeats the tables of section 45, which are of version 1 of the profile, `ankle-2` the rows of section 37.9 and `ankle-3` those of section 37.10. Five seeds take 3 to 9 minutes on a notebook of 4 cores.
 
 ### The descending command against EEG and pyramidal tract neurons
 

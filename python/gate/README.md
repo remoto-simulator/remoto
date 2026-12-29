@@ -57,7 +57,7 @@ group, the distances in interquartile ranges, and in how many measures the calib
 desktop computer of 2024. Every run is kept as it ends, so that a run that is stopped goes
 on from there, with any number of jobs. `run` accepts `--measures 7 9 11`, to do a part at a time. `run` and `write` refuse a checkout with
 changes or without a tag, a folder with the runs of another version, and any version of the profile but the one that the
-gate tests, version 3. The runs that the model itself stops, and the levels that it does not reach, are kept with the
+gate tests, version 4. The runs that the model itself stops, and the levels that it does not reach, are kept with the
 reason, as values that the model does not give; any other failure is an error, to be mended before going on. In measure 12
 the search of the command needs the five seeds, so a run of it that the model stops takes the value from all of them. A
 calculation that fails does not hold the file: its value is missing with the reason "defect of the analysis", and `write`
@@ -71,8 +71,8 @@ comparator: it was chosen after seeing the rates that its whole pool needs.
 
 | Measure | What is open | What the code does |
 |---|---|---|
-| all | the scenarios of the list have to be built with one version of the profile | it builds them: the original, the changes of the task (the command, the stimulus, the duration, which neurons are on), and then the profile. The files of `scenarios/` do not change. It refuses any version but 3 |
-| all | the axons of version 3 of the profile (section 37.10). The profile names one tract for each group of muscles | in the scenario of measures 4 and 5 the tracts of the gastrocnemii are copies of that of the soleus, and get as many axons. The steps of the search of a command are of the same input, so with more axons they are of a lower rate |
+| all | the scenarios of the list have to be built with one version of the profile | it builds them: the original, the changes of the task (the command, the stimulus, the duration, which neurons are on), and then the profile. The files of `scenarios/` do not change. It refuses any version but 4 |
+| all | the axons of the profile, which version 4 has from version 3 (section 37.10). The profile names one tract for each group of muscles | in the scenario of measures 4 and 5 the tracts of the gastrocnemii are copies of that of the soleus, and get as many axons. The steps of the search of a command are of the same input, so with more axons they are of a lower rate |
 | 6 | the slow part of the common input, which the task had for the tract of 400 axons | 1.25 times as deep in the calibrated model, chosen again in the scenario of section 37.10; the comparator keeps its own |
 | all | how many seeds may give no value | the median needs 3 of the 5; with fewer, the model gives no value |
 | 1 to 6, 12 | the level "to within 1% of the maximal torque" | in seed 1 first, and then in the mean of the five seeds |

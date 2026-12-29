@@ -201,7 +201,7 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("circuit", choices=["reciprocal", "recurrent", "ib"])
     p.add_argument("--out", required=True)
-    p.add_argument("--profile", default="ankle", help="ankle (its last version), ankle-2 (section 37.9) or ankle-1 (section 45)")
+    p.add_argument("--profile", default="ankle", help="ankle (its last version), ankle-3 (section 37.10), ankle-2 (section 37.9) or ankle-1 (section 45)")
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     p.add_argument("--step-ms", type=float, default=0.05)
     p.add_argument("--jobs", type=int, default=2, help="seeds at the same time")

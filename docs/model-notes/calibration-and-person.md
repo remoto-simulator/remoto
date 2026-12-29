@@ -19,10 +19,10 @@ notes, so a section cited here and not found here is in the
 - The values the calibration measured one at a time were gathered in version 1 of a profile of the
   ankle (sections 37.1 to 37.3). Version 2 is chosen as a whole: five of its values hold most of the
   comparisons with people (section 37.9). Version 3 has more descending axons, an effective number, so
-  that each fires at 100 spikes/s at the maximal force (section 37.10). The rule that chooses version 4 was
-  written before its runs (section 37.11).
+  that each fires at 100 spikes/s at the maximal force (section 37.10). Version 4 has a smaller slow potassium
+  conductance in the triceps surae, chosen by a rule written before its runs (sections 37.11 and 37.12).
 - The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
-  (section 42). It tests version 3, and its date is not set (section 42.5).
+  (section 42). It tests version 4, and its date is not set (section 42.5).
 
 **What it changes for who uses the model**
 
@@ -31,8 +31,8 @@ notes, so a section cited here and not found here is in the
 - A new study of the ankle can start from the profile (`"profile": "ankle"` in a diff of
   `scenarios/calibrated/`) or from a public clone that has it: E18, E19 (section 37.6) or A41
   (section 23.10).
-- `"ankle"` is version 3 of the profile. To repeat a result of version 1 or 2, use `"ankle-1"` or
-  `"ankle-2"`. Sections 37.9 and 37.10 say what changed, and 37.1 which values the profile leaves out.
+- `"ankle"` is version 4 of the profile. To repeat a result of version 1, 2 or 3, use `"ankle-1"`,
+  `"ankle-2"` or `"ankle-3"`. Sections 37.9, 37.10 and 37.12 say what changed, and 37.1 which values the profile leaves out.
 - Until the gate, do not compare ReMoto with a source of the list or of the reserves of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject
@@ -1056,8 +1056,8 @@ the maximal contraction and the commands found again) give:
 
 ### 37.10 Version 3: more axons, each one slower (issue #230)
 
-Version 3 is version 2 with more axons in the two descending tracts, and nothing else. It is the file `ankle.profile.json`, `"profile": "ankle"`
-in a diff. Version 2 is as it was, value for value, in `ankle-2.profile.json`, `"profile": "ankle-2"`, and is the one to repeat a result of section 37.9.
+Version 3 is version 2 with more axons in the two descending tracts, and nothing else. It is the file `ankle-3.profile.json`, `"profile": "ankle-3"`
+in a diff, and was `"ankle"` until version 4 (section 37.12). Version 2 is as it was, value for value, in `ankle-2.profile.json`, `"profile": "ankle-2"`, and is the one to repeat a result of section 37.9.
 No public scenario uses version 2 or 3.
 
 | tract | axons, version 2 | version 3 | connectivity | axons on each motoneuron | rate that fires the whole pool, version 2 | version 3 |
@@ -1280,6 +1280,81 @@ says so.
 - one tract for the effective axons;
 - seeds 6 to 10 as the check, and *at the edge* for a line that changes side in one group only;
 - the grids of the search, and that they run once.
+
+### 37.12 Version 4: a smaller slow potassium conductance in the triceps surae (issue #237)
+
+Version 4 is version 3 with one value moved: the `GMAX` of `gKQ` in the S, FR and FF rows of the soleus and of the two gastrocnemii is 4 times that of configuration 24 (68, 150 and 32 nS), and not 6 (102, 225 and 48 nS). It is the
+file `ankle.profile.json`, `"profile": "ankle"` in a diff. Version 3 is as it was, value for value, in `ankle-3.profile.json`, `"profile": "ankle-3"`, and is the one to repeat a result of sections 14.6, 14.7, 15.4, 21.6 and 37.10. No
+public scenario uses version 2, 3 or 4. The value is *tuned here*, against the people of Hug et al. (2021, JAP).
+
+**How it was chosen.** By the rule of section 37.11, in the stages that it names, on the engine `hfv1` (that of `master` on 2026-12-27) and at 0.05 ms. The measures reserved for the gate (section 42.2) were not calculated.
+
+- **The base** is version 3: the issues #210, #212, #213 and #217 moved no value. It has 6 of the twelve lines of targets 1 and 2 inside.
+- **Stage 1,** nine sets, and **stage 2,** twenty, since no set of stage 1 lost nothing and had the twelve lines inside. The screen stopped ten: `gammaCa` 0.20 and 0.25 with 5, 6, 7 and 8 times, and 0.30 with 7 and 8.
+- **Stage 3 does not exist.** It asked for a source, read in full before the base was measured, by which the afterhyperpolarization of the motoneurons of the gastrocnemii differs from that of the soleus. Two searches in PubMed on
+  2026-12-28 (afterhyperpolarization, motoneurons, soleus and gastrocnemius, 73 results, the first 30 looked at; the same with human motor units, 3 results) gave two candidates in the cat, Eccles, Eccles and Lundberg (1958) and
+  Foehring, Sypert and Munson (1987). Neither was read in full, so neither is used.
+
+The sets with five seeds, in the order of the rule. The rates are at recruitment, in spikes/s; the sum is that of the distances outside of the twelve lines; the torque is that of the triceps surae at 0°.
+
+| `gammaCa` | times `gKQ` | of the 12, inside | sum | GM at 30% (6.4–9.0) | SOL at 10% (5.1–6.0) | ΔF of the TA (3.36–4.98) | torque (89–114 N·m) | guard |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **0.30** | **4** | **9** | **0.45** | **6.78** | **6.33** | **2.73** | **114.3** | passes |
+| 0.35 | 6 | 8 | 0.97 | 6.79 | 6.26 | 2.66 | 111.2 | passes |
+| 0.35 | 5 | 8 | 1.03 | 7.00 | 6.45 | 2.66 | 112.7 | passes |
+| 0.35 | 4 | 8 | 1.18 | 7.25 | 6.73 | 2.66 | 114.4 | passes |
+| 0.40 | 8 | 8 | 1.26 | 6.86 | 6.25 | 2.73 | 109.0 | out |
+| 0.40 | 7 | 8 | 1.30 | 7.00 | 6.39 | 2.73 | 110.1 | passes |
+| 0.40 | 5 | 8 | 1.53 | 7.40 | 6.76 | 2.73 | 112.8 | passes |
+| 0.40 | 6 | 8 | 1.57 | 7.17 | 6.59 | 2.73 | 111.3 | passes |
+| 0.45 | 8 | 8 | 1.67 | 7.10 | 6.49 | 2.79 | 109.0 | out |
+| 0.40 | 4 | 8 | 1.77 | 7.68 | 7.11 | 2.73 | 114.6 | passes |
+| 0.45 | 7 | 8 | 1.78 | 7.25 | 6.69 | 2.79 | 110.2 | out |
+| 0.45 | 6 | 8 | 1.99 | 7.48 | 6.87 | 2.79 | 111.4 | out |
+| 0.45 | 5 | 8 | 2.08 | 7.71 | 7.10 | 2.79 | 112.9 | passes |
+| 0.35 | 8 | 7 | 1.07 | 6.50 | 5.98 | 2.66 | 108.9 | passes |
+| 0.45 | 4 | 7 | 2.31 | 8.05 | 7.41 | 2.79 | 114.7 | passes |
+| 0.30 | 5 | 6 | 0.52 | 6.54 | 6.06 | 2.73 | 112.5 | passes |
+| 0.35 | 7 | 6 | 0.91 | 6.65 | 6.10 | 2.66 | 109.9 | passes |
+| 0.25 | 4 | 9 | 0.65 | 6.22 | 5.78 | 2.82 | 114.1 | passes |
+| 0.20 | 4 | 8 | 1.94 | 5.58 | 5.15 | 2.88 | 114.0 | out |
+| 0.30 | 6 (version 3) | 6 | 0.80 | 6.37 | 5.85 | 2.73 | 111.1 | |
+
+**Why there is a conflict.** A larger `gammaCa` and a smaller `gKQ` raise the rates of the soleus and of the GM together, and at all levels. The soleus of people starts its units 1.2 spikes/s faster at 30% than at 10% (medians of 7.2
+and 6.0), and that of the model 0.5. So a set that takes the GM at 30% up to people takes the SOL at 10% above them. Only 0.35 with 8 times holds both, with 0.02 spikes/s to spare in the SOL.
+
+**What is lost, and who decided.** The set ahead in the order loses two lines, so it is **not** version 4 by the rule alone. The set ahead among those that lose nothing is `gammaCa` 0.35 with 8 times `gKQ`. The two went to the maintainer
+with the table below, and the maintainer chose 4 times `gKQ` on 2026-12-29, knowing the two lines. The rule was not changed.
+
+- **The rate at recruitment of the SOL at 10% MVC:** 6.33 spikes/s with seeds 1 to 5, 6.33 with seeds 6 to 10, and 6.31 at half the step, with the highest person at 6.0. It is above in each of the ten seeds.
+- **The maximal torque of the triceps surae at 0°:** 114.3 N·m in the two groups of seeds, with people up to 114. The rule fits the maximal forces again when this line leaves people, but the factor would go a little below
+  38 N/cm², which has no source. The maintainer kept the 38.
+- **Their cause is the same:** the smaller `gKQ` lets every unit fire faster, also at the maximum.
+
+| line | people | version 3 | version 4 (4 times) | 0.35 and 8 times |
+|---|---|---:|---:|---:|
+| lines of targets 1 and 2 inside | 12 | 6; 6 | 9; 10; 9 | 7; 7; 7 |
+| sum of the distances outside | 0 | 0.80; 0.83 | 0.45; 0.40; 0.44 | 1.07; 1.08; 1.03 |
+| rate at recruitment of the GM at 30% | 6.4–9.0 | 6.37; 6.35 | 6.78; 6.77; 6.80 | 6.50; 6.52; 6.53 |
+| the same at 50% | 7.0–10.0 | 6.67; 6.73 | 7.07; 7.10; 7.10 | 6.81; 6.79; 6.81 |
+| rate at recruitment of the SOL at 30% | 6.7–7.9 | 6.35; 6.32 | 6.79; 6.75; 6.78 | 6.49; 6.45; 6.49 |
+| the same at 10% | 5.1–6.0 | 5.85; 5.90 | 6.33; 6.33; 6.31 | 5.98; 5.99; 5.95 |
+| slope of the GM at 10% (Hz per % MVC) | 0.45–0.88 | 0.391; 0.419 | 0.426; 0.459; 0.438 | 0.368; 0.370; 0.376 |
+| the same at 30% | 0.26–0.45 | 0.242; 0.243 | 0.256; 0.263; 0.260 | 0.210; 0.213; 0.212 |
+| the same at 50% | 0.22–0.34 | 0.202; 0.192 | 0.221; 0.216; 0.211 | 0.174; 0.176; 0.176 |
+| ΔF of the TA at 20% | 3.36–4.98 | 2.73; 2.77 | 2.73; 2.77; 2.73 | 2.66; 2.70; 2.74 |
+
+In each cell, the median of seeds 1 to 5, that of seeds 6 to 10 and, in the two sets, that of seeds 1 to 5 at 0.025 ms.
+
+**What is won, in the two groups of seeds and at half the step:** the rate at recruitment of the GM at 30% MVC, which version 3 had lost, and those of the GM at 50% and of the SOL at 30%.
+**At the edge:** the three slopes of the GM. Each is inside in one group of seeds or at one step, and outside in the other. They are neither won nor lost.
+
+**The median frequency of the EMG of the TA at 5% MVC,** the other line that version 3 had lost (section 37.10), is inside: 111.4 Hz with seeds 1 to 5 and 107.2 with seeds 6 to 10, with people up to 111.7. No value moved for it, and
+it is the same in versions 3 and 4, which differ only in the triceps surae. What changed is the level: here it is 5% of the maximum of version 3 itself, and in section 37.10 it was that of version 2.
+
+**The maximal force under the limit of the axons.** The two pools fire whole at 100 spikes/s in each of seeds 1 to 10. At 50 spikes/s 85% of the units of the triceps surae and 87% of those of the TA fire.
+
+Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Munson, J Neurophysiol 57:1227.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
@@ -2045,4 +2120,13 @@ The maintainer decided on this day that they are part of release 4.14.0, so the 
 - **What reaches the list.** Nothing. The measures on the EMG use the raw one, and no scenario of the list has a type with one unit and a range. In the public scenarios at their full duration, the raw EMG, the force and the
   spikes came out the same, bit for bit, apart from the two scenarios with such a type.
 - **What was seen.** No measure of the list or of the reserves was run or read to decide it.
+- **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.
+
+**2026-12-29, the gate tests version 4 of the profile, and its tag is that of release 4.14.0** (issue #237, section 37.12). The next tag, `v4.14.0`, freezes version 4. It is version 3 with the `gKQ` of the triceps surae at 4 times
+configuration 24, and not 6. The maintainer chose it on this day, by the rule of section 37.11 and with two lines accepted as lost. `python/gate` accepts only version 4.
+
+- **What it takes the place of.** "`python/gate` accepts only version 3", in the first note of 2026-12-27 on the release of 4.14.0.
+- **Which rules of the note on version 3 hold.** The three: the tracts of the gastrocnemii have the 1200 axons of that of the soleus, the search of a command goes in the same steps of the input, and the slow input of measure 6 is
+  1.25 times as deep. The tracts are those of version 3, and version 4 changes nothing in the tibialis anterior.
+- **What was seen.** No measure of the list or of the reserves was run or read to choose the value.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, and the comparator at 250 spikes/s.

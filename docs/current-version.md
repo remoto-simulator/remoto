@@ -1070,8 +1070,8 @@ names the original and holds each change with its source, and the script says wh
 when the script runs again. A clone is not made from a clone: it writes the keys again from the
 original. Two keys of the diff matter to whoever reads the list:
 - `"profile"` names a file of `scenarios/calibrated/profiles/` with the values that hold for a muscle
-  or a nucleus in any task (issue #170). `ankle` is version 3 of the profile of the ankle: version 2, chosen as a whole
-  (issue #202) and kept as `ankle-2`, with more axons in the descending tracts (issue #230). `ankle-1` is version 1, which gathers the calibration of issue #152 and which E18, E19 and A41 use;
+  or a nucleus in any task (issue #170). `ankle` is version 4 of the profile of the ankle: version 3 with a smaller slow potassium
+  conductance in the triceps surae (issue #237). Version 3, kept as `ankle-3`, is version 2 with more axons in the descending tracts (issue #230), and version 2, kept as `ankle-2`, was chosen as a whole (issue #202). `ankle-1` is version 1, which gathers the calibration of issue #152 and which E18, E19 and A41 use;
 - `"compared": false` marks a clone not yet compared with people, which the list shows as *updated,
   not compared*.
 

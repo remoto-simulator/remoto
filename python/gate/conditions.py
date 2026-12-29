@@ -53,12 +53,12 @@ SCENARIOS = {
     11: ("h-reflex-m-wave", "legacy-h-reflex-m-wave"),
     12: ("legacy-stretch-reflex", "legacy-stretch-reflex"),
 }
-#: The profile of the calibrated model, and the version of it that the gate tests (issues #202 and #230).
-PROFILE, PROFILE_VERSION = "ankle", 3
-#: The axons of each tract in the scenarios as they are published. Version 3 of the profile has 3 and 4.5 times as many, and a
+#: The profile of the calibrated model, and the version of it that the gate tests (issues #202, #230 and #237).
+PROFILE, PROFILE_VERSION = "ankle", 4
+#: The axons of each tract in the scenarios as they are published. The profile has 3 and 4.5 times as many from version 3 on, and a
 #: command that gives about the same input is that many times lower.
 PUBLISHED_AXONS = 400
-#: How many times deeper the slow part of the common input is with version 3 of the profile, in the scenario of the tibialis
+#: How many times deeper the slow part of the common input is with the profile from version 3 on, in the scenario of the tibialis
 #: anterior that has one: the depth chosen again for the coherence of its units (section 37.10).
 SLOW_INPUT, SLOW_BELOW_HZ = {"coherence-ta-20-mvc": 1.25}, 10.0
 #: What a calibrated scenario keeps of its own: the settings and the tables of its task. So are the rows of the
