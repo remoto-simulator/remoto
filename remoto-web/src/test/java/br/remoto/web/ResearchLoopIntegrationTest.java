@@ -1,15 +1,18 @@
 package br.remoto.web;
 
+import br.remoto.core.scenario.Scenario;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.ApplicationContext;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.file.Path;
@@ -49,6 +52,24 @@ class ResearchLoopIntegrationTest {
 
     @Autowired
     MockMvc mvc;
+
+    /**
+     * The list of runs names its rows from the public scenarios, which the application keeps read for as
+     * long as it is up (issue #257). With their configurations they held some 85 MB of the heap, which the
+     * simulations and the memory guard then go without, on the server and in each application that the
+     * tests start. A failure means the pages keep the configurations again.
+     */
+    @Test
+    void theListOfRunsKeepsThePublicScenariosWithoutTheirConfiguration(@Autowired ApplicationContext application) throws Exception {
+        body(new MockHttpSession(), "/ui/runs");
+        Object kept = ReflectionTestUtils.getField(application.getBean("pageController"), "lastPublicRead");
+        assertThat(kept).as("what the list of runs read of the public scenarios").isNotNull();
+        List<Scenario> scenarios = ReflectionTestUtils.invokeMethod(kept, "scenarios");
+        assertThat(scenarios).as("the public scenarios, by which the rows are named")
+                .extracting(Scenario::id).contains(SCENARIO);
+        assertThat(scenarios.stream().filter(s -> !s.legacy().isEmpty()).map(Scenario::id))
+                .as("the scenarios kept with their configuration, which no row uses").isEmpty();
+    }
 
     @Test
     void aRunLeadsBackToItsScenarioRunsAgainAndCanBeKept() throws Exception {

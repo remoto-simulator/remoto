@@ -32,6 +32,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   value of or to *Another value*, and a reference with no value for the muscle is disabled, with the reason. What is saved is what the screen shows. The values, the scenarios and the results do not change.
 - **The search finds phrases between quotes and the parts of the editor screens** (issue #259). `"F wave"` gives only what has the phrase whole, without accents or case; the rest of what is typed is searched as before. Each part of a screen
   of the editor that has a name, as *F wave*, *Fasciculations* and *Conduction block*, is a result of its own and opens the screen at that part. The button *+ N more* shows the rest of the group, where it used to close the list. No result of the simulator changes.
+- **The simulator holds about 85 MB less memory** (issue #257). The home page and the lists of runs kept every public scenario read whole, when they only use the names; now they keep the names. What the pages show does not change, and neither does any result.
 
 ## 4.14.0 (2026-12-29, 5:49 PM UTC-03:00)
 

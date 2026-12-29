@@ -59,9 +59,10 @@ public class ScenarioTexts {
     /**
      * The public scenarios with their id, name and description, read again only when a file of theirs
      * changes. Every screen of the editor asks for the name and the description to show, and read the
-     * whole folder for each: some two seconds of each page (issue #227).
+     * whole folder for each: some two seconds of each page (issue #227). The lists of runs name their rows
+     * from the same reading ({@link PageController}).
      */
-    private List<Scenario> titles() {
+    List<Scenario> titles() {
         long signature = catalog.signature();
         Read known = read;
         if (known == null || known.signature() != signature) {

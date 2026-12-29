@@ -640,7 +640,10 @@ class PageController {
         return runs(caller, model);
     }
 
-    /** The public scenarios as last read, with their origins, and the {@link PublicScenarioCatalog#signature()} of that reading. */
+    /**
+     * The public scenarios as last read, without their configuration, with their origins, and the
+     * {@link PublicScenarioCatalog#signature()} of that reading.
+     */
     private record PublicScenarios(long signature, List<Scenario> scenarios, java.util.Map<String, String> calibratedFrom,
                                    java.util.Map<String, PublicScenarioCatalog.Origin> origins) {
     }
@@ -651,14 +654,16 @@ class PageController {
      * The public scenarios that name the rows of the runs, read again only when the folder changes
      * (issue #54): the list of runs comes back every 4 s, and each run of one's own scenario read
      * every file again, megabytes of JSON, so that an area with a dozen such runs took more than a
-     * second a poll. Only the names of these are used: they are not handed to the engine. The
-     * calibrated clones among them come along (issue #169), to say which runs are of legacy ones.
+     * second a poll. Only the names of these are used, so what is kept is what {@link ScenarioTexts}
+     * keeps, without the configurations: with them this held some 85 MB for as long as the
+     * application was up (issue #257). The calibrated clones among them come along (issue #169), to
+     * say which runs are of legacy ones.
      */
     private PublicScenarios publicRead() {
         long signature = catalog.signature();
         PublicScenarios read = lastPublicRead;
         if (read == null || read.signature() != signature) {
-            read = new PublicScenarios(signature, catalog.list(), catalog.calibratedFrom(), catalog.origins());
+            read = new PublicScenarios(signature, texts.titles(), catalog.calibratedFrom(), catalog.origins());
             lastPublicRead = read;
         }
         return read;
