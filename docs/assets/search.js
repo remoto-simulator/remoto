@@ -8,8 +8,10 @@
 // The search runs here, in the browser: the words typed are matched at the start of the words of
 // each entry, without accents or case ("condutancia" finds "condutância"), and every word must be
 // found somewhere in the entry. A word that starts no word of the index stands for the closest ones,
-// one letter off (two from eight letters on): "conductancia" finds "condutância". The title counts more than where the entry is, and that more than
-// its text. Results are grouped by source, with the passage of the text where the words are.
+// one letter off (two from eight letters on): "conductancia" finds "condutância". What is between
+// quotes is a phrase: the entry has it as it was typed, from the start of a word to the end of one.
+// The title counts more than where the entry is, and that more than its text. Results are grouped by
+// source, with the passage of the text where the words are.
 (function () {
   'use strict';
 
@@ -70,12 +72,43 @@
     return -1;
   }
 
+  /** Where the phrase is in folded text, from the start of a word to the end of one, or -1. */
+  function phraseAt(hay, phrase, from) {
+    for (var i = hay.indexOf(phrase, from || 0); i >= 0; i = hay.indexOf(phrase, i + 1)) {
+      var end = i + phrase.length;
+      var inside = i > 0 && WORD.test(phrase.charAt(0)) && WORD.test(hay.charAt(i - 1))
+        || end < hay.length && WORD.test(phrase.charAt(phrase.length - 1)) && WORD.test(hay.charAt(end));
+      if (!inside) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
   var SPLIT = /[^0-9a-zÀ-ɏͰ-Ͽµ]+/;
 
   function tokens(query) {
     return fold(query).split(SPLIT).filter(function (t) {
       return t.length > 0;
     });
+  }
+
+  var QUOTED = /["“”]([^"“”]*)["“”]/g;
+
+  /**
+   * What was typed: the phrases between quotes, and the words of the rest. A quote not closed yet is
+   * as if it were not there, so the list does not go empty while the phrase is typed.
+   */
+  function parse(query) {
+    var phrases = [];
+    var rest = query.replace(QUOTED, function (all, inside) {
+      var phrase = fold(inside).replace(/\s+/g, ' ').trim();
+      if (tokens(phrase).length) {
+        phrases.push(phrase);
+      }
+      return ' ';
+    });
+    return { phrases: phrases, words: tokens(rest) };
   }
 
   /** Edit distance of a and b, or max + 1 as soon as it cannot be max or less. */
@@ -192,8 +225,34 @@
     return total;
   }
 
-  function score(item, groups, phrase) {
+  /** What a phrase between quotes is worth, as worth() for a word: it counts as its words and more. */
+  function phraseWorth(item, phrase) {
+    if (phraseAt(item.t, phrase) >= 0) {
+      return item.t.length === phrase.length ? 50 : 40;
+    }
+    if (phraseAt(item.c, phrase) >= 0) {
+      return 10;
+    }
+    var at = phraseAt(item.x, phrase);
+    if (at < 0) {
+      return 0;
+    }
+    var total = 6;
+    for (var n = 0; n < 3 && (at = phraseAt(item.x, phrase, at + phrase.length)) >= 0; n++) {
+      total += 0.5;
+    }
+    return total;
+  }
+
+  function score(item, groups, phrase, quoted) {
     var total = 0;
+    for (var q = 0; q < quoted.length; q++) {
+      var found = phraseWorth(item, quoted[q]);
+      if (!found) {
+        return 0;
+      }
+      total += found;
+    }
     for (var i = 0; i < groups.length; i++) {
       var best = 0;
       for (var j = 0; j < groups[i].alts.length; j++) {
@@ -215,7 +274,8 @@
   }
 
   function search(query) {
-    var groups = terms(tokens(query));
+    var typed = parse(query);
+    var groups = terms(typed.words);
     var words = [];
     groups.forEach(function (g) {
       words = words.concat(g.alts);
@@ -228,7 +288,7 @@
     }).join(' ') : '';
     var found = {};
     entries.forEach(function (item) {
-      var s = score(item, groups, phrase);
+      var s = score(item, groups, phrase, typed.phrases);
       if (s > 0) {
         (found[item.e.s] = found[item.e.s] || []).push({ item: item, score: s });
       }
@@ -238,7 +298,7 @@
         return b.score - a.score;
       });
     });
-    return { words: words, found: found };
+    return { words: words, phrases: typed.phrases, found: found };
   }
 
   // ------------------------------------------------------------ links
@@ -309,16 +369,19 @@
 
   // ------------------------------------------------------------ drawing
 
-  /** The text, with the words of the search marked. */
-  function marked(original, folded, words) {
+  /** The text, with the words and the phrases of the search marked. */
+  function marked(original, folded, words, phrases) {
     var hits = [];
-    words.forEach(function (w) {
-      for (var at = wordAt(folded, w); at >= 0; at = wordAt(folded, w, at + w.length)) {
-        hits.push([at, at + w.length]);
-      }
+    [[words, wordAt], [phrases, phraseAt]].forEach(function (kind) {
+      kind[0].forEach(function (w) {
+        for (var at = kind[1](folded, w); at >= 0; at = kind[1](folded, w, at + w.length)) {
+          hits.push([at, at + w.length]);
+        }
+      });
     });
+    // of two that start together the longer one, so that a phrase is marked whole
     hits.sort(function (a, b) {
-      return a[0] - b[0];
+      return a[0] - b[0] || b[1] - a[1];
     });
     var frag = document.createDocumentFragment();
     var pos = 0;
@@ -336,19 +399,25 @@
     return frag;
   }
 
-  /** The passage of the text around the first word found, about two lines. */
-  function passage(item, words) {
+  /** The passage of the text around the first phrase found, or the first word, about two lines. */
+  function passage(item, words, phrases) {
     var x = item.e.x || '';
     if (!x) {
       return null;
     }
     var first = -1;
-    words.forEach(function (w) {
-      var at = wordAt(item.x, w);
-      if (at >= 0 && (first < 0 || at < first)) {
-        first = at;
-      }
-    });
+    function look(list, where) {
+      list.forEach(function (w) {
+        var at = where(item.x, w);
+        if (at >= 0 && (first < 0 || at < first)) {
+          first = at;
+        }
+      });
+    }
+    look(phrases, phraseAt);
+    if (first < 0) {
+      look(words, wordAt);
+    }
     var start = first < 0 ? 0 : Math.max(0, first - 60);
     if (start > 0) {
       var space = x.indexOf(' ', start);
@@ -364,7 +433,7 @@
     if (start > 0) {
       p.appendChild(document.createTextNode('… '));
     }
-    p.appendChild(marked(x.slice(start, end), item.x.slice(start, end), words));
+    p.appendChild(marked(x.slice(start, end), item.x.slice(start, end), words, phrases));
     if (end < x.length) {
       p.appendChild(document.createTextNode(' …'));
     }
@@ -473,7 +542,7 @@
       group.appendChild(title);
       var limit = expanded[source] ? list.length : Math.min(SHOWN, list.length);
       for (var i = 0; i < limit; i++) {
-        group.appendChild(option(list[i].item, result.words));
+        group.appendChild(option(list[i].item, result.words, result.phrases));
       }
       if (limit < list.length) {
         var more = document.createElement('button');
@@ -484,9 +553,11 @@
           ev.preventDefault(); // keep the focus in the box
         });
         more.addEventListener('click', function () {
+          var at = panel.scrollTop;
           expanded[source] = true;
           draw();
           input.focus();
+          panel.scrollTop = at; // the rest of the group is where the button was
         });
         group.appendChild(more);
       }
@@ -500,7 +571,7 @@
     open(true);
   }
 
-  function option(item, words) {
+  function option(item, words, phrases) {
     var e = item.e;
     var a = document.createElement('a');
     a.className = 'busca-item busca-' + e.s;
@@ -520,7 +591,7 @@
     }
     var t = document.createElement('span');
     t.className = 'busca-titulo';
-    t.appendChild(marked(e.t, item.t, words));
+    t.appendChild(marked(e.t, item.t, words, phrases));
     a.appendChild(t);
     var where = e.c || '';
     if (e.s === 'manual' && e.p) {
@@ -529,10 +600,10 @@
     if (where) {
       var c = document.createElement('span');
       c.className = 'busca-onde';
-      c.textContent = where;
+      c.appendChild(marked(where, fold(where), [], phrases));
       a.appendChild(c);
     }
-    var p = passage(item, words);
+    var p = passage(item, words, phrases);
     if (p) {
       a.appendChild(p);
     }
@@ -594,9 +665,15 @@
     }
   });
   document.addEventListener('click', function (ev) {
-    if (!box.contains(ev.target)) {
+    // by the path of the click, and not by where its target is now: "+ N more" draws the list again,
+    // and is no longer in the box when the click gets here
+    if (ev.composedPath().indexOf(box) < 0) {
       open(false);
     }
+  });
+  // a result in this same page moves it and loads nothing: the list closes to show the place
+  window.addEventListener('hashchange', function () {
+    open(false);
   });
 
   // ------------------------------------------------------------ where the box goes

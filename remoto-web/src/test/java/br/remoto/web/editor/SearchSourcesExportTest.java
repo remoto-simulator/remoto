@@ -3,16 +3,19 @@ package br.remoto.web.editor;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.scenario.PublicScenarioCatalog;
 import br.remoto.web.ui.ScenarioTexts;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.util.HtmlUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -26,9 +29,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -89,6 +96,7 @@ class SearchSourcesExportTest {
                     .as("public scenarios in %s", lang).hasSize(catalog.list().size());
         }
         assertThat(simulator.get("pt")).anySatisfy(e -> assertThat(e.get("title")).isEqualTo("Sinapses - conexões"));
+        theAddressOfEveryPartIsInItsScreen(simulator);
         assertThat(api).as("operations of the API").hasSizeGreaterThan(10)
                 .allSatisfy(e -> assertThat(e.get("anchor")).matches("[^/]+/[^/]+"));
 
@@ -104,7 +112,40 @@ class SearchSourcesExportTest {
         }
     }
 
-    /** One entry per screen, with its introduction and notes, one per field of it, and one per public scenario. */
+    /**
+     * The parts of the screens have entries of their own (issue #259), each once in its screen and linked
+     * to its place there. A failure is a result of the search that opens the screen at the top, or a part
+     * that a screen shows no more.
+     */
+    private void theAddressOfEveryPartIsInItsScreen(Map<String, List<Map<String, String>>> simulator) throws Exception {
+        assertThat(simulator.get("en")).anySatisfy(e -> assertThat(e).containsEntry("kind", "part")
+                .containsEntry("screen", "motoneuron").containsEntry("title", "F wave").containsEntry("anchor", "parte-7"));
+        assertThat(simulator.get("pt")).anySatisfy(e -> assertThat(e).containsEntry("kind", "part")
+                .containsEntry("screen", "motoneuron").containsEntry("title", "Onda F").containsEntry("anchor", "parte-7"));
+        MockHttpSession session = new MockHttpSession();
+        String id = JsonPath.read(mvc.perform(post("/api/scenarios/public/legacy-full-model/copy").session(session).with(csrf()))
+                .andExpect(status().is2xxSuccessful()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8), "$.id");
+        Map<String, List<Map<String, String>>> byScreen = simulator.get("en").stream()
+                .filter(e -> "part".equals(e.get("kind"))).collect(Collectors.groupingBy(e -> e.get("screen")));
+        for (Map.Entry<String, List<Map<String, String>>> screen : byScreen.entrySet()) {
+            assertThat(screen.getValue()).as("the names of the parts of %s", screen.getKey())
+                    .extracting(e -> e.get("title")).doesNotHaveDuplicates().noneMatch(t -> t.contains("new in ReMoto"));
+            String html = mvc.perform(get("/editor/" + id).param("screen", screen.getKey()).param("lang", "en").session(session))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            for (Map<String, String> part : screen.getValue()) {
+                if (part.get("anchor") != null) {
+                    assertThat(html).as("%s in the screen %s", part.get("title"), screen.getKey())
+                            .containsPattern("id=\"" + part.get("anchor") + "\"[^>]*>\\s*<h3>"
+                                    + Pattern.quote(HtmlUtils.htmlEscape(part.get("title"), "UTF-8")));
+                }
+            }
+        }
+    }
+
+    /**
+     * One entry per screen, with its introduction and notes, one per part of it that has a name, one per
+     * field, and one per public scenario.
+     */
     private List<Map<String, String>> simulator() {
         List<Map<String, String>> entries = new ArrayList<>();
         for (LegacyScreens.MenuGroup group : LegacyScreens.menu()) {
@@ -121,8 +162,18 @@ class SearchSourcesExportTest {
                 }
                 entries.add(entry("screen", item.id(), title, section, body.toString()));
                 Set<String> seen = new LinkedHashSet<>();
-                for (LegacyScreen.Part part : screen.parts()) {
+                for (int p = 0; p < screen.parts().size(); p++) {
+                    LegacyScreen.Part part = screen.parts().get(p);
                     String partTitle = part.title() == null ? "" : EditorTexts.t(part.title());
+                    if (!partTitle.isBlank()) {
+                        Map<String, String> e = entry("part", item.id(), named(partTitle), title, part.fields().stream()
+                                .map(f -> EditorTexts.label(f.label())).filter(l -> l != null && !l.isBlank())
+                                .distinct().collect(Collectors.joining(", ")));
+                        if (!inCards(item.id(), p)) {
+                            e.put("anchor", "parte-" + p);
+                        }
+                        entries.add(e);
+                    }
                     for (Field field : part.fields()) {
                         String label = EditorTexts.label(field.label());
                         if (label == null || label.isBlank() || !seen.add(partTitle + "\u0000" + label)) {
@@ -146,6 +197,20 @@ class SearchSourcesExportTest {
             entries.add(e);
         }
         return entries;
+    }
+
+    /** The name of a part without the release it came in: "F wave", of "F wave (new in ReMoto 4.6)". */
+    private static String named(String partTitle) {
+        return partTitle.replaceFirst("\\s*\\((new in|novo no) ReMoto [0-9.]+\\)$", "");
+    }
+
+    /**
+     * Whether the screen has this part in cards, and not in a section of its own (editor.html): what is
+     * said of the tracts, all but the synaptic noise, is in the card of each tract, from the top of the
+     * screen. Such a part has no address in the screen, and its entry opens it at the top.
+     */
+    private static boolean inCards(String screen, int part) {
+        return screen.equals("input") && part != 1;
     }
 
     /** One entry per operation of the OpenAPI description, with the anchor of the Swagger UI (tag/operationId). */

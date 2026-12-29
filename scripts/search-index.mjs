@@ -8,7 +8,8 @@
 //              the validity matrix, each linked to its place in the page;
 //   manual     the user manual, one entry per entry of its contents, linked to the page of the PDF
 //              (scripts/docs-pdf/sections-<lang>.json, written by scripts/docs-pdf.py);
-//   simulator  the screens of the editor, their fields and the public scenarios;
+//   simulator  the screens of the editor, the parts of each one, their fields and the public
+//              scenarios; a part is linked to its place in the screen;
 //   api        the operations of the REST API, linked to them in the Swagger UI.
 //
 // The last two come from the application: SearchSourcesExportTest writes them in DIR
@@ -188,7 +189,8 @@ function simulatorEntries(lang) {
     seen.add(key);
     const screenWord = lang === 'pt' ? 'Tela do editor' : 'Editor screen';
     entries.push({ s: 'simulator', t: e.title, c: e.kind === 'screen' ? `${screenWord} · ${e.section}` : e.section,
-      u: `simulator/editor/{scenario}?screen=${encodeURIComponent(e.screen)}&lang=${lang}`, x: e.text });
+      u: `simulator/editor/{scenario}?screen=${encodeURIComponent(e.screen)}&lang=${lang}${e.anchor ? '#' + e.anchor : ''}`,
+      x: e.text });
   }
   return entries;
 }

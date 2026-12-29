@@ -30,6 +30,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   against people, read from section 37.12 of the model notes, and the history of the versions. The title is *ReMoto ankle model*, without the version. The public scenarios still use version 1. No scenario and no result changes.
 - **In the editor, choosing a reference of the F wave fills the probability at once** (issue #256). *Reference of the probability* now comes before *Probability of the recurrent discharge*, a number typed moves the mark to the reference it is the
   value of or to *Another value*, and a reference with no value for the muscle is disabled, with the reason. What is saved is what the screen shows. The values, the scenarios and the results do not change.
+- **The search finds phrases between quotes and the parts of the editor screens** (issue #259). `"F wave"` gives only what has the phrase whole, without accents or case; the rest of what is typed is searched as before. Each part of a screen
+  of the editor that has a name, as *F wave*, *Fasciculations* and *Conduction block*, is a result of its own and opens the screen at that part. The button *+ N more* shows the rest of the group, where it used to close the list. No result of the simulator changes.
 
 ## 4.14.0 (2026-12-29, 5:49 PM UTC-03:00)
 

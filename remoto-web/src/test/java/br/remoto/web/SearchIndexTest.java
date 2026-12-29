@@ -29,7 +29,7 @@ class SearchIndexTest {
 
     private static final Path DOCS = Path.of("..", "docs");
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final Pattern SCREEN = Pattern.compile("^simulator/editor/\\{scenario}\\?screen=([^&]+)&lang=(en|pt)$");
+    private static final Pattern SCREEN = Pattern.compile("^simulator/editor/\\{scenario}\\?screen=([^&]+)&lang=(en|pt)(?:#parte-(\\d+))?$");
     private static final Pattern SCENARIO = Pattern.compile("^simulator/(en|pt)/\\?scenario=(.+)$");
     private static final Pattern ROW_OF_THE_MATRIX = Pattern.compile("<li class=\"vm-row\" id=\"([^\"]+)\"");
 

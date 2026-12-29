@@ -880,6 +880,8 @@ kbd {
 }
 .seletor-radios[data-corrente] .opcao-seletor:has(input:checked) .marca-opcao { color: transparent; background: #b9e4c6; }
 .nota-seletor[hidden] { display: none; }
+/* a part of the screen opened by the search stays below the bar at the top */
+.secao-editor { scroll-margin-top: calc(var(--topo) + 12px); }
 .secao-editor h3 { margin-top: 16px; }
 /* Neural Elements as cards (NetworkCards): a grid of pools by type, and the interneurons of each side */
 /* Synapses - connections in cards by origin: each card is a table of its own, and the column of the

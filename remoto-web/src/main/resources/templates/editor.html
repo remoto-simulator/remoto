@@ -285,10 +285,11 @@
              Of the lists, only that of the synaptic noise is drawn below -->
         <th:block th:if="${cartoesTratos != null}"><div th:replace="~{editor-tratos :: cartoes(${cartoesTratos})}"></div></th:block>
 
-        <!-- numa tela com mais de um grupo de parâmetros, cada grupo é um cartão -->
+        <!-- numa tela com mais de um grupo de parâmetros, cada grupo é um cartão. The id is where the
+             search of the site opens the screen, on this part (SearchSourcesExportTest) -->
         <section th:each="sec, st : ${view.sections}"
                  th:unless="${((cartoesRede != null or cartoesSinapse != null) and st.index == 0) or (cartoesTratos != null and st.index != 1)}"
-                 class="secao-editor"
+                 class="secao-editor" th:id="|parte-${st.index}|"
                  th:classappend="${(#lists.size(view.sections) > 1 ? 'cartao secao-cartao' : '')
                      + (screen == 'stimulation' ? ' secao-compacta' : '')}">
           <h3 th:if="${sec.title != null}" th:text="${sec.title}">Seção</h3>

@@ -338,8 +338,9 @@
   // sair da tela por um link (outra tela, a página inicial, o outro idioma) ou rodar o cenário
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[href]') : null;
-    // a link to a place of this page (the notice of the calcium, the notes) leaves nothing behind
-    if (a && a.getAttribute('href').charAt(0) !== '#' && !podeSair()) {
+    // a link to a place of this page (the notice of the calcium, the notes, a part of this screen found
+    // by the search, which has the whole address) leaves nothing behind
+    if (a && !(a.hash && a.href.split('#')[0] === location.href.split('#')[0]) && !podeSair()) {
       e.preventDefault();
     }
   });
