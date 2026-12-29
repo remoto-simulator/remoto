@@ -437,7 +437,7 @@ ${used}
         </svg>
         <span>${esc(t.eyebrow[0])} &middot; </span><span>${esc(t.eyebrow[1])}</span>
       </p>
-      <h1>${esc(t.called)}.</h1>
+      <h1>${esc(t.called)}</h1>
       <p class="lede">${esc(t.lede)}</p>
     </div>
   </div>

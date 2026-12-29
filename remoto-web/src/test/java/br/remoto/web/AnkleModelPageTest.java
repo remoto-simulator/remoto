@@ -91,8 +91,8 @@ class AnkleModelPageTest {
         assertThat(PROFILE.get("status")).as("the state of the page").isEqualTo("under test");
         String englishName = String.valueOf(PROFILE.get("name"));
         String portugueseName = "Modelo do tornozelo do ReMoto";
-        assertThat(read(EN)).contains("<title>" + englishName + "</title>", "<h1>" + englishName + ".</h1>");
-        assertThat(read(PT)).contains("<title>" + portugueseName + "</title>", "<h1>" + portugueseName + ".</h1>");
+        assertThat(read(EN)).contains("<title>" + englishName + "</title>", "<h1>" + englishName + "</h1>");
+        assertThat(read(PT)).contains("<title>" + portugueseName + "</title>", "<h1>" + portugueseName + "</h1>");
         assertThat(bundle("messages.properties").getProperty("scenario.model").replace("{0}", version)).isEqualTo(english);
         assertThat(bundle("messages_pt.properties").getProperty("scenario.model").replace("{0}", version))
                 .isEqualTo(portuguese);
