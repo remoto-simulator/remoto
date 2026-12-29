@@ -861,6 +861,10 @@ kbd {
 .opcoes-campo { display: inline-flex; flex-direction: column; gap: 2px; text-align: left; }
 .opcao-campo { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: normal; }
 .opcoes-campo.sem-efeito { opacity: .55; }
+/* an option the item on the screen cannot have, with the reason below it */
+.opcao-campo:has(input:disabled) { color: var(--suave); }
+.opcao-campo:has(.motivo-opcao) { flex-wrap: wrap; }
+.motivo-opcao { flex: 0 0 100%; box-sizing: border-box; width: 22rem; max-width: 50vw; padding-left: 21px; white-space: normal; }
 .opcoes-campo[data-recusado] { outline: 2px solid var(--erro); outline-offset: 2px; }
 .opcao-seletor:has(input:checked) .marca-opcao { color: #b9e4c6; }
 .opcao-seletor:has(input:focus-visible) { outline: 2px solid var(--primaria); outline-offset: 2px; }

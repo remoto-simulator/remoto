@@ -28,6 +28,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 - **The page of the ankle model is about version 3, the current one, and is in the menu of the guide** (issue #189). It was about version 1. It has every value of version 3 with its source and its kind, a table of the main measures
   against people, read from section 37.12 of the model notes, and the history of the versions. The title is *ReMoto ankle model*, without the version. The public scenarios still use version 1. No scenario and no result changes.
+- **In the editor, choosing a reference of the F wave fills the probability at once** (issue #256). *Reference of the probability* now comes before *Probability of the recurrent discharge*, a number typed moves the mark to the reference it is the
+  value of or to *Another value*, and a reference with no value for the muscle is disabled, with the reason. What is saved is what the screen shows. The values, the scenarios and the results do not change.
 
 ## 4.14.0 (2026-12-29, 5:49 PM UTC-03:00)
 

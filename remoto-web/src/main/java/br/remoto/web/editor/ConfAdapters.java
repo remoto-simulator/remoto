@@ -325,10 +325,11 @@ public final class ConfAdapters {
      * 20), and hold for a pool with its MUAP and with the somas the reflex leaves there.
      *
      * <p>The reference is not stored: it is the one whose value the probability has. Choosing one
-     * writes its value on saving; posting back the reference shown, or another value, leaves the
-     * number typed beside it. A reference with no value for the pool is refused.
+     * writes its value, on the page at once and here on saving; posting back the reference shown, or
+     * another value, leaves the number typed beside it. A reference with no value for the pool is shown
+     * disabled, and refused.
      */
-    public static final class FWave {
+    public static final class FWave implements Field.ItemOptions {
         public static final String FISHER = "fisher";
         public static final String LIU = "liu";
         public static final String OTHER = "other";
@@ -342,6 +343,8 @@ public final class ConfAdapters {
         private final NeuronVO neuron;
         private final String pool;
         private final String shown;
+        /** The value of the reference just chosen, which wins over the number that comes after it. */
+        private Double chosen;
 
         FWave(NeuronVO neuron, String pool) {
             this.neuron = neuron;
@@ -368,25 +371,44 @@ public final class ConfAdapters {
             return neuron.getRecurrentDischarge();
         }
 
+        /**
+         * Set after the reference. The page fills the number as the reference is chosen, but without
+         * JavaScript it comes as it was, and must not take the place of the reference just chosen.
+         */
         public void setRecurrentDischarge(double probability) {
-            neuron.setRecurrentDischarge(probability);
+            neuron.setRecurrentDischarge(chosen == null ? probability : chosen);
         }
 
         public String getRecurrentReference() {
             return reference(pool, neuron.getRecurrentDischarge());
         }
 
-        /** Set after the probability, so that a reference just chosen wins over the number beside it. */
         public void setRecurrentReference(String reference) {
             if (reference == null || reference.equals(shown) || OTHER.equals(reference)) {
                 return; // untouched, or another value: the number typed decides
             }
             Double value = VALUES.getOrDefault(reference, java.util.Map.of()).get(pool);
             if (value == null) {
-                throw new IllegalArgumentException(br.remoto.web.i18n.Messages.msg(
-                        FISHER.equals(reference) ? "editor.fwave.noFisher" : "editor.fwave.noLiu"));
+                throw new IllegalArgumentException(noValue(reference));
             }
+            chosen = value;
             neuron.setRecurrentDischarge(value);
+        }
+
+        /** A reference writes its value for this pool in the probability; one with none cannot be chosen. */
+        @Override
+        public Field.Option option(String property, Field.Option option) {
+            if (!property.equals("recurrentReference") || !VALUES.containsKey(option.value())) {
+                return option;
+            }
+            Double value = VALUES.get(option.value()).get(pool);
+            return value == null ? option.withheld(noValue(option.value()))
+                    : option.filling("recurrentDischarge", value);
+        }
+
+        private static String noValue(String reference) {
+            return br.remoto.web.i18n.Messages.msg(
+                    FISHER.equals(reference) ? "editor.fwave.noFisher" : "editor.fwave.noLiu");
         }
     }
 }

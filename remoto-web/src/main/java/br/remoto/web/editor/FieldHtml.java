@@ -60,9 +60,17 @@ final class FieldHtml {
         label(c).end();
         for (Field.Option option : c.options()) {
             out.append("<label class=\"opcao-campo\">");
-            start("input", c, reason, fixed).attribute("type", "radio").attribute("value", option.value())
-                    .flag("checked", option.value().equals(c.selected())).end();
-            out.append(' ').append(escape(option.label())).append("</label>");
+            start("input", c, reason, fixed || option.unavailable() != null).attribute("type", "radio")
+                    .attribute("value", option.value()).flag("checked", option.value().equals(c.selected()));
+            if (option.fill() != null) {
+                attribute("data-campo", option.fill().property()).attribute("data-valor", option.fill().value());
+            }
+            end();
+            out.append(' ').append(escape(option.label()));
+            if (option.unavailable() != null) {
+                out.append(" <small class=\"motivo-opcao\">").append(escape(option.unavailable())).append("</small>");
+            }
+            out.append("</label>");
         }
         out.append("</span>");
     }

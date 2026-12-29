@@ -303,7 +303,17 @@
     }));
   }
 
-  function restore(some) {
+  /** The number that a reference fills, or the references of a number (opcao-preenche.js), or nothing. */
+  function pairOf(f) {
+    const at = f.name.slice(0, f.name.lastIndexOf('.') + 1);
+    const fills = f.controls.find((c) => c.dataset.campo);
+    if (fills) return fields.get(at + fills.dataset.campo);
+    return [...fields.values()].find((g) => g.name.startsWith(at) && g.controls.some((c) => c.dataset.campo && at + c.dataset.campo === f.name));
+  }
+
+  function restore(chosen) {
+    // a reference and the number it fills are one value, and go back together
+    const some = new Set(chosen.flatMap((f) => [f, pairOf(f)]).filter(Boolean));
     some.forEach((f) => { put(f, storedOf(f)); unrefuse(f); mark(f); checkRange(f); });
     summary();
     counts();

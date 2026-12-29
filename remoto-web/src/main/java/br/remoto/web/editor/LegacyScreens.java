@@ -788,9 +788,9 @@ public final class LegacyScreens {
                 item -> EditorTexts.t("Value"),
                 List.of(Field.number("Factor of the persistent currents", null, "persistentModulation")
                         .between(0.0, null)));
-        // one value for the pool too: the recurrent discharge of the F wave (issue #125), and the
-        // reference of the F wave that its value reproduces (issue #139), after it: a reference
-        // just chosen writes its value over the number
+        // one value for the pool too: the recurrent discharge of the F wave (issue #125), and before it
+        // the reference of the F wave that its value reproduces (issues #139 and #256): the choice comes
+        // before the number that it fills
         Part fWave = new Part("F wave (new in ReMoto 4.6)", Layout.MATRIX,
                 (conf, sel) -> {
                     List<?> types = conf.getNeuronTypes(sel.get("pool"), ReMoto.MN);
@@ -798,12 +798,12 @@ public final class LegacyScreens {
                             : List.of(new ConfAdapters.FWave((NeuronVO) types.get(0), sel.get("pool")));
                 },
                 item -> EditorTexts.t("Value"),
-                List.of(Field.number("Probability of the recurrent discharge", null, "recurrentDischarge")
-                                .between(0.0, 1.0),
-                        Field.choice("Reference of the probability", "recurrentReference",
+                List.of(Field.choice("Reference of the probability", "recurrentReference",
                                 ConfAdapters.FWave.FISHER, "Fisher (1978)",
                                 ConfAdapters.FWave.LIU, "Liu et al. (2020)",
-                                ConfAdapters.FWave.OTHER, "Another value").asRadios()));
+                                ConfAdapters.FWave.OTHER, "Another value").asRadios(),
+                        Field.number("Probability of the recurrent discharge", null, "recurrentDischarge")
+                                .between(0.0, 1.0)));
         // the spread of the two thresholds draws each motoneuron's own, which only the pulse membrane reads
         Part constants = miscPart("Refractory periods, spread of the thresholds and neuromodulation (all pools)",
                 Field.number("Value", null, "value")

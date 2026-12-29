@@ -463,7 +463,7 @@ public final class LegacyScreen {
 
     /** As opções de um seletor, com os rótulos no idioma da requisição. */
     private static List<Field.Option> translated(List<Field.Option> options) {
-        return options.stream().map(o -> new Field.Option(o.value(), EditorTexts.t(o.label()))).toList();
+        return options.stream().map(Field.Option::translated).toList();
     }
 
     /** O índice da coluna de uma propriedade numa lista, ou -1. */
@@ -538,6 +538,9 @@ public final class LegacyScreen {
             }
         }
         List<Field.Option> options = field.options();
+        if (item instanceof Field.ItemOptions its) {
+            options = options.stream().map(o -> its.option(accessor.name(), o)).toList();
+        }
         String selected = value;
         if (field.kind() == Field.Kind.CHOICE && !isOption(options, value)) {
             // Nenhuma opção é o valor guardado. Se a ausência significa uma delas, o combo mostra

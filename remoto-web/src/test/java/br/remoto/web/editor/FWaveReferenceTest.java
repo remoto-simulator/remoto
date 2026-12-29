@@ -4,14 +4,20 @@ import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
+import br.remoto.web.i18n.Messages;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * The reference of the recurrent discharge on the Motoneurons screen (issue #139): beside the
@@ -19,10 +25,24 @@ import static org.assertj.core.api.Assertions.assertThat;
  * writes the value measured for it in the pool; posting back the reference shown leaves the number
  * typed; a reference the pool has no value for is refused. The reference is not stored: the screen
  * shows the one whose value the probability has.
+ *
+ * <p>The reference comes first (issue #256), and each option carries the number it gives, which the page
+ * writes in the probability as it is chosen (js/opcao-preenche.js). The forms here are those of a browser
+ * without JavaScript, where the number stays as it was.
  */
 class FWaveReferenceTest {
 
     private static final Path SCENARIOS = Path.of("..", "scenarios");
+
+    @BeforeEach
+    void english() {
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+    }
+
+    @AfterEach
+    void languageOfTheThread() {
+        LocaleContextHolder.resetLocaleContext();
+    }
 
     private static Scenario scenario(String id) {
         return new JsonCodec().read(SCENARIOS.resolve(id + ".json"), Scenario.class);
@@ -85,17 +105,66 @@ class FWaveReferenceTest {
     }
 
     @Test
-    void theChoiceIsThreeRadioButtonsAfterTheProbability() {
+    void theChoiceIsThreeRadioButtonsBeforeTheProbability() {
         List<ScreenView.Cell> cells = cells(original(), "SOL");
         ScreenView.Cell reference = cell(original(), "SOL", "recurrentReference");
         assertThat(reference.radios()).isTrue();
         assertThat(reference.options()).extracting(o -> o.value())
                 .containsExactly(ConfAdapters.FWave.FISHER, ConfAdapters.FWave.LIU, ConfAdapters.FWave.OTHER);
         assertThat(cells.indexOf(reference))
-                .as("after the probability, so that a reference just chosen writes over the number")
-                .isGreaterThan(cells.indexOf(cell(original(), "SOL", "recurrentDischarge")));
+                .as("before the probability: the choice comes before the number that it fills")
+                .isEqualTo(cells.indexOf(cell(original(), "SOL", "recurrentDischarge")) - 1);
         assertThat(reference.selected()).as("no recurrent discharge: another value")
                 .isEqualTo(ConfAdapters.FWave.OTHER);
+    }
+
+    /** What the page writes in the probability as an option is chosen, by pool, and which one says why it cannot be. */
+    @Test
+    void eachReferenceHasItsValueForThePoolOrTheReasonWhyThereIsNone() {
+        String noFisher = Messages.msg("editor.fwave.noFisher");
+        String noLiu = Messages.msg("editor.fwave.noLiu");
+        assertThat(cell(original(), "SOL", "recurrentReference").options())
+                .extracting(Field.Option::fill, Field.Option::unavailable).containsExactly(
+                        tuple(new Field.Fill("recurrentDischarge", "0.023"), null), tuple(null, noLiu), tuple(null, null));
+        assertThat(cell(original(), "TA", "recurrentReference").options())
+                .extracting(Field.Option::fill, Field.Option::unavailable).containsExactly(
+                        tuple(new Field.Fill("recurrentDischarge", "0.002"), null),
+                        tuple(new Field.Fill("recurrentDischarge", "0.0085"), null), tuple(null, null));
+        for (String gastrocnemius : List.of("MG", "LG")) {
+            assertThat(cell(original(), gastrocnemius, "recurrentReference").options())
+                    .extracting(Field.Option::fill, Field.Option::unavailable)
+                    .containsExactly(tuple(null, noFisher), tuple(null, noLiu), tuple(null, null));
+        }
+    }
+
+    /** The number a reference fills is the one the screen shows after the save, or the mark would leave it. */
+    @Test
+    void theNumberFilledIsTheOneShownAfterTheSave() {
+        for (String reference : List.of(ConfAdapters.FWave.FISHER, ConfAdapters.FWave.LIU)) {
+            LegacyConfig config = saved(original(), "TA", Map.of("recurrentReference", reference));
+            String filled = cell(original(), "TA", "recurrentReference").options().stream()
+                    .filter(o -> o.value().equals(reference)).findFirst().orElseThrow().fill().value();
+            assertThat(cell(config, "TA", "recurrentDischarge").value()).isEqualTo(filled);
+        }
+    }
+
+    /** The probability is applied after the reference: the old number beside a reference just chosen must not win. */
+    @Test
+    void theReferenceJustChosenWinsOverTheNumberThatWasThere() {
+        LegacyConfig fisher = saved(original(), "TA", Map.of("recurrentReference", ConfAdapters.FWave.FISHER));
+        LegacyConfig liu = saved(fisher, "TA", Map.of("recurrentReference", ConfAdapters.FWave.LIU,
+                "recurrentDischarge", "0.002"));
+        assertThat(((Number) discharge(liu).get("TA")).doubleValue()).isEqualTo(value("liu", "TA"));
+    }
+
+    @Test
+    void theTwoPagesDisableAReferenceWithNoValueAndSayWhy() {
+        ScreenView.Cell reference = cell(original(), "SOL", "recurrentReference");
+        assertThat(FieldHtml.of(reference, null, false))
+                .contains("value=\"fisher\" data-campo=\"recurrentDischarge\" data-valor=\"0.023\">")
+                .containsPattern("disabled autocomplete=\"off\" type=\"radio\" value=\"liu\"> Liu et al. \\(2020\\)"
+                        + " <small class=\"motivo-opcao\">Liu et al. \\(2020\\) measured")
+                .contains("value=\"other\" checked> Another value</label>");
     }
 
     @Test

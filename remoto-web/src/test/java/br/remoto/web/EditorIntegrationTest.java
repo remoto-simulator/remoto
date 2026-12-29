@@ -24,6 +24,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -292,6 +293,36 @@ class EditorIntegrationTest {
         mvc.perform(get("/editor/" + hill).session(session("ana")).header("Accept-Language", "pt-BR"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(">Músculo (Hill)</text>")));
+    }
+
+    /**
+     * The F wave of the motoneurons (issue #256), as the page is written and as it is posted without
+     * JavaScript: the references come before the probability with the number each one fills, the one with
+     * no value for the pool is disabled with the reason, and on saving the reference just chosen wins over
+     * the number that was in the field. A failure in the last part is a reference lost on saving.
+     */
+    @Test
+    void theReferenceOfTheFWaveComesFirstAndWinsOnSaving() throws Exception {
+        String id = copyAs("ana");
+        for (String language : List.of("en", "pt-BR")) {
+            String html = mvc.perform(get("/editor/" + id).param("screen", "motoneuron").param("pool", "SOL")
+                            .session(session("ana")).header("Accept-Language", language))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertThat(html).contains("src=\"/js/opcao-preenche.js\"")
+                    .containsPattern("value=\"fisher\"\\s+data-campo=\"recurrentDischarge\" data-valor=\"0.023\"")
+                    .containsPattern("value=\"liu\"\\s+disabled=\"disabled\"")
+                    .contains(language.equals("en") ? "measured the F wave of the tibialis anterior only"
+                            : "mediram a onda F só do tibial anterior");
+            assertThat(html.indexOf("p7.i0.recurrentReference")).isPositive()
+                    .isLessThan(html.indexOf("p7.i0.recurrentDischarge"));
+        }
+        mvc.perform(post("/editor/" + id).session(session("ana")).with(csrf())
+                        .param("screen", "motoneuron").param("pool", "SOL").param("etag", etag("ana", id))
+                        .param("p7.i0.recurrentReference", "fisher").param("p7.i0.recurrentDischarge", "0.0"))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(get("/editor/" + id).param("screen", "motoneuron").param("pool", "SOL").session(session("ana")))
+                .andExpect(content().string(matchesPattern("(?s).*name=\"p7.i0.recurrentDischarge\"\\s+value=\"0.023\".*")));
     }
 
     @Test

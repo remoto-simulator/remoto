@@ -199,7 +199,41 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
     /** O que a opção {@link #KEEP} mostra: nenhum valor escolhido. */
     public static final String KEEP_LABEL = "—";
 
-    public record Option(String value, String label) {
+    /**
+     * @param fill        the number that the option gives to another field of the same item, which the
+     *                    page writes there as the option is chosen; {@code null} for one that gives none
+     * @param unavailable why the item on the screen cannot have this option: it is shown, disabled, with
+     *                    the reason; {@code null} for one that can be chosen
+     */
+    public record Option(String value, String label, Fill fill, String unavailable) {
+
+        public Option(String value, String label) {
+            this(value, label, null, null);
+        }
+
+        Option filling(String property, double number) {
+            return new Option(value, label, new Fill(property, formatReal(number)), null);
+        }
+
+        Option withheld(String why) {
+            return new Option(value, label, null, why);
+        }
+
+        /** This option with its label in the language of the request. */
+        Option translated() {
+            return new Option(value, EditorTexts.t(label), fill, unavailable);
+        }
+    }
+
+    /** The number an option writes in another field of the same item, as the form shows it. */
+    public record Fill(String property, String value) {
+    }
+
+    /** An item for which the options of a choice are not the same as for the others (the F wave of a pool). */
+    interface ItemOptions {
+
+        /** {@code option} of the choice of that property, as it is for this item. */
+        Option option(String property, Option option);
     }
 
     /** Lê e grava um valor de um item (objeto do modelo original ou adaptador). */
