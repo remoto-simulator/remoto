@@ -1,5 +1,6 @@
 package br.remoto.web.editor;
 
+import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
@@ -171,7 +172,23 @@ class AllParametersTest {
             form.putAll(typed);
             assertThat(screens.apply(screen, visit.chosen(), form)).isEmpty();
         });
-        assertThat(LegacyJson.toMap(page.save().config())).isEqualTo(LegacyJson.toMap(screens.save().config()));
+        assertThat(LegacyJson.toMap(undated(page.save().config()))).isEqualTo(LegacyJson.toMap(undated(screens.save().config())));
+    }
+
+    /** The configuration without the instant of its save, which has whole seconds: two saves can fall on either side of one. */
+    private static LegacyConfig undated(LegacyConfig config) {
+        LegacyConfig.Table table = config.tables().get("CONFIGURATION");
+        int date = table.columns().indexOf("DT_CONFIGURATION");
+        assertThat(date).as("the column of the date").isNotNegative();
+        List<List<Object>> rows = new ArrayList<>();
+        table.rows().forEach(row -> {
+            List<Object> copy = new ArrayList<>(row);
+            copy.set(date, "");
+            rows.add(copy);
+        });
+        Map<String, LegacyConfig.Table> tables = new LinkedHashMap<>(config.tables());
+        tables.put("CONFIGURATION", new LegacyConfig.Table(table.columns(), rows));
+        return new LegacyConfig(config.format(), config.idConfiguration(), tables, config.settings());
     }
 
     /** A box that is not ticked is not in a form: the page says it, and the other boxes of the screen stay. */
