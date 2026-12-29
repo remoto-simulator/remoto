@@ -1327,6 +1327,9 @@ and 6.0), and that of the model 0.5. So a set that takes the GM at 30% up to peo
 **What was found, and who decided.** The set ahead in the order, 4 times `gKQ`, has 9 of the twelve lines of targets 1 and 2 inside, against 6 in version 3, and loses three lines. The rule says that a set that loses a line goes to the maintainer, or gives its place to the next that
 loses nothing. That one, `gammaCa` 0.35 with 8 times `gKQ`, lost nothing in the lines of the search, and takes six of the others out. The maintainer had accepted 4 times with the first two losses below; when the third was measured, the maintainer kept version 3 (2026-12-29). The rule was not changed.
 
+**The set with `gammaCa` 0.30 and 4 times `gKQ` is version 4, searched and not adopted.** It differs from version 3 in one constant, the `GMAX` of the slow potassium conductance `gKQ` of the motoneurons of the soleus and of the two gastrocnemii: 68 in the S units, 150 in the FR and 32 in the FF, 4 times those of configuration 24,
+where version 3 has 102, 225 and 48, 6 times. Every other value is that of version 3, `gammaCa` too. It is the profile `ankle-4` (`scenarios/calibrated/profiles/ankle-4.profile.json`), tried and not adopted; it was measured from commit `d0c37b44`, on the branch `issue-237-v4-exp1`.
+
 The three lines that 4 times `gKQ` loses, in the two groups of seeds and at half the step:
 
 - **The rate at recruitment of the SOL at 10% MVC:** 6.33 spikes/s with seeds 1 to 5, 6.33 with seeds 6 to 10, and 6.31 at half the step, with the highest person at 6.0. It is above in each of the ten seeds.
@@ -1378,6 +1381,74 @@ What changed is the level: here it is 5% of the maximum of version 3 itself, and
 **The maximal force under the limit of the axons.** The two pools fire whole at 100 spikes/s in each of seeds 1 to 10. At 50 spikes/s 85% of the units of the triceps surae and 87% of those of the TA fire.
 
 **Version 3 on the engine of release 4.14.0.** The search ran on `hfv1`. Every line of version 3 with a contraction, and its stiffness and reflex gain, was measured again on `exp1` with seeds 1 to 5: the medians are the same.
+The next table has them, each the median of the five seeds. *Fitted* says whether a value of version 3 was chosen by that line; *target* is a target of the search for version 4 (section 37.11), which moved no value of version 3. A † is outside people, and in the lines with * the range is from the lowest to the highest person.
+
+| line | fitted | people | version 3 |
+|---|---|---|---:|
+| rate at recruitment at 10, 30 and 50% MVC, SOL (spikes/s) | target 2 | 5.1–6.0, 6.7–7.9, 5.0–8.6* | 5.85, 6.35†, 6.64 |
+| the same, GM | target 2; at 30%, target 1 | 5.7–7.5, 6.4–9.0, 7.0–10.0* | 5.91, 6.37†, 6.67† |
+| slope of the rate against the force at 10, 30 and 50%, SOL (Hz per % MVC) | target 2 | 0.13–0.68, 0.19–0.38, 0.15–0.45* | 0.393, 0.245, 0.201 |
+| the same, GM | target 2 | 0.45–0.88, 0.26–0.45, 0.22–0.34* | 0.391†, 0.242†, 0.202† |
+| ΔF of the TA at 20% (spikes/s) | target 3 | 3.36–4.98 | 2.73† |
+| plateau rate of the SOL at 10, 30 and 50% (spikes/s) | no | 5.6–8.6, 7.2–9.6, 7.9–10.0* | 7.1, 7.9, 8.7 |
+| maximal torque of the triceps surae at 0° (N·m) | yes, in version 2; not again | 89–114, estimated | 111.1 |
+| the same at 20° | no | 120–154, estimated | 94.2† |
+| force of the soleus in the maximal contraction (N) | no | 1783 ± 118 | 1700 |
+| rate of the S units of the SOL in it (spikes/s) | no | 19.9 ± 7.3 | 18.4 |
+| rate of the tract, triceps surae at 10 and 30% (spikes/s) | no | 18 at rest in the monkey, 31 to 62 with force | 19.8, 32.0 |
+| rate of the S units of the SOL at 10 and 30% (spikes/s) | no |  | 7.5, 10.3 |
+| SD of the force at 10 and 30%, constant command (% MVC) | no | 0.14–0.17, 0.30–0.42 | 0.044†, 0.107† |
+| the same at 10%, tract with a gamma process of order 1 | no | 0.14–0.17 | 0.169 |
+| median frequency of the EMG at 5, 10 and 20%, SOL (Hz) | no | 121.4 ± 18.6, 120.3 ± 21.2, 130.3 ± 23.0 | 136.2, 133.2, 127.7 |
+| the same, GM | no | 122.9 ± 20.9, 124.9 ± 20.4, 135.7 ± 28.0 | 154.3†, 154.6†, 147.1 |
+| the same, GL | no | 133.5 ± 23.0, 136.1 ± 25.9, 141.1 ± 35.5 | 148.0, 143.3, 151.5 |
+| coherence from 1 to 5 Hz at 30%, command of A28: within SOL, GM and GL | no | 0.08–0.41, 0.24–0.80, 0.15–0.55* | 0.21, 0.30, 0.19 |
+| the same, between SOL–GM, SOL–GL and GM–GL | no | from 0.104, 0.115, 0.138* | 0.115, 0.110†, 0.115† |
+| SD of the force in the same runs (% MVC) | no | 0.21–1.00* | 0.221 |
+| command of A42: coherence within SOL, GM and GL | no | 0.08–0.41, 0.24–0.80, 0.15–0.55* | 0.153, 0.250, 0.157 |
+| the same, between SOL–GM, SOL–GL and GM–GL | no | from 0.104, 0.115, 0.138* | 0.120, 0.119, 0.123† |
+| the same runs: variation of the intervals of SOL, GM and GL | no | 0.11–0.17 | 0.118, 0.115, 0.117 |
+| the same runs: SD of the force (% MVC) and rate of the SOL (spikes/s) | no | 0.21–1.00, to 10.3* | 0.48, 9.84 |
+| reflex gain G (N·m·s/rad) | no | 8.2–19.6 | −1.8† |
+| stiffness K (N·m/rad) | no | 66.2–96.4 | 21.9† |
+| **TA:** maximal torque at −15° (N·m) | no | 17.4–29.9 | 25.0 |
+| rate of the S, FR and FF units in the maximal contraction (spikes/s) | no | 28.1 ± 5.8; at most 33.2 ± 14.7 in a ramp | 36.9, 30.9, 36.7 |
+| rate of the tract at 5, 10 and 20% (spikes/s) | no | as above | 16.1, 19.9, 27.3 |
+| median frequency of the EMG at 5, 10 and 20% (Hz) | no | 96.5 ± 15.2, 97.6 ± 18.0, 99.8 ± 19.6 | 111.4, 113.1, 111.8 |
+| coherence at 20%, command of A29, 1–5 and 15–30 Hz | no | 0.44–0.69, 0.13–0.38 | 0.39†, 0.20 |
+| the same, slow part of the command 1.25 times deeper | yes, from 1 to 5 Hz (section 37.10) | 0.44–0.69, 0.13–0.38 | 0.47, 0.20 |
+
+The nerve and the reflexes, on `exp1` too. Versions 2 and 3 give the same output there (section 37.10), so the third column is that of section 37.9. In the last one, the median and, in parentheses, the lowest and the highest seed: seeds 1 to 5 for the widths of the pulse and the
+inhibitions, 1 to 3 for the rest. *Inside* counts the eight widths in each of the five seeds against the quartiles of people at that width.
+
+| measure | people: median (quartiles) | section 37.9 | engine `exp1` |
+|---|---|---|---|
+| threshold of the H reflex over that of the M wave, 50 and 2000 µs | 0.80, 0.39 | 0.69–0.72, 0.37–0.38; inside at 40 of 40 | 0.70 (0.69–0.72), 0.37 (0.37–0.38); inside at 40 of 40 |
+| chronaxies of the M wave and of the H reflex (µs) | 575 (471–635), 1116 (815–1274) | 512–520, 1020–1028 | 513 (511–520), 1022 (1020–1027) |
+| Hmax/Mmax, 50 to 2000 µs | 0.47 to 0.54 | 0.48 to 0.58; inside at 40 of 40 | 0.48 to 0.58; inside at 40 of 40 |
+| M wave at Hmax (% of Mmax) | 7 to 22 | 0.4 to 23; inside at 22 of 40 | 0.3 to 22.6; inside at 22 of 40 |
+| maximal M wave of the soleus (mV) | 7.6 to 16.9 | 11.8 to 16.0 | 11.8 to 16.0 |
+| fall of the H reflex at 0.1, 0.2, 0.3125 and 0.5 Hz (%) | 0, 2, 8, 24 | 1, 5, 14, 27 | 0 (0–3), 3 (3–9), 14 (10–18), 24 (24–29) |
+| the same at 1, 2 and 5 Hz | 57, 68, 70 | 48 (47–49), 66 (60–70), 82 (80–83) | 45 (43–48), 66 (63–70), 81 (79–84) |
+| the same at 1 Hz, pulses 6 to 10, first reflex of 19 and 50% of Mmax | 75, 56 | 49 (43–55), 32 (27–36) | 49 (45–50), 33 (22–34) |
+| F wave of the SOL: persistence; amplitude (µV) | 0.86 and 0.83; 370 ± 169 and 350 ± 120 | 0.83 to 0.85; 170 to 174 | 0.83 to 0.85; 170 to 174 |
+| the same, TA | 0.32 and 0.33; 143 ± 98 and 165 ± 60 | 0.33; 98 to 102 | 0.33; 98 to 102 |
+| maximal M wave of the TA to its negative peak (mV), and over that of the soleus | 4.8 ± 0.3 (SE); 0.43 | 5.0 to 5.5; 0.43 to 0.59 | 4.9 to 5.5; 0.43 to 0.59 |
+| posterior root reflex: maximum over Mmax | 0.64 (0.52–0.74) | 0.52 to 0.54 | 0.52 to 0.54 |
+| its chronaxie (µs); threshold at 50 µs over that at 1000 | 320 (279–354); 6.19 (5.48–6.76) | 344–345; 6.29–6.30 | 344 (344–345); 6.29 (6.29–6.30) |
+| its recruitment, I90/I10, 50 to 2000 µs | 1.20 at 50 µs, 1.41 at 1000 | 1.22 to 1.26 | 1.22 to 1.26 |
+| second posterior root reflex over the first, SOL, at 25, 50, 200 and 400 ms | 0.01 (to 0.06), 0.02 (0.01–0.13), 0.64 (0.47–0.84), 0.52 (0.35–0.73) | 0.10–0.12, 0.01, 0.73–0.77, 0.74–0.80 | 0.11 (0.10–0.12), 0.01, 0.76 (0.73–0.77), 0.76 (0.74–0.80) |
+| the same, TA | 0.15 (0.07–0.17), 0.18 (0.09–0.24), 0.60 (0.44–0.81), 0.45 (0.35–0.68) | 0.14–0.19, 0.62–0.65, 0.76–0.91, 0.75–0.91 | 0.18 (0.14–0.19), 0.64 (0.62–0.65), 0.80 (0.76–0.91), 0.80 (0.75–0.91) |
+| reciprocal inhibition: reflex over the test at 2, 3, 4 and 5 ms | 0.85, 0.85, 0.88, 0.89 | 0.82 (0.80–0.88), 0.88, 0.92, 0.94 | 0.83 (0.78–0.90), 0.90 (0.87–0.95), 0.95 (0.89–0.99), 0.98 (0.91–0.99) |
+| recurrent inhibition, units that fire again; Ib inhibition, reflex over the test | 6 to 87% of the first; 0.89 | 0 to 4; 1.00 | 0 to 4; 1.00 |
+
+- **Which EMG each line reads.** The five lines of the widths of the pulse, down to the maximal M wave of the soleus, and the five of the posterior root read the filtered one, `emg-<muscle>`, as section 37.9 did. The others read the raw one, `emg-raw-<muscle>`, which has no noise; the recurrent inhibition counts units. No line mixes the two.
+  Section 37.9 also read the raw one in the F wave and the M wave of the TA, but the filtered one in the trains and the inhibitions: there the two columns differ in the signal, and the side against people is the same.
+- **The filtered EMG was chosen after the numbers were seen.** The first runs read the raw EMG in every line. There the threshold of the H reflex is inside at 38 of 40, the M wave at Hmax at 17 of 40, and the maximal M wave of the soleus is 13.2 to 17.1 mV, inside at 22 of 40 where the filtered one is inside at all. The reason for the change is to compare with the same
+  signal as section 37.9. The maintainer decided it on 2026-12-29. The noise of the filtered EMG has the size that it had there (section 21).
+- **In three pairs the side depends on the signal.** With the raw EMG the second posterior root reflex of the SOL is 0.05 (0.03–0.08) of the first at 25 ms, inside, and 0.000 at 50 ms, below the first quartile: at 50 ms no second reflex is left, and the 0.01 of the filtered EMG is not a reflex.
+  That of the TA at 25 ms is 0.14 (0.14–0.20), inside.
+- **Every line keeps the side that it has in section 37.9.**
 
 Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Munson, J Neurophysiol 57:1227.
 
