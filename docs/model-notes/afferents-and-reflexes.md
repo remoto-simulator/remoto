@@ -2237,7 +2237,7 @@ settings.
 
 ### 28.2 The clonus measured again on the engine of release 4.14.0
 
-**Why** (issue #237, 2026-12-29). The runs of sections 28 and 28.1 are of the engines of 2026-12-18 and 2026-12-20. Those that the validity matrix cites were made once more on the engine of release 4.14.0 (`exp1`), with the same keys, seeds and steps. The frequency in Hz and the excursion in
+**Why** (issue #237, 2026-12-29). The runs of sections 28 and 28.1 are of the engines of 2026-12-18 (`jnt1`) and 2026-12-20. Those that the validity matrix cites were made once more on the engine of release 4.14.0 (`exp1`), with the same keys, seeds and steps. The frequency in Hz and the excursion in
 degrees from peak to peak; the map is that of section 28.1, by the stiffness of the joint and the conductance of the Ia synapses, against the viscosity:
 
 | stiffness, N·m/rad | Ia→MN, µS | viscosity 0.3 | 1.1 | 2.2 |
@@ -2269,7 +2269,9 @@ degrees from peak to peak; the map is that of section 28.1, by the stiffness of 
 - **The verdict does not change.** With the soleus in the loop it beats at 2.0 to 3.5 Hz, below the 4.5 to 7.0 Hz of people. The two measures are inside the range of people together only in the row of the gastrocnemii at 3 µS, as before.
 - **The excursion is larger.** It rises in the 18 points of the map, by 0.2 to 3.5°, and in E9 from 2.9 to 5.3°. The frequency of the map falls by 0.11 Hz at most. The point that section 28.1 calls the best, 0.6 µS, 20 N·m/rad and 0.3 N·m·s/rad, gives now 2.58 Hz and 15.0° (seed 2, 15.5°; half the step, 15.4°), above the
   7 to 13° of people; at 1.1 N·m·s/rad it gives 11.3° and at 2.2, 7.2°, inside.
-- **The two public scenarios.** In E9 the push fires 706 spikes of the soleus from 2.0 to 2.4 s, against 592; a burst lasts about 100 ms, against 70, and its torque peaks about 270 ms after its start, against 250. With the healthy gain (`legacy-clonus-healthy-gain`) the push fires 138 spikes, against 29, and none after; the foot stops at 10.44°, as before. With the joint of E9 at 80 and 320 N·m/rad there is no clonus, as before.
+- **The two public scenarios.** In E9 the push fires 706 spikes of the soleus from 2.0 to 2.4 s, against 592 on `jnt1`; a burst lasts about 100 ms, against 70, and its torque peaks about 270 ms after its start, against 250. With the healthy gain (`legacy-clonus-healthy-gain`) the push fires 138 spikes of the soleus, against 29 on the engine of 2026-12-20 (`tsw1`), and none after; the foot stops at 10.44° on both.
+  The two numbers count the same thing: seed 1, the same push and the same scenario but for the noise of the filtered EMG and the rule of the persistent calcium current, now written in the file, and one spike of each unit that fires, 29 units then and 138 now, all of the first 175.
+  The Ia afferents of the soleus bring 771 spikes from 2.00 to 2.06 s, and 676 then. A hypothesis, not tested: so much more input at a volley near threshold takes in the next units by size, and the largest change of the Ia rate between the two engines is `aff1` (section 5). With the joint of E9 at 80 and 320 N·m/rad there is no clonus, as before.
 - **Which change of the engine does it was not looked for.** It is not `exp1`: the engine before it gives the same frequency and excursion in E9. It is probably not mainly the force-velocity relation (`hfv1`), which moved the SD of the angle of E9 by 1% (section 7). No run separates the other changes between the two dates.
 - **`clonus` (E19) still has none:** two volleys of the soleus as published and one with the chain fibre and the corrected depression, and the foot stops at 10.4°.
 

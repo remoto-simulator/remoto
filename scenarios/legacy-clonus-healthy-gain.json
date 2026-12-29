@@ -1,7 +1,7 @@
 {
   "id" : null,
   "name" : "Ankle clonus test, healthy gain",
-  "description" : "legacy-clonus with the Ia afferents of the triceps surae reaching its motoneurons with 0.3 µS, the gain of the subject S0 of ReMoto_AIDP and half that of legacy-clonus (the 27 rows AF Ia-MN between SOL, MG and LG, 600 to 300 nS), for the teaching task on the stretch reflex in spasticity (issue #113). Everything else is legacy-clonus: the position task of legacy-position-task at rest, the joint of 20 N·m/rad and 0.02 kg·m², the foot free from 1 s, and at 2 s a push into dorsiflexion of 6 N·m for 40 ms and 2 N·m held afterwards. At seed 1, step 0.05 ms, the push fires 138 spikes of the soleus, at about 2.06 s, and none afterwards; the foot rests at 7.29° before the push and at 10.44° from 3 to 6 s, as MODEL-NOTES.md section 28.2 records.",
+  "description" : "legacy-clonus with the Ia afferents of the triceps surae reaching its motoneurons with 0.3 µS, the gain of the subject S0 of ReMoto_AIDP and half that of legacy-clonus (the 27 rows AF Ia-MN between SOL, MG and LG, 600 to 300 nS), for the teaching task on the stretch reflex in spasticity (issue #113). Everything else is legacy-clonus: the position task of legacy-position-task at rest, the joint of 20 N·m/rad and 0.02 kg·m², the foot free from 1 s, and at 2 s a push into dorsiflexion of 6 N·m for 40 ms and 2 N·m held afterwards. At seed 1, step 0.05 ms, the push fires 138 spikes of the soleus, from 2.04 to 2.06 s, and none afterwards; the foot rests at 7.29° before the push and at 10.44° from 3 to 6 s, as MODEL-NOTES.md section 28.2 records.",
   "origin" : {
     "name" : "ankle-clonus-healthy",
     "source" : "ReMoto 4, #113"
