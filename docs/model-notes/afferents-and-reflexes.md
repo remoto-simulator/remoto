@@ -2595,3 +2595,14 @@ passes step 1 or 2, or none is kept, no value changes, and the notes say what wa
 only a proposal. Every set is told, those that lose too. A value that wins is **provisional** until #249 and #267 close,
 because its size is read through the H reflex. No profile, no published scenario and no engine changes in this issue before
 that decision. The sources reserved in section 42.2 stay closed.
+
+*Added on 2026-12-30, at 20:30, by the coordination of the issues.* It came after the result of step 1 was read, and after the
+runs of step 2 had ended, at 20:26, with their result not yet opened. The grid, the bands and the order above do not change.
+
+- **The thresholds of the Ia fibres of the TA are not free.** The profile has 6.3 and 3.15 mA because of the posterior root
+  reflexes (`posterior-root-reflexes`, issue #110; section 14.4). If a set with another F is kept, the lines of those
+  reflexes in the validity matrix are measured with it too, in the soleus and in the TA, by the protocol of each line, seeds
+  1 to 3, beside the same lines with the present F. The notes say which of them leave the range of people, and whether the
+  pulse of 5.8 mA still gives a first reflex in the TA. It is told with the set, and the maintainer weighs the two.
+- **The shape is of one person.** The bands of 0.5 to 1.25 come from one curve of Crone et al. (1987), and not from the mean
+  of a group. The result and its line in the validity matrix say so.
