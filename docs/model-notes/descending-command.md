@@ -1599,3 +1599,59 @@ measures. A28 does not change.
   gastrocnemii alone, which would let the pairs differ, was not needed at 30% and was not tried.
 - One form of the noise (section 40). The rates of the soleus are still above every person.
 - No default and no other public scenario changes.
+
+### 41.6 A noise that follows the level: the rule, written before the runs (issue #266)
+
+Written on 2026-12-30, before any run of issue #266. The noise of each motoneuron of its own has one size at every level, chosen at 30% (section 41.3). Section 41.4 found the units too irregular at 10% and too regular at 50%, and supposed, without a test, that the same noise weighs more where the tract is slower.
+This rule compares that noise with two that grow with the command.
+
+**What had been seen when this was written.** Section 41.4, with the pools before the profile; the ten measures at 30% with version 3 of the profile (section 37.10); and the diagnosis of the gate (issue #263), in which the variation of the rate of the soleus at 10% goes from 17.7 to 10.2% without the noise, in five seeds.
+**So measures 1, 4 and 5 of the gate pointed to the noise and to the `gKQ`, and are no longer a blind test of them.** They choose nothing here, and the next test needs new measures.
+
+**1. The three forms.** None has a value to fit. *u* is the mean rate of the tract at the level over its mean rate at 30%, both found with that form. At 30% the three are the same.
+
+| form | inputs/s to each motoneuron | `GMAX` of each input | variance of the input |
+|---|---|---|---|
+| as it is | 125 | 9000 | the same at every level |
+| R, the rate follows the command | 125 *u* | 9000 | as *u* |
+| S, the size follows the command | 125 | 9000 *u* | as *u*² |
+
+- **Where they come from.** R supposes that the inputs that are not common belong to the command, so that more of them come when it grows. S gives a noise whose SD is a constant part of the command. Both are hypotheses of these notes: no source read here measures the independent input of a motoneuron against the level.
+- **What the sources say, and what they do not.** Jones et al. (2002, [doi:10.1152/jn.2002.88.3.1533](https://doi.org/10.1152/jn.2002.88.3.1533)), in their model, find that the force fluctuates in proportion to its mean without a noise in the command that depends on it. Moritz et al. (2005,
+  [doi:10.1152/jn.01122.2004](https://doi.org/10.1152/jn.01122.2004)) find that the variation of the intervals of a unit of the first dorsal interosseous falls from 30 to 13% as the force goes above its threshold. Of the two only the abstract was read, and neither chooses anything here.
+
+**2. The runs.** `coherence-triceps-30-mvc-noise` with version 3 of the profile, as the gate builds it: the tracts of 1200 axons, the slow input of 7% with three quarters common, the ankle at 0°, 16 s with a constant mean rate, and the window from 6 to 16 s. The program is that of release 4.14.0, at 0.05 ms.
+The maximal torque is that of the gate in this posture, 111.8 N·m. For each form and level the rate of the tract is found in seed 1, by the torque, within 3% of the level (9.7 to 10.3% at 10%), and kept for the other seeds.
+
+**3. The measures and the people.** Those of section 41, from Hug et al. (2021), which is of class *tuned* (section 42.1): the median over the contractions of 10 s of each person, from `python/examples/triceps_coherence.py`. The groups of units of the model have the size of those of people. Median [first–third quartile; lowest–highest], and the number of people:
+
+| measure | 10% | 30% | 50% |
+|---|---|---|---|
+| SD of the force (% MVC) | 0.151 [0.144–0.169; 0.092–0.200], 17 | 0.370 [0.301–0.422; 0.209–1.001], 17 | 0.619 [0.479–0.694; 0.303–1.532], 16 |
+| variation of the intervals, SOL | 0.105 [0.096–0.126; 0.074–0.298], 13 | 0.123 [0.102–0.155; 0.092–0.275], 14 | 0.182 [0.140–0.226; 0.126–0.338], 13 |
+| variation of the intervals, GM | 0.104 [0.096–0.145; 0.080–0.238], 17 | 0.113 [0.100–0.127; 0.080–0.172], 17 | 0.124 [0.107–0.145; 0.102–0.170], 16 |
+| variation of the intervals, GL | 0.179 [0.153–0.316; 0.099–0.517], 7 | 0.165 [0.130–0.181; 0.105–0.235], 12 | 0.182 [0.162–0.222; 0.125–0.888], 8 |
+| coherence from 1 to 5 Hz, SOL | 0.376 [0.311–0.391; 0.210–0.530], 12 | 0.308 [0.260–0.385; 0.083–0.411], 13 | 0.333 [0.255–0.363; 0.147–0.488], 10 |
+| coherence from 1 to 5 Hz, GM | 0.652 [0.501–0.702; 0.304–0.776], 16 | 0.604 [0.496–0.705; 0.243–0.795], 17 | 0.553 [0.383–0.658; 0.139–0.794], 16 |
+| coherence from 1 to 5 Hz, GL | – | 0.289 [0.209–0.453; 0.149–0.547], 11 | 0.360 [0.254–0.533; 0.170–0.644], 8 |
+| coherence from 1 to 5 Hz, SOL–GM | 0.207 [0.125–0.248; 0.080–0.258], 11 | 0.185 [0.139–0.203; 0.104–0.275], 13 | 0.168 [0.138–0.212; 0.116–0.265], 10 |
+| coherence from 1 to 5 Hz, SOL–GL | – | 0.148 [0.135–0.159; 0.115–0.253], 9 | 0.142 [0.119–0.161; 0.079–0.261], 8 |
+| coherence from 1 to 5 Hz, GM–GL | – | 0.196 [0.189–0.271; 0.138–0.319], 11 | 0.210 [0.180–0.216; 0.081–0.399], 8 |
+| rate, SOL (spikes/s) | 7.0 [6.1–7.3; 5.9–8.6], 13 | 7.8 [7.4–8.5; 5.5–10.3], 14 | 8.0 [7.7–9.3; 6.4–10.4], 13 |
+| rate, GM (spikes/s) | 8.4 [7.9–8.8; 6.5–10.1], 17 | 10.4 [9.0–11.2; 8.8–12.2], 17 | 13.0 [11.8–13.4; 9.8–15.1], 16 |
+| rate, GL (spikes/s) | 7.7 [7.1–8.6; 5.4–10.3], 7 | 10.4 [9.2–10.8; 7.6–12.7], 12 | 11.6 [10.4–12.6; 9.8–14.7], 8 |
+| units in each group: SOL, GM, GL; the pairs | 3, 8, –; 3 | 2, 7, 2; 2 | 2, 4, 1; 1 |
+
+A line with fewer than five people does not count: at 10%, the coherence of the GL and the two pairs with it. That leaves **36 lines**: 10 at 10%, 13 at 30% and 13 at 50%.
+
+**4. The choice.** A line is *inside* when the median of seeds 1 to 5 is between the lowest and the highest person, limits included. Of two forms, the one ahead has more of the 23 lines of 10 and 50% inside; then more of them inside the quartiles; then the smaller sum of the distances outside, each in widths of the range from the lowest to the highest person.
+
+- **A form replaces the present noise only if it has more lines inside.** If none does, the noise stays as it is, and the notes say so.
+- **What may not be lost.** A form that takes out of people a line that the present noise has inside is not chosen by this rule: the maintainer decides, with that line and its size.
+- **The check.** The form chosen and the present noise run once more with seeds 6 to 10, and the form chosen with seed 1 at 0.025 ms. A line that changes side in one group of seeds only is *at the edge*, neither won nor lost. Nothing is chosen again after that.
+- **It stops there.** No other form and no other size of the noise is tried after a result is seen.
+
+**5. The second stage, the `gKQ`.** With the noise that point 4 leaves, the `GMAX` of the `gKQ` of the triceps surae at 5 and 4 times configuration 24, against the 6 of the profile: the grid of section 37.11 from the present value down. **It chooses nothing.** It says, for each value, which of the 36 lines go in and out, beside the lines of section 37.12, and the ΔF of the soleus in the triangle to 20%.
+Beside that ΔF go the 16 young adults of Orssatto et al. (2021), whose data have no licence and serve for comparison only: 2.77 spikes/s [2.24–3.15; 1.82–5.67], the mean of the units of each person. The value of the original, once and not four times, is not a candidate: at the maximal force its rates are too high (section 15.3).
+
+**6. At the end,** measures 1, 4 and 5 of the gate are calculated once with what the two stages leave, and told as measures already seen. The default profile, the published scenarios and the engine do not change. A noise that follows the command inside a ramp would need an option of the engine, which is not written here.

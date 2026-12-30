@@ -445,6 +445,7 @@ changes. A new section takes the next number, in the file of its theme.
   - <a name="413-seeds-1-to-3-and-0025-ms"></a>[41.3 Seeds 1 to 3, and 0.025 ms](docs/model-notes/descending-command.md#413-seeds-1-to-3-and-0025-ms)
   - <a name="414-the-other-levels"></a>[41.4 The other levels](docs/model-notes/descending-command.md#414-the-other-levels)
   - <a name="415-the-clone-a42"></a>[41.5 The clone A42](docs/model-notes/descending-command.md#415-the-clone-a42)
+  - <a name="416-a-noise-that-follows-the-level-the-rule-written-before-the-runs-issue-266"></a>[41.6 A noise that follows the level: the rule, written before the runs (issue #266)](docs/model-notes/descending-command.md#416-a-noise-that-follows-the-level-the-rule-written-before-the-runs-issue-266)
 - <a name="42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190"></a>[42. The protocol of the gate of the ankle, and the data already used (issue #190)](docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190)
   - <a name="421-the-data-already-used"></a>[42.1 The data already used](docs/model-notes/calibration-and-person.md#421-the-data-already-used)
   - <a name="422-the-list-of-measures"></a>[42.2 The list of measures](docs/model-notes/calibration-and-person.md#422-the-list-of-measures)
