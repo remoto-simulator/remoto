@@ -2311,7 +2311,16 @@ model, from the scenario or from the way of measuring, and what showed it.
 **The weak contractions (measures 2 to 5)**
 
 *The choice of the units.* The rule takes the K largest units that fire (section 42.3). In the calibrated model they start late: at 18% of the maximum in the TA, against 4.7% for all the units; at 9.8 against 1.7% in the SOL of measure 4, with 6 discharges in
-the window against 42; at 9.7 against 1.9% in the MG. The table counts the windows of K units, neighbours in strength, whose result is inside the interval of the people at the two steps. It describes the pool. It is not a rule, and no window is proposed.
+the window against 42; at 9.7 against 1.9% in the MG. The calculation that moves the measures is the same rule with every unit that fires, published in the note above:
+
+| # | Measure | People | Calibrated, the K largest | Calibrated, every unit | Where every unit falls |
+|---|---|---|---|---|---|
+| 2 | peak rate, TA (pps) | 14.1 to 16.3 | 8.43 | 14.5 | inside |
+| 3 | recruitment threshold, TA (% of the maximum) | 6.1 to 9.7 | 18 | 4.68 | outside, on the other side |
+| 4 | variation of the rate, SOL (%) | 6.9 to 10.4 | 60.6 | 17.7 | outside, nearer |
+| 5 | rate on the plateau, MG (pps) | 7.7 to 9.9 | 2.52 | 7.20 | outside, nearer |
+
+The next table only describes the pool, and proves no cause. It counts the windows of K units, neighbours in strength, whose result is inside the interval of the people at the two steps. It is not a rule, and no window is proposed.
 
 | # | Measure | Calibrated: windows inside | Original: windows inside | Calibrated: K units at random inside |
 |---|---|---|---|---|
@@ -2332,10 +2341,37 @@ No window gives measures 2 and 3 together. In the calibrated model the units of 
 | the slow potassium conductance (`gKQ`) of the original | 24.2 (23.7–24.4) | 53.1 | 10.1 (9.98–10.1) | 4.52 |
 
 - **Measure 4** has two causes: the independent noise, which is of the scenario, and the choice of the units. In seed 1 the same noise put in the original takes its variation from 8.8 to 34.9%.
-- **Measure 5** has two causes: the `gKQ` of the profile, six times that of the original in the triceps surae, and the choice of the units.
+- **Measure 5** has two causes: the `gKQ` of the profile (below), and the choice of the units.
 - **Measures 2 and 3** have the choice of the units, and the rest told above.
 - **What moved little or nothing, in seed 1.** 400 descending axons and not 1200: 17.3% and 7.22 pps. The weight of the input by size taken out: the same values to the last digit, because only type S units fire at this level. The TA has no independent noise in this scenario, so that
   change was not run there. The scenario has no Renshaw cells, so taking them out tests nothing.
+
+**One value in three measures: the slow potassium conductance (`gKQ`) of the triceps surae (measures 1, 4 and 5)**
+
+The profile has it at six times the original in the SOL, the MG and the LG, and leaves the TA as it was. With the value of the original:
+
+| # | Measure | People | Calibrated | With the `gKQ` of the original | Seeds |
+|---|---|---|---|---|---|
+| 1 | ΔF, SOL, the 12 largest (pps) | 2.11 to 3.2 | 0.68 | 2.37, inside | 1 |
+| 5 | rate, MG, every unit (pps) | 7.7 to 9.9 | 7.20 | 10.1, above the upper limit | 1 to 5 |
+| 5 | rate, MG, the K largest (pps) | 7.7 to 9.9 | 2.52 | 4.52, still below | 1 to 5 |
+| 4 | variation of the rate, SOL, every unit (%) | 6.9 to 10.4 | 17.7 | 24.2, worse | 1 to 5 |
+
+**The change shows the cause and does not mend the three measures.** It brings ΔF inside, takes the rate of the MG with every unit past the people, and makes the variation of the SOL worse. The value was chosen with the rates at the maximal force (section 15.3), which are not in this table.
+
+ΔF was tested in both directions, and with the calcium current. Seed 1; the command was not found again, so the peak of the torque is given.
+
+| Change | ΔF, the 12 largest (pps) | Every unit | Peak of the torque (% of the maximum) |
+|---|---|---|---|
+| SOL, none | 0.68 | 0.67 | |
+| SOL, `gKQ` of the original, command × 0.88 | 2.37 | 2.48 | 18.2 |
+| SOL, `gammaCa` 0 | 0.48 | −0.27 | 4.4 |
+| SOL, `gammaCa` 0.45 and not 0.3 | 0.71 | 0.65 | 22.4 |
+| TA, none | 2.80 | 2.96 | 19.9 |
+| TA, 6 times its `gKQ` | 0.78 | 0.72 | 16.7 |
+| TA, 6 times its `gKQ`, command × 1.15 | 0.90 | 0.74 | 22.0 |
+
+The choice of the units is not a cause of measure 1: every unit gives 0.667. The hypothesis of the note above, a calcium current too weak for the soleus, does not hold here: half as much again leaves ΔF at 0.71.
 
 **The M wave and the H reflex (measures 7 and 9)**
 
@@ -2350,12 +2386,12 @@ No window gives measures 2 and 3 together. In the calibrated model the units of 
 
 The 2 and the 3 show the cause and are not candidates to a value. The measure itself moves little: with the threshold of the M wave read at 0.25 to 5% of Mmax it goes from 90 to 98%; with the same potential in every unit it is 87%, and with the order of the sizes inverted 93%.
 
-*Data from outside the gate say the same.* The curves of Krenn et al. (2026), pulses of 1 ms, are open and of class *tuned*. The model was given the current steps and the noise floor of each person, and the same calculation. Medians, with the first and the third quartile.
+*Data from outside the gate point to the same error, and are not a separate proof.* The curves of Krenn et al. (2026), pulses of 1 ms, are open. Their class is *tuned* (section 42.1): the thresholds of B12 and of the profile were chosen with this source. The model was given the current steps and the noise floor of each person, and the same calculation. Medians, with the first and the third quartile.
 
 | Ratio of currents | 8 people | 12 people | Model |
 |---|---|---|---|
 | 50% of Mmax over the threshold of 0.2 mV | 1.77 (1.71–2.00) | 2.08 (1.74–2.87) | 1.21 (1.19–1.86) |
-| 25.5% of Mmax over the threshold | 1.51 (1.41–1.65) | 1.68 (1.48–2.31) | 1.13 (1.12–1.73) |
+| 25.5% of Mmax, the criterion of the article (its Table 2), over the threshold | 1.51 (1.41–1.65) | 1.68 (1.48–2.31) | 1.13 (1.12–1.73) |
 | 95% of Mmax over the threshold | 2.74 | 3.59 | 1.55 (1.53–2.40) |
 | 50% over 10% of Mmax, without the threshold | | 1.35 (1.28–1.45) | 1.14 |
 | 95% over 10% of Mmax, without the threshold | | 2.05 (1.86–2.47) | 1.48 |
@@ -2367,24 +2403,13 @@ people (25%).** This is a finding, not an adjustment: widening the thresholds al
 
 **The other four**
 
-- **Measure 1, ΔF of the SOL: the `gKQ` of the profile.** It moves ΔF in both directions, as the table below shows. The choice of the units is not the cause: every unit gives 0.667. The hypothesis of the note above, a calcium current too weak for the soleus, does not hold: with `gammaCa` 0.45 and not 0.3, ΔF is 0.71.
-  It is the same value that moves measure 5.
+- **Measure 1, ΔF of the SOL (people 2.11 to 3.2 pps): the `gKQ` of the profile**, told above with measures 4 and 5.
 - **Measure 6, CV of the torque: the slow part of the common command, which is of the scenario.** Without it (below 10 Hz) the CV is 0.44%, as it is 1.03%, and with twice its depth 1.92%, with the torque at 30% each time (seed 1; people 1.56 to 2.13%). Its depth was chosen with the coherence of
   the TA (section 37.10), so another depth moves that coherence too.
-- **Measure 8, time to the peak of the twitch: it follows the contraction time of the units, and why the model is fast is not known.** With `TAU_FORCE` 10% longer in the three muscles it goes from 103 to 113 ms (seed 1). That says what moves it, and not which is wrong. What is missing is the
+- **Measure 8, time to the peak of the twitch: it follows the contraction time of the units, and why the model is fast is not known.** With `TAU_FORCE` 10% longer in the three muscles it goes from 103 to 113 ms, which is inside the people, 107.7 to 124.5 ms (seed 1). That says what moves it, and not which is wrong. What is missing is the
   temperature of the muscle in the source, about 7 ms for 2 °C, or the twitch of single units of the soleus of people.
-- **Measure 10, the second H reflex: the depression of the Ia synapses, tuned far from this interval.** Medians of seeds 1 to 5: 0.54 as it is, 0.82 without the depression, and 0.05 with the 2600 ms and 26% that serve pairs 1 to 5 s apart (section 14.7). The profile was tuned with trains of 0.1 to 5 Hz. Section 14.7 already
+- **Measure 10, the second H reflex: the depression of the Ia synapses, tuned far from this interval.** People have 0.20 to 0.44. Medians of seeds 1 to 5: 0.54 as it is, 0.82 without the depression, further above them, and 0.05, below them, with the 2600 ms and 26% that serve pairs 1 to 5 s apart (section 14.7). The profile was tuned with trains of 0.1 to 5 Hz. Section 14.7 already
   shows that no pair of the two values gives pairs and trains together.
-
-| ΔF, seed 1 (pps) | The 12 largest | Every unit | Peak of the torque (% of the maximum) |
-|---|---|---|---|
-| SOL as it is | 0.68 | 0.67 | |
-| SOL with the `gKQ` of the original, command × 0.88 | 2.37 | 2.48 | 18.2 |
-| SOL with `gammaCa` 0 | 0.48 | −0.27 | 4.4 |
-| SOL with `gammaCa` 0.45 | 0.71 | 0.65 | 22.4 |
-| TA as it is | 2.80 | 2.96 | 19.9 |
-| TA with 6 times its `gKQ` | 0.78 | 0.72 | 16.7 |
-| TA with 6 times its `gKQ`, command × 1.15 | 0.90 | 0.74 | 22.0 |
 
 *The interval of the pairs of measure 10 was not exact.* The frequency of the stimulator is stored with four decimals, so the pairs came every 14 992.5 ms and not 15 000 (issue #264), and the windows of the second to the fourth pair were 7.5 to 22.5 ms late. With the real times:
 
