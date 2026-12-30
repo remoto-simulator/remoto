@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.15.0. Software version on `master`: `4.15.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1`.
 
 ### Added
 
@@ -50,6 +50,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **Every row of the validity matrix says what its data had already served for** (issue #187). The new column *Origin* tells a fit from a prediction: *chosen* (a value was chosen with this measure), *source already used* (its source chose another value,
   or guides a choice) or *only compared* (no value was chosen with the source). The page of the matrix shows it in each row and has a filter for it beside the one of the status. Of the 61 rows that reproduce something, 31 have a chosen part and 12 are of a source
   only compared, at least in part. The check of the rows corrected the first version of section 47 of the model notes and the class of four sources in section 42.1. No row changes its result or its status, and no scenario and no result of the simulator changes.
+
+### Results changed
+
+- **A value of a table with more than 4 decimals is no longer rounded to 4** (engine suffix `num1`, issue #264). The columns of the original database had 4 decimals, and reading a scenario or saving it in the editor went on rounding to them without notice: one pulse
+  every 15 s, written as 0.06667 Hz, ran at 0.0667 Hz, one every 14 992.5 ms, and 0.00005 was 0. Now 10 decimals are kept, enough for what somebody writes and few enough for the remainder of an account not to come in: 0.30000000000000004, as a sweep may write it,
+  still gives the result of 0.3.
+  - **No public scenario changes, bit for bit:** no value of the tables of the 90 scenarios nor of the profiles has more than 4 decimals.
+  - **A scenario of one's own changes if a value of its tables was written with more than 4 decimals,** in the file, by pyremoto or by a sweep. What the editor saved before has 4 already.
 
 ## 4.14.0 (2026-12-29, 5:49 PM UTC-03:00)
 

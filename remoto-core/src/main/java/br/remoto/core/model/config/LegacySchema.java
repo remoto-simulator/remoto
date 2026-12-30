@@ -27,11 +27,20 @@ import java.util.Set;
  * a value.
  *
  * <p>It serves to write the tables of a scenario without the database, with the same result as an
- * {@code INSERT} followed by a {@code SELECT}: {@code NUMERIC(128,4)} rounds to 4 decimals with the
- * half going down, a decimal in an {@code INTEGER} column is truncated, and the rows come back in the
- * order of the primary key (or in that of insertion, in the tables without a key).
+ * {@code INSERT} followed by a {@code SELECT}: a decimal in an {@code INTEGER} column is truncated, and the
+ * rows come back in the order of the primary key (or in that of insertion, in the tables without a key). Only
+ * the {@code NUMERIC(128,4)} columns are kept with more decimals than there: see {@link #DECIMALS}.
  */
 public final class LegacySchema {
+
+    /**
+     * The decimals of a {@code NUMERIC} column, when a scenario is read and when it is saved. The database had 4, and a
+     * value with more was changed without notice: one pulse every 15 s, 0.06667 Hz, ran at 0.0667 Hz, and 0.00005 was 0
+     * (issue #264). A value with up to 4 decimals is the same number with 10. There is still a limit so that the
+     * remainder of an account in {@code double} does not come in: 0.30000000000000004 is 0.3, as before, and 5.6E-17
+     * is 0.
+     */
+    static final int DECIMALS = 10;
 
     public enum Type { TEXT, INTEGER, BIGINT, NUMERIC, TIMESTAMP }
 
@@ -154,13 +163,18 @@ public final class LegacySchema {
                 case TEXT -> value instanceof BigDecimal d ? d.toPlainString() : value.toString();
                 case INTEGER -> Math.toIntExact(integral(value));
                 case BIGINT -> integral(value);
-                case NUMERIC -> json(decimal(value).setScale(4, RoundingMode.HALF_DOWN));
+                case NUMERIC -> json(numeric(decimal(value)));
                 case TIMESTAMP -> timestamp(value);
             };
         } catch (ArithmeticException | IllegalArgumentException e) {
             throw new IllegalArgumentException(Texts.text("tables.value", "invalid value in {0}.{1}: {2}",
                     table.name(), column.name(), String.valueOf(value)), e);
         }
+    }
+
+    /** A value of a {@code NUMERIC} column, with {@link #DECIMALS} decimals and the half going down, as in the database. */
+    static BigDecimal numeric(BigDecimal value) {
+        return value.setScale(DECIMALS, RoundingMode.HALF_DOWN);
     }
 
     /** Decimal numa coluna inteira: truncado ({@code SQL CONVERT TRUNCATE}). */

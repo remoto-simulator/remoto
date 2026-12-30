@@ -19,21 +19,38 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class LegacyTablesReaderTest {
 
+    /** The half of the last place goes down, as in the database; an INTEGER column truncates. */
     @Test
     void numericRoundsWithTheHalfGoingDownAndIntegerTruncates() {
         ModelConfig c = LegacyTablesReader.read(1, Map.of("MISCELLANEOUS", table(
                 List.of("PROPERTY", "ID_CONFIGURATION", "VALUE", "INDEX", "DIVISION"),
-                row("a", 1, new BigDecimal("0.12345"), new BigDecimal("2.7"), 1),
-                row("b", 1, new BigDecimal("0.12347"), 3, 0),
+                row("a", 1, new BigDecimal("0.12345678905"), new BigDecimal("2.7"), 1),
+                row("b", 1, new BigDecimal("0.12345678907"), 3, 0),
                 row("c", 1, null, null, null))));
 
         assertThat(c.miscellaneous()).extracting(MiscellaneousParam::property).containsExactly("c", "a", "b");
-        assertThat(c.miscellaneous().get(1).value()).isEqualTo(0.1234);
+        assertThat(c.miscellaneous().get(1).value()).isEqualTo(0.1234567890);
         assertThat(c.miscellaneous().get(1).index()).isEqualTo(2);
         assertThat(c.miscellaneous().get(1).division()).isTrue();
-        assertThat(c.miscellaneous().get(2).value()).isEqualTo(0.1235);
+        assertThat(c.miscellaneous().get(2).value()).isEqualTo(0.1234567891);
         // null becomes 0 and false, and comes first in the ORDER BY
         assertThat(c.miscellaneous().get(0)).isEqualTo(new MiscellaneousParam("c", null, 0, 0, false));
+    }
+
+    /**
+     * The decimals somebody wrote are the ones the engine gets: with the 4 of the database, 0.06667 Hz ran at 0.0667 and
+     * 0.00005 was 0 (issue #264). It also pins that the remainder of an account in {@code double}, as a sweep writes it,
+     * does not come in, so that such a value goes on giving the result of the round number.
+     */
+    @Test
+    void aValueWithMoreThanFourDecimalsIsNotChanged() {
+        double[] written = {0.06667, 0.00005, 0.1 + 0.2, 0.1 + 0.2 - 0.3, 12345.6789, -70.12345};
+        double[] read = {0.06667, 0.00005, 0.3, 0, 12345.6789, -70.12345};
+        for (int i = 0; i < written.length; i++) {
+            ModelConfig c = LegacyTablesReader.read(1, Map.of("MISCELLANEOUS", table(
+                    List.of("PROPERTY", "ID_CONFIGURATION", "VALUE"), row("a", 1, written[i]))));
+            assertThat(c.miscellaneous().get(0).value()).as("what the engine gets of %s", written[i]).isEqualTo(read[i]);
+        }
     }
 
     @Test

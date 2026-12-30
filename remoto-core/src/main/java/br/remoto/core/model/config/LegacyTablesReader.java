@@ -24,9 +24,9 @@ import java.util.function.Function;
  *
  * <p>So it reproduces what the database did with the values and with the order of the rows:
  * <ul>
- * <li>{@code NUMERIC(128,4)} rounds to 4 places, half down: 0.12345 becomes 0.1234 and 0.12347
- * becomes 0.1235. A decimal in an {@code INTEGER} column is truncated ({@code SQL CONVERT
- * TRUNCATE}): 2.7 becomes 2.</li>
+ * <li>A {@code NUMERIC(128,4)} column rounds with the half going down, but to 10 places and not to the 4 of the
+ * database, which changed values without notice ({@link LegacySchema#DECIMALS}). A decimal in an
+ * {@code INTEGER} column is truncated ({@code SQL CONVERT TRUNCATE}): 2.7 becomes 2.</li>
  * <li>Null becomes 0, {@code false} or {@code null}, like {@code getDouble}, {@code getInt},
  * {@code getBoolean} and {@code getString} of JDBC.</li>
  * <li>The order is that of the {@code ORDER BY} of each query of the DAO, nulls first; ties stay in
@@ -412,7 +412,7 @@ public final class LegacyTablesReader {
         return ((Comparable) a).compareTo(b);
     }
 
-    /** Converts to the type of the column: String, Long (INTEGER, truncated) or BigDecimal (NUMERIC, 4 places). */
+    /** Converts to the type of the column: String, Long (INTEGER, truncated) or BigDecimal (NUMERIC, 10 places). */
     private static Object convert(Type type, Object value, String table, String column) {
         if (value == null) {
             return null;
@@ -420,7 +420,7 @@ public final class LegacyTablesReader {
         return switch (type) {
             case TEXT -> value instanceof BigDecimal d ? d.toPlainString() : value.toString();
             case INTEGER -> integer(value, table, column);
-            case NUMERIC -> decimal(value, table, column).setScale(4, RoundingMode.HALF_DOWN);
+            case NUMERIC -> LegacySchema.numeric(decimal(value, table, column));
             case OTHER -> value;
         };
     }
