@@ -6,6 +6,7 @@ program only runs them. The protocol, the scenario and the motor threshold are t
 - ``one``: each parameter alone, the others at the value of the profile.
 - ``together``: the synapse of the fibres, the thresholds of the interneurons and of the fibres, and the noise.
 - ``reflex``: the conditioned reflex of the sets ahead, with the strength of ``IN IaIn-MN`` that gives the size of people.
+- ``roots``: the posterior root reflexes, from which the thresholds of the fibres of the TA come, with those of the sets.
 
 The first two count the interneurons that fire, with the motoneurons off, so they do not depend on the H reflex. Writes
 ``<stage>.csv`` (one line per run) and ``<stage>.md`` under ``--out``.
@@ -15,7 +16,9 @@ The first two count the interneurons that fire, with the motoneurons off, so the
 
 import argparse
 import csv
+import importlib.util
 import itertools
+import json
 import math
 import statistics
 import types
@@ -34,6 +37,7 @@ INTERNEURONS = 350
 NOW = {"G": 600, "C": 80, "T": (10, 20), "I": 0, "N": 0, "F": (6.3, 3.15)}  # F as the table has it: the slowest fibre first
 GRID = {"G": (120, 60, 40, 30, 20), "C": (40, 20, 10), "T": ((5, 20), (2, 20), (10, 30)), "I": (0.67, 1.2), "N": (2, 4),
         "F": ((10, 5), (15, 5), (12, 6), (18, 6))}
+ROOT_MA, PAIRS = (4, 5, 5.8, 7, 9, 12, 16, 20), (25, 50, 100, 200, 400)  # posterior roots: currents (mA), intervals (ms)
 OUTPUT = (10, 15, 20, 30, 40, 60)  # IN IaIn-MN (nS)
 SYNAPSE = "CONDUCTANCE_TYPE:CD_NUCLEUS=IN_ext,CD_NUCLEUS_PRE=TA,CD_CONDUCTANCE_TYPE=AF Ia-IN IaIn:"
 CELL, FIBRE = "NEURON_TYPE:CD_NUCLEUS=IN_ext,CD_NEURON_TYPE=IaIn:", "NEURON_TYPE:CD_NUCLEUS=TA,CD_NEURON_TYPE=Ia:"
@@ -211,6 +215,46 @@ def reflex(args) -> tuple[list[dict], str]:
     return rows, "\n".join(lines) + "\n"
 
 
+def roots(args) -> tuple[list[dict], str]:
+    """The posterior root reflexes, from which the thresholds of the Ia fibres of the TA come (section 14.4), with the present
+    ones and with those of ``--sets``: the first reflex by current, and the second over the first at 5.8 mA."""
+    spec = importlib.util.spec_from_file_location("calibrated", si.ROOT / "scripts" / "calibrated-scenarios.py")
+    calibrated = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(calibrated)
+    diff = json.loads((si.ROOT / "scenarios/calibrated/posterior-root-reflexes.diff.json").read_text(encoding="utf-8"))
+    s = si.Scenario.from_json(calibrated.build_text({**diff, "profile": args.profile}, "posterior-root-reflexes"))
+    known = {name(p): p for p in points("together")}
+    fibres = list(dict.fromkeys([NOW["F"], *(known[label]["F"] for label in args.sets)]))
+    keys = [(f, seed, c, i) for f in fibres for seed in args.seeds for c, i in [(c, 0) for c in ROOT_MA] + [(5.8, i) for i in PAIRS]]
+    rows, out = [], []
+    for f, seed, c, i in keys:
+        row = {"seed": seed, "durationMs": 60.0 + i, FIBRE + "AXON_THRESHOLD1": f[0], FIBRE + "AXON_THRESHOLD2": f[1]}
+        for nerve in (si.PTN, si.CPN):
+            row.update({nerve + "PEAK": c, nerve + "START": 5, nerve + "STOP": 8 + i, nerve + "FREQUENCY": 1000 / i if i else 0})
+        rows.append(row)
+    # the window of each response is from 11 to 35 ms after its pulse, so that those of 25 ms do not meet
+    first = runs(s, rows, {m: f"p2p(emg-{m},16,40)" for m in ("SOL", "TA")}, args.jobs)
+    second = {}
+    for i in PAIRS:
+        some = [n for n, k in enumerate(keys) if k[3] == i]
+        got = runs(s, [rows[n] for n in some], {m: f"p2p(emg-{m},{16 + i},{40 + i})" for m in ("SOL", "TA")}, args.jobs)
+        second.update(zip(some, got))
+    for n, (f, seed, c, i) in enumerate(keys):
+        for m in ("SOL", "TA"):
+            out.append({"fibres": f"{f[1]:g}–{f[0]:g}", "seed": seed, "muscle": m, "current_ma": c, "interval_ms": i, "first_mv": first[n][m],
+                        "second_over_first": second[n][m] / first[n][m] if n in second and first[n][m] > 0 else math.nan})
+    lines = []
+    for m, f in itertools.product(("SOL", "TA"), dict.fromkeys(r["fibres"] for r in out)):
+        of = [r for r in out if r["muscle"] == m and r["fibres"] == f]
+        top = {seed: max(r["first_mv"] for r in of if r["seed"] == seed) for seed in args.seeds}
+        size = {c: [r["first_mv"] / top[r["seed"]] for r in of if r["current_ma"] == c and not r["interval_ms"]] for c in ROOT_MA}
+        pair = {i: [r["second_over_first"] for r in of if r["interval_ms"] == i] for i in PAIRS}
+        lines += [f"**{m}, fibres {f} mA.** Largest first reflex {si.mean_range(top.values())} mV. First reflex over the largest: "
+                  + "; ".join(f"{c:g} mA {si.mean_range(v)}" for c, v in size.items()) + ". Second over first at 5.8 mA: "
+                  + "; ".join(f"{i} ms {si.mean_range(v)}" for i, v in pair.items()) + ".", ""]
+    return out, "\n".join(lines)
+
+
 def points(stage: str) -> list[dict]:
     if stage == "one":
         return [dict(NOW)] + [{**NOW, k: v} for k, values in GRID.items() for v in values]
@@ -220,18 +264,18 @@ def points(stage: str) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("stage", choices=["one", "together", "reflex"])
+    p.add_argument("stage", choices=["one", "together", "reflex", "roots"])
     p.add_argument("--out", required=True)
     p.add_argument("--profile", default="ankle-3")
-    p.add_argument("--seeds", type=int, nargs="+", help="1 and 2; in reflex, 1 to 5")
+    p.add_argument("--seeds", type=int, nargs="+", help="1 and 2; in reflex, 1 to 5; in roots, 1 to 3")
     p.add_argument("--sets", nargs="+", default=["G 40, T 2–20, F 5–15", "G 30, T 2–20, F 5–15", "G 60, T 2–20, F 6–18"],
                    help="reflex: the sets, as the table of together names them")
     p.add_argument("--jobs", type=int, default=2, help="runs at the same time")
     args = p.parse_args(argv)
-    args.seeds = args.seeds or ([1, 2, 3, 4, 5] if args.stage == "reflex" else [1, 2])
-    if args.stage == "reflex":
-        rows, text = reflex(args)
-        write(args, rows, f"# reflex: seeds {args.seeds}, profile {args.profile}\n\n" + text)
+    args.seeds = args.seeds or {"reflex": [1, 2, 3, 4, 5], "roots": [1, 2, 3]}.get(args.stage, [1, 2])
+    if args.stage in ("reflex", "roots"):
+        rows, text = (reflex if args.stage == "reflex" else roots)(args)
+        write(args, rows, f"# {args.stage}: seeds {args.seeds}, profile {args.profile}\n\n" + text)
         return
     rows = count(points(args.stage), args)
     write(args, rows, f"# {args.stage}: seeds {args.seeds}, profile {args.profile}\n\nShape of the count of interneurons, over that "
