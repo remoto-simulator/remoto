@@ -1105,6 +1105,73 @@ up to 24. The engine does not have this rule. It was chosen after the data were 
 **What stays open.** Whether the rule of the fixed value holds in runs, and with the intervals below 1 s once the gate is done; and the slope of the
 reflex against the conductance, which follows the width of the recruitment (section 14.6) and through which every number here is read.
 
+### 14.9 What spreads the recruitment of the pool by the Ia fibres: the sources, the model as it is and the rule, written before the runs (issue #249)
+
+Written on 2026-12-30, before any run with a change. **In the profile the median motoneuron of the soleus needs 1.7 times the Ia fibres of the
+first 2% of the pool; in relaxed people an indirect estimate gives about 24 times.** The rule below tries the spreads that the sources allow. That nothing
+changes is a valid result.
+
+**1. The sources of the three spreads.** None is of the human soleus with the recruitment threshold beside it.
+
+| spread along the pool | source | what it gives | how it was read |
+|---|---|---|---|
+| threshold | Gustafsson and Pinter (1984, doi:10.1113/jphysiol.1984.sp015511); cat, anaesthetized, hindlimb | rheobase of 153 motoneurons from about 2 to 32 nA; 4.5 ± 1.5, 11.7 ± 2.0 and 21.0 ± 4.0 nA in the groups that correspond to S, FR and FF. Depolarization at threshold 14.4 ± 3.7, 18.5 ± 3.5 and 20.1 ± 2.4 mV (section 43.1) | the article |
+| | Zengel et al. (1985, doi:10.1152/jn.1985.53.5.1323); cat, medial gastrocnemius | mean rheobase from 5 nA (S) to 21 nA (FF); input resistance 1.6, 0.9 and 0.6 MΩ (S, FR, FF) | the article |
+| strength of the Ia synapse | Heckman and Binder (1988, doi:10.1152/jn.1988.60.6.1946); cat, medial gastrocnemius, tendon vibration | the effective synaptic current is about twice as large in the motoneurons of high input resistance as in those of low, which spreads the thresholds of recruitment about twice more | the abstract |
+| | Zengel et al. (1983, doi:10.1152/jn.1983.49.4.922); Harrison and Taylor (1981, doi:10.1113/jphysiol.1981.sp013638); cat, triceps surae | the Ia EPSP is largest in S, then FR, then FF; heteronymous EPSPs of 15 soleus motoneurons from 0.3 to 3.4 mV, mean 1.4 | the abstracts |
+| | Awiszus and Feistner (1993, doi:10.1007/BF00229795); 36 motor units of the soleus of 6 people | an estimate of the Ia EPSP beside the conduction velocity of the axon | the abstract, whose public text stops before the result |
+| amplitude of the surface MUAP | de Freitas and Kohn (2024); soleus, 10 people | 9.3 to 43.9 µV from the 10th to the 90th percentile, only of the units that stand out of the baseline, with no recruitment threshold (section 21.6) | the published files |
+
+The measures in people that the pool should give: McComas et al. (2018), as in section 14.6; and McComas et al. (1979, doi:10.1136/jnnp.42.12.1091, now
+read in full): 2.6 ± 0.7 EPSPs for the motoneurons of the smallest reflexes (under 2% of the pool, 14 legs) and 62 ± 20 for the median one (38 to
+103), about 24 times. The 62 rests on assumptions: 320 Ia fibres, a ratio taken from other muscles, and a normal curve of thresholds.
+
+**2. The model as it is.** Version 3 of the profile, the runs of section 14.6 repeated with the engine of release 4.14.0 and the motoneurons kept one by one.
+
+| motoneurons of the soleus, by the Ia fibres that they need | % of the 400 fibres, mean of seeds 1 to 5 (range) |
+|---|---|
+| the first one | 46.2 (45.8–47.2) |
+| the first 2% (mean of 18) | 48.9 (47.8–49.8) |
+| the first 10%, 25% and 50% | 54.5 (54.0–55.0); 64.0 (63.5–64.5); 82.8 (81.5–83.8) |
+| median over the first 2%; people, about 24 | 1.69 (1.64–1.74) |
+| motoneurons that never answer, of 900 | 245 (244–247) |
+
+- *Threshold.* From the geometry of section 43.1 the rheobase of the pool goes from 5.6 to 40.6 nA, 7 times, against 16 in the cat. In the S units it
+  goes from 5.6 to 13.8 nA, mean 9.2, against 4.5 ± 1.5: the model has the S units higher, and not only closer together.
+- *Ia synapse.* Every motoneuron of the soleus has the same conductance, 330 nS. The model has no way to grade it inside a type, and 800 of the 900
+  units are S.
+- *MUAP.* The amplitude grows 61 times along the S units. So the motoneurons that answer first add almost nothing to the reflex, and the curve is convex.
+
+**3. The conditions.** Three changes, only in the soleus, alone and together: `T`, `I`, `A`, `TI`, `TA`, `IA`, `TIA`, beside the profile. One value each,
+and none added after a curve is seen.
+
+- **`T`, the threshold.** Inside each type the threshold covers the standard deviation of the cat: the mean ± √3 SD, the ends of a uniform distribution
+  with that SD. S 8.0 to 20.8 mV, FR 12.4 to 24.6, FF 15.9 to 24.3, in place of 12.35 to 16.45, 16.45 to 19.30 and 19.30 to 20.90. The model
+  gives the lowest threshold to the smallest unit, so all of the SD is taken as one with the size. That is the widest reading, since the SD also has the error of the measure.
+- **`I`, the Ia synapse.** The conductance of the Ia synapses of the three muscles on a motoneuron of the soleus is multiplied by (*Rn* / *Rn* of the last S unit)^*k*, with *k* such that the first motoneuron
+  has twice the weight of the last one. It needs an option of the engine, off by default. The article gives a current at the soma, and not a conductance: the ratio of the currents that comes out is measured and told.
+- **`A`, the MUAP.** The amplitudes of Table 3 of Cisi and Kohn (2008), 0.105 to 0.125 mV (S), 0.125 to 0.30 (FR) and 0.30 to 0.50 (FF), with the curves of the
+  profile: the set `profile-2008` of section 21.6. **It has no source in people for its order:** it is the other end of what these notes have, and shows how much of the misfit is the MUAP.
+
+The conductance of the Ia synapses is found again in each condition, from 180 to 480 nS in steps of 30, as the one with Hmax/Mmax nearest to 0.50 in seed 1,
+the middle of the 0.47 to 0.54 of the medians of people in section 14.2.
+
+**4. The criterion.**
+
+- *The fit:* the output at 10, 43 and 80% of the Ia fibres against 9.7, 28.1 and 51.5%, with the lines and the distance of section 14.6. The 10% has to be more than zero
+  to be called reproduced, because the spread of the people reaches zero there.
+- *The prediction:* the Ia fibres of the median motoneuron over those of the first 2% of the pool, against 24 (62/2.6). It chooses nothing. When the median one does not fire, the ratio is a lower limit.
+- *Stage 1,* seed 1: the eight conditions. *Stage 2,* seeds 1 to 5: the profile, each change alone, and the combination with the smallest distance.
+- *Ahead* is a condition with more lines inside than the profile, or as many and a distance at least 14 points smaller, the spread of one line. Otherwise the result is a limitation with its cause.
+
+**5. What may not be lost,** for the condition ahead, by the median of seeds 1 to 5 against the profile: Hmax/Mmax and the threshold of the H reflex over that of the M wave at the eight widths of
+section 14.2; the depression at 1 Hz (section 14.1); no motoneuron that fires on its own in 1 s; the 36 lines of the voluntary contraction of section 41.7, the maximal torque and ΔF of the soleus.
+A line that leaves people goes to the maintainer with its size.
+
+**6. When it stops, and what it does not touch.** If no condition is ahead, no other value is tried. The profile, the published scenarios and their results do not change: a condition ahead is an option or a candidate for
+the next version of the profile, and the maintainer decides. The thresholds of the axons and their spread belong to issue #267, whose result may move the input of this curve. No measure of the gate is used.
+The sources reserved in section 42.2 stay closed.
+
 ## 20. The F wave: the recurrent discharge and the waves it gives
 
 **What is asked (issue #125).** In ReMoto the antidromic invasion of the soma stopped there: the
