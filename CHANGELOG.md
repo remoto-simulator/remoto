@@ -28,6 +28,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The model notes say where each error of the gate comes from** (issue #263; section 42.5 of the model notes, last note of 2026-12-30). A table gives, for each of the twelve measures, the cause, how it was shown, and whether it is of the model, of the scenario or of the way of measuring: ten have a cause found, whole or in
+  part, the time of the twitch has none, and the latency of the H reflex was inside people. A list of options for the next version says what each would mend and what it would make worse. No value of the profile, no scenario, no verdict and no result of the simulator changes.
 - **The gate of the ankle model ran, and version 3 passes in none of the four groups of measures** (issue #187; section 42.5 of the model notes, note of 2026-12-30). It hits 1 of the 12 measures, the latency of the H reflex: 0 of 6 in the motor pool, 0 of 2 in
   the nerve, 1 of 3 in the H reflex and 0 of 1 in the stretch reflex. The model before the calibration hits the same one, and is closer to people in 7 of the 12. The runs are of release 4.14.0, and the predictions were deposited before the comparison
   ([10.5281/zenodo.25788777](https://doi.org/10.5281/zenodo.25788777)). The twelve measures enter the validity matrix, their nine sources go from *never used* to *compared* in section 42.1, and the page of the ankle model and the status of `ankle-3` say that it did not pass.
