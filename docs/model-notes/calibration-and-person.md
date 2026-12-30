@@ -22,7 +22,8 @@ notes, so a section cited here and not found here is in the
   that each fires at 100 spikes/s at the maximal force (section 37.10). A search for a version 4, by a
   rule written before its runs, left the profile in version 3 (sections 37.11 and 37.12).
 - The gate tested version 3 with twelve measures of sources never used before (section 42). **No group of measures passes**: 1 hit
-  in 12, and the model before the calibration is closer to people in 7 (last note of section 42.5).
+  in 12, and the model before the calibration is closer to people in 7. Where each error comes from
+  is in section 42.5.
 
 **What it changes for who uses the model**
 
@@ -2308,6 +2309,23 @@ model, from the scenario or from the way of measuring, and what showed it.
 - **The values of the changes are not candidates.** They are the value of the model before the calibration (the *original*, below), or a round multiple. None was looked for to bring a measure inside, and the reserves of section 42.2 were not opened.
 - **The checks.** The 80 values of measures 2 to 5 were computed again from the saved runs and are the same, to the rounding. The M and H curves give measures 7 and 9 again. The base of the new runs is identical to the saved one.
 
+**The twelve measures in one table.** *Found* is a cause that a run or a calculation moved. The last column says whether data from outside the gate can choose a value for the mend; those data are in the table of the options, at the end.
+
+| # | Measure | Cause | How it was shown | Where it is | Can it be mended with data from outside? |
+|---|---|---|---|---|---|
+| 1 | ΔF, SOL | found: the slow potassium conductance (`gKQ`) of the triceps surae, six times the original | runs with the `gKQ` of the original, seeds 1 to 5 | model | in part: the rates of people leave little room to lower it (option A) |
+| 2 | peak rate, TA | found: the rule takes the strongest units, which start late | the same rule with every unit, saved runs | way of measuring | yes, with a published rule of choice (option I) |
+| 3 | recruitment threshold, TA | found in part: the same rule. With every unit it passes to the other side, and that rest has no cause found | the same calculation | way of measuring; the rest is open | not known for the rest |
+| 4 | variation of the rate, SOL | found: the independent noise of the motoneurons, and the rule of the units | runs without the noise, seeds 1 to 5; the same calculation | scenario, and way of measuring | yes (options B and I) |
+| 5 | rate on the plateau, MG | found: the `gKQ`, and the rule of the units | runs with the `gKQ` of the original, seeds 1 to 5; the same calculation | model, and way of measuring | in part (options A and I) |
+| 6 | CV of the torque, dorsiflexion | found: the depth of the slow part of the common command | runs without it and with twice its depth, seed 1 | scenario | yes, but the same depth sets the coherence of the TA (option C) |
+| 7 | M wave at 1.5 times its threshold | found: the thresholds of the motor axons are too close together | runs with a range 2 and 3 times as wide, seeds 1 to 5 | model | yes (option D) |
+| 8 | time to the peak of the twitch | not found. The measure follows the contraction time of the units; whether that time, the temperature or another thing is wrong is not known | runs with `TAU_FORCE` 10% longer, seed 1 | open | data exist (option G); the cause comes first |
+| 9 | H reflex at 1.5 times the motor threshold | found: the same thresholds, through the collision; behind it, a reflex that is too large | runs with the range widened, and with the motor axons out of reach, seeds 1 to 5 | model | yes, together with measure 7 (options D and E) |
+| 10 | second H reflex, 100 ms apart | found: the depression of the Ia synapses, tuned far from this interval | runs without it and with another pair of values, seeds 1 to 5 | model, its equation | not with a value; a new equation has data (option F) |
+| 11 | latency of the H reflex | none to look for: inside the people | | | |
+| 12 | latency of the stretch reflex | found in part: the Ia synapses on the motoneurons, weaker than those of the original and with a depression. A rest has no cause found | runs of 6 stretches with the synapses of the two models exchanged, seeds 1 to 5 | model | in part (option H) |
+
 **The weak contractions (measures 2 to 5)**
 
 *The choice of the units.* The rule takes the K largest units that fire (section 42.3). In the calibrated model they start late: at 18% of the maximum in the TA, against 4.7% for all the units; at 9.8 against 1.7% in the SOL of measure 4, with 6 discharges in
@@ -2402,7 +2420,7 @@ Four people (ID02, ID04, ID05 and ID11) are out of the first column, because the
 *Measure 9 has the same cause, and a second error behind it.* The motor axons that fire at this current collide with the reflex. With them out of reach of the current the H reflex goes from 4–15% to 48–57% of Mmax. **The reflex without the collision, about 54% of Mmax, is above that of the
 people (25%).** This is a finding, not an adjustment: widening the thresholds alone takes the reflex from too small to too large, and its size, that of the Ia synapses, would have to be seen together.
 
-**The other four**
+**Measures 1, 6, 8 and 10**
 
 - **Measure 1, ΔF of the SOL (people 2.11 to 3.2 pps): the `gKQ` of the profile**, told above with measures 4 and 5.
 - **Measure 6, CV of the torque: the slow part of the common command, which is of the scenario.** Without it (below 10 Hz) the CV is 0.44%, as it is 1.03%, and with twice its depth 1.92%, with the torque at 30% each time (seed 1; people 1.56 to 2.13%). Its depth was chosen with the coherence of
@@ -2420,6 +2438,52 @@ people (25%).** This is a finding, not an adjustment: widening the thresholds al
 | original | 0.953 / 0.930 | 0.953 / 0.929 |
 
 **The verdict does not change**, and no seed moves by more than 0.0012. `compare.py` and the deposited predictions stay as they are.
+
+**The stretch reflex (measure 12)**
+
+People have 40.4 to 43.3 ms, the calibrated model 50.0 and the original 43.5, just above them. So each thing that differs between the two was exchanged, one at a time.
+
+- **The runs are short: the first 6 stretches of the 20.** The latency of so few is not steady: in the saved runs of the gate, without any change, the blocks of 6 stretches of the calibrated model go from 41.5 to 53 ms. So one seed proves nothing here, and only the changes repeated in seeds 1 to 5 are used as a proof.
+  Each is compared with the first 6 stretches of the same seed.
+- **The background torque was matched**, by the command, because more background delays the response. It is given for each change.
+
+*The synapses of the Ia afferents on the motoneurons.* The profile has 330 nS with a depression of 2500 ms and 7.5%; the original has 600 nS and no depression. Seeds 1 to 5:
+
+| Model and change | Latency of each seed (ms) | Median | Difference in each seed (ms) | Background torque (N·m) |
+|---|---|---|---|---|
+| calibrated, none | 50, 50, 53, 52, 52 | 52 | | −9.5 (seed 1) |
+| calibrated, the Ia synapses of the original | 47.5, 41, 44, 46.5, 42.5 | 44 | −2.5, −9, −9, −5.5, −9.5 | −10.4 to −10.6 |
+| calibrated, the same and `gammaCa` 0 | 46, 47, 46, 45, 46 | 46 | −4, −3, −7, −7, −6 | −9.9 to −10.2 |
+| calibrated, `gammaCa` 0 alone | 46, 41, 53, 50.5, 50.5 | 50.5 | −4, −9, 0, −1.5, −1.5 | −9.6 to −9.7 |
+| original, none | 45, 42, 43.5, 43, 42.5 | 43 | | −9.8 (seed 1) |
+| original, the Ia synapses of the profile | 42.5, 48.5, 45, 46.5, 46.5 | 46.5 | −2.5, +6.5, +1.5, +3.5, +4 | −8.6 to −8.8 |
+| original, the same and `gammaCa` 0.3 | 47, 49, 45, 48, 49.5 | 48 | +2, +7, +1.5, +5, +7 | −9.1 to −9.2 |
+
+- **The Ia synapses are a cause.** With those of the original the calibrated model answers earlier in the five seeds, by 8 ms in the median, although its background is a little higher, which delays the response. In the other direction the original answers later in four of the five seeds, by 3.5 ms in the median.
+- **They do not explain everything.** 44 ms is still above people, and the 3.5 ms of the other direction are less than the 9 ms between the two models. With the calcium current exchanged too, the original goes 5 ms later, in the five seeds. The calcium current alone, taken out of the calibrated model, moves the seeds by 0 to 9 ms and the median by
+  1.5: it proves nothing by itself. The strength and the depression of the synapse were exchanged together in these runs, so their shares are not known.
+- **What moved little, in seed 1 only, 6 stretches.** The spindle, the velocities of the axons, the `gKQ`, the EMG of the units, the number of descending axons and the strength of the muscle, exchanged one at a time without matching the torque, left the calibrated model at 48 to 52 ms against 50, and the original at 42.5 to 47.5 against 45.
+  With a noise of this size, they are not excluded.
+- **The background alone.** With more command the burst of the Ia afferents comes later in both models (seed 1). Less command does not take the calibrated model to the 45 ms of the original: 53, 47.5 and 50 ms at three lower commands.
+
+**What the version 4.15.0 may change: the options.** The maintainer decides. *Shown* means that a run moved the measure. No option has a value: it would come from the data in the fifth column, which are of class *tuned* (section 42.1) unless said. The twelve measures cannot choose a value and stay a test.
+
+| Option | Where | What it would mend | What it makes worse, or may | Data from outside the gate to choose the value | Shown or hypothesis |
+|---|---|---|---|---|---|
+| A. A lower `gKQ` in the triceps surae | profile | 1 and 5 | The variation of the SOL (measure 4), shown. Four times the original, in version 4, left people in the rate at recruitment of the SOL at 10%, in the maximal torque and in the rate of the SOL at 30% (section 37.12) | Rates and ΔF of the SOL and the MG: Hug et al. (2021), Jenz et al. (2023), Mesquita et al. (2022), Dalton et al. (2009) | shown, 1 and 5 |
+| B. Less independent noise in the weak contractions of the triceps surae | scenario | 4, in part: 10.2% with no noise, inside the people, and 41.6% with the K largest | The coherence between the units would rise: a hypothesis. At 10% that is a gain, because there it is below every person of Hug et al. (section 41.4); at 30%, where the noise was chosen, it stays as it is if the noise follows the level | Variation of the intervals and coherence of the same people at 10, 30 and 50%: Hug et al. (2021). At 10% the model is already more irregular than every person in the GM, 0.27 to 0.29 against 0.238 at most, and at 50% more regular than every person in the SOL (section 41.4) | shown, 4 |
+| C. A deeper slow part of the common command | scenario | 6 | The coherence of the TA from 1 to 5 Hz, chosen with the same depth (section 37.10) | CV of the torque of the TA: Cudicio et al. (2022); of the force of the plantar flexors: Kouzaki and Shinohara (2010) | shown, 6, in seed 1 |
+| D. A wider range of the thresholds of the motor axons | profile | 7 | It takes the reflex of measure 9 above the people, shown; the threshold of the H reflex below that of the M wave and the strength–duration curves (section 14.2) would have to be measured again | Curves of Krenn et al. (2026), by person; they chose the present thresholds | shown, 7 |
+| E. The size of the reflex, that of the Ia synapses, chosen together with D | profile | 9 | Hmax/Mmax is inside the quartiles of Krenn et al. today and may leave them; the size and the latency of the stretch reflex | Hmax/Mmax and the two curves of Krenn et al. (2026) | shown that the reflex is too large without the collision; the mend is a hypothesis |
+| F. A depression of the Ia synapses in which each pulse takes a fixed value (section 14.7) | engine | 10 | The trains of 0.1 to 0.5 Hz, which reproduce people today. It is a new equation, off by default | Pairs 1 to 10 s apart and trains: Özyurt et al. (2020), of class *compared*, Floeter and Kohn (1997), Ceñal Cisneros et al. (2026) | the cause is shown; the mend is a hypothesis |
+| G. Slower twitches in the triceps surae | profile | 8 | The torque at each rate, its CV and the clonus: a hypothesis | Twitches of the SOL and of the MG apart: Vandervoort (1984) and Alway (1985); units of the MG: Garnett et al. (1979); temperature: White (1987) | that the time follows `TAU_FORCE` is shown; that it is too short in the units is a hypothesis |
+| H. Ia synapses that act more during a contraction, by their strength or by their depression | profile | 12, in part: 44 and not 52 ms, against 43.3 at most in people | The strength alone has no room: at 360 nS Hmax/Mmax is already 0.64, against 0.47 to 0.54 in people (section 37.9). It pulls against E, which asks for a smaller reflex | Hmax/Mmax: Krenn et al. (2026); the stretch reflex of the SOL: van 't Veld et al. (2021b) and Tan et al. (2024). Whether these two give a latency by the same criterion was not checked | that these synapses move 12 is shown; that a value mends it and keeps the H reflex is a hypothesis |
+| I. A rule of choice of the units like that of a decomposition | way of measuring | 2, and nearer in 4 and 5 | Measure 3 passes to the other side with every unit | see below | shown, 2 to 5 |
+
+- **They are not independent.** A and B meet in measure 4, and D and E in measure 9: each pair is one choice, not two.
+- **For the next test, the rule of the units is missing its source.** A recording finds units by the size of their potential and by their depth. The next test needs a rule that takes them in the same way, from a published source, fixed before any new data are seen. ReMoto already has the grid of electrodes and
+  the decomposition (`pyremoto.hdemg` and `pyremoto.decomposition`, sections 33, 34 and 36); what is missing is the source and the rule.
+- **A new version needs a new test.** The nine sources of the list were seen, so the next one uses the reserves of section 42.2, still closed, or sources published later.
 
 ## 47. The validity matrix by cause, and what was chosen or predicted
 
