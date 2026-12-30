@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **A noise of the motoneurons that follows the level, and a lower `gKQ`, were tried, and neither takes the place of the present values** (issue #266; sections 41.6 and 41.7 of the model notes). Two forms of the noise that grow with the command have no more
+  measures inside people at 10 and 50% of the maximum than the present one. With 5 times the original `gKQ` in the triceps surae, and not 6, nothing is won or lost; with 4 times, the rate of the soleus at 30% and the maximal torque go above people, and the ΔF of the soleus goes from 0.66 to 0.88 spikes/s,
+  with the lowest person at 1.82. No value of the profile, no scenario and no result of the simulator changes.
 - **The model notes say where each error of the gate comes from** (issue #263; section 42.5 of the model notes, last note of 2026-12-30). A table gives, for each of the twelve measures, the cause, how it was shown, and whether it is of the model, of the scenario or of the way of measuring: ten have a cause found, whole or in
   part, the time of the twitch has none, and the latency of the H reflex was inside people. A list of options for the next version says what each would mend and what it would make worse. No value of the profile, no scenario, no verdict and no result of the simulator changes.
 - **The gate of the ankle model ran, and version 3 passes in none of the four groups of measures** (issue #187; section 42.5 of the model notes, note of 2026-12-30). It hits 1 of the 12 measures, the latency of the H reflex: 0 of 6 in the motor pool, 0 of 2 in
