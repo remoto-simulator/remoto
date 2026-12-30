@@ -16,6 +16,7 @@
   <script th:src="@{/js/figuras-editor.js}" defer></script>
   <script th:src="@{/js/editor.js}" defer></script>
   <script th:src="@{/js/opcao-preenche.js}" defer></script>
+  <script th:src="@{/js/dicas.js}" defer></script>
   <script th:if="${screen == 'all'}" th:src="@{/js/editor-todos.js}" defer></script>
 </head>
 <body>
@@ -123,9 +124,9 @@
           <textarea name="description" rows="14" th:text="${generalDescription}"></textarea></label>
         <!-- a semente da execução e a do sujeito lado a lado enquanto couberem (issue #123) -->
         <div class="par-campos">
-          <label><th:block th:text="#{editor.scenario.seed}">Seed</th:block>
+          <label><span data-dica="file-seed" th:text="#{editor.scenario.seed}">Seed</span>
             <input type="text" name="seed" th:value="${generalSeed}" inputmode="numeric"></label>
-          <label th:if="${legacy}"><th:block th:text="#{editor.scenario.subjectSeed}">Seed of the subject</th:block>
+          <label th:if="${legacy}"><span data-dica="file-subject-seed" th:text="#{editor.scenario.subjectSeed}">Seed of the subject</span>
             <input type="text" name="subjectSeed" th:value="${generalSubjectSeed}" inputmode="numeric"
                    th:placeholder="#{editor.scenario.subjectSeed.placeholder}"></label>
         </div>
@@ -229,8 +230,8 @@
               <thead>
               <tr>
                 <td></td>
-                <th th:each="col : ${card.columns}" scope="col" th:title="${col.note}">
-                  <th:block th:text="${col.code}">S</th:block>
+                <th th:each="col : ${card.columns}" scope="col">
+                  <span th:data-dica="${col.help()}" th:text="${col.code}">S</span>
                   <small th:text="${col.note}">lento</small></th>
               </tr>
               </thead>
@@ -248,7 +249,7 @@
             <table th:unless="${card.grid()}" class="tabela tabela-rede">
               <tbody>
               <tr th:each="line : ${card.lines}">
-                <th scope="row" th:text="${line.label}">IaIn</th>
+                <th scope="row"><span th:data-dica="${line.help()}" th:text="${line.label}">IaIn</span></th>
                 <td><span class="tipo-rede" th:with="slot=${line.slots[0]}">
                   <th:block th:replace="~{editor-campo :: campo(${slot.active}, false)}"></th:block>
                   <th:block th:replace="~{editor-campo :: campo(${slot.quantity}, false)}"></th:block></span></td>
@@ -330,7 +331,7 @@
               <tr>
                 <td></td>
                 <th th:each="h : ${sec.headers}" th:colspan="${sec.paired} ? 2 : 1"
-                    th:scope="${sec.paired} ? 'colgroup' : 'col'" th:text="${h}">S</th>
+                    th:scope="${sec.paired} ? 'colgroup' : 'col'"><span th:data-dica="${sec.code(h)}" th:text="${h}">S</span></th>
               </tr>
               <tr th:if="${sec.paired}" class="sub">
                 <td></td>
@@ -340,7 +341,7 @@
               </thead>
               <tbody>
               <tr th:each="r : ${sec.rows}">
-                <th scope="row"><th:block th:text="${r.label}">parâmetro</th:block>
+                <th scope="row"><span th:data-dica="${sec.help(r)}" th:text="${r.label}">parâmetro</span>
                   <a th:if="${sec.equation(r) != null}" class="equacao" th:href="|#{equations.guide.url}#${sec.equation(r)}|"
                      target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a>
                   <small class="faixa" th:if="${!#lists.isEmpty(r.cells) and r.cells[0].range() != null}"
@@ -436,6 +437,9 @@
       </section>
     </th:block>
   </main>
+  <!-- what each parameter of the page is, once each: the balloon of its name (dicas.js) and the
+       description of its fields read them from here -->
+  <dl th:if="${dicas != null}" id="textos-dica" hidden><dd th:each="d : ${dicas}" th:id="|dica-${d.key}|" th:text="${d.value}">o que é</dd></dl>
 </div>
 
 </body>

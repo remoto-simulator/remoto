@@ -45,7 +45,7 @@
 
 <div th:fragment="campo(i, c)" class="campo-trato" th:data-campo="${i.property}" th:data-regra="${i.rule}" th:data-nomes="${i.titles}"
      th:hidden="${!i.shown and !(recusados != null and recusados.contains(i.cell.name))}">
-  <span class="rotulo-campo"><span class="nome-campo" th:text="${i.title}">Média do ISI [ms]</span>
+  <span class="rotulo-campo"><span class="nome-campo" th:data-dica="${i.equation}" th:text="${i.title}">Média do ISI [ms]</span>
     <a th:if="${i.equation != null}" class="equacao" th:href="|#{equations.guide.url}#${i.equation}|"
        target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a></span>
   <th:block th:replace="~{editor-campo :: campo(${i.cell}, false)}"></th:block>

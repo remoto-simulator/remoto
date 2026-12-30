@@ -76,9 +76,9 @@
             <input type="text" name="scenario/name" th:value="${generalName}" maxlength="60" autocomplete="off"></label></div>
           <div class="linha-todos"><label><span th:text="#{editor.scenario.description}">Description</span>
             <textarea name="scenario/description" rows="4" autocomplete="off" th:text="${generalDescription}"></textarea></label></div>
-          <div class="linha-todos"><label><span th:text="#{editor.scenario.seed}">Seed</span>
+          <div class="linha-todos"><label><span data-dica="file-seed" th:text="#{editor.scenario.seed}">Seed</span>
             <input type="text" name="scenario/seed" th:value="${generalSeed}" inputmode="numeric" autocomplete="off"></label></div>
-          <div class="linha-todos"><label><span th:text="#{editor.scenario.subjectSeed}">Seed of the subject</span>
+          <div class="linha-todos"><label><span data-dica="file-subject-seed" th:text="#{editor.scenario.subjectSeed}">Seed of the subject</span>
             <input type="text" name="scenario/subjectSeed" th:value="${generalSubjectSeed}" inputmode="numeric" autocomplete="off"
                    th:placeholder="#{editor.scenario.subjectSeed.placeholder}"></label></div>
         </section>
@@ -125,7 +125,7 @@
         <tr>
           <td></td>
           <th th:each="h : ${sec.headers}" th:colspan="${sec.paired} ? 2 : 1"
-              th:scope="${sec.paired} ? 'colgroup' : 'col'" th:text="${h}">S</th>
+              th:scope="${sec.paired} ? 'colgroup' : 'col'"><span th:data-dica="${sec.code(h)}" th:text="${h}">S</span></th>
         </tr>
         <tr th:if="${sec.paired}" class="sub">
           <td></td>
@@ -136,7 +136,7 @@
         <tbody>
         <!-- the cells come ready, with their fields (FieldHtml): the page has thousands -->
         <tr th:each="r : ${sec.rows}">
-          <th scope="row"><th:block th:text="${r.label}">parameter</th:block>
+          <th scope="row"><span th:data-dica="${sec.help(r)}" th:text="${r.label}">parameter</span>
             <a th:if="${sec.equation(r) != null}" class="equacao" th:href="|#{equations.guide.url}#${sec.equation(r)}|"
                target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a>
             <small class="faixa" th:if="${!#lists.isEmpty(r.cells) and r.cells[0].range() != null}"
@@ -154,7 +154,7 @@
         <th:block th:each="r : ${sec.rows}">
           <th:block th:if="${r.header}"><tr th:replace="~{editor-lista :: divisao(${sec}, ${r.label})}"></tr></th:block>
           <tr th:unless="${r.header}" th:classappend="${r.endsGroup} ? 'fim-de-grupo'">
-            <th scope="row"><th:block th:text="${r.label}">item</th:block>
+            <th scope="row"><span th:data-dica="${sec.help(r)}" th:text="${r.label}">item</span>
               <a th:if="${sec.equation(r) != null}" class="equacao" th:href="|#{equations.guide.url}#${sec.equation(r)}|"
                  target="_blank" rel="noopener" th:attr="title=#{equations.link},aria-label=#{equations.link}">ƒ</a></th>
             <th:block th:utext="${tudo.cells(sec, r, g.fixed)}"></th:block>

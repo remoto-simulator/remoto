@@ -29,10 +29,18 @@ public record NetworkCards(Card motoneurons, Card afferents, List<Card> interneu
 
     /** A column of a grid: the code ("S", "Ia") and what it is ("slow, fatigue resistant"). */
     public record Column(String code, String note) {
+        /** The key of what it is, in full ({@link ParameterHelp}). */
+        public String help() {
+            return ParameterHelp.code(code);
+        }
     }
 
     /** A line: a pool (grid, {@code nucleus} set) or a type of interneuron (list, {@code label} set). */
     public record Line(String nucleus, String label, List<Slot> slots) {
+        /** The key of what a type of interneuron is, in full, or {@code null} for a pool. */
+        public String help() {
+            return ParameterHelp.code(label);
+        }
     }
 
     /** {@code titleKey} is a message key; {@code columns} is empty for a list. */

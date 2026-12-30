@@ -10,6 +10,7 @@ import br.remoto.core.engine.legacy.LegacySettings;
 import br.remoto.web.editor.Field;
 import br.remoto.web.editor.LegacyEditor;
 import br.remoto.web.editor.LegacyScreens;
+import br.remoto.web.editor.ParameterHelp;
 import br.remoto.web.editor.ScreenView;
 import br.remoto.storage.StaleWriteException;
 import br.remoto.storage.Versioned;
@@ -472,9 +473,13 @@ class EditorController {
         // a form shown again was not saved: the page must still count it as unsaved work
         model.addAttribute("unsaved", again);
         if (everything) {
-            model.addAttribute("tudo", br.remoto.web.editor.AllParameters.of(LegacyEditor.open(
-                    LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(), scenario.stepMs())));
-        } else if (!GENERAL.equals(screen)) {
+            var all = br.remoto.web.editor.AllParameters.of(LegacyEditor.open(
+                    LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(), scenario.stepMs()));
+            model.addAttribute("tudo", all);
+            model.addAttribute("dicas", ParameterHelp.of(all.sections(), ParameterHelp.SEEDS));
+        } else if (GENERAL.equals(screen)) {
+            model.addAttribute("dicas", ParameterHelp.of(List.of(), ParameterHelp.SEEDS));
+        } else {
             LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(),
                     scenario.stepMs());
             // a screen opened with no pool chosen opens on the one with something on in the scenario
@@ -486,6 +491,7 @@ class EditorController {
                     .ifPresent(s -> model.addAttribute("tiposPresentes",
                             String.join(" ", editor.presentTypes(s.selected()))));
             model.addAttribute("view", view);
+            model.addAttribute("dicas", ParameterHelp.of(view.sections(), List.of()));
             if ("motoneuron".equals(screen)) {
                 model.addAttribute("avisoCalcio", editor.calciumNotice(view));
             }

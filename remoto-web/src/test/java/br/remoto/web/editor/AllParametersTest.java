@@ -256,7 +256,7 @@ class AllParametersTest {
                 List.of(), 1, "Rate & time <s>", null, null, false, null, false, "row");
         assertThat(FieldHtml.of(text, null, false)).isEqualTo("<input name=\"input/p2.i0.rateSeries\" autocomplete=\"off\""
                 + " type=\"text\" class=\"texto\" value=\"&quot;&gt;&lt;script&gt;x&lt;/script&gt;\""
-                + " aria-label=\"Rate &amp; time &lt;s&gt;\">");
+                + " aria-label=\"Rate &amp; time &lt;s&gt;\" aria-describedby=\"dica-row\">");
     }
 
     @Test

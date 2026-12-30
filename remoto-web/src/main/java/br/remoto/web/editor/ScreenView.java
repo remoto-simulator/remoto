@@ -71,6 +71,22 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
             return row.cells().get(0).equation();
         }
 
+        /** The key of what the parameter of a column is ({@link ParameterHelp}), or {@code null}. */
+        public String help(int column) {
+            return equation(column);
+        }
+
+        /** The key of what the parameter of a row is, or of what its code means, or {@code null}. */
+        public String help(Row row) {
+            String equation = equation(row);
+            return equation != null ? equation : code(row.label());
+        }
+
+        /** The key of what a name that is a code means (gKQ-S, FR), or {@code null}. */
+        public String code(String name) {
+            return ParameterHelp.code(name);
+        }
+
         /**
          * The note of a section whose fields are all without effect for the same reason, shown once
          * under its title instead of on every row; {@code null} otherwise.

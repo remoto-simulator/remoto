@@ -317,6 +317,11 @@ public record AllParameters(List<Topic> topics, List<String> reasons, CalciumNot
                 prefix(first) + notice.rule(), prefix(first) + notice.level(), notice.sustained());
     }
 
+    /** Every table of the page. */
+    public List<ScreenView.Section> sections() {
+        return topics.stream().flatMap(t -> t.places().stream()).flatMap(p -> p.groups().stream()).map(Group::section).toList();
+    }
+
     /** The cells of a row of the page with their fields, as HTML ({@link FieldHtml}). */
     public String cells(ScreenView.Section section, ScreenView.Row row, boolean fixed) {
         StringBuilder html = new StringBuilder();

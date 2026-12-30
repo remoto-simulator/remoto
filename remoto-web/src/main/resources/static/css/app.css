@@ -1135,6 +1135,14 @@ label.nome-curva { cursor: pointer; min-height: 28px; }
 .ajustes-salvos p { margin: 0 0 4px; font-weight: 600; }
 .ajustes-salvos ul { margin: 0; padding-left: 20px; }
 .tabela-editor .faixa { display: block; font-weight: 400; font-size: .75rem; color: var(--suave); }
+/* what a parameter is: a balloon on its name (issue #265, dicas.js) */
+[data-dica] { cursor: help; text-decoration: underline dotted 1px; text-underline-offset: 3px;
+  text-decoration-color: var(--suave); }
+/* a channel is one word: gNaM-S broke after its hyphen */
+:is([data-dica^="code-gN"], [data-dica^="code-gK"], [data-dica^="code-gC"]) { white-space: nowrap; }
+.balao-dica { position: fixed; z-index: 60; max-width: min(340px, calc(100vw - 16px)); padding: 8px 12px;
+  background: var(--texto); color: var(--fundo); border-radius: var(--raio); box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  font-size: .85rem; font-weight: 400; line-height: 1.45; text-align: left; white-space: normal; }
 /* the link from a parameter to its row on the page of the equations, in the guide (issue #228) */
 .tabela-editor .equacao { display: inline-block; min-width: 24px; line-height: 24px; text-align: center;
   font-family: Georgia, serif; font-style: italic; font-weight: 400; text-decoration: none; color: var(--suave); }

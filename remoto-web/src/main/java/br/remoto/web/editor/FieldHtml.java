@@ -82,7 +82,9 @@ final class FieldHtml {
     }
 
     private FieldHtml label(ScreenView.Cell c) {
-        return attribute("aria-label", c.label());
+        // what the parameter is, in the list at the end of the page (ParameterHelp)
+        return attribute("aria-label", c.label())
+                .attribute("aria-describedby", c.equation() == null ? null : "dica-" + c.equation());
     }
 
     private FieldHtml range(Field.Range range) {
