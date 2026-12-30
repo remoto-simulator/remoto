@@ -141,6 +141,76 @@ def write(args, rows: list[dict], text: str) -> None:
     print(text)
 
 
+def calibrate(args, seeds, step_ms: float) -> dict[int, dict]:
+    """Of each seed, as in ``spinal_inhibition.py``: its maximal M wave, its test current and its motor threshold."""
+    empty = types.SimpleNamespace(circuit="reciprocal", set={})
+    currents, tests = [round(10 * 1.02 ** i, 2) for i in range(9)], (si.SUPRAMAXIMAL_MA, *si.CURVE_MA)
+    rows = [si.pulses(seed, empty, **kind) for seed in seeds for kind in [{"ptn": c} for c in tests] + [{"cpn": c} for c in currents]]
+    got = runs(base(args, step_ms, False), rows, {**si.REFLEX, "wave": "p2p(emg-TA,42,60)"}, args.jobs)
+    out = {}
+    for n, seed in enumerate(seeds):
+        of = got[n * 20:n * 20 + 20]
+        m_max = of[0]["m"]
+        test = min(zip(si.CURVE_MA, of[1:11]), key=lambda x: abs(x[1]["h"] / m_max - si.TEST_SHARE))[0]
+        out[seed] = {"m_max": m_max, "test": test, "limit": si.motor_threshold(currents, [r["wave"] for r in of[11:]])}
+    return out
+
+
+def ratios(args, point: dict, step_ms: float, of: dict[int, dict], wanted: list[tuple]) -> list[dict]:
+    """The reflex over the test alone of the same seed, for each ``(strength, interval, IN IaIn-MN)``."""
+    empty = types.SimpleNamespace(circuit="reciprocal", set={})
+    keys = [(seed, w) for seed in of for w in [None, *wanted]]
+    rows = []
+    for seed, w in keys:
+        strength, interval, output = w or (0, 0, OUTPUT[0])
+        rows.append({**si.pulses(seed, empty, ptn=of[seed]["test"], cpn=of[seed]["limit"] * strength, interval=interval),
+                     **changes(point, step_ms), **{f"CONDUCTANCE_TYPE:CD_NUCLEUS=SOL,CD_CONDUCTANCE_TYPE=IN IaIn-MN {k}:GMAX": output
+                                                   for k in si.MOTOR}})
+    got = runs(base(args, step_ms, bool(point["I"] or point["N"])), rows,
+               {**si.REFLEX, "ia": "units(spikes-stimulus-TA-Ia,0,95)", "fired": "units(spikes-IN_ext-IaIn,0,95)"}, args.jobs)
+    alone = {seed: r["h"] for (seed, w), r in zip(keys, got) if w is None}
+    return [{"set": name(point), "step_ms": step_ms, "seed": seed, "strength": w[0], "interval_ms": w[1], "output_ns": w[2],
+             "test_ma": of[seed]["test"], "test_mv": alone[seed], "h_over_test": r["h"] / alone[seed], "units": r["units"],
+             "ia": r["ia"], "fired": r["fired"]} for (seed, w), r in zip(keys, got) if w]
+
+
+def mean_of(rows: list[dict], **where) -> float:
+    return statistics.mean(r["h_over_test"] for r in rows if all(r[k] == v for k, v in where.items()))
+
+
+def reflex(args) -> tuple[list[dict], str]:
+    """Step 3 of the rule, for the sets of ``--sets``, which are the first of ``together``."""
+    half = args.seeds[:3]
+    whole, halved = calibrate(args, args.seeds, 0.05), calibrate(args, half, 0.025)
+    known, rows, lines = {name(p): p for p in points("together")}, [], []
+    for label in args.sets:
+        point = known[label]
+        size = ratios(args, point, 0.05, whole, [(1.0, 2, g) for g in OUTPUT])
+        output = min(OUTPUT, key=lambda g: abs(mean_of(size, output_ns=g) - 0.85))
+        wanted = [(x, 2, output) for x in CURVE] + [(1.0, i, output) for i in (3, 4, 5)]
+        found = {0.05: ratios(args, point, 0.05, whole, wanted), 0.025: ratios(args, point, 0.025, halved, wanted)}
+        rows += size + found[0.05] + found[0.025]
+        lines += [f"## {label}", "", "`IN IaIn-MN` (nS) and the reflex at the motor threshold and 2 ms: "
+                  + ", ".join(f"{g} {mean_of(size, output_ns=g):.3f}" for g in OUTPUT) + f". Taken: {output}.", ""]
+        for step, seeds in ((0.05, args.seeds), (0.05, half), (0.025, half)):
+            of = [r for r in found[step] if r["seed"] in seeds]
+            reflexes = {x: mean_of(of, strength=x, interval_ms=2) for x in CURVE}
+            shape = {x: (1 - v) / (1 - reflexes[1.0]) for x, v in reflexes.items()}
+            course = {i: mean_of(of, strength=1.0, interval_ms=i) for i in HIRABAYASHI}
+            misses = [f"shape at {x:g}" for x, (low, high) in BANDS.items() if not low <= shape[x] <= high]
+            misses += [] if 0.82 <= reflexes[1.0] <= 0.88 else ["size"]
+            misses += [f"{i} ms" for i, v in HIRABAYASHI.items() if abs(course[i] - v) > 0.05]
+            fired = {x: statistics.mean(r["fired"] for r in of if r["strength"] == x and r["interval_ms"] == 2) for x in CURVE}
+            lines += [f"Step {step} ms, seeds {seeds}. Outside: {', '.join(misses) or 'none'}. Time course at 2, 3, 4 and 5 ms: "
+                      + ", ".join(f"{v:.3f}" for v in course.values()) + ".", "",
+                      "| strength | " + " | ".join(f"{x:g}" for x in CURVE) + " |", "|" + "---|" * (len(CURVE) + 1),
+                      "| people, shape | " + " | ".join(f"{PEOPLE[x]:.2f}" for x in CURVE) + " |",
+                      "| shape | " + " | ".join(f"{shape[x]:.2f}" for x in CURVE) + " |",
+                      "| reflex over the test | " + " | ".join(f"{reflexes[x]:.3f}" for x in CURVE) + " |",
+                      "| interneurons | " + " | ".join(f"{fired[x]:.0f}" for x in CURVE) + " |", ""]
+    return rows, "\n".join(lines) + "\n"
+
+
 def points(stage: str) -> list[dict]:
     if stage == "one":
         return [dict(NOW)] + [{**NOW, k: v} for k, values in GRID.items() for v in values]
@@ -150,12 +220,19 @@ def points(stage: str) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("stage", choices=["one", "together"])
+    p.add_argument("stage", choices=["one", "together", "reflex"])
     p.add_argument("--out", required=True)
     p.add_argument("--profile", default="ankle-3")
-    p.add_argument("--seeds", type=int, nargs="+", default=[1, 2])
+    p.add_argument("--seeds", type=int, nargs="+", help="1 and 2; in reflex, 1 to 5")
+    p.add_argument("--sets", nargs="+", default=["G 40, T 2–20, F 5–15", "G 30, T 2–20, F 5–15", "G 60, T 2–20, F 6–18"],
+                   help="reflex: the sets, as the table of together names them")
     p.add_argument("--jobs", type=int, default=2, help="runs at the same time")
     args = p.parse_args(argv)
+    args.seeds = args.seeds or ([1, 2, 3, 4, 5] if args.stage == "reflex" else [1, 2])
+    if args.stage == "reflex":
+        rows, text = reflex(args)
+        write(args, rows, f"# reflex: seeds {args.seeds}, profile {args.profile}\n\n" + text)
+        return
     rows = count(points(args.stage), args)
     write(args, rows, f"# {args.stage}: seeds {args.seeds}, profile {args.profile}\n\nShape of the count of interneurons, over that "
           f"at the motor threshold.\n\n" + table(judge(rows)))

@@ -2596,7 +2596,7 @@ only a proposal. Every set is told, those that lose too. A value that wins is **
 because its size is read through the H reflex. No profile, no published scenario and no engine changes in this issue before
 that decision. The sources reserved in section 42.2 stay closed.
 
-*Added on 2026-12-30, at 20:30, by the coordination of the issues.* It came after the result of step 1 was read, and after the
+*Added on 2026-12-30, at 20:26, by the coordination of the issues.* It came after the result of step 1 was read, and after the
 runs of step 2 had ended, at 20:26, with their result not yet opened. The grid, the bands and the order above do not change.
 
 - **The thresholds of the Ia fibres of the TA are not free.** The profile has 6.3 and 3.15 mA because of the posterior root
