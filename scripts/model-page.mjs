@@ -51,17 +51,21 @@ const out = (href, html) => `<a href="${esc(href)}" target="_blank" rel="noopene
 const WORDS = JSON.parse(read('scripts/model-page-words.json'));
 const model = JSON.parse(read(PROFILE));
 
-// The page says, in fixed words, that no group has passed the gate. With the first verdict those words
-// are to be written again, in the two languages, and not published beside a table that denies them.
-if (Object.values(model.gate).some((verdict) => verdict !== null)) {
-  fail('the gate has a verdict: write the state of the model in this script, in the two languages, before the page');
+// The page says, in fixed words, that no group passes the gate (section 42.5, the note of 2026-12-30). With another
+// verdict those words are to be written again, in the two languages, and not published beside a table that denies them.
+if (Object.values(model.gate).some((verdict) => verdict !== 'does not pass')) {
+  fail('the verdict of the gate is another one: write the state of the model in this script, in the two languages, before the page');
 }
+const DEPOSIT = 'https://doi.org/10.5281/zenodo.25788777'; // the predictions, deposited before the comparison
 
 /** The address of a section of the model notes, by its number. */
 function sectionUrl(number) {
   const found = sections().find((s) => s.number === number) ?? fail(`the model notes have no section ${number}`);
   return `${BLOB}${found.file}#${found.anchor}`;
 }
+
+/** The result of the gate, always on master: the notes of release 4.14.0 are from before it. */
+const gateUrl = () => sectionUrl('42.5').replace(`/blob/${REF}/`, '/blob/master/');
 
 /** A source as the profile writes it, with the sections and the issues it names linked. */
 function source(text) {
@@ -185,13 +189,15 @@ const TEXT = {
     lede: 'One set of parameters for the soleus, the two gastrocnemii and the tibialis anterior, in any task. '
       + `This page describes version ${model.version}, the current one: every value with its source, what it reproduces and what it does not, and how to use it.`,
     onThisPage: 'On this page',
-    h: { state: 'Under test, and what that means', versions: 'The versions of the model', values: 'The values, each with its source', results: 'What it reproduces, and what it does not', scenarios: 'The public scenarios', use: 'Use it and cite it' },
+    h: { state: 'It did not pass the gate, and what that means', versions: 'The versions of the model', values: 'The values, each with its source', results: 'What it reproduces, and what it does not', scenarios: 'The public scenarios', use: 'Use it and cite it' },
     rail: { state: 'State', versions: 'Versions', values: 'Values', results: 'Results', scenarios: 'Scenarios', use: 'Use' },
-    state: `<p class="lead">Version ${model.version} is <b>${esc(model.status)}</b>: no group of its measures has a verdict of the gate yet.</p>
+    state: `<p class="lead">Version ${model.version} <b>did not pass the gate</b>: none of the four groups of measures has the hits it needs.</p>
           <p>Its values were chosen together. Some come from another model, and the others were tuned here so that the model comes near people. Whether the whole set also gives `
-      + `what people give in data it has never seen is what the ${out(sectionUrl('42'), 'gate')} asks, a test with its measures `
-      + 'and rules written before it runs. Each group of measures gets a verdict of its own:</p>',
-    groupHead: ['Group of measures', 'Verdict of the gate'],
+      + `what people give in data it had never seen is what the ${out(sectionUrl('42'), 'gate')} asked, a test with its measures `
+      + `and rules written before it ran, and its predictions ${out(DEPOSIT, 'deposited')} before they were compared. It ran on 2026-12-30.</p>
+          <p>Of the twelve measures, the model hits one, the latency of the H reflex. The model from before the calibration hits the same one, and is closer to people in seven of the twelve. `
+      + `So do not take what this version gives in a measure that is not in the validity matrix as what people give. The ${out(gateUrl(), 'result of the gate')} has every measure, in the two models.</p>`,
+    groupHead: ['Group of measures', 'Hits', 'Needed', 'Verdict of the gate'], hits: (hits, all) => `${hits} of ${all}`,
     versionsLead: `This page is about version ${model.version}. A name with a number never changes its values, so it is the one to use in work that `
       + `others will repeat. The name <code>ankle</code> alone is a shortcut to the current version, now ${current}. `
       + `The public scenarios with the model still use version ${USED.split('-')[1]}, and the original ones use none.`,
@@ -207,7 +213,7 @@ const TEXT = {
     rowsLead: (n) => `The ${count(n, 'row', 'rows')} of the <a href="../validity/">validity matrix</a> that ${n === 1 ? 'names' : 'name'} this version.`,
     row: 'the whole row',
     scenariosLead: (n) => `No public scenario uses version ${model.version} yet. Version ${USED.split('-')[1]} is still that of ${n} of them, each with the changes that its task asks for. `
-      + `After the gate, the calibrated scenarios are made again with the version that passes it (issue ${out(`${REPO}/issues/194`, '#194')}). `
+      + `The calibrated scenarios are to be made again with a version that passes the gate, and none has passed it yet (issue ${out(`${REPO}/issues/194`, '#194')}). `
       + 'The other calibrated scenarios have sets of parameters of their own.',
     compared: 'has a row in the matrix', notCompared: 'not yet compared with people', from: 'Written from', changes: 'its changes',
     use: `<p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "${PROFILE_NAME}"</code>, and run `
@@ -230,15 +236,17 @@ const TEXT = {
     lede: 'Um conjunto de parâmetros para o sóleo, os dois gastrocnêmios e o tibial anterior, em qualquer tarefa. '
       + `Esta página descreve a versão ${model.version}, a atual: cada valor com a sua fonte, o que ela reproduz e o que não reproduz, e como usar.`,
     onThisPage: 'Nesta página',
-    h: { state: 'Em teste, e o que isso quer dizer', versions: 'As versões do modelo', values: 'Os valores, cada um com a sua fonte', results: 'O que ele reproduz, e o que não reproduz', scenarios: 'Os cenários públicos', use: 'Como usar e citar' },
+    h: { state: 'Não passou no marco, e o que isso quer dizer', versions: 'As versões do modelo', values: 'Os valores, cada um com a sua fonte', results: 'O que ele reproduz, e o que não reproduz', scenarios: 'Os cenários públicos', use: 'Como usar e citar' },
     rail: { state: 'Estado', versions: 'Versões', values: 'Valores', results: 'Resultados', scenarios: 'Cenários', use: 'Uso' },
     get state() {
-      return `<p class="lead">A versão ${model.version} está <b>${esc(this.status(model.status))}</b>: nenhum grupo das suas medidas tem ainda o veredito do marco.</p>
+      return `<p class="lead">A versão ${model.version} <b>${esc(this.status(model.status))}</b>: nenhum dos quatro grupos de medidas tem os acertos de que precisa.</p>
           <p>Os valores foram escolhidos em conjunto. Uns vêm de outro modelo, e outros foram ajustados aqui para o modelo chegar perto das pessoas. Se o conjunto inteiro também dá o que as `
-        + `pessoas dão em dados que ele nunca viu é a pergunta do ${out(sectionUrl('42'), 'marco')}, um teste com as medidas e as regras `
-        + 'escritas antes de rodar. Cada grupo de medidas recebe o seu próprio veredito:</p>';
+        + `pessoas dão em dados que ele nunca tinha visto era a pergunta do ${out(sectionUrl('42'), 'marco')}, um teste com as medidas e as regras `
+        + `escritas antes de rodar, e com as previsões ${out(DEPOSIT, 'depositadas')} antes da comparação. Ele rodou em 30/12/2026.</p>
+          <p>Das doze medidas, o modelo acerta uma, a latência do reflexo H. O modelo de antes da calibração acerta a mesma, e fica mais perto das pessoas em sete das doze. `
+        + `Por isso, não tome o que esta versão dá numa medida que não está na matriz de validade como o que as pessoas dão. O ${out(gateUrl(), 'resultado do marco')}, em inglês, tem todas as medidas, nos dois modelos.</p>`;
     },
-    groupHead: ['Grupo de medidas', 'Veredito do marco'],
+    groupHead: ['Grupo de medidas', 'Acertos', 'Mínimo', 'Veredito do marco'], hits: (hits, all) => `${hits} de ${all}`,
     versionsLead: `Esta página é sobre a versão ${model.version}. Um nome com número nunca muda os seus valores, então é o que se deve usar em trabalho que `
       + `outros vão repetir. O nome <code>ankle</code>, sozinho, é um atalho para a versão atual, hoje a ${current}. `
       + `Os cenários públicos com o modelo ainda usam a versão ${USED.split('-')[1]}, e os originais não usam nenhuma.`,
@@ -254,7 +262,7 @@ const TEXT = {
     rowsLead: (n) => `${n === 1 ? 'A linha' : `As ${n} linhas`} da <a href="../validity/">matriz de validade</a> que ${n === 1 ? 'cita' : 'citam'} esta versão, em inglês.`,
     row: 'a linha inteira',
     scenariosLead: (n) => `Nenhum cenário público usa ainda a versão ${model.version}. A versão ${USED.split('-')[1]} ainda é a de ${n} deles, cada um com as mudanças que a sua tarefa pede. `
-      + `Depois do marco, os cenários calibrados são refeitos com a versão que passar por ele (issue ${out(`${REPO}/issues/194`, '#194')}). `
+      + `Os cenários calibrados serão refeitos com uma versão que passe no marco, e nenhuma passou ainda (issue ${out(`${REPO}/issues/194`, '#194')}). `
       + 'Os outros cenários calibrados têm conjuntos próprios de parâmetros.',
     compared: 'tem linha na matriz', notCompared: 'ainda não comparado com pessoas', from: 'Escrito a partir de', changes: 'as mudanças dele',
     use: `<p>Para pôr o modelo em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "${PROFILE_NAME}"</code>, e rode `
@@ -290,10 +298,10 @@ function page(lang) {
   const guide = read(`docs/guide/${lang === 'pt' ? 'pt/' : ''}scenarios/index.html`);
   const rows = rowsOf(lang);
   const ids = Object.keys(t.h);
-  const none = WORDS.verdict.none[lang];
-
-  const gate = Object.keys(model.gate).map((group) =>
-    `              <tr><td>${esc(t.group(group))}</td><td>${esc(none)}</td></tr>`).join('\n');
+  const gate = Object.entries(model.gate).map(([group, verdict]) => {
+    const [hits, all, needed] = WORDS.hits[group];
+    return `              <tr><td>${esc(t.group(group))}</td><td>${t.hits(hits, all)}</td><td>${needed}</td><td>${esc(WORDS.verdict[verdict][lang])}</td></tr>`;
+  }).join('\n');
 
   const parts = WORDS.parts.map((part) => `        <h3>${esc(part[lang])}</h3>
 ${Object.entries(part.values).map(([key, name]) => {
@@ -343,7 +351,7 @@ ${group.rows.map(({ row, mark, [lang]: [what, verdict] }) => {
           ${t.state}
         </div>
         <div class="tbl-wrap"><table class="am-gate">
-            <thead><tr><th>${esc(t.groupHead[0])}</th><th>${esc(t.groupHead[1])}</th></tr></thead>
+            <thead><tr>${t.groupHead.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
             <tbody>
 ${gate}
             </tbody>

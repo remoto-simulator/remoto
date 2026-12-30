@@ -26,6 +26,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The gate of the ankle model ran, and version 3 passes in none of the four groups of measures** (issue #187; section 42.5 of the model notes, note of 2026-12-30). It hits 1 of the 12 measures, the latency of the H reflex: 0 of 6 in the motor pool, 0 of 2 in
+  the nerve, 1 of 3 in the H reflex and 0 of 1 in the stretch reflex. The model before the calibration hits the same one, and is closer to people in 7 of the 12. The runs are of release 4.14.0, and the predictions were deposited before the comparison
+  ([10.5281/zenodo.25788777](https://doi.org/10.5281/zenodo.25788777)). The twelve measures enter the validity matrix, their nine sources go from *never used* to *compared* in section 42.1, and the page of the ankle model and the status of `ankle-3` say that it did not pass.
+  No value of the profile, no scenario and no result of the simulator changes.
 - **The page of the ankle model is about version 3, the current one, and is in the menu of the guide** (issue #189). It was about version 1. It has every value of version 3 with its source and its kind, a table of the main measures
   against people, read from section 37.12 of the model notes, and the history of the versions. The title is *ReMoto ankle model*, without the version. The public scenarios still use version 1. No scenario and no result changes.
 - **In the editor, choosing a reference of the F wave fills the probability at once** (issue #256). *Reference of the probability* now comes before *Probability of the recurrent discharge*, a number typed moves the mark to the reference it is the

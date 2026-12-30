@@ -17,6 +17,9 @@ code of the analysis, which the protocol asks to be written before the tag. It i
 | `predict.py` | the program that runs the two models and writes the predictions. It has no value of people |
 | `compare.py` | the program that compares the deposited predictions with people, by the rules |
 
+**The gate ran on 2026-12-30,** on the tag `v4.14.0`, and no group of measures passes. The result is the last note of section 42.5, and the predictions are
+[doi:10.5281/zenodo.25788777](https://doi.org/10.5281/zenodo.25788777). What follows is kept to repeat it.
+
 ## On the day of the gate
 
 It needs Java 25, Python 3.10 or newer with `pip install "./python[analysis]"`, about 60 GB of free disk, and a clone at

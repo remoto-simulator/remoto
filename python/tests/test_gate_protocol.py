@@ -3,7 +3,8 @@
 The gate compares the frozen model with data that took no part in its tuning, so the project needs to know
 which data it has already used. The inventory of section 42.1 says it, and these tests keep it whole: a new
 dataset, a new source in the validity matrix or in a calibrated scenario fails here until it has its row, and
-a source of the list of the gate fails here if it is used before the gate.
+a source of the list of the gate fails here if a value was chosen with it. The gate ran on 2026-12-30, so
+its sources are compared, and not never used.
 """
 import json
 import re
@@ -89,7 +90,7 @@ def test_every_source_that_was_used_is_in_the_inventory(where):
     assert [k for k, c in classes.items() if c == {"never used"}] == [], f"used in the {where}, but classed never used"
 
 
-def test_the_measures_of_the_gate_are_of_sources_never_used():
+def test_the_measures_of_the_gate_are_of_sources_only_compared():
     measures = _rows(_section("42.2"))
     header, measures = measures[0], [r for r in measures[1:] if r[0].isdigit()]
     group, source = header.index("Group"), header.index("Source")
@@ -98,6 +99,7 @@ def test_the_measures_of_the_gate_are_of_sources_never_used():
         cited = _cited(m[source])
         assert cited, f"measure {m[0]} names no source"
         for key in cited:
-            assert _classes(*key) == {"never used"}, f"measure {m[0]}: {key} is not in the inventory as never used"
+            # two sources can have one name and year, and the other one may still be never used
+            assert _classes(*key) - {"never used"} == {"compared"}, f"measure {m[0]}: {key} is not in the inventory as compared"
     studies = [m[source] for m in measures]
     assert max(studies.count(s) for s in studies) <= 2, "at most two measures per study"

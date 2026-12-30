@@ -189,6 +189,10 @@ class ValidityMatrixTest {
                     }
                 });
                 assertThat(found).as("%s: %s %s is in the inventory of section 42.1", row.where, name, year).isNotEmpty();
+                if (found.size() > 1) {
+                    // two sources can have one name and year, and the other one may still be never used
+                    found.remove("never used");
+                }
                 classes.addAll(found);
             }
             if (classes.isEmpty()) {

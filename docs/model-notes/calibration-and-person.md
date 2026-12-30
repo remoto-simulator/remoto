@@ -21,8 +21,8 @@ notes, so a section cited here and not found here is in the
   comparisons with people (section 37.9). Version 3 has more descending axons, an effective number, so
   that each fires at 100 spikes/s at the maximal force (section 37.10). A search for a version 4, by a
   rule written before its runs, left the profile in version 3 (sections 37.11 and 37.12).
-- The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
-  (section 42). It tests version 3, and its date is not set (section 42.5).
+- The gate tested version 3 with twelve measures of sources never used before (section 42). **No group of measures passes**: 1 hit
+  in 12, and the model before the calibration is closer to people in 7 (last note of section 42.5).
 
 **What it changes for who uses the model**
 
@@ -34,7 +34,7 @@ notes, so a section cited here and not found here is in the
 - `"ankle"` is a shortcut to the current version of the profile, which is 3. In work that others will repeat, write
   `"ankle-3"`: a name with a number never changes its values. `"ankle-1"` and `"ankle-2"` repeat the results of versions 1
   and 2, and `"ankle-4"` is the one tried and not adopted (section 37.12). Sections 37.9 and 37.10 say what changed, and 37.1 which values the profile leaves out.
-- Until the gate, do not compare ReMoto with a source of the list or of the reserves of section 42.2.
+- Do not compare ReMoto with a source of the reserves of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject
 
@@ -1456,7 +1456,7 @@ Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Mu
 
 On a date still to be set, after the release of 4.14.0 (the notes of 2026-12-27 in section 42.5), one frozen model of the ankle
 is compared with data that took no part in its tuning (issue #187). This section says beforehand which data are still new, what is measured, against which people, and
-what counts as a hit. Its date is that of the commit that put it on `master`. No number of ReMoto was
+what counts as a hit. The gate ran on 2026-12-30, on the tag `v4.14.0`, and its result is the last note of section 42.5. The date of this section is that of the commit that put it on `master`. No number of ReMoto was
 computed for it, and none is given here.
 
 ### 42.1 The data already used
@@ -1561,16 +1561,16 @@ scenarios.
 | Raikova and Aladjov (2002); Menegaldo et al. (2004); Maurer and Peterka (2005); Potvin and Fuglevand (2017); De Groote et al. (2017) | — | twitches, geometry, joint, fatigue and short-range stiffness | the equations and the parameters of the original program and of the options of the engine | tuned |
 | Fuglevand et al. (1992) and (1993); Farina and Merletti (2001); Farina et al. (2008); Rosenfalck (1969); Halatsis et al. (2026); Armstrong et al. (1988); Feinstein et al. (1955); Lo Conte et al. (1994); Zhou and Rymer (2004); Hermens et al. (1992) | — | surface EMG and its MUAPs | the equations and the parameters of the original program and of the options of the engine | tuned |
 | Sleutjes et al. (2023) | — | loss of motoneurons and reinnervation | the equations and the parameters of the original program and of the options of the engine | tuned |
-| Goreau et al. (2024) | 37 men; SOL, MG, TA and two muscles of the thigh | ΔF, peak rate, recruitment threshold | section 42.2, the list of the gate. The laboratory of `hug2021jap`; nothing says that people are shared | never used |
-| Fernandes et al. (2023) | 13 runners with no injury; SOL, MG, LG | rate and its variation, torque CV | section 42.2, the list of the gate. Two authors of `orssatto2021`; nothing says that people are shared | never used |
-| Ugliara et al. (2026) | 21 people; TA | ΔF, peak rate, recruitment threshold, brace height | section 42.2, the list of the gate, and a reserve. Two authors of `orssatto2021`; nothing says that people are shared | never used |
-| Raiteri et al. (2026), Sci Rep | 13 and 14 people; dorsiflexors | torque CV | section 42.2, the list of the gate | never used |
+| Goreau et al. (2024) | 37 men; SOL, MG, TA and two muscles of the thigh | ΔF, peak rate, recruitment threshold | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5). The laboratory of `hug2021jap`; nothing says that people are shared | compared |
+| Fernandes et al. (2023) | 13 runners with no injury; SOL, MG, LG | rate and its variation, torque CV | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5). Two authors of `orssatto2021`; nothing says that people are shared | compared |
+| Ugliara et al. (2026) | 21 people; TA | ΔF, peak rate, recruitment threshold, brace height | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5); and a reserve, the brace height, not compared. Two authors of `orssatto2021`; nothing says that people are shared | compared |
+| Raiteri et al. (2026), Sci Rep | 13 and 14 people; dorsiflexors | torque CV | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5) | compared |
 | Raiteri et al. (2026), Exp Physiol | 17 people; TA | rate and its variation | found for the list and not chosen: only means with the three kinds of contraction together, and files of 16 GB, not downloaded | never used |
-| Mazzocchio et al. (2001) | 40 people; SOL | sizes of the M wave and of the H reflex against the current | section 42.2, the list of the gate | never used |
-| Ota and Sasaki (2023) | 10 men; plantar flexors | twitch | section 42.2, the list of the gate. The university of `takahashi2024`, another group | never used |
-| Hofstoetter et al. (2019) | 10 people; SOL | H reflex by pairs of pulses | section 42.2, the list of the gate | never used |
-| Pandey et al. (2024) | 784 people, 305 of 18 to 35 years; SOL | latency of the H reflex | section 42.2, the list of the gate | never used |
-| Fujio et al. (2016) | 12 men; SOL, TA | latency of the stretch reflex | section 42.2, the list of the gate. The laboratory of `takahashi2024`, eight years before | never used |
+| Mazzocchio et al. (2001) | 40 people; SOL | sizes of the M wave and of the H reflex against the current | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5) | compared |
+| Ota and Sasaki (2023) | 10 men; plantar flexors | twitch | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5). The university of `takahashi2024`, another group | compared |
+| Hofstoetter et al. (2019) | 10 people; SOL | H reflex by pairs of pulses | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5) | compared |
+| Pandey et al. (2024) | 784 people, 305 of 18 to 35 years; SOL | latency of the H reflex | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5) | compared |
+| Fujio et al. (2016) | 12 men; SOL, TA | latency of the stretch reflex | matrix; section 42.2, the list of the gate, compared on 2026-12-30 (section 42.5). The laboratory of `takahashi2024`, eight years before | compared |
 | Hamard et al. (2023) | 21 men; MG, LG | rate, common input | section 42.2, a reserve of the gate. The laboratory of `hug2021jap`, and none of the codes of its participants | never used |
 | Contreras-Hernandez et al. (2024) | 25 people; SOL, MG, LG | rate and variation of the intervals | section 42.2, a reserve of the gate | never used |
 | Inglis et al. (2017) | 20 men and 18 women; TA | twitch | section 42.2, a reserve of the gate | never used |
@@ -1663,7 +1663,7 @@ profile or in a calibrated scenario has no row.
 ### 42.2 The list of measures
 
 **Read it with the dated notes of section 42.5,** which correct some conditions and reserves; where the two
-differ, the notes hold.
+differ, the notes hold. "Never used" is as of the day of the list: the gate compared its nine sources on 2026-12-30.
 
 Twelve measures, of twelve phenomena, from nine studies that were never used: six of the motor pool, two of
 the nerve, three of the H reflex and one of the stretch reflex. A measure entered only if its source gives
@@ -2233,6 +2233,73 @@ The maintainer decided on this day that they are part of release 4.14.0, so the 
 - **What was seen.** The runs of the gate on this tag had started. No value of them was read, and no file of predictions was written, deposited or compared.
 - **What does not change.** The list, the intervals, the rule of the hit, the reserves, the comparator, and the order: the predictions are deposited, and then compared. The frozen commit of the gate is still that of the tag `v4.14.0` (`44e350bb`), and the runs use it: this note is not part of it.
 
+**2026-12-30, the result of the gate: version 3 of the profile passes in none of the four groups** (issue #187). The calibrated model hits 1 of the 12 measures, the latency of the
+H reflex. The model before the calibration hits the same one, and is closer to the median of the people in 7 of the 12.
+
+| Group | Hits | Needed | Verdict | Hits before the calibration |
+|---|---|---|---|---|
+| motor pool | 0 of 6 | 3 | does not pass | 0 of 6 |
+| nerve | 0 of 2 | 1 | does not pass | 0 of 2 |
+| H reflex | 1 of 3 | 2 | does not pass | 1 of 3 |
+| stretch reflex | 0 of 1 | 1 | does not pass | 0 of 1 |
+
+- **The order.** The runs ended on 2026-12-30, on the tag `v4.14.0` (`44e350bb`), with no error. The maintainer deposited the predictions on Zenodo at 10:39 UTC
+  ([doi:10.5281/zenodo.25788777](https://doi.org/10.5281/zenodo.25788777), SHA-256 `1800c182286d37a0e8a55614b4f2bfef7ad543c7b728b46800cb56cf73b629e0`). The file was then downloaded from the public record, its SHA-256 was
+  the same, and `compare.py` of the tag ran on it at 10:41 UTC. No value of a prediction had been read before.
+- **What is complete.** The two models give a value in the twelve measures, in the five seeds and at the two steps. No value is missing, and no calculation failed.
+
+**The twelve measures.** The values are the medians over seeds 1 to 5, at the step of the scenario / at half of it. The people are the median, or the mean, and the first and the third quartile. The distance is that from the
+median of the people, in interquartile ranges, at the step of the scenario.
+
+| # | Measure | People | Calibrated | Hit | Distance | Before the calibration | Hit | Distance | Closer |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | ΔF, SOL | 2.79 (2.11 to 3.2) pps | 0.696 / 0.622 | no | 1.92 | −0.194 / −0.24 | no | 2.74 | calibrated |
+| 2 | peak rate, TA | 15.3 (14.1 to 16.3) pps | 8.43 / 8.09 | no | 3.12 | 10.6 / 11.4 | no | 2.13 | comparator |
+| 3 | recruitment threshold, TA | 8.6 (6.1 to 9.7) % of the maximum | 18 / 18 | no | 2.62 | 12 / 12.5 | no | 0.935 | comparator |
+| 4 | variation of the rate, SOL | 8.9 (6.9 to 10.4) % | 60.6 / 69.7 | no | 14.8 | 46.5 / 47.7 | no | 10.7 | comparator |
+| 5 | rate on the plateau, MG | 8.8 (7.7 to 9.9) pps | 2.52 / 2.53 | no | 2.86 | 5.08 / 3.54 | no | 1.69 | comparator |
+| 6 | CV of the torque, dorsiflexion | 1.76 (1.56 to 2.13) % | 0.995 / 0.964 | no | 1.34 | 1.45 / 1.37 | no | 0.546 | comparator |
+| 7 | M wave at 1.5 times its threshold, SOL | 53 (41.6 to 64.4) % of Mmax | 93.4 / 92.9 | no | 1.77 | 96.1 / 96.2 | no | 1.89 | calibrated |
+| 8 | time to the peak of the twitch, plantar flexors | 116.1 (107.7 to 124.5) ms | 103 / 103 | no | 0.756 | 96.7 / 96.7 | no | 1.15 | calibrated |
+| 9 | H reflex at 1.5 times the motor threshold, SOL | 25 (16.3 to 33.7) % of Mmax | 6.63 / 7.17 | no | 1.06 | 5.44 / 5.43 | no | 1.12 | calibrated |
+| 10 | second H reflex over the first, 100 ms apart, SOL | 0.32 (0.2 to 0.44) | 0.542 / 0.541 | no | 0.924 | 0.953 / 0.93 | no | 2.64 | calibrated |
+| 11 | latency of the H reflex, SOL | 27.5 (26 to 28.9) ms | 28.3 / 28.3 | yes | 0.281 | 27.7 / 27.7 | yes | 0.0836 | comparator |
+| 12 | latency of the first response, SOL | 41.5 (40.4 to 43.3) ms | 50 / 50.5 | no | 2.93 | 43.5 / 43 | no | 0.69 | comparator |
+
+- **The calibrated model is closer in five:** 1, 7, 8, 9 and 10. **The one before the calibration is closer in seven:** 2, 3, 4, 5, 6, 11 and 12. The count has no part in the hits (note of 2026-12-24).
+- **The misses do not hang on one seed.** At the step of the scenario, in the eleven misses of the calibrated model the five seeds are outside the interval, on the same side.
+- **Measure 11** is also published beside the 30.6 ms of the people of measure 7.
+- **The maximal torque of the comparator.** In measures 1 to 6 and 12 it is that at 250 spikes/s, the rate of its publications, above the limit of 100 of section 26.4. The whole pool does not fire there, so a level in % of it is a
+  smaller part of the pool than in the calibrated model (note of 2026-12-27). The distances of the two models in these measures are read with this limit.
+
+**With every unit that fires, which does not count.** The rule of measures 1 to 5 takes the K largest units (section 42.3 and the note of 2026-12-24). The result with all of them is published beside it. "Inside" is the rule of the interval, at the two steps.
+
+| # | Measure | Interval of the people | Calibrated | Inside | Before the calibration | Inside |
+|---|---|---|---|---|---|---|
+| 1 | ΔF, SOL | 2.11 to 3.2 pps | 0.667 / 0.667 | no | −0.126 / −0.0331 | no |
+| 2 | peak rate, TA | 14.1 to 16.3 pps | 14.5 / 14.5 | yes | 14.4 / 14.5 | yes |
+| 3 | recruitment threshold, TA | 6.1 to 9.7 % of the maximum | 4.68 / 4.66 | no | 4.51 / 4.17 | no |
+| 4 | variation of the rate, SOL | 6.9 to 10.4 % | 17.7 / 17.5 | no | 8.52 / 8.41 | yes |
+| 5 | rate on the plateau, MG | 7.7 to 9.9 pps | 7.2 / 7.2 | no | 12.5 / 12.6 | no |
+
+By this count the calibrated model would have 1 of 6 in the motor pool (measure 2) and the one before the calibration 2 of 6 (measures 2 and 4). Measure 6 has no units and stays a miss. The group needs 3, so neither would pass.
+
+**Hypotheses, none of them tested.** They are not part of the result, and no run was made for them.
+
+- *Measures 2 to 5.* In a whole pool the K largest units that fire are the last recruited, near the level of the contraction: a high threshold, a low rate and long, irregular intervals. A recording has units from the whole range below it. The note of
+  2026-12-24 said so before the runs. It does not account for the whole miss, since with every unit measures 3, 4 and 5 stay outside.
+- *Measure 1.* The choice of units changes little here (0.667 with all of them). The strength of the persistent calcium current was chosen with the ΔF of the tibialis anterior (section 17.2), and may be too weak for the soleus.
+- *Measure 6.* The common input may be too shallow at this level, or the sum of the units too smooth.
+- *Measures 7 and 9.* The thresholds of the motor axons to the current may be too close together, so that at 1.5 times the threshold almost all of them fire and few are left for the reflex. The two come from the same runs.
+- *Measure 8.* The model is 5 ms below the first quartile. The temperature of the muscle of the source is not known within about 2 °C, which are about 7 ms (note of 2026-12-23).
+- *Measure 10.* The depression of the Ia synapses was tuned with trains of 0.1 to 5 Hz, and 100 ms is outside them (section 42.2).
+- *Measure 12.* The response of the calibrated model may be smaller or rise more slowly, and pass its limit of 3 SD later.
+
+**What it changes.** The nine sources of the list go from *never used* to *compared* in section 42.1, and the twelve measures enter the validity matrix as *only compared*. A new version of the profile that chooses a value with them cannot be tested with them again.
+
+- **The reserves** were not run or compared, and stay reserved. One is of a source of the list, the brace height of the TA of Ugliara et al. (2026): nobody compared that number, but its source is no longer *never used*.
+- **What does not change.** No value of the profile, no scenario and no rule was changed after the result was seen. The sources published after the tag stay a group apart (note of 2026-12-24).
+
 ## 47. The validity matrix by cause, and what was chosen or predicted
 
 **What is asked.** Which causes are behind the rows that do not reproduce, and how many of those that reproduce were reached with data that had already served to choose a value (an item of the epic #187).
@@ -2262,7 +2329,7 @@ A row with more than one status or origin counts in each, so the numbers below a
 | Group | What fails | Where it is followed |
 |---|---|---|
 | A | The rate at recruitment grows less with the force than in people; peak rates in the triangle and the maximal contraction. | Issue #260 (first step: a measure, no change). |
-| B | Off by default; on, ΔF and the rates at recruitment do not come out together, or ΔF stays under the first quartile. | Section 17.2; the gate measures it, so it waits for the gate. |
+| B | Off by default; on, ΔF and the rates at recruitment do not come out together, or ΔF stays under the first quartile. | Section 17.2; the gate measured it in the soleus, a miss (last note of section 42.5). |
 | C | Interval variation, coherence between units and the SD of the force do not come out together without a command chosen for them. | Sections 38 to 41. The largest group. |
 | D | The loss of units takes more force and rate than in older people. | Section 35. |
 | E | Most failures are of the default or legacy variant; another row reproduces the same measure. The Ia recruitment along the pool is the open gap. | Issue #249. |
@@ -2285,7 +2352,7 @@ A row with more than one status or origin counts in each, so the numbers below a
 - **Of the 61 rows that reproduce something, 31 have a part that was chosen with the same measure.** The other 30 have none. In 12 of the 61 the source, or one of the sources, was only compared. The count is of rows: in a row with two origins, the part that reproduces may be the one that was not chosen.
 - **Those 12 are the nearest to a prediction, and not all of them are of people.** Two are of the cat (the Ia response to a ramp), one of the monkey (the gamma order of the tract) and one compares equations with the parameters of another model (the force while the muscle lengthens). The eight of people: the supramaximal CMAP of the TA and the SOL with the MUAPs of the ReMoto_AIDP scenarios, and its ratio; the maximal torque of dorsiflexion, in two rows, against the share of the TA; the torque in isokinetic dorsiflexion at 90 °/s; the force of the soleus alone; the EMG of the MG in % of its maximum; and the interval from a fasciculation to its F response.
 - **"Source already used" does not always mean a fit.** Some of these sources only guide a choice, with no value chosen yet, as the passive stiffness of the relaxed ankle.
-- The gate (section 42) is the test made to be a prediction.
+- The gate (section 42) is the test made to be a prediction. *Added on 2026-12-30:* it ran, and its twelve rows are in the matrix, all *only compared*: one reproduces and eleven do not. The counts of this section are from before them.
 
 **Corrections of 2026-12-29.** The first version of this section had the origin of the rows that reproduce only, by the number of the row, with 21 chosen, 26 of a source already used and 14 only compared. The check above changed it:
 

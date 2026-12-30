@@ -52,6 +52,9 @@ class AnkleModelPageTest {
             for (Object group : ((Map<?, ?>) PROFILE.get("gate")).keySet()) {
                 assertThat(page.equals(PT) || html.contains("<td>" + group + "</td>")).as("%s: %s", page, group).isTrue();
             }
+            assertThat(((Map<?, ?>) PROFILE.get("gate")).values()).as("the verdict of the gate, which the page says in fixed words")
+                    .allMatch("does not pass"::equals);
+            assertThat(html).as("%s: the verdict of the gate", page).contains(page.equals(PT) ? "<b>não passou no marco</b>" : "<b>did not pass the gate</b>");
         }
     }
 
@@ -88,7 +91,7 @@ class AnkleModelPageTest {
         String english = USED.get("name") + ", version " + version + ", " + USED.get("status");
         String portuguese = "Modelo do tornozelo do ReMoto, versão " + version + ", em teste";
         assertThat(USED.get("status")).as("what the Portuguese says").isEqualTo("under test");
-        assertThat(PROFILE.get("status")).as("the state of the page").isEqualTo("under test");
+        assertThat(PROFILE.get("status")).as("the state of the page").isEqualTo("gate not passed");
         String englishName = String.valueOf(PROFILE.get("name"));
         String portugueseName = "Modelo do tornozelo do ReMoto";
         assertThat(read(EN)).contains("<title>" + englishName + "</title>", "<h1>" + englishName + "</h1>");

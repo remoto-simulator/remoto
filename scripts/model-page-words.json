@@ -1,6 +1,7 @@
 {
-  "status": {"under test": "em teste", "tried, not adopted": "tentada, não adotada"},
-  "verdict": {"none": {"en": "no verdict yet", "pt": "ainda sem veredito"}},
+  "status": {"under test": "em teste", "gate not passed": "não passou no marco", "tried, not adopted": "tentada, não adotada"},
+  "verdict": {"does not pass": {"en": "does not pass", "pt": "não passa"}},
+  "hits": {"motor pool": [0, 6, 3], "nerve": [0, 2, 1], "H reflex": [1, 3, 2], "stretch reflex": [0, 1, 1]},
   "classes": {"measured in people": "medido em pessoas", "from another model": "de outro modelo", "tuned here": "ajustado aqui"},
   "groups": {"motor pool": "núcleo motor", "nerve": "nervo", "H reflex": "reflexo H", "stretch reflex": "reflexo de estiramento"},
   "versions": {
@@ -11,8 +12,8 @@
       "en": ["The values chosen together, after corrections of the engine, each with its source.", "Kept, to repeat earlier results."],
       "pt": ["Os valores escolhidos em conjunto, depois de correções do motor, cada um com a sua fonte.", "Guardada, para repetir resultados anteriores."] },
     "3": { "section": "37.10",
-      "en": ["Version 2 with more axons in the descending tracts, so that the maximal force does not ask more than 100 spikes/s of each axon.", "The current one, which the gate will test."],
-      "pt": ["A versão 2 com mais axônios nos tratos descendentes, para que a força máxima não peça mais de 100 disparos/s de cada axônio.", "A atual, que o marco vai testar."] },
+      "en": ["Version 2 with more axons in the descending tracts, so that the maximal force does not ask more than 100 spikes/s of each axon.", "The current one. It did not pass the gate."],
+      "pt": ["A versão 2 com mais axônios nos tratos descendentes, para que a força máxima não peça mais de 100 disparos/s de cada axônio.", "A atual. Não passou no marco."] },
     "4": { "section": "37.12",
       "en": ["Version 3 with a smaller slow potassium conductance in the motoneurons of the triceps surae. It gained three comparisons with people and lost three.", "Tried and not adopted. Kept so that the search can be repeated."],
       "pt": ["A versão 3 com uma condutância menor do potássio lento nos motoneurônios do tríceps sural. Ganhou três comparações com pessoas e perdeu três.", "Tentada e não adotada. Guardada para que a busca possa ser repetida."] }

@@ -1,12 +1,12 @@
 {
   "name": "ReMoto ankle model",
   "version": 3,
-  "status": "under test",
+  "status": "gate not passed",
   "gate": {
-    "motor pool": null,
-    "nerve": null,
-    "H reflex": null,
-    "stretch reflex": null
+    "motor pool": "does not pass",
+    "nerve": "does not pass",
+    "H reflex": "does not pass",
+    "stretch reflex": "does not pass"
   },
   "description": "One set of values for the four muscles of the ankle (SOL, MG, LG and TA), in any task, chosen together after the corrections of the engine (issue #202), with a descending tract that reaches the maximal force without passing 100 spikes/s in each axon (issue #230). Each value has its source (why) and its class: measured in people, from another model, or tuned here against people. The axons of the tract stand for the whole descending command, that is, cortex, brain stem and interneurons, and their number is an effective one, not an anatomical count. The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario; with the persistent calcium current a command starts from 0. A command of version 2 has to be found again: each axon now fires three times (triceps surae) or four and a half times (tibialis anterior) more slowly for about the same torque. Versions 1 and 2 are ankle-1 and ankle-2.",
   "settings": {

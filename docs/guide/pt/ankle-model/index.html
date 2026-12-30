@@ -95,18 +95,19 @@
     <section class="sec" id="state">
       <div class="sec-no"><b>1</b>Estado</div>
       <div class="sec-body">
-        <h2>Em teste, e o que isso quer dizer</h2>
+        <h2>Não passou no marco, e o que isso quer dizer</h2>
         <div class="prose">
-          <p class="lead">A versão 3 está <b>em teste</b>: nenhum grupo das suas medidas tem ainda o veredito do marco.</p>
-          <p>Os valores foram escolhidos em conjunto. Uns vêm de outro modelo, e outros foram ajustados aqui para o modelo chegar perto das pessoas. Se o conjunto inteiro também dá o que as pessoas dão em dados que ele nunca viu é a pergunta do <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190" target="_blank" rel="noopener">marco</a>, um teste com as medidas e as regras escritas antes de rodar. Cada grupo de medidas recebe o seu próprio veredito:</p>
+          <p class="lead">A versão 3 <b>não passou no marco</b>: nenhum dos quatro grupos de medidas tem os acertos de que precisa.</p>
+          <p>Os valores foram escolhidos em conjunto. Uns vêm de outro modelo, e outros foram ajustados aqui para o modelo chegar perto das pessoas. Se o conjunto inteiro também dá o que as pessoas dão em dados que ele nunca tinha visto era a pergunta do <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190" target="_blank" rel="noopener">marco</a>, um teste com as medidas e as regras escritas antes de rodar, e com as previsões <a href="https://doi.org/10.5281/zenodo.25788777" target="_blank" rel="noopener">depositadas</a> antes da comparação. Ele rodou em 30/12/2026.</p>
+          <p>Das doze medidas, o modelo acerta uma, a latência do reflexo H. O modelo de antes da calibração acerta a mesma, e fica mais perto das pessoas em sete das doze. Por isso, não tome o que esta versão dá numa medida que não está na matriz de validade como o que as pessoas dão. O <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#425-the-dated-notes" target="_blank" rel="noopener">resultado do marco</a>, em inglês, tem todas as medidas, nos dois modelos.</p>
         </div>
         <div class="tbl-wrap"><table class="am-gate">
-            <thead><tr><th>Grupo de medidas</th><th>Veredito do marco</th></tr></thead>
+            <thead><tr><th>Grupo de medidas</th><th>Acertos</th><th>Mínimo</th><th>Veredito do marco</th></tr></thead>
             <tbody>
-              <tr><td>núcleo motor</td><td>ainda sem veredito</td></tr>
-              <tr><td>nervo</td><td>ainda sem veredito</td></tr>
-              <tr><td>reflexo H</td><td>ainda sem veredito</td></tr>
-              <tr><td>reflexo de estiramento</td><td>ainda sem veredito</td></tr>
+              <tr><td>núcleo motor</td><td>0 de 6</td><td>3</td><td>não passa</td></tr>
+              <tr><td>nervo</td><td>0 de 2</td><td>1</td><td>não passa</td></tr>
+              <tr><td>reflexo H</td><td>1 de 3</td><td>2</td><td>não passa</td></tr>
+              <tr><td>reflexo de estiramento</td><td>0 de 1</td><td>1</td><td>não passa</td></tr>
             </tbody>
         </table></div>
       </div>
@@ -124,7 +125,7 @@
             <tbody>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Reúne valores encontrados um de cada vez, em estudos separados da calibração.</td><td>Usada pelos cenários públicos desta página.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">seção 37.1</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-2.profile.json" target="_blank" rel="noopener"><code>ankle-2</code></a></td><td>Os valores escolhidos em conjunto, depois de correções do motor, cada um com a sua fonte.</td><td>Guardada, para repetir resultados anteriores.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">seção 37.9</a></td></tr>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>A versão 2 com mais axônios nos tratos descendentes, para que a força máxima não peça mais de 100 disparos/s de cada axônio.</td><td>A atual, que o marco vai testar.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">seção 37.10</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>A versão 2 com mais axônios nos tratos descendentes, para que a força máxima não peça mais de 100 disparos/s de cada axônio.</td><td>A atual. Não passou no marco.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">seção 37.10</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-4.profile.json" target="_blank" rel="noopener"><code>ankle-4</code></a></td><td>A versão 3 com uma condutância menor do potássio lento nos motoneurônios do tríceps sural. Ganhou três comparações com pessoas e perdeu três.</td><td>Tentada e não adotada. Guardada para que a busca possa ser repetida.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3712-the-search-for-version-4-and-why-the-profile-stays-in-version-3-issue-237" target="_blank" rel="noopener">seção 37.12</a></td></tr>
             </tbody>
         </table></div>
@@ -481,7 +482,7 @@
       <div class="sec-body">
         <h2>Os cenários públicos</h2>
         <div class="prose">
-          <p>Nenhum cenário público usa ainda a versão 3. A versão 1 ainda é a de 3 deles, cada um com as mudanças que a sua tarefa pede. Depois do marco, os cenários calibrados são refeitos com a versão que passar por ele (issue <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">#194</a>). Os outros cenários calibrados têm conjuntos próprios de parâmetros.</p>
+          <p>Nenhum cenário público usa ainda a versão 3. A versão 1 ainda é a de 3 deles, cada um com as mudanças que a sua tarefa pede. Os cenários calibrados serão refeitos com uma versão que passe no marco, e nenhuma passou ainda (issue <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">#194</a>). Os outros cenários calibrados têm conjuntos próprios de parâmetros.</p>
         </div>
         <ul class="cat">
           <li>
@@ -509,7 +510,7 @@
         <h2>Como usar e citar</h2>
         <div class="prose">
           <p>Para pôr o modelo em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "ankle-3"</code>, e rode <code>scripts/calibrated-scenarios.py</code> (<a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#37-the-calibrated-profile-of-the-ankle-issue-170" target="_blank" rel="noopener">seção 37</a> das notas do modelo). Depois é preciso ajustar o comando: o mesmo comando dá outro torque.</p>
-          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do modelo e a do ReMoto: <q lang="en">ReMoto ankle model, version 3 (under test), ReMoto 4.14.0</q>.</p>
+          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do modelo e a do ReMoto: <q lang="en">ReMoto ankle model, version 3 (gate not passed), ReMoto 4.14.0</q>.</p>
         </div>
         <ul class="links mt-16">
           <li><a class="btn primary" href="../scenarios/">Os cenários</a></li>
