@@ -1105,6 +1105,60 @@ up to 24. The engine does not have this rule. It was chosen after the data were 
 **What stays open.** Whether the rule of the fixed value holds in runs, and with the intervals below 1 s once the gate is done; and the slope of the
 reflex against the conductance, which follows the width of the recruitment (section 14.6) and through which every number here is read.
 
+### 14.8 Wider thresholds of the motor axons, together with the size of the reflex: the rule, written before the runs (issue #267)
+
+Written on 2026-12-30, before any run of issue #267. In version 3 of the profile a pulse reaches almost all the motor axons of the soleus at nearly the same current, so the M wave grows too fast (section 42.5, the diagnosis of the gate, measure 7).
+Wider thresholds alone take the H reflex from too small to too large there (measure 9). So the thresholds and the Ia synapses are **one choice** here. That nothing changes is a valid result.
+
+**What had been seen when this was written.** The diagnosis, with the range of the thresholds 2 and 3 times as wide in logarithm, seeds 1 to 5: 65.6 and 49.3% of Mmax in measure 7, 39.3 and 54.7% in measure 9. Section 14.2, with the Ia synapses from 0.4 to 1 times their original size. And the curves of the people below, measured again on this day.
+**So measures 7 and 9 of the gate are no longer a blind test of these values.** They choose nothing here, and the next test needs new measures.
+
+**1. The people.** The 12 of Krenn, Gordineer and Stokic (2026, CC BY 4.0), of class *tuned* (section 42.1): the thresholds of the Ia fibres and the size of their synapses in the profile were chosen with them. **To agree with them is a fit, and not a prediction.** The processing is that of section 14, from `python/examples/h_reflex_pulse_width.py`.
+Two things are added, for pulses of 1 ms. The M wave has its floor taken out (the median of the six weakest pulses, in quadrature) and the non-decreasing fit; its maximum is the median of the last five points. *I*₁₀, *I*₅₀ and *I*₉₀ are the currents that give 10, 50 and 90% of it. The H reflex is the median of three neighbouring pulses.
+
+The five lines that choose:
+
+| line, pulses of 1 ms | people, median [first–third quartile; lowest–highest] |
+|---|---|
+| *I*₅₀ / *I*₁₀ of the M wave | 1.33 [1.27–1.48; 1.24–2.68] |
+| *I*₉₀ / *I*₁₀ of the M wave | 1.83 [1.60–2.55; 1.57–5.15] |
+| H reflex at *I*₅₀, over Hmax | 0.51 [0.45–0.65; 0.35–0.83] |
+| Hmax/Mmax | 0.53 [0.34–0.71; 0.07–0.85] |
+| threshold of the H reflex over that of the M wave (section 14.2) | 0.47 [0.41–0.58] |
+
+The third line is new. In these people the reflex has lost half of its size where half of the M wave is there. In the model the units of the reflex are the small ones, and their axons are the last that the pulse reaches.
+The M wave at Hmax is told, and does not choose: in the model it does not settle (section 14.2).
+
+**2. The grid.** Three values of the profile, 48 sets, and none added after a result is seen:
+
+- **The range,** 1, 1.5, 2 and 3 times as wide: each threshold *T* of the motor axons of the soleus and of the two gastrocnemii becomes 12 · (*T* / 12)^*k* mA, so the largest axons stay at 12 mA and the smallest go from 18 to 22, 27 and 40.5 mA.
+- **The spread of each axon around its threshold,** `axonThresholdSTD`: 5 (as it is), 10, 15 and 20%. It mixes the order of the sizes, as if the place of an axon in the nerve counted beside its diameter. That is a hypothesis of these notes, with no source read for its size.
+  The setting is one for every axon, so it spreads the Ia fibres too, and the axons of the tibialis anterior. More than 20% is not tried: a threshold could come out near zero.
+- **The conductance of the Ia synapses on the motoneurons** of the triceps surae: 300, 330 (as it is) and 360 nS, the range of section 37.11.
+
+The thresholds of the Ia fibres, `tauSensory`, `tauMotor`, the depression and every other value stay as in version 3.
+
+**3. The runs.** `h-reflex-m-wave` with version 3 of the profile, as the gate builds it; one pulse for each current, 90 currents in a geometric series from 2.5 to 70 mA for 1 ms, and the same series times the ratio of the thresholds by charge of the motor axons for the other widths. The M wave and the H reflex are peak to peak in the filtered `emg-SOL`, from 2 to 20 and from 20 to 50 ms after the pulse. The program is that of release 4.14.0, at 0.05 ms.
+
+**4. The choice.**
+
+- *Stage 1,* seed 1, the 48 sets. A line is *inside* when it is between the quartiles. Ahead is the set with more of the five lines inside; then the one with the smaller sum of the distances to the medians, each in halves of the distance between the quartiles.
+- *Stage 2,* seeds 1 to 5, the set ahead beside the present one: the five lines, by the median of the seeds, and the eight widths of the pulse. **It replaces the present one only if it has more of the five lines inside.** If it loses one of the lines of point 5, the next set of the order is measured, up to three sets in all; the maintainer sees the three.
+- *The check.* The set chosen and the present one with seeds 6 to 10, and the set chosen with seeds 1 to 5 at 0.025 ms, the five lines. A line that changes side in one group only is *at the edge*, neither won nor lost. Nothing is chosen again after that.
+
+**5. What may not be lost.** Each is taken by the median of seeds 1 to 5, against the quartiles of the same people, and is lost when the present set has it inside and the new one does not:
+
+- Hmax/Mmax at each of the eight widths, and the maximal M wave;
+- the threshold of the H reflex over that of the M wave at each width, which also has to stay below 1 in every seed;
+- the chronaxies of the M wave and of the H reflex;
+- **the latency of the stretch reflex,** measure 12 of the gate, already later than in people (50 ms, against 43.3 at most). It pulls the other way: weaker Ia synapses would delay it. It is lost if it comes later in four or five of the five seeds. With the synapses at 330 nS it is the same run, because no axon is stimulated in a stretch, and it is not repeated.
+
+For the set chosen, the other lines of the profile with a pulse in a nerve (the F wave, the M wave of the tibialis anterior, the depression of the H reflex, the inhibitions and the posterior root reflex) are measured and told too. One that leaves people goes to the maintainer with its size, and the choice is the maintainer's.
+
+**6. When it stops.** The size of the reflex also depends on how the Ia fibres recruit the pool, whose width is wrong and has its own work (section 14.6; issue #249). If no set has Hmax/Mmax and the H reflex at *I*₅₀ inside together, the search stops, and the notes say that the grid does not fit without that width. The synapses do not make up for it.
+
+**7. At the end,** measures 7 and 9 of the gate are calculated once, with the set chosen, and told as measures already seen. The default profile, the published scenarios and the engine do not change: a set chosen is a candidate in a branch, and the maintainer decides.
+
 ## 20. The F wave: the recurrent discharge and the waves it gives
 
 **What is asked (issue #125).** In ReMoto the antidromic invasion of the soma stopped there: the
