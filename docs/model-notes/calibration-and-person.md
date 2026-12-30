@@ -2352,14 +2352,15 @@ The profile has it at six times the original in the SOL, the MG and the LG, and 
 
 | # | Measure | People | Calibrated | With the `gKQ` of the original | Seeds |
 |---|---|---|---|---|---|
-| 1 | ΔF, SOL, the 12 largest (pps) | 2.11 to 3.2 | 0.68 | 2.37, inside | 1 |
+| 1 | ΔF, SOL, the 12 largest (pps) | 2.11 to 3.2 | 0.70 (0.68–0.79) | 2.37 (2.33–2.45), inside | 1 to 5 |
+| 1 | ΔF, SOL, every unit (pps) | 2.11 to 3.2 | 0.67 (0.66–0.68) | 2.48 (2.45–2.53), inside | 1 to 5 |
 | 5 | rate, MG, every unit (pps) | 7.7 to 9.9 | 7.20 | 10.1, above the upper limit | 1 to 5 |
 | 5 | rate, MG, the K largest (pps) | 7.7 to 9.9 | 2.52 | 4.52, still below | 1 to 5 |
 | 4 | variation of the rate, SOL, every unit (%) | 6.9 to 10.4 | 17.7 | 24.2, worse | 1 to 5 |
 
 **The change shows the cause and does not mend the three measures.** It brings ΔF inside, takes the rate of the MG with every unit past the people, and makes the variation of the SOL worse. The value was chosen with the rates at the maximal force (section 15.3), which are not in this table.
 
-ΔF was tested in both directions, and with the calcium current. Seed 1; the command was not found again, so the peak of the torque is given.
+In measure 1 the command was multiplied by 0.88 with the `gKQ` of the original, and the torque peaks at 17.6 to 18.2% of the maximum, not at 20%. ΔF was tested in the other direction too, and with the calcium current. This table is of seed 1 only; the command was not found again, so the peak of the torque is given.
 
 | Change | ΔF, the 12 largest (pps) | Every unit | Peak of the torque (% of the maximum) |
 |---|---|---|---|
