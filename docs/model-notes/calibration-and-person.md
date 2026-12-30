@@ -1483,9 +1483,9 @@ scenarios.
 | Caillet et al. (2023), `caillet2023` | 6 people; TA | recruitment thresholds, rates, surface MUAPs | matrix; sections 15 and 21.3; tests of the decomposition | compared |
 | Avrillon et al. (2024), `avrillon2024` | 8 people; TA (and vastus lateralis) | recruitment thresholds, rates; the raw EMG of S1 | matrix; sections 15 and 33; tests of the decomposition | compared |
 | Orssatto et al. (2021), `orssatto2021` | 42 people, 17 young and 25 old; SOL, TA | ΔF, peak rate, maximal torque | the criteria of ΔF in pyremoto; section 2.1 names its ΔF and rates beside A20 | compared |
-| Kallio et al. (2013) | people; SOL | rates up to the maximal contraction | matrix; sections 2.1, 15.3, 23.8 and 23.10; A21, A22 and A41 | compared |
-| Rubinstein and Kamen (2005) | people; TA | rate at the maximal contraction | matrix; sections 23.6 and 23.7; A19 | compared |
-| Van Cutsem et al. (1997) | people; TA | rates in a ramp to the maximal contraction | matrix; sections 23.6 and 23.7 | compared |
+| Kallio et al. (2013) | people; SOL | rates up to the maximal contraction | matrix; sections 2.1, 15.3, 23.8 and 23.10; A21 and A41; the ceiling of the `gKQ` of A22 (#161) | tuned |
+| Rubinstein and Kamen (2005) | people; TA | rate at the maximal contraction | matrix; sections 23.6 and 23.7; the exponent of `tractSizeWeight` of A19 (#159) | tuned |
+| Van Cutsem et al. (1997) | people; TA | rates in a ramp to the maximal contraction | matrix; sections 23.6 and 23.7; the same exponent | tuned |
 | Hali, Zero and Rice (2020) | 10 men; SOL and the gastrocnemii | rates at the maximal contraction; variation of the intervals at 25 to 100% MVC | section 23.8; the variation guides #202, and no value of it was used yet | tuned |
 | De Luca and Hostage (2010) | people; TA | recruitment range | section 23.6 | compared |
 | Datta, Farmer and Stephens (1991) | people; MG and others | short-term synchrony | section 21.4 | compared |
@@ -1538,7 +1538,8 @@ scenarios.
 | de Freitas and Kohn (2024), `defreitas2024` | 20 people; SOL, MG, LG, TA | median frequency, surface MUAPs and their amplitude, RMS of the EMG | matrix; sections 21 and 21.6; the `DUR_EMG` × 1.4 of the TA of the profile (section 37.9); the amplitudes of the MUAP of the profile were kept against it (#217) | tuned |
 | Cardoso de Oliveira (2021); Cardoso de Oliveira et al. (2022) | people of the dissertation and of the article; ankle | MUAP factors, frequency of the EMG, demyelination | matrix; sections 16 and 21; the MUAPs of the ReMoto_AIDP scenarios, of B11 and of the profile | tuned |
 | De Luca and Merletti (1988); De Luca et al. (2012); Germer et al. (2021); Koh and Grabiner (1993); Perry et al. (1981); Raiteri et al. (2015); Vieira et al. (2017); Farina et al. (2004) | people; muscles of the leg | crosstalk | matrix; section 32; the crosstalk option takes no default from them | compared |
-| Bashford et al. (2020); Kleine et al. (2008) and (2012) | people with ALS or with benign fasciculations; gastrocnemius and others | rate of the fasciculations, their F response | matrix; section 30 | compared |
+| Bashford et al. (2020) | people with ALS or with benign fasciculations; gastrocnemius and biceps | rate of the fasciculations | matrix; section 30: the `fasciculationRate` of its run; the option is off in every scenario | tuned |
+| Kleine et al. (2008) and (2012) | people with ALS or with benign fasciculations; gastrocnemius and others | intervals of the fasciculations, their F response | matrix; section 30 | compared |
 | Tamborska et al. (2020); Conradi et al. (1982); Roth (1982) and (1984) | people with ALS and controls | fasciculations and where they start | section 30 | compared |
 | Zhou, Li and Rymer (2012); Boulay et al. (2025) | people; muscles of the hand and the TA | the area of an epoch that the MUNIX asks for | matrix; section 31.2 | compared |
 | Carleton and Brown (1979); Hansen and Ballantyne (1978); Wang and Delwaide (1998) | people with ALS and controls | size of the units after a loss | section 19 | compared |
@@ -2234,11 +2235,11 @@ The maintainer decided on this day that they are part of release 4.14.0, so the 
 
 ## 47. The validity matrix by cause, and what was chosen or predicted
 
-**What is asked.** Which causes are behind the lines that do not reproduce, and how many of those that reproduce were reached with data that had already served to choose a value (an item of the epic #187).
+**What is asked.** Which causes are behind the rows that do not reproduce, and how many of those that reproduce were reached with data that had already served to choose a value (an item of the epic #187).
 
-**How it was made.** From the matrix as it was on 2026-12-29 (150 rows, numbered here in their order) and the classes of the sources of section 42.1. No scenario was run, and no measure reserved for the gate was read. The grouping by cause and the origin of each row are a reading of the text of the matrix, not a measurement: they are to be corrected where wrong.
+**How it was made.** From [the validity matrix](../../MODEL-NOTES.md#the-validity-matrix) as it was on 2026-12-29 (150 rows). No scenario was run, and no measure reserved for the gate was read. The cause of each row is a reading of its text, not a measurement. The origin of each row is in the matrix itself, in its column *Origin*; it was checked against the reason written for each value of the calibrated scenarios and of the profile, and against the sections of these notes. Both are to be corrected where wrong.
 
-A row with more than one status counts in each, so the numbers below add to more than 150: 61 rows reproduce something, 105 fail something, 14 are open, 7 absent and 3 not checked.
+A row with more than one status or origin counts in each, so the numbers below add to more than 150: 61 rows reproduce something, 105 fail something, 14 are open, 7 absent and 3 not checked.
 
 ### 47.1 By cause
 
@@ -2264,7 +2265,7 @@ A row with more than one status counts in each, so the numbers below add to more
 | B | Off by default; on, ΔF and the rates at recruitment do not come out together, or ΔF stays under the first quartile. | Section 17.2; the gate measures it, so it waits for the gate. |
 | C | Interval variation, coherence between units and the SD of the force do not come out together without a command chosen for them. | Sections 38 to 41. The largest group. |
 | D | The loss of units takes more force and rate than in older people. | Section 35. |
-| E | Most failures are of the default or legacy variant; another row reproduces the same measure. The Ia recruitment along the pool is the open gap (row 53). | Issue #249. |
+| E | Most failures are of the default or legacy variant; another row reproduces the same measure. The Ia recruitment along the pool is the open gap. | Issue #249. |
 | F | One depression does not give pairs of pulses and trains together. | Sections 14.1, 14.5 and 14.7. |
 | G | Amplitude under people; one probability does not serve every muscle and scenario. | Section 20. |
 | H | All or none: reciprocal too strong, recurrent and Ib absent in the measure. | Issues #211 and #215; sections 45 and 15.4. |
@@ -2275,175 +2276,180 @@ A row with more than one status counts in each, so the numbers below add to more
 
 ### 47.2 Chosen or predicted
 
-Of the 61 rows that reproduce something:
+| Origin | Reproduce | Do not | Open | Absent |
+|---|---:|---:|---:|---:|
+| chosen | 31 | 27 | 1 | 0 |
+| source already used | 32 | 72 | 6 | 1 |
+| only compared | 12 | 21 | 8 | 2 |
 
-| Origin | Rows | Which |
-|---|---:|---|
-| **Chosen:** a value was chosen with this measure, or with the same data for it | 21 | 1, 5, 6, 29, 34, 41, 50, 52, 62, 67, 68, 69, 70, 81, 102, 110, 120, 139, 141, 147, 148 |
-| **Source already used:** the class of its source is *tuned* (section 42.1), but this measure is not known to have chosen a value | 26 | 12, 14, 30, 31, 39, 45, 46, 51, 54, 55, 60, 61, 63, 66, 75, 78, 82, 83, 117, 127, 128, 131, 134, 135, 140, 146 |
-| **Source only compared:** no value was chosen with the source | 14 | 40, 43, 44, 84, 85, 93, 95, 99, 100, 103, 105, 109, 115, 142 |
+- **Of the 61 rows that reproduce something, 31 have a part that was chosen with the same measure.** The other 30 have none. In 12 of the 61 the source, or one of the sources, was only compared. The count is of rows: in a row with two origins, the part that reproduces may be the one that was not chosen.
+- **Those 12 are the nearest to a prediction, and not all of them are of people.** Two are of the cat (the Ia response to a ramp), one of the monkey (the gamma order of the tract) and one compares equations with the parameters of another model (the force while the muscle lengthens). The eight of people: the supramaximal CMAP of the TA and the SOL with the MUAPs of the ReMoto_AIDP scenarios, and its ratio; the maximal torque of dorsiflexion, in two rows, against the share of the TA; the torque in isokinetic dorsiflexion at 90 °/s; the force of the soleus alone; the EMG of the MG in % of its maximum; and the interval from a fasciculation to its F response.
+- **"Source already used" does not always mean a fit.** Some of these sources only guide a choice, with no value chosen yet, as the passive stiffness of the relaxed ankle.
+- The gate (section 42) is the test made to be a prediction.
 
-The last line is the nearest to a prediction, and it is not all of people: rows 84 and 85 are of the cat, 115 of the monkey and 40 compares equations with the parameters of another model. The gate (section 42) is the test made to be a prediction.
+**Corrections of 2026-12-29.** The first version of this section had the origin of the rows that reproduce only, by the number of the row, with 21 chosen, 26 of a source already used and 14 only compared. The check above changed it:
+
+- The rates of the TA and of the triceps surae at the maximal contraction were *only compared*, and are *chosen*: the exponent of `tractSizeWeight` (section 23.7) and the `gKQ` of A22 (section 15.3) were chosen with them. Their sources, and the one that chose the rate of the fasciculations, go from *compared* to *tuned* in section 42.1. None is in the list of the gate.
+- Nine rows of *source already used* are *chosen*, whole or in part. They are the ΔF with the calcium current near the spike; the rates with the current by the rule of its article; the coherence with that current; the chronaxies and the M wave at Hmax in B12; the interval of the posterior root reflex; the RMS of the EMG of the triceps surae; the width of the synchrony; and the rows of the clones with version 1 of the profile.
+- The F wave of the TA in the original scenario was *chosen*, and is of a *source already used*: what reproduces there is its amplitude, and no value was chosen with it.
+
+`ValidityMatrixTest` keeps the two together: a row cannot say *only compared* of a source that section 42.1 has as *tuned*, nor *chosen* without one.
 
 ### 47.3 What would raise the count without telling more
 
-- A value chosen to meet a line adds a row of *chosen*, not of prediction.
-- A failure of a default or legacy variant whose measure another row reproduces (rows 42, 48, 49, 76, 92 and 101) is not a new capability if its scenario changes.
-- *Absent* rows that are "without the option, by default" (71, 114, 143, 145) describe a default.
+- A value chosen to meet a row adds one of *chosen*, not of prediction.
+- Some failures are of a default or legacy variant, and another row reproduces the same measure: the CMAP with the default MUAP; the threshold of the H reflex and Hmax/Mmax with the thresholds of configuration 24; the median frequency of the EMG with the default MUAP; and the maximal torques without the whole pool or with 61 N/cm². A change of their scenario is not a new capability.
+- *Absent* rows that are "without the option, by default" (the F wave, the fatigue, the fasciculations and the crosstalk) describe a default.
 
-### 47.4 The rows
+### 47.4 The rows of each group
 
-*yes* reproduces, *no* does not. The full text of each row is in the matrix.
+By their measure, as the matrix has it; the number in parentheses is of the rows with the same measure. The status and the origin are in the matrix.
 
-| # | Group | Measure | Status | Origin |
-|---:|---|---|---|---|
-| 1 | L | Membrane time constant of the S, FR and FF motoneurons, slow component | yes | chosen |
-| 2 | L | Recruitment threshold in a trapezoidal contraction (TA at 10 to 70% MVC; SOL, GM and GL at 10, 30 and 50%) | open |  |
-| 3 | L | Units that the decomposition of one grid over the TA finds at 30% MVC, and their recruitment thresholds | open |  |
-| 4 | L | Units that the decomposition of one grid over the TA finds at 10, 30 and 50% MVC, and the accuracy of their trains | open |  |
-| 5 | A | Rate at recruitment, SOL and GM, at the people's thresholds | yes, no | chosen |
-| 6 | A | Rate–force slope and plateau rate, SOL and GM, at the people's thresholds | yes, no | chosen |
-| 7 | A | Rate–force slope, TA, at the people's thresholds | no |  |
-| 8 | A | Rate at recruitment and plateau rate, TA, at the people's thresholds | no |  |
-| 9 | C | ISI CV and discharge rate of the units in a sustained plantarflexion | no |  |
-| 10 | B | ΔF of the persistent inward currents in a triangular contraction of the TA to 20% of the maximal torque | no |  |
-| 11 | B | ΔF in that contraction with the dendritic persistent current on, at the same peak torque | no |  |
-| 12 | B | ΔF and the rates in that contraction with the calcium current turning on near the spike | yes, no | used |
-| 13 | B | ΔF in that contraction with the calcium current by the rule of its article | no |  |
-| 14 | B | Rates at recruitment, at the peak and at derecruitment in that contraction with the calcium current by the rule of its article | yes, no | used |
-| 15 | A | Peak rate and rate at recruitment in that contraction | no |  |
-| 16 | B | ΔF in that contraction in the clone with the whole pool of the TA | no |  |
-| 17 | A | Peak rate and rate at recruitment in that contraction in the clone with the whole pool of the TA | no |  |
-| 18 | D | Maximal torque of dorsiflexion, older against young adults | no |  |
-| 19 | D | Peak rate and rate at recruitment in the triangle of the TA, older against young adults | no |  |
-| 20 | B | ΔF in the triangle of the TA in the ageing variant | no |  |
-| 21 | C | Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes | no |  |
-| 22 | C | Coherence between two muscles, below that within each | no |  |
-| 23 | C | Torque SD in a sustained plantarflexion near 47% MVC | no |  |
-| 24 | C | Force SD in isometric plantarflexion at 10, 30 and 50% MVC, in the same people as the coherence | no |  |
-| 25 | C | Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) at the people's group sizes, isometric plantarflexion at 10, 30 and 50% MVC | no |  |
-| 26 | C | Coherence between two muscles, below that within each, isometric plantarflexion at 10, 30 and 50% MVC | no |  |
-| 27 | C | ISI CV and discharge rate of the units, isometric plantarflexion at 10, 30 and 50% MVC | no |  |
-| 28 | C | Force SD and coherence of a few units within one muscle together, isometric plantarflexion at 10, 30 and 50% MVC, with a slow input of each muscle's own | no |  |
-| 29 | C | Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) and between two muscles, isometric plantarflexion at 10, 30 and 50% MVC, on the pool of A22 with the command of section 38 | yes | chosen |
-| 30 | C | Torque SD, ISI CV and discharge rate together with that coherence, isometric plantarflexion at 10, 30 and 50% MVC | yes, no | used |
-| 31 | C | Torque SD, ISI CV, discharge rate and coherence from 1 to 5 Hz together with the calcium current by the rule of its article, isometric plantarflexion at 30% MVC | yes, no | used |
-| 32 | C | ISI CV and coherence from 1 to 5 Hz together, with a noise of each motoneuron of its own, isometric plantarflexion at 30% MVC | no |  |
-| 33 | C | ISI CV, coherence from 1 to 5 Hz and torque SD together, with a weaker noise of each motoneuron of its own, isometric plantarflexion at 30% MVC | no |  |
-| 34 | C | ISI CV, coherence from 1 to 5 Hz and torque SD together, with a noise of each motoneuron of its own and a slow input three quarters common, isometric plantarflexion at 30% MVC | yes | chosen |
-| 35 | C | ISI CV, coherence from 1 to 5 Hz and torque SD together with the command of A42, isometric plantarflexion at 10 and 50% MVC | no |  |
-| 36 | C | Slope of the torque SD against the mean torque, log-log, 10 to 80% MVC | no |  |
-| 37 | C | Torque SD and CV across the levels, 10 to 80% MVC | no |  |
-| 38 | D | CV of the torque at 5% of each one's own MVC in plantarflexion, older against young adults | no |  |
-| 39 | D | Ratio of the CV of the torque of older and young adults across the levels, plantarflexion at 2.5 to 10% MVC | yes, no | used |
-| 40 | J | Force of the muscle while it lengthens (force–velocity above 1) | yes | compared |
-| 41 | I | Mean and median frequency of the EMG of the soleus in the position task, subjects S0, S1 and S2 | yes | chosen |
-| 42 | E | Supramaximal CMAP of the TA and the SOL, baseline to the negative peak, with the default MUAP | no |  |
-| 43 | E | Supramaximal CMAP of the TA and the SOL, with the MUAPs of the ReMoto_AIDP scenarios | yes | compared |
-| 44 | E | Ratio of the CMAP of the TA to that of the SOL | yes | compared |
-| 45 | E | Maximal M wave of the soleus, peak to peak | yes, no | used |
-| 46 | E | Chronaxie of the M wave | yes, no | used |
-| 47 | E | Chronaxie of the H reflex | no |  |
-| 48 | E | Threshold of the H reflex over that of the M wave, against the width of the pulse | no |  |
-| 49 | E | Hmax/Mmax against the width of the pulse | no |  |
-| 50 | E | Threshold of the H reflex over that of the M wave, against the width of the pulse | yes | chosen |
-| 51 | E | Chronaxies of the M wave and of the H reflex | yes | used |
-| 52 | E | Hmax/Mmax against the width of the pulse | yes, no | chosen |
-| 53 | E | Output of the H reflex of the soleus at rest against the fraction of the Ia fibres that fire | no |  |
-| 54 | E | M wave at Hmax, against the width of the pulse | yes, no | used |
-| 55 | E | Maximal M wave of the soleus, peak to peak | yes | used |
-| 56 | F | Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | no, absent |  |
-| 57 | F | Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | no |  |
-| 58 | F | Depression of the H reflex at 1 Hz, the plateau of pulses 6 to 10 against the first, with a first reflex of 19% and of 50% of Mmax | no |  |
-| 59 | F | Depression of the H reflex by a pair of pulses 1 to 5 s apart, and by trains at 1 Hz, with one pair of values of the depression | no |  |
-| 60 | E | Onset of the posterior root reflex of the soleus, and its interval to the H reflex | yes | used |
-| 61 | E | Maximal posterior root reflex of the soleus over Mmax | yes | used |
-| 62 | E | Strength-duration curve of the posterior root reflex: chronaxie and threshold at 50 µs over that at 1000 µs | yes, no | chosen |
-| 63 | E | Recruitment of the posterior root reflex, I90/I10, against the width | yes, no | used |
-| 64 | F | Depression of the posterior root reflex by a second pulse, 25 to 400 ms, soleus and TA | no |  |
-| 65 | F | Depression of the posterior root reflex by a second pulse with a fast component of the depression, and of the H reflex by trains at 5 Hz | no |  |
-| 66 | G | F wave: the minimum latency, SOL and TA | yes | used |
-| 67 | G | F wave: persistence and amplitude, SOL | yes, no | chosen |
-| 68 | G | F wave: persistence and amplitude, TA | yes, no | chosen |
-| 69 | G | F wave: persistence, amplitude and latency, SOL, in the calibrated clone | yes, no | chosen |
-| 70 | G | F wave: persistence, TA, in the calibrated clone | yes | chosen |
-| 71 | G | F wave, without the option | absent |  |
-| 72 | H | Reciprocal inhibition of the reflex of the soleus at rest, by a pulse on the common peroneal nerve | no |  |
-| 73 | H | Recurrent inhibition of the soleus at rest: the reflex of a supramaximal pulse 10 ms after a first reflex, over the first | no |  |
-| 74 | H | Ib inhibition of the soleus at rest, by a pulse on the nerve of the medial gastrocnemius | no |  |
-| 75 | I | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the ReMoto_AIDP scenarios | yes, no | used |
-| 76 | I | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the default MUAP | no |  |
-| 77 | I | Median frequency and duration of the surface MUAPs of the four muscles of the ankle | open |  |
-| 78 | I | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the positions of the units drawn in each seed | yes, no | used |
-| 79 | I | Ratio of the median frequency of the EMG to that of the surface MUAPs, four muscles of the ankle | open |  |
-| 80 | I | Share of the surface MUAPs that the first-order Hermite–Rodriguez curve fits better than the second, four muscles of the ankle | no |  |
-| 81 | I | Amplitude of the surface MUAPs of the units of a weak contraction, triceps surae | yes, open | chosen |
-| 82 | I | RMS of the surface EMG at 5, 10 and 20% MVC, triceps surae | yes, no | used |
-| 83 | I | Short-term synchrony between pairs of units of one muscle, and their coherency at the frequencies of the EMG, triceps surae | yes, no | used |
-| 84 | L | Shape of the Ia response with no fusimotor drive to a ramp, a plateau and the release | yes | compared |
-| 85 | L | Ia rate against the velocity of a ramp, 5 to 45 mm/s | yes, no | compared |
-| 86 | L | Dependence of the Ia response on the history of stretch | absent |  |
-| 87 | L | Ia rates with no fusimotor drive, in spikes/s | open |  |
-| 88 | C | CV and SD of the torque on isometric plateaus of the TA at 10, 25 and 50% MVC | no |  |
-| 89 | C | Spectrum of the torque on those plateaus | no |  |
-| 90 | I | RMS of the EMG of the TA against its torque, 10 to 50% MVC | open |  |
-| 91 | J | Delay of the torque on the envelope of the EMG of the TA, sinusoid of 0.2 Hz from 0 to 10, 25 and 50% MVC | no |  |
-| 92 | J | Maximal isometric torque of dorsiflexion at 15° of plantar flexion | no |  |
-| 93 | J | Maximal isometric torque of dorsiflexion at 15° of plantar flexion, with the whole pool of the TA recruited | yes, no | compared |
-| 94 | A | Discharge rate of the TA units in a contraction that recruits the whole pool | no |  |
-| 95 | J | Isokinetic dorsiflexion: the torque at 15° of plantar flexion over the maximal isometric there (force–velocity) | yes, no, open | compared |
-| 96 | J | Isokinetic dorsiflexion with the whole pool of the TA recruited (force–velocity) | no, open |  |
-| 97 | J | Maximal torque against the angle of the ankle, −25 to 15° (force–length) | not checked |  |
-| 98 | J | Maximal torque of the TA against the angle with the whole pool recruited (force–length) | not checked |  |
-| 99 | J | Maximal isometric torque of dorsiflexion at 15° of plantar flexion in the clone with the whole pool of the TA | yes | compared |
-| 100 | A | Discharge rate of the TA units at the maximal contraction of the clone, with the whole pool | yes, no | compared |
-| 101 | J | Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae | no |  |
-| 102 | J | Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the specific tension calibrated to it | yes | chosen |
-| 103 | J | Maximal force and torque of the soleus alone with the ankle at 90°, in that clone | yes, no | compared |
-| 104 | J | Maximal isometric torque of plantar flexion at 20° of dorsiflexion, knee extended, in that clone | no |  |
-| 105 | A | Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei | yes, no | compared |
-| 106 | J | Isokinetic dorsiflexion in the clone with the whole pool (force–velocity) | no, open |  |
-| 107 | J | Maximal torque of the TA against the angle in the clone with the whole pool (force–length) | not checked |  |
-| 108 | J | Force–length with the muscle of the scenarios | absent |  |
-| 109 | I | RMS of the SOL, GM and GL in % of that of the maximal contraction, isometric plantar flexion at 10 to 70% MVC | yes, no | compared |
-| 110 | J | Fatigue index of single S, FR and FF units, trains of 13 pulses at 40 Hz one a second for 2 min | yes | chosen |
-| 111 | J | Time course of the force of an FF unit in that test | no |  |
-| 112 | J | Fatigue of S and FR units over minutes of that test | no |  |
-| 113 | J | Slowing of the relaxation of an FF unit with fatigue | open |  |
-| 114 | J | Fatigue of the muscle, without the option | absent |  |
-| 115 | L | Gamma order of the intervals of pyramidal tract neurons, in a hold | yes | compared |
-| 116 | C | Coherence between the cumulative spike trains of two groups of units of the TA, 1 to 5 and 15 to 30 Hz, isometric dorsiflexion at 15 to 30% MVC | no |  |
-| 117 | C | CV of the force of the TA, isometric dorsiflexion at 15 to 30% MVC | yes, no | used |
-| 118 | L | Coherence of the EEG with the cumulative spike train of the TA, 15 to 30 Hz | open |  |
-| 119 | C | Force CV and the two coherences between groups together, TA, 15 to 30% MVC | no |  |
-| 120 | C | Coherence between two groups of units of the TA from 1 to 5 and from 15 to 30 Hz, and that of the β of the command with their trains, isometric dorsiflexion at 15 to 30% MVC, on the pool of A19 with the command of section 38 | yes | chosen |
-| 121 | C | Force CV, discharge rate and CoV together with those coherences, TA, 15 to 30% MVC | no |  |
-| 122 | C | CoV and coherence of the units of the TA together, with a noise of each motoneuron of its own, isometric dorsiflexion at 20% MVC | no |  |
-| 123 | C | CoV, coherence of the units of the TA and force CV together, with a weaker noise of each motoneuron of its own, isometric dorsiflexion at 20% MVC | no |  |
-| 124 | K | Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m | no |  |
-| 125 | K | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | no |  |
-| 126 | K | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle | open |  |
-| 127 | K | Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, with the Ia→motoneuron conductances scaled | yes, no | used |
-| 128 | K | Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, without the mass of the intrafusal fibres | yes, no | used |
-| 129 | K | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with version 1 of the profile of the ankle | no |  |
-| 130 | K | Intrinsic stiffness and reflex gain of the ankle together, in one combination of the options | no |  |
-| 131 | K | Passive stiffness of the relaxed ankle at 0° in a slow dorsiflexion | yes | used |
-| 132 | K | Passive stiffness of the relaxed ankle at −10 and +10° in a slow dorsiflexion | no |  |
-| 133 | K | Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | no |  |
-| 134 | K | Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | yes, no | used |
-| 135 | K | Size and dependence of the M2 reflex of the triceps surae on the ramps, with the group II afferents on | yes, no | used |
-| 136 | K | Latency and size of the M1 reflex of the triceps surae on the pulse-step perturbations at −5 N·m | no |  |
-| 137 | K | Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up | no |  |
-| 138 | K | Clonus of the ankle after a quick dorsiflexion, with version 1 of the profile of the ankle | no |  |
-| 139 | L | Excitability below threshold: strength–duration time constant, threshold electrotonus and current–threshold slope of the motor and sensory axons | yes | chosen |
-| 140 | L | Recovery cycle of the motor and sensory axons after a spike | yes, no | used |
-| 141 | L | Rate of the fasciculation potentials on the surface EMG at rest, SOL | yes | chosen |
-| 142 | L | Interval from a fasciculation to its F response | yes | compared |
-| 143 | L | Fasciculations, without the option | absent |  |
-| 144 | I | Area of an epoch of 300 ms of the surface EMG of the TA in its strongest contraction, which the index of the number of motor units (MUNIX) asks to be above 20 mV·ms | no |  |
-| 145 | I | Crosstalk of the surface EMG between muscles, without the option | absent |  |
-| 146 | L | The rows of the calibrated clones with every value of version 1 of the profile of the ankle together | yes, no | used |
-| 147 | L | F wave of the soleus with version 1 of the profile of the ankle: persistence, amplitude and latency | yes, no | chosen |
-| 148 | L | What version 2 of the profile of the ankle brings into the range of people | yes | chosen |
-| 149 | A | What version 2 of the profile of the ankle takes out of the range of people | no |  |
-| 150 | A | What version 3 of the profile of the ankle, with more descending axons, takes out of the range of people | no |  |
+| Group | Measure |
+|---|---|
+| A | Rate at recruitment, SOL and GM, at the people's thresholds |
+| A | Rate–force slope and plateau rate, SOL and GM, at the people's thresholds |
+| A | Rate–force slope, TA, at the people's thresholds |
+| A | Rate at recruitment and plateau rate, TA, at the people's thresholds |
+| A | Peak rate and rate at recruitment in that contraction |
+| A | Peak rate and rate at recruitment in that contraction in the clone with the whole pool of the TA |
+| A | Discharge rate of the TA units in a contraction that recruits the whole pool |
+| A | Discharge rate of the TA units at the maximal contraction of the clone, with the whole pool |
+| A | Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei |
+| A | What version 2 of the profile of the ankle takes out of the range of people |
+| A | What version 3 of the profile of the ankle, with more descending axons, takes out of the range of people |
+| B | ΔF of the persistent inward currents in a triangular contraction of the TA to 20% of the maximal torque |
+| B | ΔF in that contraction with the dendritic persistent current on, at the same peak torque |
+| B | ΔF and the rates in that contraction with the calcium current turning on near the spike |
+| B | ΔF in that contraction with the calcium current by the rule of its article |
+| B | Rates at recruitment, at the peak and at derecruitment in that contraction with the calcium current by the rule of its article |
+| B | ΔF in that contraction in the clone with the whole pool of the TA |
+| B | ΔF in the triangle of the TA in the ageing variant |
+| C | ISI CV and discharge rate of the units in a sustained plantarflexion |
+| C | Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes |
+| C | Coherence between two muscles, below that within each |
+| C | Torque SD in a sustained plantarflexion near 47% MVC |
+| C | Force SD in isometric plantarflexion at 10, 30 and 50% MVC, in the same people as the coherence |
+| C | Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) at the people's group sizes, isometric plantarflexion at 10, 30 and 50% MVC |
+| C | Coherence between two muscles, below that within each, isometric plantarflexion at 10, 30 and 50% MVC |
+| C | ISI CV and discharge rate of the units, isometric plantarflexion at 10, 30 and 50% MVC |
+| C | Force SD and coherence of a few units within one muscle together, isometric plantarflexion at 10, 30 and 50% MVC, with a slow input of each muscle's own |
+| C | Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) and between two muscles, isometric plantarflexion at 10, 30 and 50% MVC, on the pool of A22 with the command of section 38 |
+| C | Torque SD, ISI CV and discharge rate together with that coherence, isometric plantarflexion at 10, 30 and 50% MVC |
+| C | Torque SD, ISI CV, discharge rate and coherence from 1 to 5 Hz together with the calcium current by the rule of its article, isometric plantarflexion at 30% MVC |
+| C | ISI CV and coherence from 1 to 5 Hz together, with a noise of each motoneuron of its own, isometric plantarflexion at 30% MVC |
+| C | ISI CV, coherence from 1 to 5 Hz and torque SD together, with a weaker noise of each motoneuron of its own, isometric plantarflexion at 30% MVC |
+| C | ISI CV, coherence from 1 to 5 Hz and torque SD together, with a noise of each motoneuron of its own and a slow input three quarters common, isometric plantarflexion at 30% MVC |
+| C | ISI CV, coherence from 1 to 5 Hz and torque SD together with the command of A42, isometric plantarflexion at 10 and 50% MVC |
+| C | Slope of the torque SD against the mean torque, log-log, 10 to 80% MVC |
+| C | Torque SD and CV across the levels, 10 to 80% MVC |
+| C | CV and SD of the torque on isometric plateaus of the TA at 10, 25 and 50% MVC |
+| C | Spectrum of the torque on those plateaus |
+| C | Coherence between the cumulative spike trains of two groups of units of the TA, 1 to 5 and 15 to 30 Hz, isometric dorsiflexion at 15 to 30% MVC |
+| C | CV of the force of the TA, isometric dorsiflexion at 15 to 30% MVC |
+| C | Force CV and the two coherences between groups together, TA, 15 to 30% MVC |
+| C | Coherence between two groups of units of the TA from 1 to 5 and from 15 to 30 Hz, and that of the β of the command with their trains, isometric dorsiflexion at 15 to 30% MVC, on the pool of A19 with the command of section 38 |
+| C | Force CV, discharge rate and CoV together with those coherences, TA, 15 to 30% MVC |
+| C | CoV and coherence of the units of the TA together, with a noise of each motoneuron of its own, isometric dorsiflexion at 20% MVC |
+| C | CoV, coherence of the units of the TA and force CV together, with a weaker noise of each motoneuron of its own, isometric dorsiflexion at 20% MVC |
+| D | Maximal torque of dorsiflexion, older against young adults |
+| D | Peak rate and rate at recruitment in the triangle of the TA, older against young adults |
+| D | CV of the torque at 5% of each one's own MVC in plantarflexion, older against young adults |
+| D | Ratio of the CV of the torque of older and young adults across the levels, plantarflexion at 2.5 to 10% MVC |
+| E | Supramaximal CMAP of the TA and the SOL, baseline to the negative peak, with the default MUAP |
+| E | Supramaximal CMAP of the TA and the SOL, with the MUAPs of the ReMoto_AIDP scenarios |
+| E | Ratio of the CMAP of the TA to that of the SOL |
+| E | Maximal M wave of the soleus, peak to peak (2 rows) |
+| E | Chronaxie of the M wave |
+| E | Chronaxie of the H reflex |
+| E | Threshold of the H reflex over that of the M wave, against the width of the pulse (2 rows) |
+| E | Hmax/Mmax against the width of the pulse (2 rows) |
+| E | Chronaxies of the M wave and of the H reflex |
+| E | Output of the H reflex of the soleus at rest against the fraction of the Ia fibres that fire |
+| E | M wave at Hmax, against the width of the pulse |
+| E | Onset of the posterior root reflex of the soleus, and its interval to the H reflex |
+| E | Maximal posterior root reflex of the soleus over Mmax |
+| E | Strength-duration curve of the posterior root reflex: chronaxie and threshold at 50 µs over that at 1000 µs |
+| E | Recruitment of the posterior root reflex, I90/I10, against the width |
+| F | Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz (2 rows) |
+| F | Depression of the H reflex at 1 Hz, the plateau of pulses 6 to 10 against the first, with a first reflex of 19% and of 50% of Mmax |
+| F | Depression of the H reflex by a pair of pulses 1 to 5 s apart, and by trains at 1 Hz, with one pair of values of the depression |
+| F | Depression of the posterior root reflex by a second pulse, 25 to 400 ms, soleus and TA |
+| F | Depression of the posterior root reflex by a second pulse with a fast component of the depression, and of the H reflex by trains at 5 Hz |
+| G | F wave: the minimum latency, SOL and TA |
+| G | F wave: persistence and amplitude, SOL |
+| G | F wave: persistence and amplitude, TA |
+| G | F wave: persistence, amplitude and latency, SOL, in the calibrated clone |
+| G | F wave: persistence, TA, in the calibrated clone |
+| G | F wave, without the option |
+| H | Reciprocal inhibition of the reflex of the soleus at rest, by a pulse on the common peroneal nerve |
+| H | Recurrent inhibition of the soleus at rest: the reflex of a supramaximal pulse 10 ms after a first reflex, over the first |
+| H | Ib inhibition of the soleus at rest, by a pulse on the nerve of the medial gastrocnemius |
+| I | Mean and median frequency of the EMG of the soleus in the position task, subjects S0, S1 and S2 |
+| I | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the ReMoto_AIDP scenarios |
+| I | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the default MUAP |
+| I | Median frequency and duration of the surface MUAPs of the four muscles of the ankle |
+| I | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the positions of the units drawn in each seed |
+| I | Ratio of the median frequency of the EMG to that of the surface MUAPs, four muscles of the ankle |
+| I | Share of the surface MUAPs that the first-order Hermite–Rodriguez curve fits better than the second, four muscles of the ankle |
+| I | Amplitude of the surface MUAPs of the units of a weak contraction, triceps surae |
+| I | RMS of the surface EMG at 5, 10 and 20% MVC, triceps surae |
+| I | Short-term synchrony between pairs of units of one muscle, and their coherency at the frequencies of the EMG, triceps surae |
+| I | RMS of the EMG of the TA against its torque, 10 to 50% MVC |
+| I | RMS of the SOL, GM and GL in % of that of the maximal contraction, isometric plantar flexion at 10 to 70% MVC |
+| I | Area of an epoch of 300 ms of the surface EMG of the TA in its strongest contraction, which the index of the number of motor units (MUNIX) asks to be above 20 mV·ms |
+| I | Crosstalk of the surface EMG between muscles, without the option |
+| J | Force of the muscle while it lengthens (force–velocity above 1) |
+| J | Delay of the torque on the envelope of the EMG of the TA, sinusoid of 0.2 Hz from 0 to 10, 25 and 50% MVC |
+| J | Maximal isometric torque of dorsiflexion at 15° of plantar flexion |
+| J | Maximal isometric torque of dorsiflexion at 15° of plantar flexion, with the whole pool of the TA recruited |
+| J | Isokinetic dorsiflexion: the torque at 15° of plantar flexion over the maximal isometric there (force–velocity) |
+| J | Isokinetic dorsiflexion with the whole pool of the TA recruited (force–velocity) |
+| J | Maximal torque against the angle of the ankle, −25 to 15° (force–length) |
+| J | Maximal torque of the TA against the angle with the whole pool recruited (force–length) |
+| J | Maximal isometric torque of dorsiflexion at 15° of plantar flexion in the clone with the whole pool of the TA |
+| J | Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae |
+| J | Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the specific tension calibrated to it |
+| J | Maximal force and torque of the soleus alone with the ankle at 90°, in that clone |
+| J | Maximal isometric torque of plantar flexion at 20° of dorsiflexion, knee extended, in that clone |
+| J | Isokinetic dorsiflexion in the clone with the whole pool (force–velocity) |
+| J | Maximal torque of the TA against the angle in the clone with the whole pool (force–length) |
+| J | Force–length with the muscle of the scenarios |
+| J | Fatigue index of single S, FR and FF units, trains of 13 pulses at 40 Hz one a second for 2 min |
+| J | Time course of the force of an FF unit in that test |
+| J | Fatigue of S and FR units over minutes of that test |
+| J | Slowing of the relaxation of an FF unit with fatigue |
+| J | Fatigue of the muscle, without the option |
+| K | Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m |
+| K | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m |
+| K | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle |
+| K | Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, with the Ia→motoneuron conductances scaled |
+| K | Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, without the mass of the intrafusal fibres |
+| K | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with version 1 of the profile of the ankle |
+| K | Intrinsic stiffness and reflex gain of the ankle together, in one combination of the options |
+| K | Passive stiffness of the relaxed ankle at 0° in a slow dorsiflexion |
+| K | Passive stiffness of the relaxed ankle at −10 and +10° in a slow dorsiflexion |
+| K | Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion |
+| K | Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp |
+| K | Size and dependence of the M2 reflex of the triceps surae on the ramps, with the group II afferents on |
+| K | Latency and size of the M1 reflex of the triceps surae on the pulse-step perturbations at −5 N·m |
+| K | Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up |
+| K | Clonus of the ankle after a quick dorsiflexion, with version 1 of the profile of the ankle |
+| L | Membrane time constant of the S, FR and FF motoneurons, slow component |
+| L | Recruitment threshold in a trapezoidal contraction (TA at 10 to 70% MVC; SOL, GM and GL at 10, 30 and 50%) |
+| L | Units that the decomposition of one grid over the TA finds at 30% MVC, and their recruitment thresholds |
+| L | Units that the decomposition of one grid over the TA finds at 10, 30 and 50% MVC, and the accuracy of their trains |
+| L | Shape of the Ia response with no fusimotor drive to a ramp, a plateau and the release |
+| L | Ia rate against the velocity of a ramp, 5 to 45 mm/s |
+| L | Dependence of the Ia response on the history of stretch |
+| L | Ia rates with no fusimotor drive, in spikes/s |
+| L | Gamma order of the intervals of pyramidal tract neurons, in a hold |
+| L | Coherence of the EEG with the cumulative spike train of the TA, 15 to 30 Hz |
+| L | Excitability below threshold: strength–duration time constant, threshold electrotonus and current–threshold slope of the motor and sensory axons |
+| L | Recovery cycle of the motor and sensory axons after a spike |
+| L | Rate of the fasciculation potentials on the surface EMG at rest, SOL |
+| L | Interval from a fasciculation to its F response |
+| L | Fasciculations, without the option |
+| L | The rows of the calibrated clones with every value of version 1 of the profile of the ankle together |
+| L | F wave of the soleus with version 1 of the profile of the ankle: persistence, amplitude and latency |
+| L | What version 2 of the profile of the ankle brings into the range of people |

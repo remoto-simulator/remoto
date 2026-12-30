@@ -33,9 +33,10 @@ export function rowIds(measures) {
 /**
  * The rows in the HTML of the page, or of a part of it. Of each: its address; its measure; the marks
  * of its statuses, in the words of the page; what the matrix says of the status besides naming it
- * ("" when it only names it); and its fields, the name and the value of each. All but the address
- * as the HTML they are written in. What is missing in a row comes back empty, for the caller to
- * refuse.
+ * ("" when it only names it); its origins, the mark of each and what the matrix says of it, and the
+ * line they are in (none in a row with no comparison, nor in a page of 4.14.0 or before); and its fields,
+ * the name and the value of each. All but the address as the HTML they are written in. What is missing in
+ * a row comes back empty, for the caller to refuse.
  */
 export function matrixRows(html) {
   const rows = [];
@@ -43,11 +44,15 @@ export function matrixRows(html) {
     for (const row of list.split(/(?=<li class="vm-row")/).slice(1)) {
       const one = (pattern, where = row) => (where.match(pattern) || [, ''])[1];
       const status = one(/<p class="vm-status"[^>]*>([\s\S]*?)<\/p>/);
+      const origin = one(/<p class="vm-origin"[^>]*>([\s\S]*?)<\/p>/);
       rows.push({
         id: one(/^<li class="vm-row" id="([^"]*)"/),
         measure: one(/<p class="vm-measure"[^>]*>([\s\S]*?)<\/p>/),
         marks: [...status.matchAll(/<span class="vm-st vm-st-[a-z-]+">([\s\S]*?)<\/span>/g)].map(([, mark]) => mark),
         said: one(/<span class="vm-st-text"[^>]*>([\s\S]*)<\/span>\s*$/, status),
+        origin,
+        origins: [...origin.matchAll(/<span class="vm-or vm-or-[a-z-]+">([\s\S]*?)<\/span>(?: <span class="vm-or-text"[^>]*>([\s\S]*?)<\/span>)?/g)]
+          .map(([, mark, note]) => [mark, note ?? '']),
         fields: [...row.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g)]
           .map(([, name, value]) => [name, value]),
       });

@@ -137,11 +137,13 @@ function siteEntries(lang) {
           if (!row.id || !text(row.measure)) {
             throw new Error(`${url}: a row of the matrix has no address or no measure; build the page again (node scripts/validity-page.mjs)`);
           }
-          // its statuses, what the matrix says of them, then each field under its name
+          // its statuses, what the matrix says of them, its origins, then each field under its name
           const status = row.marks.map(text).join(', ') + (text(row.said) ? ': ' + text(row.said) : '');
+          const origins = row.origins.map(([mark, note]) => text(mark) + (text(note) ? ` (${text(note)})` : '')).join('; ');
+          const origin = origins && `${text((row.origin.match(/^<b>([\s\S]*?)<\/b>/) || [, ''])[1])}: ${origins}`;
           const fields = row.fields.map(([name, value]) => `${text(name)}: ${text(value)}`);
           entries.push({ s: 'site', t: text(row.measure), c: pageTitle + ' › ' + title, u: url + '#' + row.id,
-            x: [status, ...fields].filter(Boolean).join(' · ') });
+            x: [status, origin, ...fields].filter(Boolean).join(' · ') });
         }
         // what the section says besides its rows
         const around = rows.length ? body.replace(/<ul class="vm-rows"[^>]*>[\s\S]*?<\/ul>/g, ' ') : body;

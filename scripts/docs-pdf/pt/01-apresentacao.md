@@ -36,9 +36,14 @@ valores publicados), *não reproduz* (fora dela), *em aberto* (a comparação de
 representa), *ausente* (o modelo não tem mecanismo para a medida) ou *não conferida* (existem dados
 abertos, mas nenhuma comparação foi feita). As medidas que não reproduzem estão listadas com as outras.
 
+Cada linha tem também uma origem, que diz para que os dados dela já tinham servido: *escolhida* (um valor do
+modelo foi escolhido com esta medida, então não é uma validação), *fonte já usada* (a fonte escolheu outro
+valor, ou orienta uma escolha) ou *só comparada* (nenhum valor foi escolhido com a fonte, o mais perto de uma
+previsão).
+
 Procure a linha de uma medida antes de usá-la como alvo de uma inferência: uma medida que não reproduz, ou
 que não foi conferida, não pode ser. A matriz não está impressa neste manual, porque cada comparação nova
-a muda. A da versão no ar está em {{site}}guide/pt/validity/, onde dá para filtrar por status e por texto;
+a muda. A da versão no ar está em {{site}}guide/pt/validity/, onde dá para filtrar por status, por origem e por texto;
 as linhas dela estão em inglês.
 
 ## O que dá para fazer

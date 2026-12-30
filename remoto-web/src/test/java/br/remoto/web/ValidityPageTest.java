@@ -44,17 +44,19 @@ class ValidityPageTest {
     private static final String PT = "guide/pt/validity/index.html";
     private static final List<String> KEYS =
             List.of("reproduces", "does-not-reproduce", "open", "absent", "not-checked");
+    private static final List<String> ORIGINS = List.of("chosen", "source-already-used", "only-compared");
     private static final String REPOSITORY = "https://github.com/remoto-simulator/remoto/";
 
     private static final Pattern ROW =
-            Pattern.compile("(?s)<li class=\"vm-row\" id=\"([^\"]*)\" data-status=\"([^\"]*)\">(.*?)</li>");
+            Pattern.compile("(?s)<li class=\"vm-row\" id=\"([^\"]*)\" data-status=\"([^\"]*)\"(?: data-origin=\"([^\"]*)\")?>(.*?)</li>");
     private static final Pattern PLACE = Pattern.compile(" id=\"([^\"]*)\"");
     private static final Pattern MEASURE = Pattern.compile("(?s)<p class=\"vm-measure\"[^>]*>(.*?)</p>");
     private static final Pattern MARKS = Pattern.compile("(?s)<p class=\"vm-status\">(.*?)</p>");
     private static final Pattern MARK = Pattern.compile("class=\"vm-st vm-st-([a-z-]+)\"");
+    private static final Pattern ORIGIN_MARK = Pattern.compile("class=\"vm-or vm-or-([a-z-]+)\"");
     private static final Pattern HREF = Pattern.compile("href=\"([^\"]*)\"");
 
-    private record Row(String id, List<String> statuses, String measure) {
+    private record Row(String id, List<String> statuses, List<String> origins, String measure) {
     }
 
     @Test
@@ -97,7 +99,37 @@ class ValidityPageTest {
         String js = Files.readString(DOCS.resolve("assets/validity.js"), StandardCharsets.UTF_8);
         assertThat(js).as("the script reads what the page writes")
                 .contains("vm-filter").contains("vm-rows").contains("vm-count").contains("vm-none")
-                .contains("data-status");
+                .contains("'status'").contains("'origin'").contains("getAttribute('data-' + name)");
+    }
+
+    /**
+     * The origin of a row, chosen, of a source already used or only compared, and its boxes in the filter
+     * beside those of the status. The page of 4.14.0 has none: while it is the one in the repository this
+     * says nothing, and from the next release on both languages have it.
+     */
+    @Test
+    void fromTheReleaseThatHasTheOriginTheFilterCountsIt() throws IOException {
+        for (String page : List.of(EN, PT)) {
+            String html = read(page);
+            List<Row> rows = rows(page);
+            boolean has = html.contains("name=\"origin\"");
+            assertThat(rows.stream().anyMatch(row -> !row.origins.isEmpty()))
+                    .as("%s: the rows have an origin where the filter has its boxes", page).isEqualTo(has);
+            for (Row row : rows) {
+                assertThat(row.origins).as("%s, origins of the row \"%s\"", page, row.measure)
+                        .isSubsetOf(ORIGINS).doesNotHaveDuplicates();
+            }
+            for (String key : has ? ORIGINS : List.<String>of()) {
+                Matcher box = Pattern.compile("<input type=\"checkbox\" name=\"origin\" value=\"" + key
+                        + "\"><span class=\"vm-or vm-or-" + key + "\">[^<]+</span><span class=\"vm-n\">(\\d+)</span>")
+                        .matcher(html);
+                assertThat(box.find()).as("%s: the box of the origin %s", page, key).isTrue();
+                assertThat(Long.parseLong(box.group(1))).as("%s: the rows the filter says are %s", page, key)
+                        .isEqualTo(rows.stream().filter(row -> row.origins.contains(key)).count());
+            }
+        }
+        assertThat(Files.readString(DOCS.resolve("assets/validity.css"), StandardCharsets.UTF_8))
+                .as("the marks of the origins have their style").contains(".vm-or {");
     }
 
     /**
@@ -196,9 +228,9 @@ class ValidityPageTest {
         List<Row> rows = new ArrayList<>();
         Matcher row = ROW.matcher(read(page));
         while (row.find()) {
-            Matcher measure = MEASURE.matcher(row.group(3));
+            Matcher measure = MEASURE.matcher(row.group(4));
             assertThat(measure.find()).as("%s: a row has its measure", page).isTrue();
-            Matcher marks = MARKS.matcher(row.group(3));
+            Matcher marks = MARKS.matcher(row.group(4));
             assertThat(marks.find()).as("%s: the row \"%s\" has its status", page, measure.group(1)).isTrue();
             List<String> marked = new ArrayList<>();
             Matcher mark = MARK.matcher(marks.group(1));
@@ -208,7 +240,10 @@ class ValidityPageTest {
             List<String> statuses = List.of(row.group(2).split(" "));
             assertThat(marked).as("%s: the marks of the row \"%s\" are its statuses", page, measure.group(1))
                     .isEqualTo(statuses);
-            rows.add(new Row(row.group(1), statuses, measure.group(1)));
+            List<String> origins = row.group(3) == null || row.group(3).isEmpty() ? List.of() : List.of(row.group(3).split(" "));
+            assertThat(ORIGIN_MARK.matcher(row.group(4)).results().map(found -> found.group(1)).toList())
+                    .as("%s: the marks of the row \"%s\" are its origins", page, measure.group(1)).isEqualTo(origins);
+            rows.add(new Row(row.group(1), statuses, origins, measure.group(1)));
         }
         return rows;
     }
