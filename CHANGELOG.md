@@ -20,6 +20,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The editor says what each parameter is** (issue #265). One or two short sentences open on the name of the parameter, with the mouse, a click or a touch, and with the keyboard on the ƒ beside it, on every screen and on
+  *All parameters*, in English and in Portuguese. So do the names that are codes, as `gKQ`, `FR` and `RC`. The names of the conductances stay on one line. No value, no scenario and no result of the simulator changes.
 - **A run can save less: `--without force,emg,membrane`** (issue #255, first step). It leaves out of the results the forces with the rest of the muscle, the receptors and the joint; the EMG; or the signals of the stored neurons, in `remoto run`,
   `remoto sweep`, pyremoto (`without=`), the API (`"without"`) and the simulator (*What to save*). The spikes and the tables are always saved. Everything is computed all the same, so what is saved is byte for byte that of the complete run and the engine version does not change.
   The manifest has the list in `without`, absent in a complete run, and whoever asks for an output that was left out is told so. The soleus contraction at 1000 ms goes from 7.3 to 0.35 MB of results with only the spikes and the tables. No result of the simulator changes.
