@@ -2515,3 +2515,83 @@ the highest seed. H1 is that of 5.1, 5.3, 5.6, 6 and 10 mA.
 **What it changes for who uses the model.** Do not read the size of the reciprocal, recurrent or Ib
 inhibition of a scenario as that of a person. A comparison between runs with and without a circuit still
 says what the circuit does in the model.
+
+### 45.4 The reciprocal inhibition by the strength of the pulse: the model as it is, and the rule of the search (issue #211)
+
+*Written on 2026-12-30, before any value was tried.* The question is whether the parameters that exist can make the
+inhibition grow with the pulse. "Nothing changes" is a valid result.
+
+**The model as it is.** `python/examples/spinal_inhibition.py reciprocal --strengths …`: version 3 of the profile, the
+pulse on the common peroneal nerve 2 ms before the test, seeds 1 to 5, step 0.05 ms, engine `…-one1-exp1`. Strength in
+times the motor threshold of the tibialis anterior (10.4 to 11.0 mA). Mean of the seeds:
+
+| strength | 0.26 | 0.28 | 0.30 | 0.35 | 0.4 | 0.5 | 0.6 | 0.7 to 2.0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ia fibres of the TA that fire, of 280 | 0 | 2 | 10 | 55 | 105 | 199 | 273 | 280 |
+| Ia interneurons that fire, of 350 | 0 | 0 | 86 | 350 | 350 | 350 | 350 | 350 |
+| reflex over the test | 1.00 | 1.00 | 0.94 | 0.82 | 0.82 | 0.82 | 0.82 | 0.82 |
+
+- **All or none, now from the first fibre.** The interneurons go from none to all between 0.28 and 0.35 of the motor
+  threshold, with 2 to 55 fibres.
+- **The fibres end where people begin.** The last fibre fires before 0.7, and in people the inhibition starts at 0.6 and
+  grows to 1.25 or more. Above 0.7 nothing in the input changes, so no value of the interneurons can make the
+  inhibition grow there. The list of issue #211 has only parameters of the interneurons; the search adds the thresholds
+  of the Ia fibres of the tibialis anterior.
+
+**The measure in people.** Crone et al. (1987), Fig. 1B: one person at rest, one pulse of 1 ms, the interval with the most
+inhibition; the text says that three people measured in detail and ten in trials agree. The inhibition is what the reflex
+loses, and its **shape** is the inhibition at each strength over that at the motor threshold:
+
+| strength | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | 1.1 | 1.25 | 1.45 | 1.6 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| reflex, % of the test | 105 | 97 | 91 | 89 | 78 | 79 | 73 | 69 | 66 | 76 |
+| shape | −0.24 | 0.14 | 0.43 | 0.52 | 1.05 | 1 | 1.29 | 1.48 | 1.62 | 1.14 |
+
+Kido et al. (2004), a group, but in a contraction, put the start at 0.80. The size at the motor threshold stays that of 60
+people and of 20 people at rest (table of 45.1), and not the 21% of this person.
+
+**The bands.** The points of the figure have standard errors of 1 to 6 points, over 21, so each band is wide:
+
+| | strength | band of the shape |
+|---|---|---|
+| 1 | 0.5 | at most 0.10 |
+| 2 | 0.6 | at most 0.35 |
+| 3 | 0.8 | 0.30 to 0.75 |
+| 4 | 1.25 | 1.20 to 1.80 |
+
+The fall at 1.6 is not asked for: it is one point of one person.
+
+**The grid, closed.** Nothing outside it is run for the choice. In bold, the present value.
+
+| Parameter | Values |
+|---|---|
+| G, synapse of the fibres on the interneurons (`AF Ia-IN IaIn`, `GMAX`, nS) | **600**, 120, 60, 40, 30, 20 |
+| C, its connection (`CONNECTIVITY`, %) | **80**, 40, 20, 10 |
+| T, range of thresholds of the interneurons (mV) | **10 to 20**, 5 to 20, 2 to 20, 10 to 30 |
+| I, constant current in the interneurons (nA; 0.67 raises the potential by 5 mV) | **0**, 0.67, 1.2 |
+| N, random current of mean zero (standard deviation of the potential, mV, by the account of the membrane) | **0**, 2, 4 |
+| F, range of thresholds of the Ia fibres of the TA (mA) | **3.15 to 6.3**, 5 to 10, 5 to 15, 6 to 12, 6 to 18 |
+
+1. **One at a time,** the others at the present value: 19 sets, seeds 1 and 2.
+2. **Together:** G (120, 60, 40, 30, 20) × T (10 to 20, 5 to 20, 2 to 20) × F (all five) × N (0 and 2), with C, I at the
+   present value: 150 sets, seeds 1 and 2.
+
+Both steps read the **number of interneurons that fire** after the pulse, less those that fire without it, at the strengths
+0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.25 and 1.6, with the motoneurons off. It does not depend on the H reflex, which issues #249
+and #267 may change. A set passes when its count is inside the four bands in the mean of the seeds, 30 to 90% of
+the interneurons fire at the motor threshold, and at most 5% fire without a pulse.
+
+3. **The reflex.** The three sets ahead of those that passed go on: first the fewest parameters changed, then the smallest
+   sum of squares of the difference to the shape of the figure from 0.6 to 1.45. For each, `IN IaIn-MN` on the soleus takes
+   the value of 10, 15, 20, 30, 40 or 60 nS that brings the reflex at the motor threshold and 2 ms nearest to 0.85 of the
+   test, in the mean of seeds 1 to 5. A set is kept when, in that mean:
+   - the reflex at the motor threshold and 2 ms is from 0.82 to 0.88 of the test;
+   - the shape, now of the reflex, is inside the four bands;
+   - at 2, 3, 4 and 5 ms the reflex is within 0.05 of Hirabayashi et al. (0.85, 0.85, 0.88 and 0.89), as it is today;
+   - half the step, in seeds 1 to 3, gives the same answers.
+
+**The end.** Of the sets that are kept, the first in the order of step 3 is proposed, and the maintainer decides. If no set
+passes step 1 or 2, or none is kept, no value changes, and the notes say what was tried; a change of the interneuron is then
+only a proposal. Every set is told, those that lose too. A value that wins is **provisional** until #249 and #267 close,
+because its size is read through the H reflex. No profile, no published scenario and no engine changes in this issue before
+that decision. The sources reserved in section 42.2 stay closed.

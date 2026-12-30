@@ -6,7 +6,8 @@ Nothing is fit here: the profile is used as it is. ``--profile`` chooses its ver
 ``ankle-1``, that of the tables of section 45 of ``MODEL-NOTES.md``.
 
 - ``reciprocal``: a pulse of 1 ms on the common peroneal nerve at the motor threshold of the tibialis
-  anterior, then the test reflex, at 0 to 10 ms (Crone et al., 1987; Hirabayashi et al., 2018).
+  anterior, then the test reflex, at 0 to 10 ms (Crone et al., 1987; Hirabayashi et al., 2018). With ``--strengths``
+  the pulse comes by 2 ms and changes in size, as in Fig. 1B of Crone et al. (1987) (issue #211).
 - ``recurrent``: a pulse on the posterior tibial nerve that gives a reflex H1 with little or no M wave, then a
   supramaximal one 10 ms later, whose reflex H' comes only from the motoneurons of H1 (Bussel and
   Pierrot-Deseilligny, 1977, Fig. 6). ``--renshaw`` chooses the connections of the Renshaw cells: ``dense``
@@ -122,10 +123,12 @@ def motor_threshold(currents, waves) -> float:
     return next((c for c, wave in zip(currents, waves) if wave >= THRESHOLD_MV), math.nan)
 
 
-def conditioned(s: Scenario, seed: int, args, intervals, extra: dict) -> list[dict]:
-    """The reflex by interval of one seed: its maximal M wave, its test, its motor threshold, then the curve."""
+def conditioned(s: Scenario, seed: int, args, intervals, extra: dict, strengths=None) -> list[dict]:
+    """The reflex by interval of one seed: its maximal M wave, its test, its motor threshold, then the curve,
+    with the conditioning pulse at each of ``strengths`` times that threshold."""
     def run(rows, measures):
         return sweep_local(s, design=rows, measures=measures)
+    strengths = strengths or [args.strength]
     level = run([pulses(seed, args, ptn=c) for c in (SUPRAMAXIMAL_MA, *CURVE_MA)], REFLEX)
     m_max = level[0]["m"]
     test = min(zip(CURVE_MA, level[1:]), key=lambda x: abs(x[1]["h"] / m_max - TEST_SHARE))[0]
@@ -134,18 +137,19 @@ def conditioned(s: Scenario, seed: int, args, intervals, extra: dict) -> list[di
     threshold = motor_threshold(currents, [r["wave"] for r in found])
     if math.isnan(threshold):
         raise SystemExit(f"seed {seed}: no M wave of {THRESHOLD_MV} mV up to {currents[-1]} mA")
-    strength = threshold * args.strength
-    rows = [pulses(seed, args, ptn=test)] + [pulses(seed, args, ptn=test, cpn=strength, interval=i) for i in intervals]
-    curve = run(rows, {**REFLEX, **extra})
-    return [{"seed": seed, "interval_ms": i, "conditioning_ma": 0 if n == 0 else strength, "test_ma": test,
+    points = [(math.nan, 0)] + [(i, x) for x in strengths for i in intervals]
+    curve = run([pulses(seed, args, ptn=test, cpn=threshold * x, interval=0 if math.isnan(i) else i) for i, x in points],
+                {**REFLEX, **extra})
+    return [{"seed": seed, "strength": x, "interval_ms": i, "conditioning_ma": threshold * x, "test_ma": test,
              "m_max_mv": m_max, "h_mv": r["h"], "h_over_m_max": r["h"] / m_max, "h_over_test": r["h"] / curve[0]["h"],
              "units": r["units"], **{k: r[k] for k in extra}}
-            for n, (i, r) in enumerate(zip((math.nan, *intervals), curve))]
+            for (i, x), r in zip(points, curve)]
 
 
 def reciprocal(s: Scenario, seed: int, args) -> list[dict]:
-    return conditioned(s, seed, args, (0, 1, 2, 3, 4, 5, 6, 8, 10),
-                       {"ia": "units(spikes-stimulus-TA-Ia,0,95)", "interneurons": "units(spikes-IN_ext-IaIn,0,95)"})
+    intervals = (args.interval,) if args.strengths else (0, 1, 2, 3, 4, 5, 6, 8, 10)
+    return conditioned(s, seed, args, intervals, {"ia": "units(spikes-stimulus-TA-Ia,0,95)",
+                                                  "interneurons": "units(spikes-IN_ext-IaIn,0,95)"}, args.strengths)
 
 
 def ib(s: Scenario, seed: int, args) -> list[dict]:
@@ -177,16 +181,17 @@ def mean_range(values) -> str:
 
 
 def report(rows: list[dict], args) -> str:
-    key = "first_ma" if args.circuit == "recurrent" else "interval_ms"
-    shown = [k for k in rows[0] if k not in ("seed", key)]
+    key = "first_ma" if args.circuit == "recurrent" else "strength" if args.strengths else "interval_ms"
+    shown = [k for k in rows[0] if k not in ("seed", "strength", "interval_ms", key)]
+    pulse = f"by {args.interval:g} ms, at the strengths of the table" if args.strengths else f"at {args.strength:g}"
     lines = [f"# {args.circuit}, {len(args.seeds)} seeds, step {args.step_ms} ms", "",
              f"Mean (smallest to largest of the seeds). Renshaw: {args.renshaw}; Ib thresholds: {args.ib_threshold}; "
-             f"conditioning at {args.strength:g} times the motor threshold; changed: {args.set or 'nothing'}.", "",
+             f"conditioning {pulse} times the motor threshold; changed: {args.set or 'nothing'}.", "",
              "| " + " | ".join([key, *shown]) + " |", "|" + "---|" * (len(shown) + 1)]
     for value in dict.fromkeys(str(r[key]) for r in rows):
         group = [r for r in rows if str(r[key]) == value]
         lines.append("| " + " | ".join([value.replace("nan", "test alone"), *(mean_range([r[k] for r in group]) for k in shown)]) + " |")
-    if args.circuit != "recurrent":
+    if args.circuit != "recurrent" and not args.strengths:
         best = [min(r["h_over_test"] for r in rows if r["seed"] == s and 1.5 <= r["interval_ms"] <= 10) for s in args.seeds]
         lines += ["", f"Smallest conditioned reflex of each seed from 2 ms on: {mean_range(best)} of the test."]
     return "\n".join(lines) + "\n"
@@ -206,12 +211,17 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--step-ms", type=float, default=0.05)
     p.add_argument("--jobs", type=int, default=2, help="seeds at the same time")
     p.add_argument("--strength", type=float, default=1.0, help="the conditioning pulse over the motor threshold")
+    p.add_argument("--strengths", type=float, nargs="+", metavar="TIMES",
+                   help="reciprocal: the curve by the strength of the conditioning pulse, at one interval, in place of the time course")
+    p.add_argument("--interval", type=float, default=2.0, help="with --strengths, the interval (ms)")
     p.add_argument("--renshaw", choices=["dense", "sparse", "off"], default="dense")
     p.add_argument("--ib-threshold", choices=["profile", "ia"], default="profile")
     p.add_argument("--currents", type=float, nargs="+", default=[5.1, 5.3, 5.6, 6.0, 10.0],
                    help="recurrent: the first pulse (mA)")
     p.add_argument("--set", type=changed, action="append", default=[], metavar="ADDRESS=VALUE")
     args = p.parse_args(argv)
+    if args.strengths and args.circuit != "reciprocal":
+        p.error("--strengths is only of reciprocal")
     args.set = dict(args.set)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
