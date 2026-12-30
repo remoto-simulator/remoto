@@ -59,7 +59,7 @@ class MiscellaneousPlacementHtmlTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 
         Matcher linha = Pattern.compile(
-                "<tr[^>]*>\\s*<th[^>]*>Renshaw cell absolute refractory period \\[ms\\]\\s*(?:<a [^>]*>ƒ</a>)?\\s*</th>(.*?)</tr>",
+                "<tr[^>]*>\\s*<th[^>]*><span data-dica=\"constant-in-rc-soma-refractory-period\">Renshaw cell absolute refractory period \\[ms\\]</span>\\s*(?:<a [^>]*>ƒ</a>)?\\s*</th>(.*?)</tr>",
                 Pattern.DOTALL).matcher(html);
         assertThat(linha.find()).as("a linha do período refratário, na tela dos interneurônios").isTrue();
         assertThat(linha.group(1)).as("com o campo do valor").contains("<input").contains("value=\"1");
