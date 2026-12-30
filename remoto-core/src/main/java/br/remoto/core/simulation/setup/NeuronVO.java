@@ -117,6 +117,12 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// weighs 1, as in the original
 	protected double tractSizeWeight;
 
+	// Motoneurons: the exponent k of the weight of the synapses of the Ia afferents by the size of the
+	// motoneuron (in the scenario settings, "iaSizeWeight", issue #249): a synapse on a motoneuron of
+	// input resistance Rn weighs (Rn / Rn of the last S unit of the pool)^k; 0 = every synapse weighs 1,
+	// as in the original
+	protected double iaSizeWeight;
+
 	// Tracts: the spread of the delays of their synapses on the motoneurons (in the scenario settings,
 	// "tractSynapticDelay", issue #166): each synapse gets the delay of its type plus a number drawn
 	// once, uniform from 0 to this spread (ms); 0 = every synapse has the delay of its type, as in the
@@ -712,6 +718,15 @@ public class NeuronVO extends NeuronProperties implements Comparable
 			throw new IllegalArgumentException(Texts.text("neuron.tractSizeWeight", "the exponent of the weight of the "
            + "tract by size goes from 0 (none, as in the original) to 4"));
 		this.tractSizeWeight = tractSizeWeight;
+	}
+	public double getIaSizeWeight() {
+		return iaSizeWeight;
+	}
+	public void setIaSizeWeight(double iaSizeWeight) {
+		if( !(iaSizeWeight >= 0 && iaSizeWeight <= TRACT_SIZE_WEIGHT_MAX) )
+			throw new IllegalArgumentException(Texts.text("neuron.iaSizeWeight", "the exponent of the weight of the "
+           + "Ia synapses by size goes from 0 (none, as in the original) to 4"));
+		this.iaSizeWeight = iaSizeWeight;
 	}
 	public double getSynapticDelaySpread() {
 		return synapticDelaySpread;

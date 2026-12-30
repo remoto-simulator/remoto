@@ -387,6 +387,9 @@ public class SynapsesFactory
 				if( mnNucleus.size() == 0 && iaInNucleus.size() == 0 && ibInNucleus.size() == 0 && gIINucleus.size() == 0 )
 					continue;
 
+				// The weight of the synapses of the Ia afferents by the size of each motoneuron (issue #249)
+				double[] iaWeights = iaSizeWeights(conf, mnNucleus);
+
 				for(int ia = 0; ia < iaNucleus.size(); ia++)
 				{
 					Neuron iafNeu = (Neuron)iaNucleus.get(ia);
@@ -404,7 +407,7 @@ public class SynapsesFactory
 						if( connectivity <= rand )
 							continue;
 
-						createSynapticConductance(conf, g, iafNeu, mnNeu, 1);
+						createSynapticConductance(conf, g, iafNeu, mnNeu, iaWeights[a]);
 					}
 
 					// ------------------------
@@ -571,6 +574,39 @@ public class SynapsesFactory
 
 		for(int m = 0; m < weights.length; m++)
 			weights[m] = Math.max(1.0, StrictMath.pow(rn0 / rn[m], k));
+		return weights;
+	}
+
+	/**
+	 * The weight of the synapses of the Ia afferents on each motoneuron of a nucleus (scenario settings
+	 * "iaSizeWeight", issue #249): (Rn / Rn0)^k, with Rn the input resistance of the motoneuron and Rn0
+	 * the lowest among the S units of the nucleus. Without the setting, or without S units, every weight
+	 * is 1, as in the original.
+	 *
+	 * @param mnNucleus the motoneurons of one nucleus, in the order of the pool
+	 */
+	static double[] iaSizeWeights(Configuration conf, List mnNucleus)
+	{
+		double[] weights = new double[mnNucleus.size()];
+		java.util.Arrays.fill(weights, 1.0);
+		if( mnNucleus.isEmpty() )
+			return weights;
+
+		Neuron first = (Neuron)mnNucleus.get(0);
+		NeuronVO reference = conf.getNeuronType(first.getCdNucleus(), first.getType());
+		double k = reference == null ? 0 : reference.getIaSizeWeight();
+		if( k <= 0 )
+			return weights;
+
+		double rn0 = Double.POSITIVE_INFINITY;
+		for(Object o : mnNucleus)
+			if( ReMoto.S.equals(((Motoneuron)o).getType()) )
+				rn0 = Math.min(rn0, ((Motoneuron)o).getRn());
+		if( Double.isInfinite(rn0) )
+			return weights;
+
+		for(int m = 0; m < weights.length; m++)
+			weights[m] = StrictMath.pow(((Motoneuron)mnNucleus.get(m)).getRn() / rn0, k);
 		return weights;
 	}
 
