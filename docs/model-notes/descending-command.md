@@ -1574,7 +1574,8 @@ Seeds 1 to 3 (median [lowest–highest]), with the rate of the tract at the leve
   the soleus. The coherence within the soleus and the GM is below every person (0.16, and 0.23 to
   0.28, against 0.21 and 0.30 at least), and the torque SD above every person (0.38 to 0.43% MVC,
   against 0.200). The rates are inside the range of people (7.0 to 8.1 spikes/s). That the same
-  noise weighs more on each unit where the tract is slower is a hypothesis, not tested here.
+  noise weighs more on each unit where the tract is slower is a hypothesis, not tested here. Section 41.7
+  tested it on version 3 of the profile, where the variation at 10% is already inside people.
 - **At 50% the soleus is more regular than every person** (an ISI CV of 0.066 to 0.071, against
   0.126 at least), and the GL in two seeds (0.107 and 0.118, against 0.125); the torque SD is above
   the most variable person in seed 3 (1.724% MVC, against 1.532). The coherences, within and
@@ -1655,3 +1656,90 @@ A line with fewer than five people does not count: at 10%, the coherence of the 
 Beside that ΔF go the 16 young adults of Orssatto et al. (2021), whose data have no licence and serve for comparison only: 2.77 spikes/s [2.24–3.15; 1.82–5.67], the mean of the units of each person. The value of the original, once and not four times, is not a candidate: at the maximal force its rates are too high (section 15.3).
 
 **6. At the end,** measures 1, 4 and 5 of the gate are calculated once with what the two stages leave, and told as measures already seen. The default profile, the published scenarios and the engine do not change. A noise that follows the command inside a ramp would need an option of the engine, which is not written here.
+
+### 41.7 A noise that follows the level, and a lower `gKQ`: what the runs gave (issue #266)
+
+The runs of the rule of section 41.6, on 2026-12-30. **Neither change brings the rates and the noise into people. The noise stays as it is, and no `gKQ` is chosen.** No profile, no scenario and no part of the engine changes.
+
+**The runs.** Seeds 1 to 5 at 0.05 ms. The contractions ran on a build of the 4.14.0 with the recording of the signals turned off, which gave the same measures as the release, digit for digit, in the same scenario. The triangles ran on the release itself, with the program of the gate.
+The level is a part of the maximal torque of each `gKQ` in the posture of the runs, given below. The mean rate of the tract, in spikes/s, was found in seed 1 for each level and form:
+
+| | 10% | 30% | 50% |
+|---|---:|---:|---:|
+| noise as it is, 6 times `gKQ` | 13.1 | 25.9343 | 39.0 |
+| form R | 15.4861 | the same | 37.891 |
+| form S | 15.7239 | the same | 37.9201 |
+| 5 times `gKQ` | 13.1 | 25.9116 | 39.0 |
+| 4 times `gKQ` | 13.1 | 25.8135 | 39.0 |
+
+**1. The noise.** At 30% the three forms are the same and have the 13 lines inside. At 10 and 50%:
+
+| form | of the 23 lines, inside | inside the quartiles | sum of the distances outside | won | lost |
+|---|---:|---:|---:|---|---|
+| **as it is** | **17** | 5 | 1.53 | | |
+| R, the rate follows the command | 17 | 7 | 1.62 | none | none |
+| S, the size follows the command | 16 | 6 | 1.26 | none | coherence of the GL at 50%: 0.140, with the lowest person at 0.170 |
+
+No form has more lines inside than the present noise, so it stays. No form was chosen, so the check with seeds 6 to 10 and at half the step was not run.
+
+The lines outside in at least one form, with the median of the five seeds and, in brackets, the lowest and the highest seed. A † is outside people.
+
+| line | people, lowest–highest | as it is | R | S |
+|---|---|---:|---:|---:|
+| 10%, coherence of the SOL | 0.210–0.530 | 0.111† (0.104–0.122) | 0.126† (0.123–0.140) | 0.152† (0.149–0.157) |
+| 10%, coherence of the GM | 0.304–0.776 | 0.160† (0.140–0.173) | 0.207† (0.171–0.233) | 0.246† (0.213–0.280) |
+| 10%, SD of the force (% MVC) | 0.092–0.200 | 0.213† (0.195–0.215) | 0.229† (0.210–0.246) | 0.212† (0.203–0.222) |
+| 50%, variation of the intervals, SOL | 0.126–0.338 | 0.078† (0.077–0.079) | 0.079† (0.078–0.080) | 0.092† (0.090–0.093) |
+| 50%, the same, GL | 0.125–0.888 | 0.105† (0.099–0.111) | 0.103† (0.099–0.104) | 0.116† (0.112–0.120) |
+| 50%, rate of the SOL (spikes/s) | 6.4–10.4 | 12.58† (12.51–12.61) | 12.94† (12.90–12.97) | 12.83† (12.77–12.85) |
+| 50%, coherence of the GL | 0.170–0.644 | 0.199 (0.190–0.209) | 0.174 (0.169–0.184) | 0.140† (0.135–0.164) |
+
+- **The problem at 10% is no longer the one of section 41.4.** With version 3 of the profile the units are not too irregular there: the variation of the intervals is 0.181, 0.182 and 0.184 in the SOL, the GM and the GL, inside people in every seed. What is still outside is the coherence, and the SD of the force.
+- **Less noise at 10% does what was supposed, and too little of it.** S takes the variation of the SOL from 0.181 to 0.137 and raises the coherence of the SOL and of the GM, but both stay below every person.
+- **More noise at 50% does not mend it.** S takes the variation of the SOL from 0.078 to 0.092, with the lowest person at 0.126, and takes the coherence of the GL out.
+- **The soleus fires too fast at 50% with every form,** by 2.2 to 2.6 spikes/s above the fastest person. The noise does not touch that.
+
+**2. The `gKQ` of the triceps surae.** With the noise as it is.
+
+| times `gKQ` | of the 36 lines, inside | inside the quartiles | won | lost | maximal torque at 0° (89–114 N·m, estimated) |
+|---:|---:|---:|---|---|---:|
+| **6, the profile** | **30** | 11 | | | 111.8 |
+| 5 | 30 | 12 | none | none | 113.3 |
+| 4 | 29 | 14 | none | rate of the SOL at 30% | 115.0† |
+
+The six lines outside with 6 times are those of the noise as it is, above, and stay outside with 5 and with 4. The lines that say the most:
+
+| line | people, lowest–highest | 6 times | 5 times | 4 times |
+|---|---|---:|---:|---:|
+| 30%, rate of the SOL (spikes/s) | 5.5–10.3 | 9.93 (9.83–9.95) | 10.28 (10.16–10.32) | 10.66† (10.63–10.69) |
+| 50%, rate of the SOL (spikes/s) | 6.4–10.4 | 12.58† (12.51–12.61) | 13.05† (13.03–13.11) | 13.71† (13.68–13.75) |
+| 50%, variation of the intervals, SOL | 0.126–0.338 | 0.078† (0.077–0.079) | 0.081† (0.080–0.081) | 0.084† (0.084–0.085) |
+| 50%, the same, GL | 0.125–0.888 | 0.105† (0.099–0.111) | 0.107† (0.100–0.111) | 0.114† (0.105–0.115) |
+| 10%, SD of the force (% MVC) | 0.092–0.200 | 0.213† (0.195–0.215) | 0.206† (0.197–0.207) | 0.201† (0.187–0.208) |
+| 10%, coherence of the SOL | 0.210–0.530 | 0.111† (0.104–0.122) | 0.118† (0.114–0.120) | 0.118† (0.108–0.124) |
+| 10%, coherence of the GM | 0.304–0.776 | 0.160† (0.140–0.173) | 0.168† (0.147–0.177) | 0.161† (0.156–0.179) |
+
+With 5 times the rate of the SOL at 30% is inside by 0.03 spikes/s, and outside in one seed of the five.
+
+**The ΔF of the soleus** in the triangle to 20%, in spikes/s: the median of the five seeds, and the lowest and the highest seed. The largest units are the 12 of measure 1 of the gate.
+
+| | the 12 largest | mean of every unit with a ΔF | median of every unit with a ΔF |
+|---|---:|---:|---:|
+| 6 times | 0.70 (0.68–0.79) | 0.66 (0.65–0.67) | 0.67 (0.66–0.67) |
+| 5 times | 0.77 (0.63–0.85) | 0.73 (0.71–0.74) | 0.74 (0.73–0.76) |
+| 4 times | 0.99 (0.85–1.03) | 0.88 (0.86–0.90) | 0.89 (0.86–0.93) |
+| people | | 2.77 [2.24–3.15; 1.82–5.67] | |
+
+The people are the 16 young adults of Orssatto et al. (2021), with the mean of the units of each one; their data serve for comparison only.
+**A lower `gKQ` raises the ΔF, and by far too little.** Going from 6 to 4 times takes the mean of every unit from 0.66 to 0.88 spikes/s, with the lowest person at 1.82. With the `gKQ` of the original, once, it is 2.4 to 2.5 (section 42.5, the diagnosis), so nearly all the gain is below 4 times, where the rates at the maximal force are too high (section 15.3).
+The rate of the SOL at 30% has already left people at 4 times. In these runs no value of the `gKQ` alone gives both.
+
+**Beside the lines of section 37.12,** which were measured before with 4 times, and are not measured again here. Won: the rate at recruitment of the GM at 30 and 50% and of the SOL at 30%. Lost: that of the SOL at 10% (6.33 spikes/s, with the highest person at 6.0), the maximal torque and the rate of the SOL at 30%. These runs give the last two again.
+
+**3. Measures 1, 4 and 5 of the gate.** The two stages leave the noise and the `gKQ` as they are, so the three measures are those that the gate published (section 42.5): 0.696 spikes/s, 60.6% and 2.52 spikes/s, all outside people. They had been seen before this rule was written, and are not a test of anything here.
+
+**What this does not say.**
+
+- The noise was tried in three forms without a value to fit, and the `gKQ` in two values. Other forms, other values and the two changed together were not tried, as the rule asks.
+- The cause of the high rate of the soleus at 50%, and of its low coherence at 10%, is not found.
+- That 5 times loses no line of the 36 does not make it a candidate: it wins none either, and the other lines of section 37.12 were not measured with it here.
