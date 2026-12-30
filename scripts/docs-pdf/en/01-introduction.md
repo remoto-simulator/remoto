@@ -37,10 +37,15 @@ depends on something the model does not represent), *absent* (the model has no m
 or *not checked* (open data exist, but no comparison was made). The measures that do not reproduce are
 listed with the others.
 
+Each row has an origin too, which says what its data had already served for: *chosen* (a value of the model
+was chosen with this measure, so it is not a validation), *source already used* (the source chose another
+value, or guides a choice) or *only compared* (no value was chosen with the source, the nearest to a
+prediction).
+
 Look for the row of a measure before using it as the target of an inference: a measure that does not
 reproduce, or was not checked, is not one. The matrix is not printed in this manual, because every new
 comparison changes it. The one of the version online is at {{site}}guide/validity/, where it can be
-filtered by status and by text.
+filtered by status, by origin and by text.
 
 ## What you can do
 

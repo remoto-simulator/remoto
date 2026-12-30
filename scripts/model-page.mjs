@@ -326,7 +326,8 @@ ${group.rows.map(({ row, mark, [lang]: [what, verdict] }) => {
 
   const results = rows.map((row) => `          <li class="am-row">
             <p class="vm-measure"${inEnglish}>${row.measure}</p>
-            <p class="vm-status">${statusOf(row)}${row.said ? ` <span class="vm-st-text"${inEnglish}>${row.said}</span>` : ''}</p>
+            <p class="vm-status">${statusOf(row)}${row.said ? ` <span class="vm-st-text"${inEnglish}>${row.said}</span>` : ''}</p>${row.origin ? `
+            <p class="vm-origin">${row.origin}</p>` : ''}
             <p${inEnglish}>${row.fields[2][1]}</p>
             <p><a href="../validity/#${row.id}">${esc(t.row)}</a></p>
           </li>`).join('\n');

@@ -1,11 +1,13 @@
-// ReMoto — the filter of the validity matrix (guide/validity/): by status and by text.
+// ReMoto — the filter of the validity matrix (guide/validity/): by status, by origin and by text.
 //
 // The page has every row in it and works without this file. The filter starts hidden in the markup
 // and is shown here, so nobody is offered boxes that do nothing. A row with two statuses is under
-// both; with more than one box checked, a row of any of them is shown. The text is looked for
-// without regard to case or accents, every word of it.
+// both; with more than one box checked, a row of any of them is shown. The boxes of the origin (what
+// the data of the row had already served for) work the same way, and with boxes of the two a row has
+// to be in both; a page of 4.14.0 or before has no origin. The text is looked for without regard to
+// case or accents, every word of it.
 //
-// The filter is kept in the address (?status=open,absent&q=soleus), so a filtered matrix can be
+// The filter is kept in the address (?status=reproduces&origin=only-compared&q=soleus), so a filtered matrix can be
 // linked to, from the guide or from an article. It is a file, like the other scripts of the site,
 // so that the Content-Security-Policy of the server can say script-src 'self' (SiteConfig).
 (function () {
@@ -17,36 +19,50 @@
   if (!form || !list || !count || !none) return;
 
   var rows = Array.prototype.slice.call(list.children);
-  var boxes = Array.prototype.slice.call(form.querySelectorAll('input[name="status"]'));
+  // each group of boxes, with what every row has of it
+  var groups = ['status', 'origin'].map(function (name) {
+    return {
+      name: name,
+      boxes: Array.prototype.slice.call(form.querySelectorAll('input[name="' + name + '"]')),
+      ofRow: rows.map(function (row) { return (row.getAttribute('data-' + name) || '').split(' '); })
+    };
+  });
   var text = form.querySelector('input[type="search"]');
   var fold = function (s) {
     return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   };
   var read = rows.map(function (row) { return fold(row.textContent); });
-  var statuses = rows.map(function (row) { return (row.getAttribute('data-status') || '').split(' '); });
 
   function apply() {
-    var wanted = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+    var state = { q: text.value.trim() };
+    groups.forEach(function (g) {
+      state[g.name] = g.boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+    });
     var words = fold(text.value).split(/\s+/).filter(Boolean);
     var shown = 0;
     rows.forEach(function (row, i) {
-      var inStatus = !wanted.length || wanted.some(function (w) { return statuses[i].indexOf(w) >= 0; });
+      var inBoxes = groups.every(function (g) {
+        var wanted = state[g.name];
+        return !wanted.length || wanted.some(function (w) { return g.ofRow[i].indexOf(w) >= 0; });
+      });
       var inText = words.every(function (w) { return read[i].indexOf(w) >= 0; });
-      row.hidden = !(inStatus && inText);
+      row.hidden = !(inBoxes && inText);
       if (!row.hidden) shown++;
     });
     count.textContent = form.getAttribute('data-count').replace('{n}', shown).replace('{total}', rows.length);
     none.hidden = shown > 0;
-    return { status: wanted, q: text.value.trim() };
+    return state;
   }
 
   /** The filter into the address, without a new entry in the history and without moving the page. */
   function remember(state) {
     if (!window.history || !history.replaceState || !window.URLSearchParams) return;
     var query = new URLSearchParams(location.search);
-    query.delete('status');
+    groups.forEach(function (g) {
+      query.delete(g.name);
+      if (state[g.name].length) query.set(g.name, state[g.name].join(','));
+    });
     query.delete('q');
-    if (state.status.length) query.set('status', state.status.join(','));
     if (state.q) query.set('q', state.q);
     var search = query.toString();
     // a row named in the address (#row-…) is left out: the filter may have just hidden it
@@ -57,8 +73,10 @@
   // the filter the address asks for
   if (window.URLSearchParams) {
     var asked = new URLSearchParams(location.search);
-    var askedStatuses = (asked.get('status') || '').split(',');
-    boxes.forEach(function (b) { b.checked = askedStatuses.indexOf(b.value) >= 0; });
+    groups.forEach(function (g) {
+      var names = (asked.get(g.name) || '').split(',');
+      g.boxes.forEach(function (b) { b.checked = names.indexOf(b.value) >= 0; });
+    });
     text.value = asked.get('q') || '';
   }
 

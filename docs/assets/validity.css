@@ -1,5 +1,5 @@
-/* The page of the validity matrix (guide/validity/): the marks of the statuses, the filter and the
-   rows. The page is written by scripts/validity-page.mjs from MODEL-NOTES.md; the colours, the type
+/* The page of the validity matrix (guide/validity/): the marks of the statuses and of the origins,
+   the filter and the rows. The page is written by scripts/validity-page.mjs from MODEL-NOTES.md; the colours, the type
    and the shapes are those of site.css (2px on what is pressed, 4px on what frames). */
 
 /* ---- the mark of a status: a word, never the colour alone ---- */
@@ -14,9 +14,18 @@
 .vm-st-open { background: var(--amber); color: var(--ink); }
 .vm-st-absent { background: var(--paper-2); color: var(--ink); border-color: var(--ink-3); }
 .vm-st-not-checked { background: transparent; color: var(--ink-2); border: 1px dashed var(--ink-3); }
+/* ---- the mark of an origin: outlined, so it is not read as a status ---- */
+.vm-or {
+  display: inline-block; vertical-align: .1em; white-space: nowrap;
+  font: 600 .7rem/1 var(--mono); letter-spacing: .03em; color: var(--ink);
+  padding: .34rem .5rem; margin: 0 .25rem .25rem 0; background: var(--sheet);
+  border: 1px solid var(--ink-3); border-left-width: 4px; border-radius: 2px;
+}
+.vm-or-chosen { border-color: var(--amber); }
+.vm-or-only-compared { border-color: var(--blue); }
 .vm-en { color: var(--ink-3); font-size: .9em; }
 
-/* the five statuses, defined: the list of the opening */
+/* the five statuses and the three origins, defined: the lists of the opening */
 .vm-legend { list-style: none; margin: 0 0 1em; padding: 0; }
 .vm-legend li { padding: .5rem 0; border-top: 1px solid var(--rule); color: var(--ink-2); }
 .vm-legend li:last-child { border-bottom: 1px solid var(--rule); }
@@ -40,7 +49,7 @@
 .vm-statuses label:hover { border-color: var(--ink-3); }
 .vm-statuses label:has(input:checked) { border-color: var(--ink); box-shadow: 3px 3px 0 var(--amber); }
 .vm-statuses input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--blue); }
-.vm-statuses .vm-st { margin: 0; vertical-align: 0; }
+.vm-statuses .vm-st, .vm-statuses .vm-or { margin: 0; vertical-align: 0; }
 .vm-n { font: 500 .8rem/1 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .vm-hint { margin: .55rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--ink-3); }
 .vm-text input {
@@ -67,12 +76,15 @@
 .vm-row:target { background: var(--sheet); box-shadow: -1rem 0 0 var(--sheet), 1rem 0 0 var(--sheet); }
 .vm-measure { margin: 0 0 .6rem; font: 600 1.16rem/1.35 var(--display); color: var(--ink); text-wrap: pretty; }
 .vm-status { margin: 0 0 .7rem; font-size: .96rem; line-height: 1.6; color: var(--ink-2); }
+.vm-origin { margin: -.3rem 0 .7rem; font-size: .96rem; line-height: 1.6; color: var(--ink-2); }
+.vm-origin b { margin-right: .4rem; font: 600 .7rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.vm-origin .vm-or-text { margin-right: .5rem; }
 .vm-fields { margin: 0; }
 .vm-fields > div { display: grid; grid-template-columns: 9.4rem minmax(0, 1fr); gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--grid); }
 .vm-fields dt { padding-top: .22rem; font: 600 .7rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .vm-fields dd { margin: 0; font-size: .96rem; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
 .vm-fields .vm-result dd { color: var(--ink); }
-.vm-measure code, .vm-status code { overflow-wrap: anywhere; }
+.vm-measure code, .vm-status code, .vm-origin code { overflow-wrap: anywhere; }
 
 /* ---- the references: the name the rows cite, and the work in full under it ---- */
 .vm-refs { list-style: none; max-width: 58rem; margin: 1.6rem 0 0; padding: 0; border-bottom: 2px solid var(--ink); }

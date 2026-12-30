@@ -4,8 +4,8 @@
 //   node scripts/validity-page.mjs [--version X.Y.Z] [--check]
 //
 // The matrix is written in one place, the section "The validity matrix" of MODEL-NOTES.md, and this
-// page is that section made readable: one block per row instead of a table of seven columns, a
-// filter by status and by text, and the record of each row linked to where it is (a section of the
+// page is that section made readable: one block per row instead of a table of eight columns, a
+// filter by status, by origin and by text, and the record of each row linked to where it is (a section of the
 // model notes, in the file of its theme in docs/model-notes/; an issue; a file). Each row has an address of its own in the page (#row- and its
 // measure), which is where the unified search sends who looks for it. After the rows come the works
 // they cite, in full, from the list "References of the matrix" of the same section, and each citation
@@ -48,9 +48,11 @@ const REF = version ? 'v' + version : 'master';
 const BLOB = `${REPO}/blob/${REF}/`;
 const TITLE = 'The validity matrix';
 const COLUMNS = ['Measure', 'Scenario', 'Reference (licence)', 'Result: ReMoto against the reference',
-  'Condition', 'Status', 'Record'];
-const [MEASURE, , , RESULT, , STATUS, RECORD] = COLUMNS.keys();
+  'Condition', 'Status', 'Origin', 'Record'];
+const [MEASURE, , REFERENCE, RESULT, , STATUS, ORIGIN, RECORD] = COLUMNS.keys();
 const STATUSES = ['reproduces', 'does not reproduce', 'open', 'absent', 'not checked'];
+const ORIGINS = ['chosen', 'source already used', 'only compared'];
+const NO_ORIGIN = '—'; // a row with no comparison
 
 function fail(message) {
   console.error('validity-page: ' + message);
@@ -163,6 +165,26 @@ function named(status, after) {
   return !/^[a-z]/i.test(after);
 }
 
+/**
+ * The origins of a cell, each with what it says of it in parentheses: "chosen (A22, by its `gKQ`); source
+ * already used (A12)". Unlike the status, the cell holds nothing else, so null is a cell out of shape;
+ * a row with no comparison has none.
+ */
+function originsOf(cell) {
+  if (cell === NO_ORIGIN) return [];
+  const clauses = [''];
+  let depth = 0;
+  for (const c of cell) {
+    if (c === '(') depth++;
+    if (c === ')') depth--;
+    if (c === ';' && depth === 0) clauses.push('');
+    else clauses[clauses.length - 1] += c;
+  }
+  const found = clauses.map((clause) => clause.trim().match(/^([a-z ]+?)(?: \((.+)\))?$/)).map((m) => m && { origin: m[1], note: m[2] ?? '' });
+  const names = found.map((one) => one?.origin);
+  return names.every((name, i) => ORIGINS.includes(name) && names.indexOf(name) === i) ? found : null;
+}
+
 let testClasses = null;
 
 /** The test classes of the repository, by name: what a record such as `FWaveTest` has to be one of. */
@@ -194,6 +216,14 @@ const rows = table.slice(2).map((line, i) => {
   if (!statuses.length) {
     fail(`${where}: its status names none of ${STATUSES.join(', ')} at the start of a clause: ${cells[STATUS].slice(0, 90)}`);
   }
+  const origins = originsOf(cells[ORIGIN]);
+  if (!origins) {
+    fail(`${where}: its origin is ${ORIGINS.join(', ')}, each once, after ; and with what it is of in parentheses, or "${NO_ORIGIN}": ${cells[ORIGIN].slice(0, 90)}`);
+  }
+  const compared = cells[REFERENCE] !== '—' && statuses.join() !== 'not checked';
+  if (compared !== origins.length > 0) {
+    fail(`${where}: a row has an origin when it compares the model with a reference, and "${NO_ORIGIN}" when it does not: ${cells[ORIGIN].slice(0, 90)}`);
+  }
   // the record says where the numbers are: a section of the model notes, an issue, a test or a file
   const record = cells[RECORD];
   if (!/\bsections? \d/.test(record) && !/\bissues? #\d/.test(record) && !/`[^`]+`/.test(record)) {
@@ -202,7 +232,7 @@ const rows = table.slice(2).map((line, i) => {
   for (const [, name] of record.matchAll(/`([A-Z][A-Za-z0-9]*Test)`/g)) {
     if (!tests().has(name)) fail(`${where}: its record names the test ${name}, which is not a test class of the repository`);
   }
-  return { cells, statuses, where };
+  return { cells, statuses, origins, where };
 });
 if (!rows.length) fail('the matrix has no row');
 // the address of each row in the page, which the search links to
@@ -363,6 +393,8 @@ const WORDS = {
     filter: 'Filter the matrix',
     statusLegend: 'Status',
     statusHint: 'A row with more than one status is under each of them.',
+    originLegend: 'Origin',
+    originHint: 'What the data had already served for. With a status marked too, a row has to have both.',
     textLabel: 'Text in the row',
     textHint: 'A muscle, a scenario, a reference: every word has to be in the row.',
     count: '{n} of {total} rows',
@@ -370,6 +402,7 @@ const WORDS = {
     none: 'No row has all of that. Clear the filter to see the whole matrix again.',
     column: (name) => name,
     status: (name) => name,
+    origin: (name) => name,
     source: (section, branch, contributing) => [
       version
         ? `This page is built from the section ${section} of <code>${NOTES}</code> as it is in version ${esc(version)}, `
@@ -409,10 +442,12 @@ const WORDS = {
     called: 'Nas linhas:',
     reference: (text) => Object.entries(pt.references).reduce((all, [english, mine]) => all.replace(english, mine), text),
     rowsInEnglish: `As linhas da matriz estão em inglês, como no <code>${NOTES}</code>, onde ela é escrita. Os nomes `
-      + 'dos campos e dos status estão em português; o texto do status, em inglês, vem ao lado.',
+      + 'dos campos, dos status e das origens estão em português; o texto do status e o da origem, em inglês, vêm ao lado.',
     filter: 'Filtrar a matriz',
     statusLegend: 'Status',
     statusHint: 'Uma linha com mais de um status aparece em cada um deles.',
+    originLegend: 'Origem',
+    originHint: 'Para que os dados já tinham servido. Com um status marcado também, a linha tem de ter os dois.',
     textLabel: 'Texto na linha',
     textHint: 'Um músculo, um cenário, uma referência, em inglês: toda palavra tem de estar na linha.',
     count: '{n} de {total} linhas',
@@ -420,6 +455,7 @@ const WORDS = {
     none: 'Nenhuma linha tem tudo isso. Limpe o filtro para ver a matriz inteira.',
     column: (name) => pt.columns[name] ?? fail(`scripts/validity-page-pt.json has no name for the column "${name}"`),
     status: (name) => pt.statuses[name] ?? fail(`scripts/validity-page-pt.json has no name for the status "${name}"`),
+    origin: (name) => pt.origins[name] ?? fail(`scripts/validity-page-pt.json has no name for the origin "${name}"`),
     source: (section, branch, contributing) => [
       version
         ? `Esta página é montada a partir da seção ${section} do <code>${NOTES}</code> como ela está na versão `
@@ -442,6 +478,8 @@ const key = (status) => status.replace(/ /g, '-');
 
 const badge = (status, words) => `<span class="vm-st vm-st-${key(status)}">${esc(words.status(status))}</span>`;
 
+const originMark = (origin, words) => `<span class="vm-or vm-or-${key(origin)}">${esc(words.origin(origin))}</span>`;
+
 /** A paragraph or an item of the opening in the language of the page. */
 function said(text, lang) {
   if (lang === 'en') return text;
@@ -449,13 +487,14 @@ function said(text, lang) {
     ?? fail(`scripts/validity-page-pt.json has no Portuguese for this paragraph of the matrix: ${text.slice(0, 90)}`);
 }
 
-/** An item of a list that defines a status (**open**: ...) starts with the mark of that status. */
+/** An item of a list that defines a status or an origin (**open**: ...) starts with its mark. */
 function item(text, lang, words) {
   const definition = text.match(/^\*\*([^*]+)\*\*: ([\s\S]*)$/);
   const mine = said(text, lang).match(/^\*\*([^*]+)\*\*: ([\s\S]*)$/);
-  if (definition && mine && STATUSES.includes(definition[1])) {
+  const mark = STATUSES.includes(definition?.[1]) ? badge : ORIGINS.includes(definition?.[1]) ? originMark : null;
+  if (mark && mine) {
     const english = lang === 'en' ? '' : ` <span class="vm-en" lang="en">(${esc(definition[1])})</span>`;
-    return `${badge(definition[1], words)}${english} ${inline(mine[2], 'the opening of the matrix')}`;
+    return `${mark(definition[1], words)}${english} ${inline(mine[2], 'the opening of the matrix')}`;
   }
   return inline(said(text, lang), 'the opening of the matrix');
 }
@@ -475,14 +514,17 @@ function rowHtml(row, lang, words) {
   const status = row.statuses.map((s) => badge(s, words)).join('')
     + (bare && lang === 'en' ? '' : ` <span class="vm-st-text"${english}>${cell(STATUS)}</span>`);
   const fields = COLUMNS.map((name, c) => {
-    if (c === MEASURE || c === STATUS || !row.cells[c]) return '';
+    if (c === MEASURE || c === STATUS || c === ORIGIN || !row.cells[c]) return '';
     const result = c === RESULT ? ' class="vm-result"' : '';
     return `              <div${result}><dt>${esc(words.column(name))}</dt><dd${english}>${cell(c)}</dd></div>`;
   }).filter(Boolean).join('\n');
+  const origin = row.origins.map(({ origin: name, note }) => originMark(name, words)
+    + (note ? ` <span class="vm-or-text"${english}>${cited(note, row.where)}</span>` : '')).join(' ');
   return [
-    `          <li class="vm-row" id="${row.id}" data-status="${row.statuses.map(key).join(' ')}">`,
+    `          <li class="vm-row" id="${row.id}" data-status="${row.statuses.map(key).join(' ')}" data-origin="${row.origins.map((one) => key(one.origin)).join(' ')}">`,
     `            <p class="vm-measure"${english}>${cell(MEASURE)}</p>`,
     `            <p class="vm-status">${status}</p>`,
+    ...(origin ? [`            <p class="vm-origin"><b>${esc(words.column(COLUMNS[ORIGIN]))}</b> ${origin}</p>`] : []),
     '            <dl class="vm-fields">',
     fields,
     '            </dl>',
@@ -528,6 +570,8 @@ function page(lang) {
   const counts = STATUSES.map((s) => [s, rows.filter((row) => row.statuses.includes(s)).length]);
   const boxes = counts.map(([s, n]) => '              <label><input type="checkbox" name="status" value="'
     + `${key(s)}">${badge(s, words)}<span class="vm-n">${n}</span></label>`).join('\n');
+  const originBoxes = ORIGINS.map((o) => '              <label><input type="checkbox" name="origin" value="'
+    + `${key(o)}">${originMark(o, words)}<span class="vm-n">${rows.filter((row) => row.origins.some((one) => one.origin === o)).length}</span></label>`).join('\n');
   const inNotes = `${BLOB}${NOTES}#${anchorOfTheMatrix}`;
   const source = words.source(
     out(inNotes, `<i lang="en">${esc(words.theSection)}</i>`),
@@ -621,6 +665,13 @@ ${boxes}
             </div>
             <p class="vm-hint">${esc(words.statusHint)}</p>
           </fieldset>
+          <fieldset>
+            <legend>${esc(words.originLegend)}</legend>
+            <div class="vm-statuses">
+${originBoxes}
+            </div>
+            <p class="vm-hint">${esc(words.originHint)}</p>
+          </fieldset>
           <div class="vm-text">
             <label for="vm-q">${esc(words.textLabel)}</label>
             <input type="search" id="vm-q" name="q" autocomplete="off" spellcheck="false" aria-describedby="vm-q-hint">
@@ -674,8 +725,9 @@ for (const [lang, html] of Object.entries(built)) {
     fail(`${name} was written with ${rows.length} rows and ${read.length} are read back from it (scripts/validity-rows.mjs)`);
   }
   for (const [i, row] of read.entries()) {
-    if (row.id !== rows[i].id || !row.measure.trim() || row.marks.length !== rows[i].statuses.length || !row.fields.length) {
-      fail(`${name}: ${rows[i].where} is not read back with its address, measure, statuses and fields (scripts/validity-rows.mjs)`);
+    if (row.id !== rows[i].id || !row.measure.trim() || row.marks.length !== rows[i].statuses.length
+      || row.origins.length !== rows[i].origins.length || !row.fields.length) {
+      fail(`${name}: ${rows[i].where} is not read back with its address, measure, statuses, origins and fields (scripts/validity-rows.mjs)`);
     }
   }
   const ids = [...html.matchAll(/ id="([^"]*)"/g)].map(([, id]) => id);
@@ -684,7 +736,8 @@ for (const [lang, html] of Object.entries(built)) {
   const nowhere = [...html.matchAll(/ href="#([^"]*)"/g)].map(([, id]) => id).find((id) => !ids.includes(id));
   if (nowhere !== undefined) fail(`${name} links to "#${nowhere}", which is not in it`);
 }
-const summary = STATUSES.map((s) => `${s} ${rows.filter((row) => row.statuses.includes(s)).length}`).join(', ');
+const summary = [...STATUSES.map((s) => `${s} ${rows.filter((row) => row.statuses.includes(s)).length}`),
+  ...ORIGINS.map((o) => `${o} ${rows.filter((row) => row.origins.some((one) => one.origin === o)).length}`)].join(', ');
 for (const [lang, file] of Object.entries(pages)) {
   if (!check) {
     mkdirSync(dirname(file), { recursive: true });

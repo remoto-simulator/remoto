@@ -55,7 +55,7 @@ def _cited(text: str) -> set[tuple[str, str]]:
 
 def _matrix_references() -> str:
     text = (REPO / "MODEL-NOTES.md").read_text(encoding="utf-8").split("## Index of the sections")[0]
-    rows = [r for r in _rows(text) if len(r) == 7]
+    rows = [r for r in _rows(text) if len(r) == 8]
     assert len(rows) > 100, "the validity matrix was not read"
     return "\n".join(r[2] for r in rows[1:])
 

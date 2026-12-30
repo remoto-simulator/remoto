@@ -10,9 +10,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,12 +30,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * and writes docs/guide/validity/ and docs/guide/pt/validity/. A row out of this shape would stop
  * the release, so it stops here, at the commit that writes it.
  *
- * <p>The shape: a table of seven columns under the names the script knows; in every row, a measure,
- * code marks that close, a status that names one of the five at the start of a clause, and a record
- * that says where the numbers are (a section of the model notes that exists, an issue, a test class
- * that exists, a file). The opening of the section is the part of the page that is translated: each
+ * <p>The shape: a table of eight columns under the names the script knows; in every row, a measure,
+ * code marks that close, a status that names one of the five at the start of a clause, an origin that
+ * is made of the three, and a record that says where the numbers are (a section of the model notes that
+ * exists, an issue, a test class that exists, a file). The origin says what the data of the row had
+ * already served for, and it has to agree with the class of its sources in the inventory of section 42.1.
+ * The opening of the section is the part of the page that is translated: each
  * paragraph and each item of it has its Portuguese in {@code scripts/validity-page-pt.json}, and so
- * has each column and each status. After the table comes the list of the works the rows cite, each in
+ * has each column, each status and each origin. After the table comes the list of the works the rows cite, each in
  * full: a work cited is in the list, and a work of the list is cited.
  *
  * <p>The rules are those of the script, said again in Java so that {@code ./mvnw test} sees them
@@ -45,12 +51,21 @@ class ValidityMatrixTest {
     private static final String TITLE = "## The validity matrix";
     private static final String REFERENCES = "### References of the matrix";
     private static final List<String> COLUMNS = List.of("Measure", "Scenario", "Reference (licence)",
-            "Result: ReMoto against the reference", "Condition", "Status", "Record");
+            "Result: ReMoto against the reference", "Condition", "Status", "Origin", "Record");
     private static final List<String> STATUSES =
             List.of("reproduces", "does not reproduce", "open", "absent", "not checked");
+    private static final String CHOSEN = "chosen";
+    private static final String ALREADY_USED = "source already used";
+    private static final String ONLY_COMPARED = "only compared";
+    private static final List<String> ORIGINS = List.of(CHOSEN, ALREADY_USED, ONLY_COMPARED);
+    /** What a row with no comparison has in the place of a reference and of an origin. */
+    private static final String NONE = "—";
+    private static final Path INVENTORY = ROOT.resolve("docs/model-notes/calibration-and-person.md");
     private static final int MEASURE = 0;
+    private static final int REFERENCE = 2;
     private static final int STATUS = 5;
-    private static final int RECORD = 6;
+    private static final int ORIGIN = 6;
+    private static final int RECORD = 7;
 
     private static final Pattern SECTIONS =
             Pattern.compile("\\bsections? (\\d+(?:\\.\\d+)*(?:(?:, | and )\\d+(?:\\.\\d+)*)*)");
@@ -59,16 +74,20 @@ class ValidityMatrixTest {
     private static final Pattern CITATION =
             Pattern.compile("\\p{Lu}[\\p{L}'’-]+(?: et al\\.)?(?:, | \\()(?:19|20)\\d\\d(?![\\d-])");
     private static final Pattern ET_AL = Pattern.compile("\\p{Lu}[\\p{L}'’-]+ et al\\b");
+    /** A source of a reference: a deposit of OSF, the first name before a year, "Krenn, Gordineer and Stokic (2026)", or an "et al." with none. */
+    private static final Pattern SOURCE = Pattern.compile("(OSF \\w+)|(\\p{Lu}[\\p{L}'’-]+)(?:, \\p{Lu}[\\p{L}'’-]+)*"
+            + "(?:,? and (?:\\p{Ll}+ )?\\p{Lu}[\\p{L}'’-]+| et al\\.)?,? \\(((?:19|20)\\d\\d)"
+            + "|(\\p{Lu}[\\p{L}'’-]+) et al\\.");
     private static final Pattern DEFINITION = Pattern.compile("^\\*\\*([^*]+)\\*\\*: .*");
 
     @Test
-    void theTableHasTheSevenColumnsThePageIsBuiltFrom() throws IOException {
+    void theTableHasTheEightColumnsThePageIsBuiltFrom() throws IOException {
         Matrix matrix = Matrix.read();
         assertThat(cells(matrix.table.get(0))).as("the header of the matrix").isEqualTo(COLUMNS);
         assertThat(matrix.table.get(1).trim()).as("the rule under the header").matches("\\|(\\s*:?-+:?\\s*\\|)+");
         assertThat(matrix.rows).as("the rows of the matrix").isNotEmpty();
         for (Row row : matrix.rows) {
-            assertThat(row.cells).as("%s has the seven columns: %s", row.where, row.cells.get(0)).hasSize(COLUMNS.size());
+            assertThat(row.cells).as("%s has the eight columns: %s", row.where, row.cells.get(0)).hasSize(COLUMNS.size());
             assertThat(row.cells.get(MEASURE)).as("%s has a measure", row.where).isNotBlank();
             for (int c = 0; c < COLUMNS.size(); c++) {
                 assertThat(row.cells.get(c).chars().filter(ch -> ch == '`').count() % 2)
@@ -104,6 +123,89 @@ class ValidityMatrixTest {
         assertThat(statusesOf("the model reproduces it")).as("not at the start of a clause").isEmpty();
         assertThat(statusesOf("unknown (it reproduces; open)")).as("inside parentheses is not a clause").isEmpty();
         assertThat(statusesOf("`open`: reproduces")).as("code is not read").containsExactly("reproduces");
+    }
+
+    @Test
+    void everyRowWithAComparisonHasItsOrigin() throws IOException {
+        for (Row row : Matrix.read().rows) {
+            String origin = row.cells.get(ORIGIN);
+            boolean compared = !row.cells.get(REFERENCE).equals(NONE)
+                    && !statusesOf(row.cells.get(STATUS)).equals(List.of("not checked"));
+            if (compared) {
+                assertThat(originsOf(origin))
+                        .as("%s (%s): the origin is one or more of %s, each once, after ; and with what it is of in "
+                                + "parentheses, and it is \"%s\"", row.where, row.cells.get(MEASURE), ORIGINS, origin)
+                        .isNotEmpty();
+            } else {
+                assertThat(origin).as("%s (%s) has no comparison, so it has no origin", row.where, row.cells.get(MEASURE))
+                        .isEqualTo(NONE);
+            }
+        }
+    }
+
+    /** The rule itself: the cell is made of the three origins and of what each is of, and of nothing else. */
+    @Test
+    void anOriginIsTheWholeClause() {
+        assertThat(originsOf("only compared")).containsExactly(ONLY_COMPARED);
+        assertThat(originsOf("chosen (A22, by its `gKQ`); source already used (A12)"))
+                .containsExactly(CHOSEN, ALREADY_USED);
+        assertThat(originsOf("chosen (the rate; the coherence)")).as("a ; inside parentheses").containsExactly(CHOSEN);
+        assertThat(originsOf("chosen by the authors")).as("more than the origin outside parentheses").isEmpty();
+        assertThat(originsOf("chosen (the rate); chosen (the force)")).as("one origin twice").isEmpty();
+        assertThat(originsOf("compared")).as("not one of the three").isEmpty();
+        assertThat(originsOf("")).isEmpty();
+    }
+
+    /**
+     * The origin of a row and the class of its sources in section 42.1 say one thing in two places. A row
+     * "only compared" of a source that chose a value would pass a fit off as a prediction, and a value
+     * chosen with a source that the inventory has as "compared" would leave it open to the gate (section 42).
+     */
+    @Test
+    void theOriginAgreesWithTheClassOfTheSourcesOfTheRow() throws IOException {
+        Map<String, Set<String>> inventory = inventory();
+        List<String> unnamed = new ArrayList<>();
+        String before = "";
+        for (Row row : Matrix.read().rows) {
+            String reference = row.cells.get(REFERENCE);
+            if (reference.equals("as above")) {
+                reference = before;
+            }
+            before = reference;
+            List<String> origins = originsOf(row.cells.get(ORIGIN));
+            if (origins.isEmpty()) {
+                continue;
+            }
+            Set<String> classes = new TreeSet<>();
+            Matcher source = SOURCE.matcher(reference);
+            while (source.find()) {
+                String name = Stream.of(1, 2, 4).map(source::group).filter(Objects::nonNull).findFirst().orElseThrow();
+                String year = source.group(3) == null ? "" : source.group(3);
+                Pattern named = Pattern.compile("(?<![\\p{L}])" + Pattern.quote(name) + "(?![\\p{L}])[^;]*" + year);
+                Set<String> found = new TreeSet<>();
+                inventory.forEach((sources, its) -> {
+                    if (named.matcher(sources).find()) {
+                        found.addAll(its);
+                    }
+                });
+                assertThat(found).as("%s: %s %s is in the inventory of section 42.1", row.where, name, year).isNotEmpty();
+                classes.addAll(found);
+            }
+            if (classes.isEmpty()) {
+                unnamed.add(reference);
+                continue;
+            }
+            String what = row.where + " (" + row.cells.get(MEASURE) + "), whose sources are " + classes + " in section 42.1";
+            assertThat(classes).as(what).isSubsetOf("tuned", "compared");
+            if (origins.contains(ONLY_COMPARED)) {
+                assertThat(classes).as("%s: \"%s\" is for a source \"compared\"", what, ONLY_COMPARED).contains("compared");
+            }
+            assertThat(origins.contains(CHOSEN) || origins.contains(ALREADY_USED))
+                    .as("%s: \"%s\" or \"%s\" is for a source \"tuned\", and a source \"tuned\" is one of the two", what, CHOSEN, ALREADY_USED)
+                    .isEqualTo(classes.contains("tuned"));
+        }
+        assertThat(unnamed).as("the rows whose reference names no source")
+                .containsExactly("the references of the rows of each clone");
     }
 
     /** The page links every "section N" it reads, in any column and in the opening, to that heading. */
@@ -190,7 +292,7 @@ class ValidityMatrixTest {
      * at it; a key left behind is Portuguese nobody reads any more.
      */
     @Test
-    void theOpeningTheColumnsAndTheStatusesHaveTheirPortuguese() throws IOException {
+    void theOpeningTheColumnsTheStatusesAndTheOriginsHaveTheirPortuguese() throws IOException {
         JsonNode pt = JsonMapper.builder().build().readTree(
                 Files.readString(ROOT.resolve("scripts/validity-page-pt.json"), StandardCharsets.UTF_8));
         Matrix matrix = Matrix.read();
@@ -203,15 +305,20 @@ class ValidityMatrixTest {
             String portuguese = pt.get("opening").get(english).asString();
             assertThat(portuguese).as("the Portuguese of: %s", english).isNotBlank();
             Matcher definition = DEFINITION.matcher(english);
-            if (definition.matches() && STATUSES.contains(definition.group(1))) {
-                assertThat(portuguese).as("the item that defines a status keeps its English key, which the page "
-                        + "turns into the mark of the status").startsWith("**" + definition.group(1) + "**: ");
+            if (definition.matches() && (STATUSES.contains(definition.group(1)) || ORIGINS.contains(definition.group(1)))) {
+                assertThat(portuguese).as("the item that defines a status or an origin keeps its English key, which the "
+                        + "page turns into its mark").startsWith("**" + definition.group(1) + "**: ");
             }
         }
         assertThat(pt.get("columns").propertyNames()).as("the columns in Portuguese")
                 .containsExactlyInAnyOrderElementsOf(COLUMNS);
         assertThat(pt.get("statuses").propertyNames()).as("the statuses in Portuguese")
                 .containsExactlyInAnyOrderElementsOf(STATUSES);
+        assertThat(pt.get("origins").propertyNames()).as("the origins in Portuguese")
+                .containsExactlyInAnyOrderElementsOf(ORIGINS);
+        for (String word : Stream.concat(STATUSES.stream(), ORIGINS.stream()).toList()) {
+            assertThat(matrix.opening).as("the opening defines \"%s\"", word).anyMatch(text -> text.startsWith("**" + word + "**: "));
+        }
     }
 
     // ------------------------------------------------------------------ the rules of the script
@@ -248,6 +355,33 @@ class ValidityMatrixTest {
             }
         }
         return found;
+    }
+
+    /** The origins a cell is made of, or none when it holds anything else outside parentheses. */
+    static List<String> originsOf(String cell) {
+        String text = cell.replaceAll("`[^`]*`", "x");
+        for (String without = ""; !without.equals(text); ) {
+            without = text;
+            text = text.replaceAll(" ?\\([^()]*\\)", "");
+        }
+        List<String> names = Stream.of(text.split(";", -1)).map(String::trim).toList();
+        return ORIGINS.containsAll(names) && new HashSet<>(names).size() == names.size() ? names : List.of();
+    }
+
+    /** The inventory of section 42.1: the sources of each row, and its class (two rows may name one source). */
+    private static Map<String, Set<String>> inventory() throws IOException {
+        Map<String, Set<String>> classes = new HashMap<>();
+        boolean inside = false;
+        for (String line : Files.readString(INVENTORY, StandardCharsets.UTF_8).lines().toList()) {
+            if (line.startsWith("#")) {
+                inside = line.startsWith("### 42.1 ");
+            } else if (inside && line.startsWith("|") && !line.startsWith("|---")) {
+                List<String> cells = cells(line);
+                classes.computeIfAbsent(cells.get(0), sources -> new TreeSet<>()).add(cells.get(cells.size() - 1));
+            }
+        }
+        assertThat(classes).as("the inventory of section 42.1").hasSizeGreaterThan(60);
+        return classes;
     }
 
     /** "open" and "absent" are words of a sentence too, so they count only when they end the clause. */
