@@ -2300,6 +2300,101 @@ By this count the calibrated model would have 1 of 6 in the motor pool (measure 
 - **The reserves** were not run or compared, and stay reserved. One is of a source of the list, the brace height of the TA of Ugliara et al. (2026): nobody compared that number, but its source is no longer *never used*.
 - **What does not change.** No value of the profile, no scenario and no rule was changed after the result was seen. The sources published after the tag stay a group apart (note of 2026-12-24).
 
+**2026-12-30, the diagnosis of the gate: where each error comes from** (issue #263). No value of the profile, no scenario, no rule and no verdict changes here. It says, for each of the twelve measures, whether the error comes from the
+model, from the scenario or from the way of measuring, and what showed it.
+
+- **What counts as a cause.** Only what a run or a calculation moved: the thing is changed alone, and the measure moves. The rest is written as a hypothesis.
+- **The runs.** Those of the gate were read as they are. The new ones use the program of the tag `v4.14.0`, with the change made in the run and not in a file of the project. They are all told here, with those that moved nothing.
+- **The values of the changes are not candidates.** They are the value of the model before the calibration (the *original*, below), or a round multiple. None was looked for to bring a measure inside, and the reserves of section 42.2 were not opened.
+- **The checks.** The 80 values of measures 2 to 5 were computed again from the saved runs and are the same, to the rounding. The M and H curves give measures 7 and 9 again. The base of the new runs is identical to the saved one.
+
+**The weak contractions (measures 2 to 5)**
+
+*The choice of the units.* The rule takes the K largest units that fire (section 42.3). In the calibrated model they start late: at 18% of the maximum in the TA, against 4.7% for all the units; at 9.8 against 1.7% in the SOL of measure 4, with 6 discharges in
+the window against 42; at 9.7 against 1.9% in the MG. The table counts the windows of K units, neighbours in strength, whose result is inside the interval of the people at the two steps. It describes the pool. It is not a rule, and no window is proposed.
+
+| # | Measure | Calibrated: windows inside | Original: windows inside | Calibrated: K units at random inside |
+|---|---|---|---|---|
+| 2 | peak rate, TA | 7 of 34, from the 85th to the 132nd strongest | 7 of 17 | 49% |
+| 3 | recruitment threshold, TA | 4 of 29, from the 48th to the 84th | 3 of 14 | 1% |
+| 4 | variation of the rate, SOL | 0 of 152 | 22 of 97 | 0% |
+| 5 | rate on the plateau, MG | 21 of 55, from the 102nd to the 171st | 4 of 34 | 1% |
+
+No window gives measures 2 and 3 together. In the calibrated model the units of the TA with a threshold of 6 to 10% of the maximum peak at 12 to 13 pps; the people have 15.3 pps at a threshold of 8.6%. No cause was found for this rest.
+
+*The changes, in measures 4 and 5.* The command was found again for each one, so that the torque stays at 9.7 to 10.2% of the maximum. Medians of seeds 1 to 5, with the lowest and the highest.
+
+| Change | Variation of the rate, SOL, every unit (%) | with the K largest | Rate, MG, every unit (pps) | with the K largest |
+|---|---|---|---|---|
+| people | 6.9 to 10.4 | | 7.7 to 9.9 | |
+| none | 17.7 (17.6–18.4) | 60.6 | 7.20 (7.01–7.24) | 2.52 |
+| without the independent noise of each motoneuron | 10.2 (9.9–10.2) | 41.6 | 7.44 (7.27–7.59) | 3.68 |
+| the slow potassium conductance (`gKQ`) of the original | 24.2 (23.7–24.4) | 53.1 | 10.1 (9.98–10.1) | 4.52 |
+
+- **Measure 4** has two causes: the independent noise, which is of the scenario, and the choice of the units. In seed 1 the same noise put in the original takes its variation from 8.8 to 34.9%.
+- **Measure 5** has two causes: the `gKQ` of the profile, six times that of the original in the triceps surae, and the choice of the units.
+- **Measures 2 and 3** have the choice of the units, and the rest told above.
+- **What moved little or nothing, in seed 1.** 400 descending axons and not 1200: 17.3% and 7.22 pps. The weight of the input by size taken out: the same values to the last digit, because only type S units fire at this level. The TA has no independent noise in this scenario, so that
+  change was not run there. The scenario has no Renshaw cells, so taking them out tests nothing.
+
+**The M wave and the H reflex (measures 7 and 9)**
+
+*Measure 7: the thresholds of the motor axons are too close together.* They go from 18 mA in the first unit to 12 mA in the last, with a variation of 5%. Runs of 60 ms with this range widened around 12 mA, medians of seeds 1 to 5:
+
+| Range of the thresholds | M wave (% of Mmax) | H reflex (% of Mmax) |
+|---|---|---|
+| people | 41.6 to 64.4 | 16.3 to 33.7 |
+| as it is | 93.4 | 6.6 |
+| 2 times as wide, in logarithm | 65.6 | 39.3 |
+| 3 times as wide | 49.3 | 54.7 |
+
+The 2 and the 3 show the cause and are not candidates to a value. The measure itself moves little: with the threshold of the M wave read at 0.25 to 5% of Mmax it goes from 90 to 98%; with the same potential in every unit it is 87%, and with the order of the sizes inverted 93%.
+
+*Data from outside the gate say the same.* The curves of Krenn et al. (2026), pulses of 1 ms, are open and of class *tuned*. The model was given the current steps and the noise floor of each person, and the same calculation. Medians, with the first and the third quartile.
+
+| Ratio of currents | 8 people | 12 people | Model |
+|---|---|---|---|
+| 50% of Mmax over the threshold of 0.2 mV | 1.77 (1.71–2.00) | 2.08 (1.74–2.87) | 1.21 (1.19–1.86) |
+| 25.5% of Mmax over the threshold | 1.51 (1.41–1.65) | 1.68 (1.48–2.31) | 1.13 (1.12–1.73) |
+| 95% of Mmax over the threshold | 2.74 | 3.59 | 1.55 (1.53–2.40) |
+| 50% over 10% of Mmax, without the threshold | | 1.35 (1.28–1.45) | 1.14 |
+| 95% over 10% of Mmax, without the threshold | | 2.05 (1.86–2.47) | 1.48 |
+
+Four people (ID02, ID04, ID05 and ID11) are out of the first column, because their noise floor is 0.2 mV or more, and so the threshold of 0.2 mV cannot be read. The upper quartile of the model comes from those four floors: with the floors below 0.1 mV its ratio in the first line is 1.14 to 1.22.
+
+*Measure 9 has the same cause, and a second error behind it.* The motor axons that fire at this current collide with the reflex. With them out of reach of the current the H reflex goes from 4–15% to 48–57% of Mmax. **The reflex without the collision, about 54% of Mmax, is above that of the
+people (25%).** This is a finding, not an adjustment: widening the thresholds alone takes the reflex from too small to too large, and its size, that of the Ia synapses, would have to be seen together.
+
+**The other four**
+
+- **Measure 1, ΔF of the SOL: the `gKQ` of the profile.** It moves ΔF in both directions, as the table below shows. The choice of the units is not the cause: every unit gives 0.667. The hypothesis of the note above, a calcium current too weak for the soleus, does not hold: with `gammaCa` 0.45 and not 0.3, ΔF is 0.71.
+  It is the same value that moves measure 5.
+- **Measure 6, CV of the torque: the slow part of the common command, which is of the scenario.** Without it (below 10 Hz) the CV is 0.44%, as it is 1.03%, and with twice its depth 1.92%, with the torque at 30% each time (seed 1; people 1.56 to 2.13%). Its depth was chosen with the coherence of
+  the TA (section 37.10), so another depth moves that coherence too.
+- **Measure 8, time to the peak of the twitch: it follows the contraction time of the units, and why the model is fast is not known.** With `TAU_FORCE` 10% longer in the three muscles it goes from 103 to 113 ms (seed 1). That says what moves it, and not which is wrong. What is missing is the
+  temperature of the muscle in the source, about 7 ms for 2 °C, or the twitch of single units of the soleus of people.
+- **Measure 10, the second H reflex: the depression of the Ia synapses, tuned far from this interval.** Medians of seeds 1 to 5: 0.54 as it is, 0.82 without the depression, and 0.05 with the 2600 ms and 26% that serve pairs 1 to 5 s apart (section 14.7). The profile was tuned with trains of 0.1 to 5 Hz. Section 14.7 already
+  shows that no pair of the two values gives pairs and trains together.
+
+| ΔF, seed 1 (pps) | The 12 largest | Every unit | Peak of the torque (% of the maximum) |
+|---|---|---|---|
+| SOL as it is | 0.68 | 0.67 | |
+| SOL with the `gKQ` of the original, command × 0.88 | 2.37 | 2.48 | 18.2 |
+| SOL with `gammaCa` 0 | 0.48 | −0.27 | 4.4 |
+| SOL with `gammaCa` 0.45 | 0.71 | 0.65 | 22.4 |
+| TA as it is | 2.80 | 2.96 | 19.9 |
+| TA with 6 times its `gKQ` | 0.78 | 0.72 | 16.7 |
+| TA with 6 times its `gKQ`, command × 1.15 | 0.90 | 0.74 | 22.0 |
+
+*The interval of the pairs of measure 10 was not exact.* The frequency of the stimulator is stored with four decimals, so the pairs came every 14 992.5 ms and not 15 000 (issue #264), and the windows of the second to the fourth pair were 7.5 to 22.5 ms late. With the real times:
+
+| Second H reflex over the first | Published, step of the scenario / half | With the real times |
+|---|---|---|
+| calibrated | 0.542 / 0.541 | 0.542 / 0.541 |
+| original | 0.953 / 0.930 | 0.953 / 0.929 |
+
+**The verdict does not change**, and no seed moves by more than 0.0012. `compare.py` and the deposited predictions stay as they are.
+
 ## 47. The validity matrix by cause, and what was chosen or predicted
 
 **What is asked.** Which causes are behind the rows that do not reproduce, and how many of those that reproduce were reached with data that had already served to choose a value (an item of the epic #187).
