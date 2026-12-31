@@ -195,7 +195,7 @@ a descending neuron is known to sustain. *All parameters* has the tracts side by
 
 | Tract | Who it reaches |
 |---|---|
-| **CM_ext**, **CM_flex** | Direct corticomotor: the motoneurons of the extensors (SOL, MG, LG) and of the flexor (TA). With the calibrated profile of the ankle, from version 3, a note beside the name says that the axons stand for the whole descending command |
+| **CM_ext**, **CM_flex** | Direct corticomotor: the motoneurons of the extensors (SOL, MG, LG) and of the flexor (TA). With the calibrated profile of the ankle, from version 3, the axons stand for the whole descending command, and the names are Descending command of the triceps surae and of the tibialis anterior; where each muscle of the triceps surae has a tract of its own, the name is that of the muscle, in the indirect tracts too |
 | **ExcINs_ext**, **ExcINs_flex** | Indirect, through excitatory interneurons |
 | **InhINs_ext**, **InhINs_flex** | Indirect, through inhibitory interneurons |
 | Excitatory and inhibitory **Synaptic noise** | An independent background input, excitatory or inhibitory, on the motoneurons |

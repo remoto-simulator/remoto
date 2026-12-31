@@ -29,6 +29,21 @@ public final class LegacyEditor {
     private LegacyEditor(LegacyConfig original) {
         this.original = original;
         this.conf = LegacyConfigurations.load(original);
+        nameTracts(original);
+    }
+
+    private void nameTracts(LegacyConfig config) {
+        Map<String, String> names = WholeCommand.names(config);
+        LegacyScreens.tracts(conf).forEach(n -> n.setTractName(names.get(n.getType())));
+    }
+
+    /**
+     * This editor, with the names that the tracts have in another configuration. A save can change the name of a tract, by its
+     * number of axons ({@link WholeCommand}), and a field is found again by its label.
+     */
+    public LegacyEditor withTractNamesOf(LegacyConfig other) {
+        nameTracts(other);
+        return this;
     }
 
     /**
@@ -160,9 +175,12 @@ public final class LegacyEditor {
                 .toList();
     }
 
-    /** The codes of the tracts whose axons stand for the whole descending command, for the note beside their names (issue #239). */
+    /**
+     * The codes of the tracts whose axons stand for the whole descending command and whose name does not say it, for the note
+     * beside the name (issues #239 and #274).
+     */
     public java.util.Set<String> wholeCommand() {
-        return WholeCommand.tracts(original);
+        return WholeCommand.noted(original);
     }
 
     /** The tracts whose axons are asked for more than a descending neuron sustains, for the screen Descending Commands (issue #230). */

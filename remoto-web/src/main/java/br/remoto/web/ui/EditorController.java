@@ -173,7 +173,7 @@ class EditorController {
     static List<String> adjustedValues(Scenario before, String screen, Map<String, String> selection,
                                        Map<String, String> form, LegacyEditor.Saved saved) {
         ScreenView posted = LegacyEditor.open(LegacyJson.toConfig(before.legacy()), before.durationMs(),
-                before.stepMs()).view(screen, selection);
+                before.stepMs()).withTractNamesOf(saved.config()).view(screen, selection);
         ScreenView stored = LegacyEditor.open(saved.config(), saved.durationMs(), saved.stepMs())
                 .view(screen, selection);
         Map<String, ScreenView.Cell> byLabel = new LinkedHashMap<>();
@@ -306,6 +306,9 @@ class EditorController {
         } else {
             before = editor.importTrains(tract, trains);
             LegacyEditor.Saved saved = editor.save();
+            // the name of a tract goes by its number of axons, now that of its trains: the messages say the one the screen will show
+            chosen = editor.withTractNamesOf(saved.config()).tracts().stream().filter(t -> t.key().equals(tract)).findFirst()
+                    .orElseThrow();
             updated = new Scenario(scenario.id(), scenario.name(), scenario.description(), scenario.schemaVersion(),
                     scenario.seed(), saved.durationMs(), saved.stepMs(), scenario.engine(),
                     LegacyJson.toMap(saved.config()));

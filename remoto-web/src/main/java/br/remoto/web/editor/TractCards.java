@@ -105,7 +105,8 @@ public record TractCards(List<Card> on, List<Card> off) {
 
     /**
      * @param index    the place of the tract on the lists, which is that of its rate in {@link LegacyEditor#tractCommands}
-     * @param whole    its axons stand for the whole descending command ({@link WholeCommand}), which a note beside the name says
+     * @param whole    its axons stand for the whole descending command and its name does not say it ({@link WholeCommand#noted}),
+     *                 so that a note beside the name does
      * @param advanced the fields few scenarios use; {@code open} when one of them has a value that counts
      */
     public record Card(int index, String key, String label, boolean whole, ScreenView.Cell active, List<Item> process,

@@ -192,7 +192,7 @@ sabe que um neurônio descendente sustenta. *Todos os parâmetros* tem os tratos
 
 | Trato | Quem ele alcança |
 |---|---|
-| **CM_ext**, **CM_flex** | Corticomotor direto: os motoneurônios dos extensores (SOL, MG, LG) e do flexor (TA). Com o perfil calibrado do tornozelo, da versão 3 em diante, uma nota ao lado do nome diz que os axônios representam o comando descendente inteiro |
+| **CM_ext**, **CM_flex** | Corticomotor direto: os motoneurônios dos extensores (SOL, MG, LG) e do flexor (TA). Com o perfil calibrado do tornozelo, da versão 3 em diante, os axônios representam o comando descendente inteiro, e os nomes são Comando descendente do tríceps sural e do tibial anterior; onde cada músculo do tríceps sural tem um trato próprio, o nome é o do músculo, também nos tratos indiretos |
 | **ExcINs_ext**, **ExcINs_flex** | Indireto, por interneurônios excitatórios |
 | **InhINs_ext**, **InhINs_flex** | Indireto, por interneurônios inibitórios |
 | **Ruído sináptico** excitatório e inibitório | Uma entrada de fundo independente, excitatória ou inibitória, nos motoneurônios |

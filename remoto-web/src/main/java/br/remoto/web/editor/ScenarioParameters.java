@@ -69,6 +69,8 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
     /** "Soma threshold [mV]": the unit is what is between the brackets at the end. */
     private static final Pattern UNIT = Pattern.compile("(.*\\S)\\s*\\[([^\\[\\]]+)]");
     private static final String RANGE = " – ";
+    /** A tract that has another name in some scenarios ({@link WholeCommand}), and one key in all of them. */
+    private static final Pattern RENAMED_TRACT = Pattern.compile("^.*\\((CM_ext|CM_flex|ExcINs_ext|InhINs_ext)\\)");
 
     /** The parameters of a scenario, in the language of the request. */
     public static ScenarioParameters of(Scenario scenario, JsonCodec json) {
@@ -130,12 +132,13 @@ public record ScenarioParameters(String id, String name, long seed, List<Topic> 
                 // lists the group is a value of the item (the compartment of a synapse), already there
                 String item = group.isEmpty() || section.groupProperty() != null ? row.label()
                         : group + ": " + row.label();
+                String of = RENAMED_TRACT.matcher(item).replaceFirst("$1");
                 // in the order of the screen, which leaves out a column with nothing to choose
                 for (int c : section.order()) {
                     ScreenView.Cell cell = row.cells().get(c);
                     // a list with the single column "Value" has the name of the parameter in the row
                     boolean named = row.cells().size() == 1 && accessor(cell).equals("value");
-                    parameters.add(parameter(item + "/" + accessor(cell), named ? "" : item,
+                    parameters.add(parameter(of + "/" + accessor(cell), named ? "" : item,
                             named ? row.label() : section.headers().get(c), text(cell), cell.idle(), null));
                 }
             }

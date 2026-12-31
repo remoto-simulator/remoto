@@ -204,11 +204,12 @@ public final class SynapsePathways {
             }
         }
         List<String> boxGroup = new ArrayList<>();   // which boxes start a new group (a gap above)
-        Set<String> whole = WholeCommand.tracts(config);
+        Map<String, String> names = WholeCommand.names(config);
+        Set<String> noted = WholeCommand.noted(config);
         for (String t : tracts) {
-            String name = EditorTexts.t(NeuronVO.convertName(t, true));
+            String name = EditorTexts.t(names.getOrDefault(t, NeuronVO.convertName(t, true)));
             columns.get(0).add(new String[] {box("DT", "TR", t), NeuronVO.convertName(t, false).replace('_', ' '),
-                    "tr", whole.contains(t) ? name + ": " + Messages.msg("editor.tracts.whole") : name});
+                    "tr", noted.contains(t) ? name + ": " + Messages.msg("editor.tracts.whole") : name});
         }
         boolean first = !tracts.isEmpty();
         for (String n : ordered(nucleiWithAfferents, NUCLEI)) {

@@ -158,6 +158,8 @@ class EditorTextsTest {
         usadas.add(EditorTexts.key(ReMoto.inhibitory));
         // the row label of a modulating signal of no known kind (LegacyScreens.signalPart)
         usadas.add(EditorTexts.key("Signal"));
+        // the names of the tracts with the axons of the calibrated profile of the ankle (issue #274)
+        WholeCommand.everyName().forEach(name -> usadas.add(EditorTexts.key(name)));
         // the start of the row label of a crosstalk, "EMG of MG" (LegacyScreens.crosstalkItems, issue #111)
         usadas.add(EditorTexts.key("EMG of"));
 

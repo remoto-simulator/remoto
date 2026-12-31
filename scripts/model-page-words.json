@@ -47,8 +47,8 @@
         "en": "Probability of the recurrent discharge, which makes the F wave",
         "pt": "Probabilidade da descarga recorrente, que faz a onda F" },
       "NEURON_TYPE QUANTITY": {
-        "en": "Number of axons of the descending tracts, which stand for the whole descending command: an effective number, not an anatomical count",
-        "pt": "Número de axônios dos tratos descendentes, que representam o comando descendente inteiro: um número efetivo, não uma contagem anatômica" },
+        "en": "Number of axons of the descending command of the triceps surae (CM_ext) and of the tibialis anterior (CM_flex): an effective number, not an anatomical count",
+        "pt": "Número de axônios do comando descendente do tríceps sural (CM_ext) e do tibial anterior (CM_flex): um número efetivo, não uma contagem anatômica" },
       "persistentCalcium": {
         "en": "How long the persistent calcium current of the dendrite lasts",
         "pt": "Duração da corrente persistente de cálcio do dendrito" },

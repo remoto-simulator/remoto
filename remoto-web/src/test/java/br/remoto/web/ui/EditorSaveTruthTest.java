@@ -127,6 +127,24 @@ class EditorSaveTruthTest {
     }
 
     /**
+     * The name of a tract follows its number of axons (issue #274), and the fields before and after a save are matched by
+     * their labels. A failure means that a value limited by the save that changes the name goes unreported.
+     */
+    @Test
+    void aLimitedValueIsReportedAlsoWhenTheTractChangesItsName() {
+        Scenario scenario = new JsonCodec().read(Path.of("..", "scenarios", "maximal-contraction-triceps.json"), Scenario.class);
+        LegacyEditor editor = open(scenario);
+        ScreenView view = editor.view("input", Map.of());
+        Map<String, String> form = asPosted(view);
+        form.put(nameOf(view, "Direct corticomotor (CM_ext) — Axons"), "6000");
+        assertThat(editor.apply("input", Map.of(), form)).isEmpty();
+
+        assertThat(EditorController.adjustments(scenario, "input", Map.of(), form, editor.save()))
+                .as("6000 axons were typed and 5000 were saved, and the tract has the name of the whole command now")
+                .anySatisfy(a -> assertThat(a).contains("Descending command of the triceps surae (CM_ext)", "6000", "5000"));
+    }
+
+    /**
      * Interface risk 11: no field said which values it accepts. A failure means a duration of 0 (no
      * run at all) is saved again, or is refused without the message saying which values are valid.
      */
