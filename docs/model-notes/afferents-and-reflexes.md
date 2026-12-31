@@ -2929,13 +2929,14 @@ too much of it. Do not take the size, the threshold or the time of this inhibiti
 
 ### 45.7 The reciprocal inhibition: a second source in people, and the roots of the tibialis anterior (issue #270, part 1)
 
-*Written on 2026-12-30.* No simulation was run for this section, and no value changes. It prepares the test of the three sets that
+*Written on 2026-12-30; Schieppati et al. (1990) read whole on 2026-12-31.* No simulation was run for this section, and no value changes. It prepares the test of the three sets that
 went on to the reflex in section 45.5, which waits for issue #269.
 
 **In short.**
 
-- There is a second source for the strength of the pulse, by its abstract, and one for the time course, both at rest. They agree with those of
-  section 45.4 on where the inhibition begins and on its size at 2 and 3 ms, and not on what comes later.
+- There is a second source for the strength of the pulse, twelve people, and one for the time course, both at rest. The first agrees with section
+  45.4 on where the inhibition begins and on its growth up to the motor threshold, and has nothing above it. The second agrees on the size at 2 and
+  3 ms, and not at 4 ms.
 - The files of today can give the Ia fibres of the tibialis anterior other thresholds at the nerve than at the roots, with no change of
   the engine. In people the roots do not ask for higher ones.
 
@@ -2944,14 +2945,33 @@ went on to the reflex in section 45.5, which waits for issue #269.
 | source | people, at rest | what it gives |
 |---|---|---|
 | Crone et al. (1987), the source of section 45.4 | the curve of one; the text says that three in detail and ten in trials agree | inhibition from 0.6 of the motor threshold on, half of it at 0.8, and 1.5 times as much at 1.25 |
-| [Schieppati et al. (1990)](https://doi.org/10.1113/jphysiol.1990.sp018334), **only the abstract was read** | a group; the abstract does not say how many | clear from 0.75 of the motor threshold on, on the average; the line through the data of all starts at 0.6; near the motor threshold the reflex is about 80% of the control, and the authors speak of saturation |
+| [Schieppati et al. (1990)](https://doi.org/10.1113/jphysiol.1990.sp018334), read whole | twelve, seated; 2.5 ms before the test, pulses of 0.5 ms | with the nerve of the tibialis anterior alone, clear from 0.89 of the motor threshold on, on the average; the line through the data starts at 0.58; the largest inhibition, at 0.90 ± 0.09, leaves about 80% of the reflex |
 | [Davies (1985)](https://doi.org/10.1016/0304-3940(85)90606-8), **only the abstract was read** | seven, 2 ms before the test | in six of the seven the threshold of the reflex rises from about 0.70 of the motor threshold on, as an exponential of the strength. It measures the threshold of the reflex, and not its size |
 
-- **They agree on where it begins,** 0.6 to 0.75 of the motor threshold. In the model as it is, it begins at 0.30 (section 45.4).
-- **They may not agree above the motor threshold.** Schieppati et al. used pulses below it and saw the inhibition level off near it. In the
-  person of Crone et al. it goes on growing. The band of 1.25 of section 45.4 rests on that person alone.
-- **To read before the rule of part 2:** the figure of Schieppati et al. The article is free at PubMed Central as a scan, and the official
-  interfaces give only its abstract.
+- **They agree on where it begins,** near 0.6 of the motor threshold in the first two and 0.70 in the third. In the model as it is, it begins at
+  0.30 (section 45.4).
+- **They agree on the growth up to the motor threshold.** The line of Schieppati et al. is `17.01 − 0.26 x`, in % of the reflex, with `x` the strength in % of
+  the lowest one with a clear inhibition in each person, 0.89 of the motor threshold on the average (R² = 0.41). With that average for all, which is our
+  account and not theirs:
+
+  | strength | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 |
+  |---|---:|---:|---:|---:|---:|
+  | inhibition by the line, % | 0.5 | 3.4 | 6.4 | 9.3 | 12.2 |
+  | over that at the motor threshold | 0.04 | 0.28 | 0.52 | 0.76 | 1 |
+  | the person of Crone et al. (section 45.4) | 0.14 | 0.43 | 0.52 | 1.05 | 1 |
+
+  So bands 2 and 3 of section 45.4, at most 0.35 at 0.6 and 0.30 to 0.75 at 0.8, now have a group behind them. A straight line cannot say whether the growth
+  slows down just before the motor threshold.
+- **Above the motor threshold there is still one person.** No pulse of Schieppati et al. was above it. Their saturation is another thing: at the largest strengths, the
+  nerves of the tibialis anterior and of the medial gastrocnemius together inhibit no more than each one alone. The band of 1.25 rests on the person of
+  Crone et al. alone, and part 2 should give it less weight or none.
+- **Not everyone has it.** At rest, a nerve alone gave a clear inhibition in ten of the twelve, even at the largest strength.
+- **The abstract says 0.75 where the text says 0.89.** 0.75 is the strength at which the two nerves together begin to inhibit; at it, each alone does nothing (their
+  Fig. 2). The first text of this section had 0.75, from the abstract.
+- **What it says of the model besides the reciprocal inhibition.** The two nerves together inhibit at strengths at which neither does alone, 0.50 against 0.58 to 0.60 by the
+  lines. The authors read it as one pool of interneurons with fibres of both muscles. In the model the interneurons of the
+  reciprocal inhibition of the soleus take no fibre of the medial gastrocnemius.
+- **In a contraction of the soleus,** 10 to 20% of the maximum, the inhibition was gone in three people, at 0.8 to 1 of the motor threshold.
 
 #### The time course
 
