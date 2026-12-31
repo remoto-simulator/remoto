@@ -1526,6 +1526,9 @@ The Ia synapse acts in a contraction too, because the spindles fire. So N is not
   the two pools whole at 100 spikes/s.
 - *Fitted again, and only when its own line moves:* `recurrentDischarge` of the soleus, by the persistence of the F wave, when it is 0.10 or more from people, in 0.0077 to 0.023 (section 37.11). With N it is 0.71 against 0.83 to 0.86, so it would be.
   *Written on 2026-12-31, about 11:00, with only the base complete, and accepted by the maintainer:* the six sets, and the candidate of point 8, run and enter the choice and the formula with the 0.009 of version 3. The value is fitted **once, only in the set that stays, after the choice.** The lines of the nerve of that set are then measured again.
+  *Made exact on 2026-12-31, about 13:00, with the base complete and G in part, and accepted by the maintainer. After the choice* is after point 8 has ended, with its candidate confirmed or not. The new lines of the nerve take the place of the old ones, and the set that stayed goes through this point again.
+  If it does not pass (it loses a line that may not be lost, breaks the guard, or no longer has two lines more inside than what it replaced: the base, or the reference in the case of the candidate), **the rule chooses none,** and the case goes to the maintainer with each loss and its size. No other set takes its place.
+  The check of this point, with the other seeds and half the step, uses the fitted value in the lines of the nerve.
   Steps of 0.001, and the value whose median persistence in seeds 1 to 3 is the nearest to 0.845, the middle of 0.83 and 0.86. Before this was written four runs of the F wave had been made, in N, to fit it early: 0.69, 0.72 and 0.71 with 0.009, and 0.82 in seed 1 with 0.013. They were stopped, and no set uses them.
 - *Seeds 6 to 10 and half the step check, once,* the set chosen and the base, in every line that changed side. A line that changes side in one group only is at the edge. At 0.025 ms the pulse already has the same duration, by `pulseSteps`.
 - **If every set loses something,** none is chosen by the rule. The maintainer sees the set with more lines inside and each loss with its size, and accepts it or not. The rule does not change after the runs.
@@ -1555,6 +1558,8 @@ it is about 20 hours, and the check 4 to 5 more:
 
 - *the first, three at a time:* the base, S, G, S and G, and the 36 lines of the three together, about 19 hours;
 - *the second, two at a time:* N, and the rest of the three together, about 19 hours.
+
+The fit of `recurrentDischarge` (point 4), if it is needed, is 9 to 12 runs of the F wave of 11 minutes each, about 1 hour with two or three at a time, and the nerve measured again is 1.6 hours: about 2.5 hours more, after point 8.
 
 **7. What does not change.** Versions 1 to 4 of the profile, the published scenarios that are older than 4.0.0, the default of `pulseSteps` and the results of the engine.
 
