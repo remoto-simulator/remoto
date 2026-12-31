@@ -717,6 +717,17 @@ python python/examples/reciprocal_strength.py reflex   --out results/strength   
 `roots`, `steps` and `test` are measures outside the rule: the posterior root reflexes with the thresholds of the search, and
 the H reflex by the time step. With `--same-pulse` the pulse lasts the same with every step, 1.05 ms. On a notebook of 2 cores, `one` takes 3 minutes, `together` 14 and `reflex` 20.
 
+`python/examples/ib_strength.py` is the same question for the Ib inhibition (issue #215): its size, its growth with the pulse and its time. The
+rule and the result, that no value changes, are in section 45.6. `spinal_inhibition.py ib --strengths 0.5 0.8 1 1.5` gives the curve of the model as it is.
+
+```bash
+python python/examples/ib_strength.py count  --out results/ib   # 96 sets, by the interneurons that fire
+python python/examples/ib_strength.py reflex --out results/ib --sets "F 7–10" "F 6–12" "F 7–9, G 150"   # the three ahead, on the H reflex
+python python/examples/ib_strength.py keep   --out results/ib --sets "F 7–10" "F 6–12" --output 90       # what they do to the H reflex and to the posterior root reflex
+```
+
+On a notebook of 2 cores, `reflex` takes 25 minutes and `keep` 6.
+
 ### The descending command against EEG and pyramidal tract neurons
 
 Two examples judge the descending command by open recordings (issue #101), since no descending

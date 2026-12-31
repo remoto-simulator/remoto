@@ -28,6 +28,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The parameters that exist do not give the Ib inhibition of the soleus at rest the time of people, and no value changes** (issue #215; section 45.6 of the model notes). In the model a pulse at the motor threshold gives no Ib inhibition,
+  and in people it takes 11 to 13% of the reflex. Of 96 sets of the thresholds of the Ib fibres, their synapse and the thresholds of the interneurons, chosen by a rule written before, 32 give the curve of people by the strength. In the three
+  ahead the inhibition is largest at 2 ms or before, and in people at 5 to 7 ms. The example `ib_strength.py` repeats the search. No scenario and no result of the simulator changes.
+- **Wider spreads along the soleus pool bring the start of the H reflex nearer to people and make other measures worse, and no value changes** (issue #249; section 14.9 of the model notes). Spreads of the threshold, of the Ia synapse and of the MUAP, taken from sources of the cat and of
+  the 2008 model by a rule written before, were tried alone and together. The three together put three of the three points of the curve inside people, against one, but a tenth of the Ia fibres still gives no reflex. The threshold of the reflex falls below people at every width of the pulse, the depression
+  at 1 Hz goes from 45 to 20% (people 57%), the maximal torque from 112 to 116 N·m, the rate of the soleus at 50% of the maximum from 12.6 to 14.3 spikes/s (people 8.0), and 27 lines of the voluntary contraction are inside people in place of 30. No value of the profile, no scenario and no result of the simulator changes.
 - **Why the soleus fires too fast at high force: one cause found, and it is a part** (issue #268; sections 41.8 and 41.9 of the model notes). At half of the maximal torque the soleus of the profile fires at 13.3 spikes/s, and people at 8.0. Six changes were run one at a time, by a rule written before: the spread of the
   recruitment, wider and narrower, the duration of the twitches, the `gKQ` of the S units, and the command to the soleus at 80 and 65%. Only the last goes half of the way to the fastest person, to 11.7 spikes/s, and brings the gastrocnemius medialis to 13.3, beside 13.0 in people; it is not enough alone.
   No value of the profile, no scenario and no result of the simulator changes.
@@ -67,6 +73,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 - **The knee angle of the gastrocnemii is said as the program has it** (issue #271). The page of the equations, the help of the parameter in the editor and the comment of the code said that the geometry exists with the knee at 0° only. MG and LG have it at 0° in the four joint models,
   and at 90° in the position task and the inverted pendulum, as the guide and the figure of the editor already said; SOL and TA do not depend on the knee. A test pins it through the joint models. No result of the simulator changes.
+- **The model notes give the velocities that the fibres of the Hill type muscle reach in the public scenarios** (issue #271; section 7 of the model notes). They said that these stay within ±1 L0/s, from one scenario. Read at every step of the 26 with this muscle, an active fibre
+  shortens at 2.6 L0/s at most, a third of the velocity beyond which the formula of the force turns negative. Only a muscle at rest passes it, at the start of some runs, where there is no active force. No scenario and no result of the simulator changes.
 
 ### Results changed
 
