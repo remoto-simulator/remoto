@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -74,6 +75,16 @@ class TractTrainsCsvTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> TractTrainsCsv.read(spikes(TractTrainsCsv.MAX_SPIKES + 1), null))
                 .hasMessageContaining(Integer.toString(TractTrainsCsv.MAX_SPIKES));
+    }
+
+    /** The user manual says both limits, in the two languages. */
+    @Test
+    void theManualSaysTheLimits() throws IOException {
+        Path manual = Path.of("..", "scripts", "docs-pdf");
+        assertThat(Files.readString(manual.resolve(Path.of("en", "07-editor.md")))).contains(String.format(Locale.ENGLISH,
+                "a tract takes at most %,d axons and %,d spikes", TractTrainsCsv.MAX_AXONS, TractTrainsCsv.MAX_SPIKES));
+        assertThat(Files.readString(manual.resolve(Path.of("pt", "07-editor.md")))).contains(String.format(Locale.GERMAN,
+                "um trato recebe no máximo %,d axônios e %,d de disparos", TractTrainsCsv.MAX_AXONS, TractTrainsCsv.MAX_SPIKES));
     }
 
     @Test

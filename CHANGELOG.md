@@ -87,6 +87,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **The user manual says that a tract takes at most 5,000 axons from a CSV file of spike trains**, the limit since 4.13.0 (issue #230). It still said 1,000. A test now holds the manual to the limits of the code.
 - **The knee angle of the gastrocnemii is said as the program has it** (issue #271). The page of the equations, the help of the parameter in the editor and the comment of the code said that the geometry exists with the knee at 0° only. MG and LG have it at 0° in the four joint models,
   and at 90° in the position task and the inverted pendulum, as the guide and the figure of the editor already said; SOL and TA do not depend on the knee. A test pins it through the joint models. No result of the simulator changes.
 - **The model notes give the velocities that the fibres of the Hill type muscle reach in the public scenarios** (issue #271; section 7 of the model notes). They said that these stay within ±1 L0/s, from one scenario. Read at every step of the 26 with this muscle, an active fibre
