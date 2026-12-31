@@ -1363,7 +1363,7 @@ Stage 1, the distance in seed 1: `TIA` 35.9, `TA` 39.4, `TI` 44.0, `IA` 48.1, `T
 | threshold of the H reflex over that of the M wave, 0.05 to 2 ms, eight widths | 0.80 to 0.39, quartiles in section 14.2 | 0.69 to 0.37, inside the quartiles in the eight | **0.59 to 0.31, outside in the eight** |
 | Hmax/Mmax, the eight widths | 0.47 to 0.54 | 0.53, inside in the eight | 0.58 to 0.59, inside in the eight |
 | Mmax (mV), told and not a line of the rule | 10.3 to 12.6 | 14.5 to 14.6 | 5.0 to 5.1, below the first quartile in the eight |
-| maximal torque of the triceps surae at 0° (N·m) | 89 to 114, estimated | 111.8 | **115.6** |
+| maximal torque of the triceps surae at 0° (N·m), at the lowest command that recruits the whole pool | 89 to 114, estimated | 111.8, at 100 spikes/s | **115.6**, at 125 spikes/s |
 | depression of the H reflex by 10 pulses at 1 Hz, first reflex at half of Hmax (%) | 57 | 44.9 (43.0–47.7) | **20.1 (15.5–25.6)** |
 | ΔF of the soleus, the 12 largest units, a ramp to about 20% of the maximal torque (spikes/s) | 2.11 to 3.2 between the quartiles, 1.82 the lowest | 0.70 (0.68–0.79) | 0.66 (0.59–0.81) |
 | lines of the voluntary contraction at 10, 30 and 50% (section 41.7) inside the range of the people | | 30 of 36 | **27 of 36** |
