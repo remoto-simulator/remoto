@@ -1845,3 +1845,66 @@ fastest person, 1.3 times. Starting from D0.65, 1.35 and 1.1 times. So the soleu
 
 **5. What a correction would touch.** The share of the command is a value of the scenario: it needs no equation and no change of the engine. It does not reach the reflexes at rest. It moves every command and every line of the voluntary contraction, among them the coherence between the muscles, and it was not checked against them.
 It goes to the list of the next version of the profile (issue #269) as a direction with one value tried, and not as a value. D0.65 is not chosen: no value between or below was run, and the rule adds none.
+
+### 41.10 The rate at which the units of the soleus start: what the model lacks, the sources and the rule, written before the runs (issue #260)
+
+Written on 2026-12-31, before any run with a change. **In people a unit of the soleus that is recruited later starts to fire faster. In the model it does not. The weight of the command on each unit cannot give that in a ramp, whatever the unit; it needs a property of the unit itself.**
+The rule below tries one, the afterhyperpolarization along the slow units. That it does not reach people is a valid result.
+
+**1. The measure itself.** The units of Hug et al. (2021, section 15), and version 3 in the trapezoids of section 37.12, seeds 1 to 5, both by `pyremoto.recruitment`: the mean of the first three intervals.
+
+| rate at recruitment by the threshold of the unit (spikes/s); units of the people | people | version 3 |
+|---|---:|---:|
+| SOL, ramp to 30%: 5–10%, 10–15%, 15–20%, 20–25% of the maximum (5, 6, 10, 15 units) | 6.2, 6.3, 6.9, 6.9 | 6.4, 6.4, 6.3, 6.1 |
+| SOL, ramp to 50%: 15–20%, 20–25%, 25–30%, 30–40%, 40–50% (5, 9, 10, 5, 18) | 6.8, 7.9, 7.6, 8.2, 8.4 | 6.8, 6.7, 6.7, 6.6, 6.1 |
+| GM, ramp to 30%: 5–10%, 10–15%, 15–20%, 20–25%, 25–30% (35, 36, 49, 41, 26) | 6.9, 7.6, 8.4, 9.1, 8.1 | 6.4, 6.4, 6.4, 6.2, 6.2 |
+| GM, ramp to 50%: 15–20%, 20–25%, 25–30%, 30–40%, 40–50% (22, 13, 22, 37, 19) | 7.8, 7.5, 9.2, 9.1, 9.4 | 6.8, 6.7, 6.7, 6.5, 5.9 |
+
+- Six people, and few units of the soleus: the medians by band are a direction, and not a target.
+- The ramp is not the cause: it lasts 5.3 to 5.6 s in the medians of the people, and 5 s in the model.
+- The growth that version 3 has, from 5.8 to 6.8 spikes/s between the ramps to 10 and 50%, is in units of the same threshold: it comes from the faster ramp.
+- The force of the model rises late: in the ramp to 50% it is at 8% of the maximum when half of the time is gone, and that of the people was asked to rise in a line. It is told, and not corrected here.
+
+**2. What each unit has when it starts.** The same runs, with a copy of the engine that writes, at each spike, the conductance of the excitation on the dendrite, of `gKQ` and of the persistent calcium (means of 100 ms). It gives the same results as the runs of section 37.12, and is not in the repository. Medians of the first and of the last sixth of the units of
+the SOL recruited up to 0.5 s before the end of the ramp; the GM gives the same within 6%.
+
+| | ramp to 10% | 30% | 50% |
+|---|---:|---:|---:|
+| rate at recruitment (spikes/s) | 5.8 → 5.8 | 6.4 → 6.3 | 6.8 → 6.6 |
+| excitation at the first spike (µS) | 0.085 → 0.138 | 0.089 → 0.217 | 0.093 → 0.293 |
+| how fast it grows, in % of itself in a second | 38 → 23 | 59 → 23 | 79 → 26 |
+| `gKQ` at the fourth spike (µS) | 0.42 → 0.44 | 0.51 → 0.53 | 0.59 → 0.60 |
+| persistent calcium at the first spike (µS) | 0.058 → 0.081 | 0.056 → 0.100 | 0.054 → 0.117 |
+
+- **The excitation grows three times more slowly, for its size, in the last units.** In a ramp that starts from zero, what a unit gets is *w·r·t* and it starts when that reaches its need, so the growth over the need is 1/*t*: the weight *w* is not in it. A command that is stronger on the late units recruits them earlier, and does not make them start
+  faster for the same time of recruitment. This is an account of the equation, and the measured 79 and 26% are the 75 and 25% that it gives at 1.3 and 4.0 s of ramp.
+- **The two things that grow along the pool hold the rate level, and no more.** `gKQ` closes faster in the later S units (`BETA` from 0.025 to 0.0375 ms⁻¹) and the persistent calcium is stronger. Alone, that made a later unit start faster (section 15.1); in the ramp the slower growth of the excitation cancels it.
+
+**3. The sources.** Read in the abstract, found in PubMed.
+
+| candidate | source | what it says | what is done |
+|---|---|---|---|
+| later units start faster | Oya et al. (2009, [doi:10.1113/jphysiol.2009.175695](https://doi.org/10.1113/jphysiol.2009.175695)); soleus, 42 units of 5 people | those recruited late start faster and reach a higher peak; the authors relate it to an intrinsic property other than the persistent inward currents | the direction |
+| the command on the late units | Binder et al. (1998, [doi:10.1152/jn.1998.80.1.241](https://doi.org/10.1152/jn.1998.80.1.241)), Powers et al. (1993, [doi:10.1152/jn.1993.70.4.1460](https://doi.org/10.1152/jn.1993.70.4.1460)); cat, triceps surae | the pyramidal tract and the red nucleus give more current to the fast motoneurons than to the slow ones | **not tried:** point 2 |
+| the persistent current along the pool | Oya et al. (2009) | not the cause | not tried; `gammaCa` is one value for the pool |
+| the afterhyperpolarization along the pool | Bakels and Kernell (1993, [doi:10.1113/jphysiol.1993.sp019596](https://doi.org/10.1113/jphysiol.1993.sp019596)); rat; Cope et al. (1986, [doi:10.1152/jn.1986.55.6.1202](https://doi.org/10.1152/jn.1986.55.6.1202)); cat, soleus; Gossen et al. (2003, [doi:10.1113/jphysiol.2003.048132](https://doi.org/10.1113/jphysiol.2003.048132)); people, a muscle of the hand | its duration follows that of the twitch. In the S units of the soleus of the model the twitch goes from 170 to about 130 ms, 1.3 times, and `BETA` already 1.5 times | supports what the model has, and no more |
+| | Zwaagstra and Kernell (1980, [doi:10.1016/0304-3940(80)90278-5](https://doi.org/10.1016/0304-3940(80)90278-5)); 76 hindlimb motoneurons of the cat | 55 to 265 ms, 4.8 times, over every type | **tried,** as the widest reading |
+| the noise of the command | section 15.1 | less noise raises the start of every unit alike | not tried |
+| an inhibition that grows with the force | – | no source with the size of it in the soleus of people was found | not tried |
+
+**4. The conditions.** Only `BETA` of `gKQ` in the S, FR and FF rows of the SOL, the GM and the GL, on version 3. The S units go from *b* to *q·b*, with the same geometric mean as today (0.0306 ms⁻¹), so that the middle of the pool does not change. The FF row stays, and the FR row is the one that gives *q·b* at the last S unit: 0.0820 and 0.1202 in place of 0.05. The engine joins the types at the mean of their rows, so the FR units and the first FF ones close faster too.
+
+| | *q* | `BETA`, first and last S unit (ms⁻¹) |
+|---|---:|---:|
+| version 3 | 1.5 | 0.025, 0.0375 |
+| G2.7 | 2.7, the middle of the other two on a logarithmic scale | 0.0186, 0.0503 |
+| G4.8 | 4.8 | 0.0140, 0.0671 |
+
+**5. What decides.** For each condition the maximal torque and the commands of 10, 30 and 50% are found again, as in section 37.12, and the three trapezoids run with seeds 1 to 5.
+
+- *The lines:* the six rates at recruitment of section 37.12, SOL and GM at 10, 30 and 50%. Version 3 has three inside.
+- *Ahead* is a condition with more lines inside and none lost. Between two, the one with more lines; then the smaller *q*.
+- *Told, and not judged:* the rate by the band of threshold beside point 1, the rate of the plateau of the SOL and the slope of the rate against the force, the maximal torque.
+- *What may not be lost,* measured only for a condition ahead: the lines of the voluntary contraction of section 41.7, ΔF of the soleus, and the depression of the H reflex at 1 Hz. A line that leaves people goes to the maintainer with its size.
+
+**6. When it stops.** The two run once. No value is added after a result is seen, and none is taken into the profile here: a condition ahead is a candidate for issue #269. If none is ahead, the limitation stays with its cause. The engine and the published scenarios do not change. The sources reserved in section 42.2 stay closed.
