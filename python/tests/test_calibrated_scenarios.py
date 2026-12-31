@@ -286,14 +286,21 @@ def test_a_profile_chooses_only_values_it_has(tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- the calibrated scenarios on the adopted profile (issue #194)
 
-NAMES = [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS]
+#: The calibrated scenarios with a list of changes, and the three of the teaching tasks, which get theirs when they are made again.
+WITH_DIFF = [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS]
+NAMES = sorted({*WITH_DIFF, *calibrated.LESSONS})
 ADOPTED = "ankle"  # the shortcut to the current version of the profile
 AXON_LIMIT_HZ = 100.0  # the most that an axon of a tract keeps up (section 26.4 of the model notes)
 #: The scenarios that are not on the adopted profile yet: all of them, until each one is made again, renamed or withdrawn.
 #: One that is made again leaves this list, and the test below then holds it.
 WAITING = set(NAMES)
 #: What a scenario on the profile has with another value than the profile, on purpose. The reason is in the ``why`` of its diff.
-ON_PURPOSE = {"posterior-root-reflexes": {"settings.nerveStimulus.PTN.tauSensory"}}
+ON_PURPOSE = {
+    "posterior-root-reflexes": {"settings.nerveStimulus.PTN.tauSensory"},
+    # the lesson is the doubled gain of these synapses
+    "h-reflex-spasticity": {f"CONDUCTANCE_TYPE[AF Ia-MN {unit}/{muscle}/{of}].GMAX"
+                            for unit in ("S", "FR", "FF") for muscle in ("SOL", "MG", "LG") for of in ("SOL", "MG", "LG")},
+}
 
 
 def _rows(legacy, table):
@@ -315,8 +322,13 @@ def _off_profile(legacy, profile):
         for i, row in enumerate(_rows(legacy, change["table"])):
             if all(row[k] in (v if isinstance(v, list) else [v]) for k, v in change["where"].items()):
                 wanted.update({(change["table"], i, column): value for column, value in change["set"].items()})
-    return found | {f"{table}[{i}].{column}" for (table, i, column), value in wanted.items()
+    return found | {f"{table}[{_label(_rows(legacy, table)[i], i)}].{column}" for (table, i, column), value in wanted.items()
                     if _rows(legacy, table)[i][column] != value}
+
+
+def _label(row, i):
+    """A row by its keys, as ``AF Ia-MN S/SOL/MG``, or by its number."""
+    return "/".join(str(v) for k, v in row.items() if k.startswith("CD_") and isinstance(v, str)) or row.get("PROPERTY") or i
 
 
 def _fastest_axon(legacy):
@@ -388,8 +400,10 @@ def test_made_again_it_is_the_scenario_that_the_gate_tests(again, monkeypatch):
 
 
 def test_made_again_it_keeps_its_task_and_what_it_has_on_purpose(again):
-    assert set(calibrated.KEPT) | set(calibrated.SHOWS_ANOTHER_VALUE) <= set(NAMES)
+    assert set(calibrated.KEPT) | set(calibrated.SHOWS_ANOTHER_VALUE) <= set(WITH_DIFF) - set(calibrated.LESSONS)
     for name in again:
+        if name in calibrated.LESSONS:
+            continue
         old = json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
         assert again[name]["durationMs"] == old["durationMs"], name
         for table in calibrated.TASK_TABLES:
@@ -406,6 +420,54 @@ def test_made_again_it_keeps_its_task_and_what_it_has_on_purpose(again):
         json.loads((SCENARIOS / "posterior-root-reflexes.json").read_text(encoding="utf-8")), again["posterior-root-reflexes"]))
     motor = [(a["AXON_THRESHOLD1"], b["AXON_THRESHOLD1"]) for a, b in zip(old, new) if a["CD_NEURON_TYPE"] in ("S", "FR", "FF")]
     assert motor and all(a == b for a, b in motor) and max(a for a, _ in motor) == 1800.0
+
+
+def _differences(a, b):
+    """Where two scenarios differ, the cells by the keys of their rows: ``{cell: (value of a, value of b)}``."""
+    one, other = _leaves(a["legacy"]["settings"], "settings"), _leaves(b["legacy"]["settings"], "settings")
+    found = {k: (one.get(k), other.get(k)) for k in one.keys() | other.keys() if one.get(k) != other.get(k)}
+    for table in a["legacy"]["tables"]:
+        rows, others = _rows(a["legacy"], table), _rows(b["legacy"], table)
+        assert len(rows) == len(others), table
+        for i, (row, against) in enumerate(zip(rows, others)):
+            found.update({f"{table}[{_label(row, i)}].{c}": (row[c], against[c]) for c in row if row[c] != against[c]})
+    return found
+
+
+def test_a_scenario_of_a_lesson_made_again_has_what_its_lesson_is_about_and_no_more(again):
+    def read(name):
+        return json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
+    # each one, and the scenario that it was written from in issue #113
+    written_from = {"m-wave-supramaximal": "h-reflex-m-wave-published-ia", "m-wave-motoneuron-loss": "m-wave-supramaximal",
+                    "h-reflex-spasticity": "h-reflex-m-wave"}
+    assert written_from.keys() == calibrated.LESSONS.keys()
+    exam = {"CONFIGURATION[guest].TFIN": (50.0, 200.0), "NERVE[PTN/ankle/none].PEAK": (12.0, 25.0)}
+    loss = {"settings.motoneuronLoss.SOL": (None, 0.5), "settings.reinnervation.SOL": (None, 0.65)}
+    base = again["h-reflex-m-wave"]
+    assert _differences(base, again["m-wave-supramaximal"]) == exam
+    assert _differences(again["m-wave-supramaximal"], again["m-wave-motoneuron-loss"]) == loss
+    doubled = _differences(base, again["h-reflex-spasticity"])
+    assert doubled.keys() == ON_PURPOSE["h-reflex-spasticity"] and all(b == 2 * a for a, b in doubled.values())
+    for name, original in written_from.items():
+        old, new = read(name), again[name]
+        assert (new["durationMs"], new["name"], new["description"]) == (old["durationMs"], old["name"], old["description"])
+        assert new["origin"] == {**old["origin"], "from": "legacy-h-reflex-m-wave", "model": calibrated.model(calibrated.profile(ADOPTED))}
+        if name in WAITING:  # what is of the lesson today is what it keeps
+            today = {k: v for k, v in _differences(read(original), old).items() if k not in ON_PURPOSE.get(name, set())}
+            assert today == {"m-wave-supramaximal": exam, "m-wave-motoneuron-loss": loss, "h-reflex-spasticity": {}}[name]
+        diff = calibrated.remade(name)
+        assert all(change["why"] for change in diff["tables"]) and diff.get("why", {}).keys() == diff.get("settings", {}).keys()
+
+
+def test_a_lesson_doubles_the_gain_of_the_profile_of_the_day(monkeypatch):
+    data = json.loads(json.dumps(calibrated.profile(ADOPTED)))
+    gain = next(c for c in data["tables"] if "AF Ia-MN S" in c["where"].get("CD_CONDUCTANCE_TYPE", []) and "GMAX" in c["set"])
+    monkeypatch.setattr(calibrated, "profile", lambda name: data)
+    gain["set"]["GMAX"] = 250
+    assert calibrated.remade("h-reflex-spasticity")["tables"][-1]["set"] == {"GMAX": 500}
+    data["tables"].append({**gain, "where": {**gain["where"], "CD_NUCLEUS": ["SOL"]}, "set": {"GMAX": 300}})
+    with pytest.raises(ValueError, match="2 conductances, and not one"):
+        calibrated.remade("h-reflex-spasticity")
 
 
 def test_a_value_of_its_own_needs_a_reason(again, monkeypatch):

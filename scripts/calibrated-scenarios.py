@@ -87,6 +87,33 @@ SHOWS_ANOTHER_VALUE = {
     "h-reflex-m-wave-published-ia": "the published thresholds and synapses of the Ia fibres",
     "maximal-contraction-triceps-high-tension": "the specific tension of before the profile",
 }
+_SUPRAMAXIMAL = {
+    "durationMs": 200.0,
+    "tables": [
+        {"table": "CONFIGURATION", "where": {}, "set": {"TFIN": 200.0}, "rows": 1,
+         "why": "the task: the twitch is seen whole (issue #113)"},
+        {"table": "NERVE", "where": {"CD_NERVE": "PTN"}, "set": {"PEAK": 25.0}, "rows": 1,
+         "why": "the task: a pulse that fires every motor axon of the soleus (issue #113)"},
+    ],
+}
+#: The scenarios of the teaching tasks of issue #113. Each one is ``h-reflex-m-wave`` with what its lesson is about, and
+#: nothing else of its own. ``doubled`` names the synapses that it has at twice the conductance of ``h-reflex-m-wave``.
+LESSONS = {
+    "m-wave-supramaximal": _SUPRAMAXIMAL,
+    "m-wave-motoneuron-loss": {
+        **_SUPRAMAXIMAL,
+        "settings": {"motoneuronLoss": {"SOL": 0.5}, "reinnervation": {"SOL": 0.65}},
+        "why": {"motoneuronLoss": "the lesson: half the motoneurons of the soleus are lost, from the largest down. Chosen for the "
+                                  "task, and not fitted to patients (issue #113)",
+                "reinnervation": "the lesson: the middle of the plausible efficacy of the reinnervation in the model of Sleutjes et "
+                                 "al. (2023) (MODEL-NOTES.md, section 19)"},
+    },
+    "h-reflex-spasticity": {
+        "doubled": {"CD_CONDUCTANCE_TYPE": ["AF Ia-MN S", "AF Ia-MN FR", "AF Ia-MN FF"], "CD_NUCLEUS": ["SOL", "MG", "LG"]},
+        "why doubled": "the lesson: the Ia synapses on the motoneurons of the triceps surae at twice their conductance, as a model of "
+                       "the hyperreflexia of spasticity. A hypothesis, and not a fit to patients (issue #113)",
+    },
+}
 
 
 def _number(x) -> str:
@@ -266,6 +293,8 @@ def remade(name: str, profile_name: str = "ankle") -> dict:
     again, which is a run and not a change of the file. The name and the description stay too, and their numbers are
     of the old values. A scenario that would lose something of its own, and not only change its values for those of the
     profile, is refused."""
+    if name in LESSONS:
+        return _lesson(name, profile_name)
     if name in SHOWS_ANOTHER_VALUE:
         raise ValueError(f"{name} shows {SHOWS_ANOTHER_VALUE[name]}, which the profile replaced: rename it or withdraw it")
     diff, taken = _read(DIFFS / f"{name}{SUFFIX}"), profile(profile_name)
@@ -296,6 +325,24 @@ def remade(name: str, profile_name: str = "ankle") -> dict:
     if tables or axons:
         new["tables"] = tables + axons
     _refuse_a_loss(name, diff, new, taken, kept["settings"])
+    return new
+
+
+def _lesson(name: str, profile_name: str) -> dict:
+    """The diff of a scenario of a teaching task: that of ``h-reflex-m-wave`` made again, with what LESSONS says."""
+    old, base, own = _read(SCENARIOS / f"{name}.json"), remade("h-reflex-m-wave", profile_name), LESSONS[name]
+    new = {**base, "origin": {k: v for k, v in old["origin"].items() if k in ("name", "source")},
+           "name": old["name"], "description": old["description"], "tables": base["tables"] + own.get("tables", [])}
+    new.update({k: own[k] for k in ("durationMs", "settings", "why") if k in own})
+    if "doubled" in own:
+        table = json.loads(build_text(base, name))["legacy"]["tables"]["CONDUCTANCE_TYPE"]
+        rows = [r for r in (dict(zip(table["columns"], row)) for row in table["rows"])
+                if all(r[k] in v for k, v in own["doubled"].items())]
+        gains = {r["GMAX"] for r in rows}
+        if len(gains) != 1:
+            raise ValueError(f"{name}: the synapses to double have {len(gains)} conductances, and not one: {sorted(gains)}")
+        new["tables"] = new["tables"] + [{"table": "CONDUCTANCE_TYPE", "where": own["doubled"], "set": {"GMAX": 2 * gains.pop()},
+                                          "rows": len(rows), "why": own["why doubled"]}]
     return new
 
 

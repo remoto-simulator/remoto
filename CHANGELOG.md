@@ -29,7 +29,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 ### Changed
 
 - **`scripts/calibrated-scenarios.py` can write a calibrated scenario again on the current version of the profile** (issue #194, preparation). `remade` keeps the task of the scenario and what it has of its own on purpose, as the loss of motoneurons with age and the
-  thresholds of the roots, takes the rest from the profile, and refuses a scenario that would lose something else. A test lists the 25 calibrated scenarios as waiting, and holds each one that leaves the list to the profile, to a reason for each value of its own and to
+  thresholds of the roots, takes the rest from the profile, and refuses a scenario that would lose something else. The three scenarios of the teaching tasks (issue #113) are
+  made from `h-reflex-m-wave` with what their lessons are about: the strong pulse, the loss of motoneurons and the doubled Ia gain. A test lists the 25 calibrated scenarios and these three as waiting, and holds each one that leaves the list to the profile, to a reason for each value of its own and to
   100 spikes/s on each axon. No scenario and no result of the simulator changes.
 - **The parameters that exist do not give the Ib inhibition of the soleus at rest the time of people, and no value changes** (issue #215; section 45.6 of the model notes). In the model a pulse at the motor threshold gives no Ib inhibition,
   and in people it takes 11 to 13% of the reflex. Of 96 sets of the thresholds of the Ib fibres, their synapse and the thresholds of the interneurons, chosen by a rule written before, 32 give the curve of people by the strength. In the three
