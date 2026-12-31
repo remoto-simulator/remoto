@@ -557,6 +557,9 @@ corrections made since, each with a suffix of its own in the engine version:
   their exponentials from `Exponential`, in plain Java, whose bits are the same on every machine as those of
   `StrictMath` are. The powers of the gates are multiplications, and the end of a step is exactly the start of the
   next. No equation changes, only the last bit of the results. Details in `MODEL-NOTES.md`, section 1.
+- **The decimals of the tables (suffix `num1`, issue #264):** a value of the tables of a scenario keeps 10 decimals.
+  The old database had columns of 4, and the reader and the save of the editor went on rounding to them without notice:
+  one pulse every 15 s, 0.06667 Hz, ran at 0.0667 Hz, and 0.00005 was 0. No public scenario has a value with more than 4.
 - **Each synaptic noise reaches its own neuron (suffix `nsw1`, issue #168):** the engine makes one
   noise generator of each type that is on for each motoneuron and each Renshaw cell, but the
   original wired a motoneuron to the generator at its own place in its nucleus, counted among the
@@ -674,7 +677,8 @@ corrections made since, each with a suffix of its own in the engine version:
   record per table, gathered in `ModelConfig`), and `ConfigurationAssembler` (the reading of the
   original `ConfigurationDAO`, without JDBC) builds the `Configuration` from them, with the same
   mapping as always. The reader (`LegacyTablesReader`) reproduces what HSQLDB did:
-  `NUMERIC(128,4)` rounded to 4 places with half down, a decimal in an integer column truncated,
+  the half of the last place going down (at 10 places, and not at the 4 of its columns: suffix
+  `num1`, above), a decimal in an integer column truncated,
   null read as 0, and the row order of the `ORDER BY` of each query of the DAO, with the same
   sorting algorithm as HSQLDB 2.7.3. That algorithm is not stable, and the order of ties (the
   tracts of one nucleus, for example) decides the order in which the neurons are created and, with

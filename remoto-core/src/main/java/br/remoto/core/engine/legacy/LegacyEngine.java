@@ -267,6 +267,8 @@ public final class LegacyEngine implements SimulationEngine {
      *   {@link br.remoto.core.model.Exponential}, which takes a quarter of the time of {@code StrictMath.exp}, the powers of
      *   the gates are multiplications, and the end of a step is exactly the start of the next (issue #253). No equation
      *   changes, only the rounding of the last bit, and with it the last digits of 86 of the 90 public scenarios.</li>
+     *   <li>{@code num1}: a value of the tables of a scenario keeps 10 decimals, and not 4 (issue #264). One pulse every
+     *   15 s, 0.06667 Hz, ran at 0.0667 Hz. No public scenario has a value with more than 4, and none changes.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -275,7 +277,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

@@ -2413,7 +2413,8 @@ a person, with its own motor threshold (an M wave of 0.1 mV) and its own test cu
 *The conditions.* Engine `…-chn1`, the one before the suffix; seeds 1 to 5, step 0.05 ms, the EMG peak to
 peak and without noise. The motor threshold is 10.4 to 11.3 mA, the test current 5.3 to 5.5 mA, the test
 reflex 17 to 22% of the maximal M wave (12.3 to 16.1 mV). With half the step, seeds 1 to 3, the reciprocal
-ratios change by up to 0.08 in one seed and 0.04 in the mean, and the other two results do not change. One
+ratios change by up to 0.08 in one seed and 0.04 in the mean, and the other two results do not change; the
+pulse of 1 ms lasts 1.05 ms in the first and 1.025 ms in the second (section 45.5). One
 seed of each protocol run again with `…-chn1-scp1` gave the same numbers.
 
 ### 45.1 The reciprocal inhibition: all or none, and too strong
@@ -2515,3 +2516,431 @@ the highest seed. H1 is that of 5.1, 5.3, 5.6, 6 and 10 mA.
 **What it changes for who uses the model.** Do not read the size of the reciprocal, recurrent or Ib
 inhibition of a scenario as that of a person. A comparison between runs with and without a circuit still
 says what the circuit does in the model.
+
+### 45.4 The reciprocal inhibition by the strength of the pulse: the model as it is, and the rule of the search (issue #211)
+
+*Written on 2026-12-30, before any value was tried.* The question is whether the parameters that exist can make the
+inhibition grow with the pulse. "Nothing changes" is a valid result.
+
+**The model as it is.** `python/examples/spinal_inhibition.py reciprocal --strengths …`: version 3 of the profile, the
+pulse on the common peroneal nerve 2 ms before the test, seeds 1 to 5, step 0.05 ms, engine `…-one1-exp1`. Strength in
+times the motor threshold of the tibialis anterior (10.4 to 11.0 mA). Mean of the seeds:
+
+| strength | 0.26 | 0.28 | 0.30 | 0.35 | 0.4 | 0.5 | 0.6 | 0.7 to 2.0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ia fibres of the TA that fire, of 280 | 0 | 2 | 10 | 55 | 105 | 199 | 273 | 280 |
+| Ia interneurons that fire, of 350 | 0 | 0 | 86 | 350 | 350 | 350 | 350 | 350 |
+| reflex over the test | 1.00 | 1.00 | 0.94 | 0.82 | 0.82 | 0.82 | 0.82 | 0.82 |
+
+- **All or none, now from the first fibre.** The interneurons go from none to all between 0.28 and 0.35 of the motor
+  threshold, with 2 to 55 fibres.
+- **The fibres end where people begin.** The last fibre fires before 0.7, and in people the inhibition starts at 0.6 and
+  grows to 1.25 or more. Above 0.7 nothing in the input changes, so no value of the interneurons can make the
+  inhibition grow there. The list of issue #211 has only parameters of the interneurons; the search adds the thresholds
+  of the Ia fibres of the tibialis anterior.
+
+**The measure in people.** Crone et al. (1987), Fig. 1B: one person at rest, one pulse of 1 ms, the interval with the most
+inhibition; the text says that three people measured in detail and ten in trials agree. The inhibition is what the reflex
+loses, and its **shape** is the inhibition at each strength over that at the motor threshold:
+
+| strength | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | 1.1 | 1.25 | 1.45 | 1.6 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| reflex, % of the test | 105 | 97 | 91 | 89 | 78 | 79 | 73 | 69 | 66 | 76 |
+| shape | −0.24 | 0.14 | 0.43 | 0.52 | 1.05 | 1 | 1.29 | 1.48 | 1.62 | 1.14 |
+
+Kido et al. (2004), a group, but in a contraction, put the start at 0.80. The size at the motor threshold stays that of 60
+people and of 20 people at rest (table of 45.1), and not the 21% of this person.
+
+**The bands.** The points of the figure have standard errors of 1 to 6 points, over 21, so each band is wide:
+
+| | strength | band of the shape |
+|---|---|---|
+| 1 | 0.5 | at most 0.10 |
+| 2 | 0.6 | at most 0.35 |
+| 3 | 0.8 | 0.30 to 0.75 |
+| 4 | 1.25 | 1.20 to 1.80 |
+
+The fall at 1.6 is not asked for: it is one point of one person.
+
+**The grid, closed.** Nothing outside it is run for the choice. In bold, the present value.
+
+| Parameter | Values |
+|---|---|
+| G, synapse of the fibres on the interneurons (`AF Ia-IN IaIn`, `GMAX`, nS) | **600**, 120, 60, 40, 30, 20 |
+| C, its connection (`CONNECTIVITY`, %) | **80**, 40, 20, 10 |
+| T, range of thresholds of the interneurons (mV) | **10 to 20**, 5 to 20, 2 to 20, 10 to 30 |
+| I, constant current in the interneurons (nA; 0.67 raises the potential by 5 mV) | **0**, 0.67, 1.2 |
+| N, random current of mean zero (standard deviation of the potential, mV, by the account of the membrane) | **0**, 2, 4 |
+| F, range of thresholds of the Ia fibres of the TA (mA) | **3.15 to 6.3**, 5 to 10, 5 to 15, 6 to 12, 6 to 18 |
+
+1. **One at a time,** the others at the present value: 19 sets, seeds 1 and 2.
+2. **Together:** G (120, 60, 40, 30, 20) × T (10 to 20, 5 to 20, 2 to 20) × F (all five) × N (0 and 2), with C, I at the
+   present value: 150 sets, seeds 1 and 2.
+
+Both steps read the **number of interneurons that fire** after the pulse, less those that fire without it, at the strengths
+0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.25 and 1.6, with the motoneurons off. It does not depend on the H reflex, which issues #249
+and #267 may change. A set passes when its count is inside the four bands in the mean of the seeds, 30 to 90% of
+the interneurons fire at the motor threshold, and at most 5% fire without a pulse.
+
+3. **The reflex.** The three sets ahead of those that passed go on: first the fewest parameters changed, then the smallest
+   sum of squares of the difference to the shape of the figure from 0.6 to 1.45. For each, `IN IaIn-MN` on the soleus takes
+   the value of 10, 15, 20, 30, 40 or 60 nS that brings the reflex at the motor threshold and 2 ms nearest to 0.85 of the
+   test, in the mean of seeds 1 to 5. A set is kept when, in that mean:
+   - the reflex at the motor threshold and 2 ms is from 0.82 to 0.88 of the test;
+   - the shape, now of the reflex, is inside the four bands;
+   - at 2, 3, 4 and 5 ms the reflex is within 0.05 of Hirabayashi et al. (0.85, 0.85, 0.88 and 0.89), as it is today;
+   - half the step, in seeds 1 to 3, gives the same answers.
+
+**The end.** Of the sets that are kept, the first in the order of step 3 is proposed, and the maintainer decides. If no set
+passes step 1 or 2, or none is kept, no value changes, and the notes say what was tried; a change of the interneuron is then
+only a proposal. Every set is told, those that lose too. A value that wins is **provisional** until #249 and #267 close,
+because its size is read through the H reflex. No profile, no published scenario and no engine changes in this issue before
+that decision. The sources reserved in section 42.2 stay closed.
+
+*Added on 2026-12-30, at 20:26, by the coordination of the issues.* It came after the result of step 1 was read, and after the
+runs of step 2 had ended, at 20:26, with their result not yet opened. The grid, the bands and the order above do not change.
+
+- **The thresholds of the Ia fibres of the TA are not free.** The profile has 6.3 and 3.15 mA because of the posterior root
+  reflexes (`posterior-root-reflexes`, issue #110; section 14.4). If a set with another F is kept, the lines of those
+  reflexes in the validity matrix are measured with it too, in the soleus and in the TA, by the protocol of each line, seeds
+  1 to 3, beside the same lines with the present F. The notes say which of them leave the range of people, and whether the
+  pulse of 5.8 mA still gives a first reflex in the TA. It is told with the set, and the maintainer weighs the two.
+- **The shape is of one person.** The bands of 0.5 to 1.25 come from one curve of Crone et al. (1987), and not from the mean
+  of a group. The result and its line in the validity matrix say so.
+
+### 45.5 The search by the strength of the pulse: no value changes (issue #211)
+
+**Of the 169 sets tried, 21 make the number of interneurons that fire grow with the pulse inside the bands of section 45.4. The three
+ahead went on to the reflex, and none is kept. So no value of the profile changes.** `python/examples/reciprocal_strength.py`,
+version 3 of the profile, engine `…-one1-exp1`. The people of the shape are one person of Crone et al. (1987), and not a group.
+
+#### By the rule
+
+**1. One at a time: none of the 19 sets passes** (seeds 1 and 2). In every one the count no longer grows from 0.7 of the motor
+threshold on, so all miss at least the bands of 0.8 and 1.25. F 6 to 18 mA alone gives 0.50 at 0.6 and all the interneurons from 0.7;
+a weaker synapse alone, G 20 to 40 nS, lowers the count and leaves it flat. The connection, the thresholds of the interneurons and
+the current, constant or random, leave all the interneurons firing, or all but one, from 0.6 on.
+
+**2. Together: 21 of the 150 sets pass** (seeds 1 and 2), and all of them change F and G. In each cell, the shape at 0.6, 0.8 and 1.25,
+and the interneurons that fire at the motor threshold, of 350. In bold, the sets that pass. The bands are at most 0.35, 0.30 to
+0.75, and 1.20 to 1.80, with 105 to 315 interneurons. The people have 0.14, 0.52 and 1.48. In "none" no interneuron fires at the motor
+threshold, and where one fires the shape says nothing.
+
+| N | T | G | F 3.15–6.3 | F 5–10 | F 5–15 | F 6–12 | F 6–18 |
+|---|---|---|---|---|---|---|---|
+| 0 | 10–20 | 120 | 1.00 1.00 1.00; 350 | 0.86 1.00 1.00; 350 | 0.09 1.00 1.00; 350 | 0.00 1.00 1.00; 350 | 0.00 0.46 1.00; 350 |
+| 0 | 10–20 | 60 | 1.00 1.00 1.00; 350 | 0.04 1.00 1.00; 350 | 0.00 0.26 1.31; 268 | 0.00 0.47 1.00; 350 | 0.00 0.00 2.84; 110 |
+| 0 | 10–20 | 40 | 0.99 1.00 1.00; 332 | 0.00 0.55 1.00; 332 | 0.00 0.00 3.07; 84 | 0.00 0.05 1.42; 234 | none; 0 |
+| 0 | 10–20 | 30 | 0.97 1.00 1.00; 185 | 0.00 0.35 1.00; 185 | 0.00 0.00 123.00; 1 | 0.00 0.00 1.71; 108 | none; 0 |
+| 0 | 10–20 | 20 | 0.92 1.00 1.00; 26 | 0.00 0.00 1.00; 26 | none; 0 | none; 0 | none; 0 |
+| 0 | 5–20 | 120 | 1.00 1.00 1.00; 350 | 0.90 1.00 1.00; 350 | 0.39 1.00 1.00; 350 | 0.13 1.00 1.00; 350 | 0.00 0.63 1.00; 350 |
+| 0 | 5–20 | 60 | 1.00 1.00 1.00; 350 | 0.35 1.00 1.00; 350 | 0.06 0.54 1.19; 294 | 0.00 0.64 1.00; 350 | **0.00 0.35 1.73; 188** |
+| 0 | 5–20 | 40 | 1.00 1.00 1.00; 338 | 0.13 0.70 1.00; 338 | **0.00 0.45 1.68; 172** | **0.00 0.45 1.23; 274** | 0.00 0.12 1.98; 99 |
+| 0 | 5–20 | 30 | 1.00 1.00 1.00; 237 | 0.04 0.66 1.00; 237 | 0.00 0.29 1.84; 107 | **0.00 0.35 1.25; 190** | 0.00 0.00 2.76; 46 |
+| 0 | 5–20 | 20 | 0.99 1.00 1.00; 130 | 0.00 0.56 1.00; 130 | 0.00 0.00 2.92; 36 | 0.00 0.09 1.37; 95 | none; 0 |
+| 0 | 2–20 | 120 | 1.00 1.00 1.00; 350 | 0.92 1.00 1.00; 350 | 0.48 1.00 1.00; 350 | 0.28 1.00 1.00; 350 | 0.08 0.71 1.00; 350 |
+| 0 | 2–20 | 60 | 1.00 1.00 1.00; 350 | 0.44 1.00 1.00; 350 | 0.24 0.64 1.15; 304 | 0.09 0.71 1.00; 350 | **0.00 0.52 1.54; 216** |
+| 0 | 2–20 | 40 | 1.00 1.00 1.00; 340 | 0.29 0.75 1.00; 340 | **0.17 0.61 1.49; 202** | 0.03 0.55 1.19; 286 | **0.00 0.49 1.63; 136** |
+| 0 | 2–20 | 30 | 0.99 1.00 1.00; 260 | 0.25 0.73 1.00; 260 | **0.14 0.56 1.53; 146** | **0.00 0.54 1.23; 212** | 0.00 0.41 1.63; 99 |
+| 0 | 2–20 | 20 | 0.99 1.00 1.00; 166 | 0.19 0.72 1.00; 166 | 0.00 0.49 1.63; 88 | **0.00 0.50 1.24; 134** | 0.00 0.30 1.91; 53 |
+| 2 | 10–20 | 120 | 1.00 1.00 1.00; 350 | 0.89 1.00 1.00; 350 | 0.16 0.99 1.00; 350 | 0.01 1.00 1.00; 350 | 0.00 0.50 1.00; 349 |
+| 2 | 10–20 | 60 | 1.00 1.00 1.00; 350 | 0.11 0.99 1.00; 350 | **0.00 0.31 1.23; 284** | 0.00 0.52 1.00; 350 | 0.00 0.05 2.52; 126 |
+| 2 | 10–20 | 40 | 0.99 1.00 1.00; 330 | 0.01 0.60 1.00; 330 | 0.00 0.09 2.73; 102 | 0.00 0.16 1.30; 254 | 0.00 0.05 6.43; 21 |
+| 2 | 10–20 | 30 | 0.99 1.00 1.00; 205 | 0.00 0.40 1.00; 205 | 0.00 0.03 4.77; 30 | 0.00 0.06 1.65; 124 | 0.00 0.50 46.50; 1 |
+| 2 | 10–20 | 20 | 1.00 1.00 1.00; 53 | 0.00 0.14 1.00; 53 | 0.00 0.50 22.50; 1 | 0.00 0.06 3.12; 17 | 0.00 0.00 4.00; 0 |
+| 2 | 5–20 | 120 | 1.00 1.00 1.00; 350 | 0.91 1.00 1.00; 350 | 0.43 1.00 1.00; 350 | 0.18 1.00 1.00; 350 | 0.02 0.68 1.00; 350 |
+| 2 | 5–20 | 60 | 1.00 1.00 1.00; 350 | 0.38 0.99 1.00; 350 | 0.12 0.56 1.15; 304 | 0.03 0.68 1.00; 350 | **0.01 0.40 1.61; 204** |
+| 2 | 5–20 | 40 | 1.00 1.00 1.00; 336 | 0.17 0.74 1.00; 336 | **0.07 0.48 1.61; 185** | 0.02 0.49 1.17; 288 | 0.00 0.29 1.94; 109 |
+| 2 | 5–20 | 30 | 0.99 1.00 1.00; 255 | 0.12 0.67 1.00; 255 | **0.04 0.40 1.79; 119** | **0.01 0.39 1.27; 202** | 0.01 0.21 2.41; 61 |
+| 2 | 5–20 | 20 | 0.99 1.00 1.00; 149 | 0.06 0.58 1.00; 149 | 0.03 0.25 2.21; 54 | 0.00 0.28 1.38; 108 | 0.03 0.17 3.15; 22 |
+| 2 | 2–20 | 120 | 1.00 1.00 1.00; 350 | 0.93 1.00 1.00; 350 | 0.48 1.00 1.00; 350 | 0.26 1.00 1.00; 350 | 0.06 0.74 1.00; 350 |
+| 2 | 2–20 | 60 | 1.00 1.00 1.00; 350 | 0.45 0.99 1.00; 350 | 0.20 0.65 1.14; 308 | 0.07 0.74 1.00; 350 | **0.03 0.49 1.47; 226** |
+| 2 | 2–20 | 40 | 0.99 1.00 1.00; 340 | 0.27 0.80 1.00; 340 | **0.14 0.59 1.45; 212** | 0.04 0.54 1.16; 296 | **0.03 0.37 1.63; 147** |
+| 2 | 2–20 | 30 | 0.98 1.00 1.00; 275 | 0.20 0.72 1.00; 275 | **0.12 0.50 1.55; 156** | **0.04 0.50 1.23; 226** | 0.03 0.34 1.80; 99 |
+| 2 | 2–20 | 20 | 0.98 1.00 1.00; 176 | 0.15 0.69 1.00; 176 | 0.09 0.41 1.80; 90 | **0.02 0.37 1.21; 147** | 0.04 0.39 2.34; 51 |
+
+The random current of 2 mV makes at most 12 interneurons fire without a pulse, 3%, so no set fails for that.
+
+**3. The reflex: the three sets ahead fail in the time course.** They change F, G and T. The reflex at the motor threshold and the
+shape are at 2 ms. Seeds 1 to 5 with 0.05 ms, 1 to 3 with 0.025 ms. The pulse asked for is of 1 ms and lasts one step more
+(section 14.3), so 1.05 ms with 0.05 and 1.025 ms with 0.025. The rows of 0.025 ms with a pulse of 1.05 ms are a correction of this
+check, made after the result:
+
+| set | `IN IaIn-MN` (nS) | step (ms) | pulse that runs (ms) | reflex at the motor threshold | shape at 0.5, 0.6, 0.8, 1.25 | reflex at 2, 3, 4, 5 ms | outside |
+|---|---:|---:|---:|---:|---|---|---|
+| people | | | | 0.85 | −0.24, 0.14, 0.52, 1.48 | 0.85, 0.85, 0.88, 0.89 | |
+| G 40, T 2–20, F 5–15 | 10 | 0.05 | 1.05 | 0.845 | 0.00, 0.17, 0.68, 1.32 | 0.845, 0.910, 0.937, 0.937 | 3 and 4 ms |
+| | | 0.025 | 1.025 | 0.920 | 0.00, −0.05, 0.25, 2.13 | 0.920, 0.982, 0.987, 0.988 | size, 0.8, 1.25, 2 to 5 ms |
+| | | 0.025 | 1.05 | 0.838 | 0.00, 0.15, 0.59, 1.34 | 0.838, 0.925, 0.951, 0.939 | 3 and 4 ms |
+| G 30, T 2–20, F 5–15 | 15 | 0.05 | 1.05 | 0.835 | 0.00, 0.12, 0.69, 1.35 | 0.835, 0.911, 0.932, 0.897 | 3 and 4 ms |
+| | | 0.025 | 1.025 | 0.894 | 0.00, −0.04, 0.26, 2.09 | 0.894, 0.974, 0.986, 0.959 | size, 0.8, 1.25, 3 to 5 ms |
+| | | 0.025 | 1.05 | 0.821 | 0.00, 0.14, 0.64, 1.35 | 0.821, 0.928, 0.948, 0.883 | 3 and 4 ms |
+| G 60, T 2–20, F 6–18 | 10 | 0.05 | 1.05 | 0.842 | 0.00, 0.00, 0.57, 1.31 | 0.842, 0.909, 0.935, 0.937 | 3 and 4 ms |
+| | | 0.025 | 1.025 | 0.919 | 0.00, 0.00, 0.31, 2.11 | 0.919, 0.981, 0.987, 0.987 | size, 1.25, 2 to 5 ms |
+| | | 0.025 | 1.05 | 0.833 | 0.00, 0.00, 0.43, 1.31 | 0.833, 0.926, 0.937, 0.926 | 3 and 4 ms |
+
+- **Where the limit is.** With these parameters the curve becomes gradual, inside the bands, and has the size of people at the motor
+  threshold, at 0.05 ms; but the inhibition ends too soon, at 3 and 4 ms, in the three sets.
+- **With the same pulse, half the step gives the same answers.** The rule asked for half the step and said nothing of the duration of
+  the pulse, which changes with it (below). As it was written, the three sets also fail this check; with 1.05 ms in both, they do not. The
+  time course with 0.05 ms alone is enough for none to be kept.
+- **They fail by little.** The bands of people end at 0.90 and 0.93 at 3 and 4 ms, and the sets are at 0.91 and 0.93 to 0.94. This ratio
+  moves by more than that with a small change of the test (below), so these runs do not tell a set just outside from one just inside.
+  The rule was written before and decides.
+
+#### Outside the rule, after the result
+
+None of this chose or excluded a set.
+
+**The reflex by the time step: it is the duration of the pulse.** A pulse is on at every step within its width of its start, both ends
+included (section 14.3). So one of 1 ms runs for 1.05, 1.025 and 1.0125 ms with steps of 0.05, 0.025 and 0.0125 ms, and with the
+threshold by charge a shorter pulse fires fewer Ia fibres. The test reflex alone, present model, 5.5 mA, seeds 1 to 5:
+
+| step (ms) | pulse that runs (ms) | H reflex (mV) | motoneurons that fire | maximal M wave (mV) | Ia fibres of the soleus, seed 1 |
+|---:|---:|---:|---:|---:|---:|
+| 0.05 | 1.05 | 3.33 | 440 | 14.32 | 322 |
+| 0.025 | 1.025 | 2.88 | 414 | 14.33 | 313 |
+| 0.0125 | 1.0125 | 2.67 | 397 | 14.37 | 306 |
+| 0.05 | 1.00, `pulseSteps` "width" | 2.46 | 380 | | 299 |
+| 0.025 | 1.00, `pulseSteps` "width" | 2.47 | 380 | | 299 |
+
+With the same duration the same fibres fire, and the reflex differs by less than 1%. The integration is not the cause.
+
+The conditioned reflex over the test, present model, seeds 1 to 3, at the motor threshold: mean, and lowest to highest seed. In the first
+five rows each seed has the test current that it has with 0.05 ms, 5.5, 5.4 and 5.3 mA; in the last two, the one that it chooses with
+that step, 5.4 to 5.6 mA:
+
+| step (ms) | pulse that runs (ms) | test reflex of each seed (mV) | 2 ms | 3 | 4 | 5 |
+|---:|---:|---|---:|---:|---:|---:|
+| 0.05 | 1.05 | 3.51, 2.80, 2.15 | 0.805 (0.80–0.81) | 0.895 (0.87–0.91) | 0.937 (0.90–0.96) | 0.959 (0.93–0.99) |
+| 0.025 | 1.05 | 3.52, 2.82, 2.17 | 0.802 (0.80–0.81) | 0.893 (0.87–0.91) | 0.934 (0.90–0.95) | 0.961 (0.93–0.99) |
+| 0.0125 | 1.05 | 3.53, 2.83, 2.16 | 0.811 (0.80–0.84) | 0.907 (0.87–0.95) | 0.935 (0.90–0.95) | 0.961 (0.93–0.99) |
+| 0.025 | 1.025 | 2.94, 2.60, 1.94 | 0.832 (0.78–0.93) | 0.903 (0.86–0.97) | 0.926 (0.90–0.98) | 0.928 (0.90–0.98) |
+| 0.0125 | 1.0125 | 2.77, 2.17, 1.77 | 0.825 (0.79–0.85) | 0.932 (0.91–0.95) | 0.972 (0.96–0.99) | 0.985 (0.96–1.01) |
+| 0.025 | 1.025, own current | 2.94, 2.88, 2.15 | 0.868 (0.81–0.93) | 0.979 (0.96–1.01) | 0.980 (0.95–1.01) | 0.987 (0.98–1.00) |
+| 0.0125 | 1.0125, own current | 3.42, 2.74, 2.70 | 0.811 (0.79–0.82) | 0.872 (0.86–0.89) | 0.906 (0.88–0.93) | 0.933 (0.90–0.97) |
+
+- **With the same pulse and current the three steps agree,** within 0.02 in the mean.
+- **The 0.811 of the last row is not a return to 0.805 by a finer step.** Its pulse is the shortest, and each seed took a larger current
+  for it. With the currents of 0.05 ms the same pulse gives 0.932 at 3 ms, and not 0.872.
+- **The ratio is uneven in the size of the test.** From one row to another a seed goes from 0.78 to 0.93 at 2 ms, and the mean of three
+  seeds from 0.87 to 0.98 at 3 ms. Three seeds with one test each do not measure a difference of 0.05.
+
+**The posterior roots.** The addition to the rule asks for them only if a set with another F is kept, and none is. They were measured
+all the same, in a simpler way than in the lines of the validity matrix: `posterior-root-reflexes` with version 3 of the profile, seeds
+1 to 3, the peak to peak of the EMG from 11 to 35 ms after the pulse, eight currents from 4 to 20 mA. At the 5.8 mA of the scenario:
+
+| F (mA) | first reflex of the SOL over its largest | first reflex of the TA over its largest | current at which the TA has half of its largest |
+|---|---:|---:|---|
+| 3.15 to 6.3, the present | 0.62 (0.52–0.68) | 0.71 (0.63–0.84) | 5 to 5.8 mA |
+| 5 to 15 | 0.62 (0.52–0.68) | 0.00 | near 12 mA |
+| 6 to 18 | 0.62 (0.52–0.68) | 0.00 | 12 to 16 mA |
+
+The soleus is the same in the three. With the pulse that gives the first reflex of the soleus the TA has none, and in the people of
+Krenn et al. the two muscles answer in the same recordings (section 14.4).
+
+**The values that were rounded.** The runs are of the engine before `num1` (issue #264), which rounded a value of a table to 4
+decimals. In this search only the currents of the pulse have more, by the remainder of the product, below 10⁻¹⁴ mA, and the old
+and the new rounding give the same value.
+
+**What it changes for who uses the model.** Nothing in the values: the inhibition stays all or none, with the reflex at 0.82 of the
+test from 0.35 of the motor threshold on. Do not read a run with a weaker or a stronger peroneal pulse as a graded reciprocal
+inhibition.
+
+### 45.6 The Ib inhibition by the strength of the pulse: the model as it is, and the rule of the search (issue #215)
+
+*Written on 2026-12-30, before any value was tried.* The question is whether the parameters that exist can give the Ib
+inhibition of the soleus at rest the size and the time of people. "Nothing changes" is a valid result.
+
+**The model as it is.** `python/examples/spinal_inhibition.py ib --profile ankle-3 --interval 5 --strengths …`: version 3 of the profile,
+the common peroneal nerve in the place of the nerve of the medial gastrocnemius (section 45.3), 5 ms before the test, seeds 1 to 5, step
+0.05 ms, engine `…-one1-exp1-num1`. Strength in times the motor threshold (10.4 to 11.3 mA); the test is of 5.3 to 5.5 mA. Mean of the
+seeds:
+
+| strength | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | 1.2 | 1.5 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ib fibres that the pulse fires, of 120 | 0 | 0 | 0 | 0 | 4 | 18 | 61 | 115 |
+| Ib interneurons that fire, of 350 | 0 | 0 | 0 | 0 | 0 | 0 | 103 | 338 |
+| reflex over the test | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.78 | 0.58 |
+
+- **The pathway grows with the pulse, but too far to the right.** It is not all or none, as the reciprocal one of section 45.4: 18 fibres
+  fire no interneuron, 61 fire 103 and 115 fire 338. But it only starts above the motor threshold, where in people the
+  inhibition has already stopped growing.
+- **It is too strong where it acts,** with `IN IbIn-MN` at 500 nS.
+
+**The measure in people.** [Gritti and Schieppati (1989)](https://doi.org/10.1113/jphysiol.1989.sp017772): healthy people at rest, a pulse of 0.2 to 0.6 ms on the nerve of the medial
+gastrocnemius, a test of 10 to 20% of the maximal M wave, points read off the figures to 1 or 2. By the strength of the pulse, 5 ms
+before the test, 4 people. The **shape** is the inhibition over the mean of those at 0.9 and 1.0, which is 11.5% of the test:
+
+| strength, times the motor threshold | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 |
+|---|---:|---:|---:|---:|---:|---:|
+| reflex, % of the test | 100 | 101 | 100 | 94 | 88 | 89 |
+| shape | 0.00 | −0.09 | 0.00 | 0.52 | 1.04 | 0.96 |
+
+By the interval, reflex in % of the test:
+
+| | strength | 2 ms | 3 | 4 | 5 | 6 | 7 | 8 | 10 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Gritti and Schieppati (1989), 9 people | 0.8 | 97 | 95 | 97 | 94 | 94 | 97 | 101 | – |
+| Delwaide and Oliver (1988), 6 people after a stroke, the side called normal | 0.95 | 107 | 97 | 94 | 87 | 85 | – | 92 | 102 |
+| [Hultborn et al. (1987)](https://doi.org/10.1113/jphysiol.1987.sp016680), one person | 0.9 | 89 | – | – | 68 | – | 68 (6.8 ms) | – | 94 |
+
+- **The size** is 11 to 12% in Gritti and Schieppati (1989) and 11.5% in Yanagawa et al. (1991), and 13% in Delwaide and Oliver
+  (1988) at 5 ms.
+- **The time.** The three agree that the inhibition is small by 2 ms, largest at 5 to 7 ms, and nearly over by 10 ms. The one example
+  of Yanagawa et al. (1991) does not: there it is over at 5 ms.
+- **What the model cannot have.** People have an earlier inhibition too, largest at 0 ms, which the authors give to the Ia fibres of the
+  gastrocnemius. In the model these have no path that inhibits the soleus. It is not part of this search.
+
+**The bands** of the shape. The standard error of the points is 2 to 3 of 11.5, about 0.2:
+
+| strength | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 |
+|---|---|---|---|---|---|
+| band | at most 0.20 | at most 0.20 | at most 0.25 | 0.25 to 0.80 | 0.75 to 1.25 |
+
+Above 1.0 no source has a value, so 1.2 and 1.5 are told and not judged.
+
+**The grid, closed.** Nothing outside it is run for the choice. The present value in bold, where it is in the grid:
+
+| Parameter | Values |
+|---|---|
+| F, range of thresholds of the Ib fibres (mA; today 10 to 16) | 6 to 9, 6 to 12, 7 to 9, 7 to 10, 7 to 13, 8 to 10, 8 to 11, 8 to 14 |
+| G, synapse of the fibres on the interneurons (`AF Ib-IN IbIn`, `GMAX`, nS) | 600, **300**, 150, 75 |
+| T, range of thresholds of the interneurons (mV) | **10 to 20**, 5 to 20, 2 to 20 |
+
+The fibres of people begin to act between 0.7 and 0.8 of the motor threshold, 7.4 to 8.8 mA in the model, and some have to fire before
+there is an effect, so F begins at 6 to 8. It does not begin lower because the test pulse, 5.3 to 5.5 mA, would fire them. The
+connection, the constant current and the random current of section 45.4 are left out: alone, none of them made the count of #211 grow.
+
+1. **The count,** F × G × T, 96 sets, seeds 1 and 2: the interneurons that fire, with the motoneurons off, which does not depend on
+   the H reflex. A set passes when the shape of its count is inside the bands and at least 35 of the 350 interneurons fire at the
+   motor threshold.
+2. **The reflex.** The three sets ahead of those that passed go on: first the fewest parameters changed, then the smallest sum of squares
+   of the difference to the shape of people. `IN IbIn-MN` takes the value of 10, 20, 30, 45, 60, 90 or 120 nS that brings the reflex
+   at the motor threshold and 5 ms nearest to 0.885 of the test. In the mean of seeds 1 to 5, a set needs:
+   - **size:** 0.85 to 0.92 of the test at the motor threshold and 5 ms;
+   - **shape,** now of the reflex at 5 ms, inside the bands;
+   - **time,** at the motor threshold, from 2 to 10 ms: the largest inhibition at 4, 5 or 6 ms, and at most half of it at 2 and at 10 ms.
+3. **The delay.** A set that fails only in time is run again with 1 ms more in `AF Ib-IN IbIn` (1.3 ms, not 0.3). In the cat this pathway
+   has two or three synapses ([Jankowska, McCrea and Mackel, 1981](https://doi.org/10.1113/jphysiol.1981.sp013796);
+   [Harrison and Jankowska, 1985](https://doi.org/10.1113/jphysiol.1985.sp015651); only the abstracts were read), and the model has two. The 1 ms for the third is an account of this rule, and not a value of those sources. No other delay may be chosen.
+4. **What it may not break.** A set that has size, shape and time is run with the Ib fibres of the soleus and of the gastrocnemii on too,
+   with the same F, G and T, seeds 1 to 3. The test reflex at 5.2, 5.5 and 6 mA, and the first reflex of the soleus by a pulse of 5.8 mA
+   on the posterior roots, keep at least 0.90 of what they have without these fibres.
+5. **Half the step,** seeds 1 to 3, for a set that passed all the others: it is outside no band that it was inside of, and the mean
+   reflex at each point differs by at most 0.02.
+
+**How the reflex is read,** by what section 45.5 found:
+
+- **The same pulse with both steps.** The test pulse lasts 1.05 ms with 0.05 and with 0.025 ms, as today with 0.05. The seed keeps its test
+  current. The pulse on the Ib fibres is on a nerve with the threshold by current, where the duration does not matter (section 14.3).
+- **Three test currents.** The ratio is uneven in the size of the test, so that of a seed is the mean of three: with its test current and
+  with 0.1 mA to each side.
+- **Seeds.** Five. When a condition of step 2 or 3 is met or missed by less than one standard error of the seeds, seeds 6 to 10 are run
+  too, and the mean of the ten decides, whichever way it goes.
+
+**The end.** Of the sets that pass, the first in the order of step 2 is proposed, and the maintainer decides. If none passes, no value
+changes, and the notes say what was tried and what each one gives. Longer delays and another duration of the inhibition may then be run to
+say what is missing, but they are a diagnosis: no source read has a value for them, and the duration in the model is of the
+motoneuron, shared with the reciprocal and the recurrent inhibitions. A value that wins is **provisional** until #249, #267 and #269 close,
+because they may change the motor threshold, the reflex and the duration of the pulse. The common peroneal nerve stands for the nerve
+of the medial gastrocnemius, as in section 45.3. No profile, no published scenario and no engine changes in this issue before that
+decision. The sources reserved in section 42.2 stay closed.
+
+### 45.7 The reciprocal inhibition: a second source in people, and the roots of the tibialis anterior (issue #270, part 1)
+
+*Written on 2026-12-30.* No simulation was run for this section, and no value changes. It prepares the test of the three sets that
+went on to the reflex in section 45.5, which waits for issue #269.
+
+**In short.**
+
+- There is a second source for the strength of the pulse, by its abstract, and one for the time course, both at rest. They agree with those of
+  section 45.4 on where the inhibition begins and on its size at 2 and 3 ms, and not on what comes later.
+- The files of today can give the Ia fibres of the tibialis anterior other thresholds at the nerve than at the roots, with no change of
+  the engine. In people the roots do not ask for higher ones.
+
+#### The inhibition by the strength of the pulse
+
+| source | people, at rest | what it gives |
+|---|---|---|
+| Crone et al. (1987), the source of section 45.4 | the curve of one; the text says that three in detail and ten in trials agree | inhibition from 0.6 of the motor threshold on, half of it at 0.8, and 1.5 times as much at 1.25 |
+| [Schieppati et al. (1990)](https://doi.org/10.1113/jphysiol.1990.sp018334), **only the abstract was read** | a group; the abstract does not say how many | clear from 0.75 of the motor threshold on, on the average; the line through the data of all starts at 0.6; near the motor threshold the reflex is about 80% of the control, and the authors speak of saturation |
+| [Davies (1985)](https://doi.org/10.1016/0304-3940(85)90606-8), **only the abstract was read** | seven, 2 ms before the test | in six of the seven the threshold of the reflex rises from about 0.70 of the motor threshold on, as an exponential of the strength. It measures the threshold of the reflex, and not its size |
+
+- **They agree on where it begins,** 0.6 to 0.75 of the motor threshold. In the model as it is, it begins at 0.30 (section 45.4).
+- **They may not agree above the motor threshold.** Schieppati et al. used pulses below it and saw the inhibition level off near it. In the
+  person of Crone et al. it goes on growing. The band of 1.25 of section 45.4 rests on that person alone.
+- **To read before the rule of part 2:** the figure of Schieppati et al. The article is free at PubMed Central as a scan, and the official
+  interfaces give only its abstract.
+
+#### The time course
+
+The reflex over the test, in %, with the standard error where the source gives it:
+
+| source | people, at rest | pulse, times the motor threshold | 2 ms | 3 ms | 4 ms | 5 ms |
+|---|---|---:|---:|---:|---:|---:|
+| Hirabayashi et al. (2018), the source of section 45.4 | 20 men | 1.0 | 85 | 85 | 88 | 89 |
+| [Bhagchandani and Schindler-Ivens (2012)](https://doi.org/10.1016/j.clinph.2012.04.023), Table 2 | 10 | 1.2 | 86.5 (2.4) | 88.3 (4.5) | 96.1 (4.0) | not measured |
+| [Howells et al. (2020)](https://doi.org/10.1016/j.clinph.2020.03.028), the authors' version | 17 | 1.4 | largest at 3 to 4 ms; no size of the reflex in the text ᵃ | | | |
+
+ᵃ It gives the change of the threshold of the reflex, mean of 3 and 4 ms: −0.82 ± 2.5% (standard deviation), less than the spread between people. It is
+not a size, so it neither confirms nor denies the other two.
+
+- **The first two agree at 2 and 3 ms, and not at 4 ms.** In the first the inhibition lasts to 5 ms. In the second it is no longer
+  different from zero at 4 ms (p = 0.36).
+- **The interval depends on the electrodes.** Howells et al. put the conditioning electrode some 8 cm farther from the cord than the test
+  one, and count 1 to 2 ms for it. In the model the difference is 6 cm (0.66 and 0.60 m), near 1 ms.
+- **What it means for section 45.5.** The three sets gave 0.91 at 3 ms and 0.93 to 0.94 at 4 ms, and were left out because the bands, from the
+  first source alone, end at 0.90 and 0.93. Those values are above the first source and, at 4 ms, below the second. The verdict stays: the rule
+  was written before, and the sets ran at the motor threshold, not at 1.2 times it. The rule of part 2 has to take both sources, each at its own
+  strength.
+
+#### The thresholds at the roots and at the nerve
+
+**The files of today can separate them.** In the model the roots are not a second site. They are the same nerve with the electrode 2 cm
+from the cord, in a scenario of its own.
+
+- **Each scenario has its own thresholds** (`NEURON_TYPE`, `AXON_THRESHOLD1` and `AXON_THRESHOLD2` of the Ia fibres). Only
+  `posterior-root-reflexes` puts the pulse on the roots of the tibialis anterior, and it writes its own, 3.15 to 6.3 mA. It does not take
+  the profile. If it did, the changes of a scenario come after those of its profile, and win. So a profile with other thresholds
+  leaves that reflex as it is.
+- **The current does the same.** The two nerves have a current each (`NERVE`, `PEAK`), and what fires a fibre is the current over its
+  threshold.
+- **What would need the engine:** one run with pulses at the nerve and at the roots of the same muscle, because each nerve has one site. No
+  scenario does it.
+
+**What people say of the roots.** With a pulse on the skin over the lumbar cord, the reflex of the tibialis anterior begins at nearly
+the same current as that of the triceps surae:
+
+| source | people | tibialis anterior | triceps surae | ratio |
+|---|---|---:|---:|---:|
+| [Gorman et al. (2024)](https://doi.org/10.3390/jcm13175008), mean of four positions of the body | 11 | 83 mA | 74 mA (soleus) | 1.12 |
+| [Danner et al. (2016)](https://doi.org/10.1371/journal.pone.0147479), mean of three positions of the body ᶜ | 10 | 61.8 mA | 58.9 mA | 1.05 |
+| [Saito et al. (2019)](https://doi.org/10.1371/journal.pone.0214818) ᵃ | 19 and 20 men | 38.2 mA | 35.0 mA (soleus) | 1.09 |
+| [Hofstoetter et al. (2018)](https://doi.org/10.1371/journal.pone.0192013) ᵇ | 10, with a spinal cord injury | 1.33 | 1.35 | 0.99 |
+
+ᵃ The means are not in the text. They are the error of the measure in mA over the same error in % of the mean, both of its Table 2.
+ᵇ Over the lowest threshold of the four muscles of each person.
+ᶜ One of the three is prone. The authors say that the responses there are mostly of motor fibres, and that the thresholds there are underestimated, because
+five were not reached. So this ratio is not of the reflex alone.
+
+- **The equal thresholds of `posterior-root-reflexes` are near people:** a ratio of 1, against 0.99 to 1.12, and the same range without Danner et al.
+- **The thresholds of the three sets are not, at the roots.** With 5 to 15 or 6 to 18 mA there, the tibialis anterior has half of its largest reflex near
+  12 mA or at 12 to 16 mA, against 5 to 5.8 mA today (section 45.5).
+- **Two sites with two thresholds are to be expected.** The current at the electrode that fires a fibre depends on where the electrode is. In
+  a model of the field, a pulse on the skin fires the fibres of the roots most easily where they enter the cord and where they leave the canal
+  ([Ladenbauer et al., 2010](https://doi.org/10.1109/TNSRE.2010.2054112), only the abstract was read).
+
+**Proposal for part 2, for the maintainer to decide.** If one of the sets wins, its thresholds go to the profile, for the nerve, and
+`posterior-root-reflexes` keeps its own, with these four studies as the reason. No engine changes.
+
+#### Where it was looked for
+
+PubMed and Europe PMC, on 2026-12-30:
+
+- by the abstract, the 467 articles that Europe PMC lists as citing Crone et al. (1985, 1987, 1994), Mizuno et al. (1971) or Iles (1986);
+- in full, by a search for the words of the strength and of the interval, 59 open articles on the reciprocal inhibition of the soleus. None varies the
+  strength of the pulse at rest;
+- in full, the open articles on the reflexes of the roots that have the two muscles.
+
+The sources reserved in section 42.2 were not opened.

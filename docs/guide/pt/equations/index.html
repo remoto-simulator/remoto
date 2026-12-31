@@ -114,7 +114,7 @@
         <div class="prose">
       <p>As equações são as que o motor executa. Onde elas diferem do trabalho de onde vêm, o bloco diz. A tabela de cada bloco tem os parâmetros das suas equações, com os nomes do editor, e no editor o sinal <b><i>ƒ</i></b> ao lado de um parâmetro abre a linha dele aqui.</p>
       <!-- Change it only after comparing the equations with the engine: EquationsPageTest fails until then. -->
-      <p>As equações desta página foram conferidas com o motor <code id="engine-version">remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1</code>. Cada simulação registra a versão do seu motor: resultados de outra versão podem vir de outras equações.</p>
+      <p>As equações desta página foram conferidas com o motor <code id="engine-version">remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1</code>. Cada simulação registra a versão do seu motor: resultados de outra versão podem vir de outras equações.</p>
       <ul>
         <li><b>Chave</b>: o nome do parâmetro no arquivo do cenário. <code>TABELA.COLUNA</code> fica em <code>legacy.tables</code>, e <code>settings</code>, em <code>legacy</code>; o <code>*</code> está no lugar do músculo, do tipo de célula, do nervo ou da sinapse.</li>
         <li><b>Valor</b>: o ReMoto não tem um conjunto único de valores padrão, já que um cenário novo é uma cópia de um público. Os valores são os do <a href="../scenarios/#legacy-full-model">Modelo completo</a>: por tipo de unidade no sóleo, da primeira à última, ou o menor e o maior de uma lista. Uma escolha que as tabelas dele não guardam tem o valor de um arquivo que não a diz.</li>
@@ -840,7 +840,7 @@
       <div class="eq">
         <math display="block"><mi>τ</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>F</mi><mi>j</mi></msub><mo>⁢</mo><mi>r</mi><msub><mo>′</mo><mi>j</mi></msub></math>
       </div>
-      <p>Os coeficientes só existem para o joelho em 0°; qualquer outro ângulo do joelho dá comprimento e braço 0. O que o torque faz depende do modelo de articulação, com <math><mi>θ</mi></math> em rad:</p>
+      <p>Os coeficientes do SOL e do TA não dependem do joelho. Os do MG e do LG existem para o joelho em 0° nos quatro modelos de articulação e, em 90°, só na tarefa de posição e no pêndulo invertido; qualquer outro ângulo do joelho dá a esses dois músculos comprimento e braço 0. O que o torque faz depende do modelo de articulação, com <math><mi>θ</mi></math> em rad:</p>
       <ul>
         <li><b>Isométrica</b>: <math><mi>θ</mi><mo>=</mo><msub><mi>θ</mi><mn>0</mn></msub></math>.</li>
         <li><b>Ângulo imposto</b>: <math><mi>θ</mi><mo>=</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><mi>s</mi><mo>⁡</mo><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>, com um <a href="#signal">sinal</a>.</li>
