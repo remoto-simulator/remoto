@@ -2846,3 +2846,101 @@ motoneuron, shared with the reciprocal and the recurrent inhibitions. A value th
 because they may change the motor threshold, the reflex and the duration of the pulse. The common peroneal nerve stands for the nerve
 of the medial gastrocnemius, as in section 45.3. No profile, no published scenario and no engine changes in this issue before that
 decision. The sources reserved in section 42.2 stay closed.
+
+### 45.7 The reciprocal inhibition: a second source in people, and the roots of the tibialis anterior (issue #270, part 1)
+
+*Written on 2026-12-30.* No simulation was run for this section, and no value changes. It prepares the test of the three sets that
+went on to the reflex in section 45.5, which waits for issue #269.
+
+**In short.**
+
+- There is a second source for the strength of the pulse, by its abstract, and one for the time course, both at rest. They agree with those of
+  section 45.4 on where the inhibition begins and on its size at 2 and 3 ms, and not on what comes later.
+- The files of today can give the Ia fibres of the tibialis anterior other thresholds at the nerve than at the roots, with no change of
+  the engine. In people the roots do not ask for higher ones.
+
+#### The inhibition by the strength of the pulse
+
+| source | people, at rest | what it gives |
+|---|---|---|
+| Crone et al. (1987), the source of section 45.4 | the curve of one; the text says that three in detail and ten in trials agree | inhibition from 0.6 of the motor threshold on, half of it at 0.8, and 1.5 times as much at 1.25 |
+| [Schieppati et al. (1990)](https://doi.org/10.1113/jphysiol.1990.sp018334), **only the abstract was read** | a group; the abstract does not say how many | clear from 0.75 of the motor threshold on, on the average; the line through the data of all starts at 0.6; near the motor threshold the reflex is about 80% of the control, and the authors speak of saturation |
+| [Davies (1985)](https://doi.org/10.1016/0304-3940(85)90606-8), **only the abstract was read** | seven, 2 ms before the test | in six of the seven the threshold of the reflex rises from about 0.70 of the motor threshold on, as an exponential of the strength. It measures the threshold of the reflex, and not its size |
+
+- **They agree on where it begins,** 0.6 to 0.75 of the motor threshold. In the model as it is, it begins at 0.30 (section 45.4).
+- **They may not agree above the motor threshold.** Schieppati et al. used pulses below it and saw the inhibition level off near it. In the
+  person of Crone et al. it goes on growing. The band of 1.25 of section 45.4 rests on that person alone.
+- **To read before the rule of part 2:** the figure of Schieppati et al. The article is free at PubMed Central as a scan, and the official
+  interfaces give only its abstract.
+
+#### The time course
+
+The reflex over the test, in %, with the standard error where the source gives it:
+
+| source | people, at rest | pulse, times the motor threshold | 2 ms | 3 ms | 4 ms | 5 ms |
+|---|---|---:|---:|---:|---:|---:|
+| Hirabayashi et al. (2018), the source of section 45.4 | 20 men | 1.0 | 85 | 85 | 88 | 89 |
+| [Bhagchandani and Schindler-Ivens (2012)](https://doi.org/10.1016/j.clinph.2012.04.023), Table 2 | 10 | 1.2 | 86.5 (2.4) | 88.3 (4.5) | 96.1 (4.0) | not measured |
+| [Howells et al. (2020)](https://doi.org/10.1016/j.clinph.2020.03.028), the authors' version | 17 | 1.4 | largest at 3 to 4 ms; no size of the reflex in the text ᵃ | | | |
+
+ᵃ It gives the change of the threshold of the reflex, mean of 3 and 4 ms: −0.82 ± 2.5% (standard deviation), less than the spread between people. It is
+not a size, so it neither confirms nor denies the other two.
+
+- **The first two agree at 2 and 3 ms, and not at 4 ms.** In the first the inhibition lasts to 5 ms. In the second it is no longer
+  different from zero at 4 ms (p = 0.36).
+- **The interval depends on the electrodes.** Howells et al. put the conditioning electrode some 8 cm farther from the cord than the test
+  one, and count 1 to 2 ms for it. In the model the difference is 6 cm (0.66 and 0.60 m), near 1 ms.
+- **What it means for section 45.5.** The three sets gave 0.91 at 3 ms and 0.93 to 0.94 at 4 ms, and were left out because the bands, from the
+  first source alone, end at 0.90 and 0.93. Those values are above the first source and, at 4 ms, below the second. The verdict stays: the rule
+  was written before, and the sets ran at the motor threshold, not at 1.2 times it. The rule of part 2 has to take both sources, each at its own
+  strength.
+
+#### The thresholds at the roots and at the nerve
+
+**The files of today can separate them.** In the model the roots are not a second site. They are the same nerve with the electrode 2 cm
+from the cord, in a scenario of its own.
+
+- **Each scenario has its own thresholds** (`NEURON_TYPE`, `AXON_THRESHOLD1` and `AXON_THRESHOLD2` of the Ia fibres). Only
+  `posterior-root-reflexes` puts the pulse on the roots of the tibialis anterior, and it writes its own, 3.15 to 6.3 mA. It does not take
+  the profile. If it did, the changes of a scenario come after those of its profile, and win. So a profile with other thresholds
+  leaves that reflex as it is.
+- **The current does the same.** The two nerves have a current each (`NERVE`, `PEAK`), and what fires a fibre is the current over its
+  threshold.
+- **What would need the engine:** one run with pulses at the nerve and at the roots of the same muscle, because each nerve has one site. No
+  scenario does it.
+
+**What people say of the roots.** With a pulse on the skin over the lumbar cord, the reflex of the tibialis anterior begins at nearly
+the same current as that of the triceps surae:
+
+| source | people | tibialis anterior | triceps surae | ratio |
+|---|---|---:|---:|---:|
+| [Gorman et al. (2024)](https://doi.org/10.3390/jcm13175008), mean of four positions of the body | 11 | 83 mA | 74 mA (soleus) | 1.12 |
+| [Danner et al. (2016)](https://doi.org/10.1371/journal.pone.0147479), mean of three positions of the body ᶜ | 10 | 61.8 mA | 58.9 mA | 1.05 |
+| [Saito et al. (2019)](https://doi.org/10.1371/journal.pone.0214818) ᵃ | 19 and 20 men | 38.2 mA | 35.0 mA (soleus) | 1.09 |
+| [Hofstoetter et al. (2018)](https://doi.org/10.1371/journal.pone.0192013) ᵇ | 10, with a spinal cord injury | 1.33 | 1.35 | 0.99 |
+
+ᵃ The means are not in the text. They are the error of the measure in mA over the same error in % of the mean, both of its Table 2.
+ᵇ Over the lowest threshold of the four muscles of each person.
+ᶜ One of the three is prone. The authors say that the responses there are mostly of motor fibres, and that the thresholds there are underestimated, because
+five were not reached. So this ratio is not of the reflex alone.
+
+- **The equal thresholds of `posterior-root-reflexes` are near people:** a ratio of 1, against 0.99 to 1.12, and the same range without Danner et al.
+- **The thresholds of the three sets are not, at the roots.** With 5 to 15 or 6 to 18 mA there, the tibialis anterior has half of its largest reflex near
+  12 mA or at 12 to 16 mA, against 5 to 5.8 mA today (section 45.5).
+- **Two sites with two thresholds are to be expected.** The current at the electrode that fires a fibre depends on where the electrode is. In
+  a model of the field, a pulse on the skin fires the fibres of the roots most easily where they enter the cord and where they leave the canal
+  ([Ladenbauer et al., 2010](https://doi.org/10.1109/TNSRE.2010.2054112), only the abstract was read).
+
+**Proposal for part 2, for the maintainer to decide.** If one of the sets wins, its thresholds go to the profile, for the nerve, and
+`posterior-root-reflexes` keeps its own, with these four studies as the reason. No engine changes.
+
+#### Where it was looked for
+
+PubMed and Europe PMC, on 2026-12-30:
+
+- by the abstract, the 467 articles that Europe PMC lists as citing Crone et al. (1985, 1987, 1994), Mizuno et al. (1971) or Iles (1986);
+- in full, by a search for the words of the strength and of the interval, 59 open articles on the reciprocal inhibition of the soleus. None varies the
+  strength of the pulse at rest;
+- in full, the open articles on the reflexes of the roots that have the two muscles.
+
+The sources reserved in section 42.2 were not opened.

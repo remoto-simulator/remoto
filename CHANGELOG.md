@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The model notes have a second source in people for the reciprocal inhibition of the soleus, and the thresholds of the tibialis anterior at the roots** (issue #270, part 1; section 45.7 of the model notes). At rest the inhibition begins
+  at 0.6 to 0.75 of the motor threshold in three studies, and two studies of the time course agree at 2 and 3 ms and not at 4 ms. In four studies the reflex of the roots begins in the tibialis anterior at 0.99 to 1.12 times the current of the
+  triceps surae, as in `posterior-root-reflexes`. The files of today can give the nerve and the roots different thresholds. No value of the profile, no scenario and no result of the simulator changes.
 - **The parameters that exist do not make the reciprocal inhibition of the soleus grow with the pulse as in people, and no value changes** (issue #211; sections 45.4 and 45.5 of the model notes). In the model a pulse from 0.35 of the motor threshold on fires all the Ia
   interneurons; in the one person of Crone et al. (1987) the inhibition grows from 0.6 to beyond the threshold. Of 169 sets of the synapses, the thresholds and the current of the interneurons and of the thresholds of the Ia fibres, chosen by a rule written before,
   21 make the number of interneurons gradual, and the three ahead lose the time course of the inhibition at 3 and 4 ms. The example `reciprocal_strength.py` repeats the search. No scenario and no result of the simulator changes.
