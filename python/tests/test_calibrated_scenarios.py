@@ -282,3 +282,162 @@ def test_a_profile_chooses_only_values_it_has(tmp_path, monkeypatch):
         "chosen": {"recurrentDischarge": {"TA": "a test"}}}), encoding="utf-8")
     with pytest.raises(KeyError, match="not in its settings"):
         calibrated.profile("x")
+
+
+# ---------------------------------------------------------------- the calibrated scenarios on the adopted profile (issue #194)
+
+NAMES = [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS]
+ADOPTED = "ankle"  # the shortcut to the current version of the profile
+AXON_LIMIT_HZ = 100.0  # the most that an axon of a tract keeps up (section 26.4 of the model notes)
+#: The scenarios that are not on the adopted profile yet: all of them, until each one is made again, renamed or withdrawn.
+#: One that is made again leaves this list, and the test below then holds it.
+WAITING = set(NAMES)
+#: What a scenario on the profile has with another value than the profile, on purpose. The reason is in the ``why`` of its diff.
+ON_PURPOSE = {"posterior-root-reflexes": {"settings.nerveStimulus.PTN.tauSensory"}}
+
+
+def _rows(legacy, table):
+    return [dict(zip(legacy["tables"][table]["columns"], row)) for row in legacy["tables"][table]["rows"]]
+
+
+def _leaves(value, name):
+    if isinstance(value, dict) and value:
+        return {k: v for key, inner in value.items() for k, v in _leaves(inner, f"{name}.{key}").items()}
+    return {name: value}
+
+
+def _off_profile(legacy, profile):
+    """What the profile sets and this scenario has with another value: values of the settings, and cells of the tables."""
+    have = _leaves(legacy["settings"], "settings")
+    found = {k for k, v in _leaves(profile["settings"], "settings").items() if have.get(k) != v}
+    wanted = {}  # a profile may set a cell twice, and the last one counts
+    for change in profile["tables"]:
+        for i, row in enumerate(_rows(legacy, change["table"])):
+            if all(row[k] in (v if isinstance(v, list) else [v]) for k, v in change["where"].items()):
+                wanted.update({(change["table"], i, column): value for column, value in change["set"].items()})
+    return found | {f"{table}[{i}].{column}" for (table, i, column), value in wanted.items()
+                    if _rows(legacy, table)[i][column] != value}
+
+
+def _fastest_axon(legacy):
+    """The highest rate asked of an axon of a tract that is on, in spikes/s."""
+    on = {r["CD_NEURON_TYPE"] for r in _rows(legacy, "NEURON_TYPE") if r["CD_NUCLEUS"] == "DT" and r["ACTIVE"]}
+    rates = [r["AMP"] for r in _rows(legacy, "DESCENDING_COMMANDS")
+             if r["CD_NEURON_TYPE"] in on and r["MOD_TYPE"] == "rate" and r["CD_SIGNAL"] not in ("none", "series")]
+    for tract, points in legacy["settings"].get("tractSeries", {}).items():
+        if tract.split(":")[-1] in on:
+            rates += [rate for _, rate in points]
+    return max(rates, default=0.0)
+
+
+def _problems(name, scenario, profile):
+    """Why a scenario may not be called calibrated: another version, a value without a reason, or too fast a command."""
+    said, legacy = [], scenario["legacy"]
+    if scenario["origin"].get("model") != calibrated.model(profile):
+        said.append(f"not on version {profile['version']} of the profile")
+    off, own = _off_profile(legacy, profile), ON_PURPOSE.get(name, set())
+    said += [f"{cell} is not that of the profile, and has no reason" for cell in sorted(off - own)]
+    said += [f"{cell} is that of the profile: take it out of ON_PURPOSE" for cell in sorted(own - off)]
+    if _fastest_axon(legacy) > AXON_LIMIT_HZ:
+        said.append(f"a command of {_fastest_axon(legacy):g} spikes/s")
+    return said
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_a_calibrated_scenario_is_on_the_adopted_profile(name):
+    scenario = json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
+    said = _problems(name, scenario, calibrated.profile(ADOPTED))
+    if name in WAITING:
+        assert said, f"{name} is on the adopted profile: take it out of WAITING"
+    else:
+        assert said == []
+
+
+@pytest.fixture(scope="module")
+def again():
+    return {name: json.loads(calibrated.build_text(calibrated.remade(name, ADOPTED), name)) for name in NAMES
+            if name not in calibrated.SHOWS_ANOTHER_VALUE}
+
+
+def test_made_again_only_the_commands_are_left_to_search(again):
+    # these ten are above the limit of an axon. The other commands of a contraction are searched again too, because the
+    # tracts of the profile have more axons, and no value here shows it
+    profile = calibrated.profile(ADOPTED)
+    left = {name: _problems(name, scenario, profile) for name, scenario in again.items()}
+    assert all(len(said) == 1 and said[0].startswith("a command of ") for said in left.values() if said), left
+    assert {name for name, said in left.items() if said} == {
+        "coherence-ta-20-mvc", "coherence-triceps-30-mvc", "coherence-triceps-30-mvc-noise", "constant-command-triceps-20-mvc",
+        "delta-f-ta", "delta-f-ta-ageing", "force-variability-30-mvc", "maximal-contraction-ta", "maximal-contraction-triceps",
+        "trapezoid-triceps"}
+
+
+def test_made_again_it_is_the_scenario_that_the_gate_tests(again, monkeypatch):
+    pytest.importorskip("numpy")
+    monkeypatch.syspath_prepend(str(REPO / "python" / "gate"))
+    import conditions
+    if conditions.PROFILE_VERSION != calibrated.profile(ADOPTED)["version"]:
+        pytest.skip("the gate tests another version of the profile")
+    names = sorted({name for name, _ in conditions.SCENARIOS.values() if name in NAMES})
+    assert len(names) == 6
+    for name in names:
+        ours, gate = json.loads(json.dumps(again[name]["legacy"])), json.loads(conditions._with_profile(name))["legacy"]
+        if name in conditions.SLOW_INPUT:  # the gate makes the slow part of this command deeper, and the command is not made again here
+            assert ours["settings"]["tractSeries"].keys() == gate["settings"]["tractSeries"].keys()
+            del ours["settings"]["tractSeries"], gate["settings"]["tractSeries"]
+        assert ours == gate, name
+
+
+def test_made_again_it_keeps_its_task_and_what_it_has_on_purpose(again):
+    assert set(calibrated.KEPT) | set(calibrated.SHOWS_ANOTHER_VALUE) <= set(NAMES)
+    for name in again:
+        old = json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
+        assert again[name]["durationMs"] == old["durationMs"], name
+        for table in calibrated.TASK_TABLES:
+            assert again[name]["legacy"]["tables"][table] == old["legacy"]["tables"][table], f"{name}: {table}"
+        # the same neurons are on, or a stretch or a stimulus would reach other pools
+        assert [r["ACTIVE"] for r in _rows(again[name]["legacy"], "NEURON_TYPE")] == [
+            r["ACTIVE"] for r in _rows(old["legacy"], "NEURON_TYPE")], name
+        diff, new = (json.loads((calibrated.DIFFS / f"{name}.diff.json").read_text(encoding="utf-8")), calibrated.remade(name))
+        assert again[name]["legacy"]["settings"].get("cdMotoneuronModel") == old["legacy"]["settings"].get("cdMotoneuronModel")
+        for key in calibrated.KEPT.get(name, {"settings": ()})["settings"]:
+            assert new["settings"][key] == diff["settings"][key] and new["why"][key], f"{name}: {key}"
+    # stimulated at the roots: the motor axons keep their thresholds, and the Ia fibres take those of the profile
+    old, new = (_rows(s["legacy"], "NEURON_TYPE") for s in (
+        json.loads((SCENARIOS / "posterior-root-reflexes.json").read_text(encoding="utf-8")), again["posterior-root-reflexes"]))
+    motor = [(a["AXON_THRESHOLD1"], b["AXON_THRESHOLD1"]) for a, b in zip(old, new) if a["CD_NEURON_TYPE"] in ("S", "FR", "FF")]
+    assert motor and all(a == b for a, b in motor) and max(a for a, _ in motor) == 1800.0
+
+
+def test_a_value_of_its_own_needs_a_reason(again, monkeypatch):
+    profile = calibrated.profile(ADOPTED)
+    changed = json.loads(json.dumps(again["h-reflex-m-wave"]))
+    assert _problems("h-reflex-m-wave", changed, profile) == []
+    changed["legacy"]["settings"]["recurrentDischarge"]["SOL"] = 0.5
+    assert _problems("h-reflex-m-wave", changed, profile) == [
+        "settings.recurrentDischarge.SOL is not that of the profile, and has no reason"]
+    monkeypatch.setitem(ON_PURPOSE, "posterior-root-reflexes", set())
+    assert _problems("posterior-root-reflexes", again["posterior-root-reflexes"], profile) == [
+        "settings.nerveStimulus.PTN.tauSensory is not that of the profile, and has no reason"]
+
+
+def test_a_new_setting_of_the_nerve_reaches_the_two_nerves_of_the_roots(monkeypatch):
+    # the profile names the PTN only, and the roots are stimulated through the PTN and the CPN
+    data = json.loads(json.dumps(calibrated.profile(ADOPTED)))
+    data["settings"]["nerveStimulus"]["PTN"]["pulseSteps"] = "width"
+    monkeypatch.setattr(calibrated, "profile", lambda name: data)
+    built = json.loads(calibrated.build_text(calibrated.remade("posterior-root-reflexes"), "x"))
+    assert built["legacy"]["settings"]["nerveStimulus"] == {
+        nerve: {"thresholdModel": "charge", "tauSensory": 0.3, "pulseSteps": "width"} for nerve in ("PTN", "CPN")}
+
+
+def test_a_scenario_that_would_lose_something_of_its_own_is_refused(monkeypatch):
+    for name in calibrated.SHOWS_ANOTHER_VALUE:
+        with pytest.raises(ValueError, match="which the profile replaced"):
+            calibrated.remade(name)
+    monkeypatch.setattr(calibrated, "TASK_SETTINGS", ("tractSeries", "tractStd"))
+    with pytest.raises(ValueError, match="cdMotoneuronModel is of this scenario"):
+        calibrated.remade("constant-command-triceps-5-mvc-continuous")
+    monkeypatch.setattr(calibrated, "KEPT", {})
+    for name, lost in (("delta-f-ta-ageing", "motoneuronLoss"), ("posterior-root-reflexes", "nerveStimulus")):
+        with pytest.raises(ValueError, match=lost):
+            calibrated.remade(name)

@@ -67,6 +67,26 @@ PROFILES = DIFFS / "profiles"
 PROFILE_SUFFIX = ".profile.json"
 #: where a value of a profile can come from (issue #202)
 CLASSES = ("measured in people", "from another model", "tuned here")
+#: What a diff written again on a profile keeps (:func:`remade`): the settings and the tables of its task.
+#: The rows of the tracts and of the noise, their synapses, and which neurons are on are of the task too.
+TASK_SETTINGS = ("tractSeries", "tractStd", "cdMotoneuronModel")
+TASK_TABLES = ("CONFIGURATION", "DESCENDING_COMMANDS", "NERVE")
+AGEING = {"settings": ("motoneuronLoss", "reinnervation", "persistentModulation"), "columns": ()}
+#: What a scenario has of its own on purpose, beside its task: keys of ``settings``, and columns of the motor axons and
+#: of the fibres in NEURON_TYPE. The reason of each one is in the ``why`` of its diff.
+KEPT = {
+    "delta-f-ta-ageing": AGEING,
+    "force-variability-5-mvc-ageing": AGEING,
+    "position-task-ageing": AGEING,
+    # stimulated at the roots, and not at the nerve
+    "posterior-root-reflexes": {"settings": ("nerveStimulus",), "columns": ("AXON_THRESHOLD1", "AXON_THRESHOLD2")},
+}
+#: The scenarios that exist to show a value that the profile replaced: on the profile they would show nothing.
+SHOWS_ANOTHER_VALUE = {
+    "clonus": "the gain of the Ia synapses that gives a clonus",
+    "h-reflex-m-wave-published-ia": "the published thresholds and synapses of the Ia fibres",
+    "maximal-contraction-triceps-high-tension": "the specific tension of before the profile",
+}
 
 
 def _number(x) -> str:
@@ -227,6 +247,87 @@ def build_text(diff: dict, label: str) -> str:
         scenario["origin"]["model"] = model(taken)
     _apply(legacy, diff, label)
     return dumps(scenario) + ("\n" if original_text.endswith("\n") else "")
+
+
+def _is_task(change: dict) -> bool:
+    """Whether a change of a table is of the task of a scenario, and not a value of the calibration."""
+    where = change["where"]
+    return (change["table"] in TASK_TABLES
+            or (change["table"] == "NEURON_TYPE" and where.get("CD_NUCLEUS") == "DT")
+            or (change["table"] == "CONDUCTANCE_TYPE"
+                and str(where.get("CD_CONDUCTANCE_TYPE", "")).startswith(("TR ", "Noise "))))
+
+
+def remade(name: str, profile_name: str = "ankle") -> dict:
+    """The diff of a calibrated scenario written again on a profile (issue #194): its task, what KEPT says, and the
+    profile in place of every other value that the calibration of its day gave it. It writes no file.
+
+    The command stays as it is. A profile with more axons in a tract, or another force, asks for a command searched
+    again, which is a run and not a change of the file. The name and the description stay too, and their numbers are
+    of the old values. A scenario that would lose something of its own, and not only change its values for those of the
+    profile, is refused."""
+    if name in SHOWS_ANOTHER_VALUE:
+        raise ValueError(f"{name} shows {SHOWS_ANOTHER_VALUE[name]}, which the profile replaced: rename it or withdraw it")
+    diff, taken = _read(DIFFS / f"{name}{SUFFIX}"), profile(profile_name)
+    kept = KEPT.get(name, {"settings": (), "columns": ()})
+    settings = {k: v for k, v in diff.get("settings", {}).items() if k in TASK_SETTINGS + kept["settings"]}
+    tables = []
+    for change in diff.get("tables", []):
+        if _is_task(change):
+            tables.append(change)
+        elif change["table"] == "NEURON_TYPE":
+            motor = change["where"].get("CD_NEURON_TYPE") != "Ia"  # the thresholds of the Ia fibres are of the profile
+            own = {c: v for c, v in change["set"].items() if c == "ACTIVE" or (motor and c in kept["columns"])}
+            if own:
+                tables.append({**change, "set": own})
+    new = {k: v for k, v in diff.items() if k not in ("settings", "tables", "why", "profile")}
+    new["profile"] = profile_name
+    if "nerveStimulus" in settings:
+        # a nerve that the profile does not name is stimulated as the one that it does, but for what the scenario says
+        named = taken["settings"].get("nerveStimulus", {})
+        settings["nerveStimulus"] = {nerve: own if nerve in named else {**named.get("PTN", {}), **own}
+                                     for nerve, own in settings["nerveStimulus"].items()}
+    if settings:
+        new["settings"] = settings
+        why = {k: v for k, v in diff.get("why", {}).items() if k in settings}
+        if why:
+            new["why"] = why
+    axons = _same_axons(json.loads(build_text({**new, "tables": tables}, name)))
+    if tables or axons:
+        new["tables"] = tables + axons
+    _refuse_a_loss(name, diff, new, taken, kept["settings"])
+    return new
+
+
+def _refuse_a_loss(name: str, diff: dict, new: dict, taken: dict, kept: tuple) -> None:
+    """Every value that the old diff changed is in the new one, or is one that the profile sets."""
+    old, now = (json.loads(build_text(d, name))["legacy"] for d in (diff, new))
+    _apply(old, taken, name, counted=False)
+    lost = [k for k in sorted(set(old["settings"]) | set(now["settings"]))
+            if k not in kept and old["settings"].get(k) != now["settings"].get(k)]
+    for table, values in old["tables"].items():
+        columns = values["columns"]
+        for before, after in zip(values["rows"], now["tables"][table]["rows"]):
+            row = dict(zip(columns, before))
+            lost += [f"{table}.{c}" for c, a, b in zip(columns, before, after)
+                     if a != b and not (c == "QUANTITY" and row.get("CD_NUCLEUS") == "DT")]
+    if lost:
+        raise ValueError(f"{name}: {lost[0]} is of this scenario and not of the profile: say in KEPT that it stays")
+
+
+def _same_axons(scenario: dict) -> list[dict]:
+    """In a scenario with a tract for each muscle of the triceps surae, those of the gastrocnemii are copies of that of the
+    soleus (section 11 of the model notes), so they have as many axons. A profile names only the tract of the soleus,
+    because in the other scenarios the names of the two stand for interneurons."""
+    table = scenario["legacy"]["tables"]["NEURON_TYPE"]
+    rows = [dict(zip(table["columns"], row)) for row in table["rows"]]
+    on = {row["CD_NEURON_TYPE"]: row["QUANTITY"] for row in rows if row["CD_NUCLEUS"] == "DT" and row["ACTIVE"]}
+    if "CM_ext" not in on:
+        return []
+    return [{"table": "NEURON_TYPE", "where": {"CD_NUCLEUS": "DT", "CD_NEURON_TYPE": tract},
+             "set": {"QUANTITY": on["CM_ext"]}, "rows": 1,
+             "why": "a copy of the tract of the soleus, with as many axons (section 11 of the model notes)"}
+            for tract in ("RBE_ext", "RBI_ext") if tract in on and on[tract] != on["CM_ext"]]
 
 
 def build(diff_path: Path) -> tuple[Path, str]:
