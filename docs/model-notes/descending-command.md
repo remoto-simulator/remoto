@@ -1848,19 +1848,38 @@ It goes to the list of the next version of the profile (issue #269) as a directi
 
 ### 41.10 The rate at which the units of the soleus start: what the model lacks, the sources and the rule, written before the runs (issue #260)
 
-Written on 2026-12-31, before any run with a change. **In people a unit of the soleus that is recruited later starts to fire faster. In the model it does not. The weight of the command on each unit cannot give that in a ramp, whatever the unit; it needs a property of the unit itself.**
+Written on 2026-12-31, before any run with a change. **In people the units recruited later tend to start faster, clearly in the GM and weakly in the soleus. In the model they do not. The weight of the command on each unit cannot give that in a ramp, whatever the unit; it needs a property of the unit itself.**
 The rule below tries one, the afterhyperpolarization along the slow units. That it does not reach people is a valid result.
 
 **1. The measure itself.** The units of Hug et al. (2021, section 15), and version 3 in the trapezoids of section 37.12, seeds 1 to 5, both by `pyremoto.recruitment`: the mean of the first three intervals.
 
-| rate at recruitment by the threshold of the unit (spikes/s); units of the people | people | version 3 |
-|---|---:|---:|
-| SOL, ramp to 30%: 5–10%, 10–15%, 15–20%, 20–25% of the maximum (5, 6, 10, 15 units) | 6.2, 6.3, 6.9, 6.9 | 6.4, 6.4, 6.3, 6.1 |
-| SOL, ramp to 50%: 15–20%, 20–25%, 25–30%, 30–40%, 40–50% (5, 9, 10, 5, 18) | 6.8, 7.9, 7.6, 8.2, 8.4 | 6.8, 6.7, 6.7, 6.6, 6.1 |
-| GM, ramp to 30%: 5–10%, 10–15%, 15–20%, 20–25%, 25–30% (35, 36, 49, 41, 26) | 6.9, 7.6, 8.4, 9.1, 8.1 | 6.4, 6.4, 6.4, 6.2, 6.2 |
-| GM, ramp to 50%: 15–20%, 20–25%, 25–30%, 30–40%, 40–50% (22, 13, 22, 37, 19) | 7.8, 7.5, 9.2, 9.1, 9.4 | 6.8, 6.7, 6.7, 6.5, 5.9 |
+| Rate at recruitment (spikes/s) by the threshold of the unit, in % of the maximum; medians, people / version 3 (units of the people) | SOL | GM |
+|---|---|---|
+| ramp to 10%: 0–3% | 5.0 / 5.8 (9) | 6.7 / 5.9 (65) |
+| 3–5% | 5.1 / 5.9 (6) | 5.9 / 6.0 (22) |
+| 5–10% | 6.5 / 5.7 (25) | 6.3 / 5.7 (65) |
+| ramp to 30%: 0–3% | 6.2 / 6.4 (7) | 7.4 / 6.4 (12) |
+| 3–5% | fewer than 5 units | 7.1 / 6.5 (15) |
+| 5–10% | 6.2 / 6.4 (5) | 6.9 / 6.4 (35) |
+| 10–15% | 6.3 / 6.4 (6) | 7.6 / 6.4 (36) |
+| 15–20% | 6.9 / 6.3 (10) | 8.4 / 6.4 (49) |
+| 20–25% | 6.9 / 6.1 (15) | 9.1 / 6.2 (41) |
+| 25–30% | **5.7** / 5.7 (5) | 8.1 / 6.2 (26) |
+| ramp to 50%: 10–15% | fewer than 5 units | **9.4** / 6.9 (8) |
+| 15–20% | 6.8 / 6.8 (5) | 7.8 / 6.8 (22) |
+| 20–25% | 7.9 / 6.7 (9) | 7.5 / 6.7 (13) |
+| 25–30% | 7.6 / 6.7 (10) | 9.2 / 6.7 (22) |
+| 30–40% | 8.2 / 6.6 (5) | 9.1 / 6.5 (37) |
+| 40–50% | 8.4 / 6.1 (18) | 9.4 / 5.9 (19) |
 
+| Slope of the rate against the threshold, within one ramp (spikes/s per %) | people: median (positive, of the people with a slope) | version 3 |
+|---|---|---:|
+| SOL, 10, 30 and 50% | +0.034 (3 of 3), +0.026 (**2 of 4**), +0.043 (3 of 4) | −0.017, −0.009, −0.011 |
+| GM, 10, 30 and 50% | −0.017 (**1 of 5**), +0.013 (5 of 6), +0.035 (6 of 6) | −0.010, −0.007, −0.020 |
+
+- **The growth with the threshold is a tendency of the medians, and not of every person or band.** It is clear in the GM at 30 and 50%, weak in the soleus, and absent in the GM at 10%. The bands in bold go against it.
 - Six people, and few units of the soleus: the medians by band are a direction, and not a target.
+- *Corrected on 2026-12-31, with no result of the runs seen:* the first text of this section (commit `d04ecf9e`) left out five bands and the ramp to 10%, among them those in bold, and said that every later unit starts faster. The conditions and what decides did not change.
 - The ramp is not the cause: it lasts 5.3 to 5.6 s in the medians of the people, and 5 s in the model.
 - The growth that version 3 has, from 5.8 to 6.8 spikes/s between the ramps to 10 and 50%, is in units of the same threshold: it comes from the faster ramp.
 - The force of the model rises late: in the ramp to 50% it is at 8% of the maximum when half of the time is gone, and that of the people was asked to rise in a line. It is told, and not corrected here.
