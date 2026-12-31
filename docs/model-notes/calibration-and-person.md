@@ -1746,6 +1746,7 @@ scenarios.
 | Contreras-Hernandez et al. (2024) | 25 people; SOL, MG, LG | rate and variation of the intervals | section 42.2, a reserve of the gate | never used |
 | Inglis et al. (2017) | 20 men and 18 women; TA | twitch | section 42.2, a reserve of the gate | never used |
 | Almokdad et al. (2023) | 37 people; TA | number of motor units, CMAP | section 42.2, a reserve of the gate | never used |
+| Arora et al. (2026), with the sample of data of its repository, `kelvinejones/CMAP-Scan-MUNE-Algorithms` | healthy people of one centre, their number not read; TA and hand | CMAP scans in two visits, and the number of motor units by several algorithms | closed since 2026-12-31 by the rule of the reserves of the gate (section 42.5, the note of that day); no file was opened | never used |
 | Brietzke et al. (2026) | 30 people; SOL | V wave, Hmax/Mmax | section 42.2, a reserve of the gate. One author worked with the laboratory of the original program; nothing says that people are shared | never used |
 | Unger et al. (2019) | 18 people; TA | Hmax/Mmax | section 42.2, a reserve of the gate | never used |
 | Reynolds et al. (2024) | 40 people; ankle | intrinsic stiffness, standing | section 42.2, a reserve of the gate | never used |
@@ -1977,6 +1978,10 @@ same group that is still unused and repeats no phenomenon left in the list.
 | H reflex | Hmax/Mmax, TA, at 10% | Unger et al. (2019), CC BY 4.0 | 11.2 ± 8.0% (18 people) | 10 people with no reflex to measure were left out |
 | stretch reflex | intrinsic stiffness, standing | Reynolds et al. (2024), CC BY 4.0 | 4.36, 5.04, 5.87 N·m/° for the two legs (16 people) | mechanical, not a reflex; the torque is not given |
 | stretch reflex | size of M1, SOL, standing | Thompson et al. (2019), CC BY 4.0 | 1.7 ± 0.6% of Mmax (9 people) | the window of the measure is not given |
+
+**One more closed source, since 2026-12-31:** the CMAP scans of the TA of Arora et al. (2026), in the repository
+`kelvinejones/CMAP-Scan-MUNE-Algorithms`. It has no row above, because no measure was taken from it. The rule of
+the reserves holds for it: see the note of that day in section 42.5.
 
 **Candidates of issue #190 that did not enter.** The article of Bontemps et al. gives only the means of a
 statistical model, and its files, 7.3 GB, were not downloaded. Two of the participants of Rossato et al. have
@@ -2655,6 +2660,15 @@ People have 40.4 to 43.3 ms, the calibrated model 50.0 and the original 43.5, ju
 - **For the next test, the rule of the units is missing its source.** A recording finds units by the size of their potential and by their depth. The next test needs a rule that takes them in the same way, from a published source, fixed before any new data are seen. ReMoto already has the grid of electrodes and
   the decomposition (`pyremoto.hdemg` and `pyremoto.decomposition`, sections 33, 34 and 36); what is missing is the source and the rule.
 - **A new version needs a new test.** The nine sources of the list were seen, so the next one uses the reserves of section 42.2, still closed, or sources published later.
+
+**2026-12-31, one more closed source: the CMAP scans of the TA of Arora et al. (2026).** The maintainer decided it on this day, for now. It is not a reserve with a place in a group of section 42.2: no measure and no value in people were taken from it. It is closed by the same rule, that of the reserves in section 42.3.
+
+- **What it is.** The sample of data of the repository `kelvinejones/CMAP-Scan-MUNE-Algorithms`, on GitHub, under the MIT licence: 54 files of CMAP scans (`.MEM`), each the response of a muscle to some hundreds of shocks of growing strength. As read on 2026-12-31, they are of healthy people of one centre, in two visits, of the TA and of the hand. The sample goes with Arora et al. (2026, IEEE Transactions on Biomedical Engineering, doi:10.1109/TBME.2026.3728251), which by its title is on the reliability and the agreement of the algorithms that count the motor units on such scans. The article is closed with it.
+- **Why.** It measures the phenomenon of a reserve, the number of motor units of the TA (Almokdad et al., 2023), which is almost an input of the model. And the people may be the same. One author is in both articles. As read on 2026-12-31 in the public records of the two deposits, the repository is of the laboratory of that study, and its files have the label of the multicentre protocol in which one group of that study was measured. That they are the same people is a hypothesis, which nobody checked.
+- **The rule.** Nobody compares ReMoto with these scans, nor with a number of the article, in any issue, and no value of the model is chosen with them.
+- **What was read.** The description of the repository, the list of its files and its licence; and the title, the authors and the journal of the article, in Crossref. No file was opened, and the abstract was not read.
+- **What does not change.** The gate that ran on 2026-12-30, its list and its reserves. This counts for the next test (the last point of the note of 2026-12-30 on the diagnosis).
+- **Until when.** The maintainer reviews it when an issue needs these scans, by a dated note here.
 
 ## 47. The validity matrix by cause, and what was chosen or predicted
 
