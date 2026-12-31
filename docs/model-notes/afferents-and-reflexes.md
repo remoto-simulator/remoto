@@ -2413,7 +2413,8 @@ a person, with its own motor threshold (an M wave of 0.1 mV) and its own test cu
 *The conditions.* Engine `…-chn1`, the one before the suffix; seeds 1 to 5, step 0.05 ms, the EMG peak to
 peak and without noise. The motor threshold is 10.4 to 11.3 mA, the test current 5.3 to 5.5 mA, the test
 reflex 17 to 22% of the maximal M wave (12.3 to 16.1 mV). With half the step, seeds 1 to 3, the reciprocal
-ratios change by up to 0.08 in one seed and 0.04 in the mean, and the other two results do not change. One
+ratios change by up to 0.08 in one seed and 0.04 in the mean, and the other two results do not change; the
+pulse of 1 ms lasts 1.05 ms in the first and 1.025 ms in the second (section 45.5). One
 seed of each protocol run again with `…-chn1-scp1` gave the same numbers.
 
 ### 45.1 The reciprocal inhibition: all or none, and too strong
@@ -2660,44 +2661,70 @@ threshold, and where one fires the shape says nothing.
 
 The random current of 2 mV makes at most 12 interneurons fire without a pulse, 3%, so no set fails for that.
 
-**3. The reflex: the three sets ahead fail in the time course, and do not repeat with half the step.** They change F, G and T.
-The reflex at the motor threshold and the shape are at 2 ms. Seeds 1 to 5 with 0.05 ms, 1 to 3 with 0.025 ms:
+**3. The reflex: the three sets ahead fail in the time course.** They change F, G and T. The reflex at the motor threshold and the
+shape are at 2 ms. Seeds 1 to 5 with 0.05 ms, 1 to 3 with 0.025 ms. The pulse asked for is of 1 ms and lasts one step more
+(section 14.3), so 1.05 ms with 0.05 and 1.025 ms with 0.025. The rows of 0.025 ms with a pulse of 1.05 ms are a correction of this
+check, made after the result:
 
-| set | `IN IaIn-MN` (nS) | step (ms) | reflex at the motor threshold | shape at 0.5, 0.6, 0.8, 1.25 | reflex at 2, 3, 4, 5 ms | outside |
-|---|---:|---:|---:|---|---|---|
-| people | | | 0.85 | −0.24, 0.14, 0.52, 1.48 | 0.85, 0.85, 0.88, 0.89 | |
-| G 40, T 2–20, F 5–15 | 10 | 0.05 | 0.845 | 0.00, 0.17, 0.68, 1.32 | 0.845, 0.910, 0.937, 0.937 | 3 and 4 ms |
-| | | 0.025 | 0.920 | 0.00, −0.05, 0.25, 2.13 | 0.920, 0.982, 0.987, 0.988 | size, 0.8, 1.25, 2 to 5 ms |
-| G 30, T 2–20, F 5–15 | 15 | 0.05 | 0.835 | 0.00, 0.12, 0.69, 1.35 | 0.835, 0.911, 0.932, 0.897 | 3 and 4 ms |
-| | | 0.025 | 0.894 | 0.00, −0.04, 0.26, 2.09 | 0.894, 0.974, 0.986, 0.959 | size, 0.8, 1.25, 3 to 5 ms |
-| G 60, T 2–20, F 6–18 | 10 | 0.05 | 0.842 | 0.00, 0.00, 0.57, 1.31 | 0.842, 0.909, 0.935, 0.937 | 3 and 4 ms |
-| | | 0.025 | 0.919 | 0.00, 0.00, 0.31, 2.11 | 0.919, 0.981, 0.987, 0.987 | size, 1.25, 2 to 5 ms |
+| set | `IN IaIn-MN` (nS) | step (ms) | pulse that runs (ms) | reflex at the motor threshold | shape at 0.5, 0.6, 0.8, 1.25 | reflex at 2, 3, 4, 5 ms | outside |
+|---|---:|---:|---:|---:|---|---|---|
+| people | | | | 0.85 | −0.24, 0.14, 0.52, 1.48 | 0.85, 0.85, 0.88, 0.89 | |
+| G 40, T 2–20, F 5–15 | 10 | 0.05 | 1.05 | 0.845 | 0.00, 0.17, 0.68, 1.32 | 0.845, 0.910, 0.937, 0.937 | 3 and 4 ms |
+| | | 0.025 | 1.025 | 0.920 | 0.00, −0.05, 0.25, 2.13 | 0.920, 0.982, 0.987, 0.988 | size, 0.8, 1.25, 2 to 5 ms |
+| | | 0.025 | 1.05 | 0.838 | 0.00, 0.15, 0.59, 1.34 | 0.838, 0.925, 0.951, 0.939 | 3 and 4 ms |
+| G 30, T 2–20, F 5–15 | 15 | 0.05 | 1.05 | 0.835 | 0.00, 0.12, 0.69, 1.35 | 0.835, 0.911, 0.932, 0.897 | 3 and 4 ms |
+| | | 0.025 | 1.025 | 0.894 | 0.00, −0.04, 0.26, 2.09 | 0.894, 0.974, 0.986, 0.959 | size, 0.8, 1.25, 3 to 5 ms |
+| | | 0.025 | 1.05 | 0.821 | 0.00, 0.14, 0.64, 1.35 | 0.821, 0.928, 0.948, 0.883 | 3 and 4 ms |
+| G 60, T 2–20, F 6–18 | 10 | 0.05 | 1.05 | 0.842 | 0.00, 0.00, 0.57, 1.31 | 0.842, 0.909, 0.935, 0.937 | 3 and 4 ms |
+| | | 0.025 | 1.025 | 0.919 | 0.00, 0.00, 0.31, 2.11 | 0.919, 0.981, 0.987, 0.987 | size, 1.25, 2 to 5 ms |
+| | | 0.025 | 1.05 | 0.833 | 0.00, 0.00, 0.43, 1.31 | 0.833, 0.926, 0.937, 0.926 | 3 and 4 ms |
 
 - **Where the limit is.** With these parameters the curve becomes gradual, inside the bands, and has the size of people at the motor
   threshold, at 0.05 ms; but the inhibition ends too soon, at 3 and 4 ms, in the three sets.
-- **Half the step does not give the same answers,** though the same Ia fibres and interneurons fire, to one. This is not of the sets
-  alone: the present model moves by 0.06, and they by 0.07 to 0.09 (below). The time course at 0.05 ms is enough for none to be kept.
-- **Seeds 1 to 3 with 0.05 ms** give 0.839, 0.821 and 0.833 at the motor threshold, so the difference between the two steps is not
-  that of the seeds.
+- **With the same pulse, half the step gives the same answers.** The rule asked for half the step and said nothing of the duration of
+  the pulse, which changes with it (below). As it was written, the three sets also fail this check; with 1.05 ms in both, they do not. The
+  time course with 0.05 ms alone is enough for none to be kept.
+- **They fail by little.** The bands of people end at 0.90 and 0.93 at 3 and 4 ms, and the sets are at 0.91 and 0.93 to 0.94. This ratio
+  moves by more than that with a small change of the test (below), so these runs do not tell a set just outside from one just inside.
+  The rule was written before and decides.
 
 #### Outside the rule, after the result
 
 None of this chose or excluded a set.
 
-**The reflex by the time step.** The present model and the first set, both with 10 nS in `IN IaIn-MN`, seeds 1 to 3, each seed with
-its own test current at each step. Reflex over the test at the motor threshold, but for the first two columns, at 2 ms:
+**The reflex by the time step: it is the duration of the pulse.** A pulse is on at every step within its width of its start, both ends
+included (section 14.3). So one of 1 ms runs for 1.05, 1.025 and 1.0125 ms with steps of 0.05, 0.025 and 0.0125 ms, and with the
+threshold by charge a shorter pulse fires fewer Ia fibres. The test reflex alone, present model, 5.5 mA, seeds 1 to 5:
 
-| | step (ms) | test reflex of each seed (mV) | 0.8 | 1.25 | 1 ms | 2 | 3 | 4 | 5 |
-|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| present | 0.05 | 3.51, 2.80, 2.15 | 0.805 | 0.805 | 0.612 | 0.805 | 0.895 | 0.937 | 0.959 |
-| | 0.025 | 2.94, 2.88, 2.15 | 0.868 | 0.868 | 0.647 | 0.868 | 0.979 | 0.980 | 0.987 |
-| | 0.0125 | 3.42, 2.74, 2.70 | 0.811 | 0.811 | 0.621 | 0.811 | 0.872 | 0.906 | 0.933 |
-| G 40, T 2–20, F 5–15 | 0.05 | 3.51, 2.80, 2.15 | 0.906 | 0.778 | 0.666 | 0.839 | 0.928 | 0.958 | 0.954 |
-| | 0.025 | 2.94, 2.88, 2.15 | 0.980 | 0.830 | 0.690 | 0.920 | 0.982 | 0.987 | 0.988 |
-| | 0.0125 | 3.42, 2.74, 2.70 | 0.892 | 0.790 | 0.659 | 0.837 | 0.908 | 0.919 | 0.913 |
+| step (ms) | pulse that runs (ms) | H reflex (mV) | motoneurons that fire | maximal M wave (mV) | Ia fibres of the soleus, seed 1 |
+|---:|---:|---:|---:|---:|---:|
+| 0.05 | 1.05 | 3.33 | 440 | 14.32 | 322 |
+| 0.025 | 1.025 | 2.88 | 414 | 14.33 | 313 |
+| 0.0125 | 1.0125 | 2.67 | 397 | 14.37 | 306 |
+| 0.05 | 1.00, `pulseSteps` "width" | 2.46 | 380 | | 299 |
+| 0.025 | 1.00, `pulseSteps` "width" | 2.47 | 380 | | 299 |
 
-- With 0.0125 ms the inhibition comes back near that of 0.05 ms, so the difference at 0.025 ms does not shrink with the step.
-- At 3 ms the set stays above the band of people, 0.80 to 0.90, at the three steps.
+With the same duration the same fibres fire, and the reflex differs by less than 1%. The integration is not the cause.
+
+The conditioned reflex over the test, present model, seeds 1 to 3, at the motor threshold: mean, and lowest to highest seed. In the first
+five rows each seed has the test current that it has with 0.05 ms, 5.5, 5.4 and 5.3 mA; in the last two, the one that it chooses with
+that step, 5.4 to 5.6 mA:
+
+| step (ms) | pulse that runs (ms) | test reflex of each seed (mV) | 2 ms | 3 | 4 | 5 |
+|---:|---:|---|---:|---:|---:|---:|
+| 0.05 | 1.05 | 3.51, 2.80, 2.15 | 0.805 (0.80–0.81) | 0.895 (0.87–0.91) | 0.937 (0.90–0.96) | 0.959 (0.93–0.99) |
+| 0.025 | 1.05 | 3.52, 2.82, 2.17 | 0.802 (0.80–0.81) | 0.893 (0.87–0.91) | 0.934 (0.90–0.95) | 0.961 (0.93–0.99) |
+| 0.0125 | 1.05 | 3.53, 2.83, 2.16 | 0.811 (0.80–0.84) | 0.907 (0.87–0.95) | 0.935 (0.90–0.95) | 0.961 (0.93–0.99) |
+| 0.025 | 1.025 | 2.94, 2.60, 1.94 | 0.832 (0.78–0.93) | 0.903 (0.86–0.97) | 0.926 (0.90–0.98) | 0.928 (0.90–0.98) |
+| 0.0125 | 1.0125 | 2.77, 2.17, 1.77 | 0.825 (0.79–0.85) | 0.932 (0.91–0.95) | 0.972 (0.96–0.99) | 0.985 (0.96–1.01) |
+| 0.025 | 1.025, own current | 2.94, 2.88, 2.15 | 0.868 (0.81–0.93) | 0.979 (0.96–1.01) | 0.980 (0.95–1.01) | 0.987 (0.98–1.00) |
+| 0.0125 | 1.0125, own current | 3.42, 2.74, 2.70 | 0.811 (0.79–0.82) | 0.872 (0.86–0.89) | 0.906 (0.88–0.93) | 0.933 (0.90–0.97) |
+
+- **With the same pulse and current the three steps agree,** within 0.02 in the mean.
+- **The 0.811 of the last row is not a return to 0.805 by a finer step.** Its pulse is the shortest, and each seed took a larger current
+  for it. With the currents of 0.05 ms the same pulse gives 0.932 at 3 ms, and not 0.872.
+- **The ratio is uneven in the size of the test.** From one row to another a seed goes from 0.78 to 0.93 at 2 ms, and the mean of three
+  seeds from 0.87 to 0.98 at 3 ms. Three seeds with one test each do not measure a difference of 0.05.
 
 **The posterior roots.** The addition to the rule asks for them only if a set with another F is kept, and none is. They were measured
 all the same, in a simpler way than in the lines of the validity matrix: `posterior-root-reflexes` with version 3 of the profile, seeds

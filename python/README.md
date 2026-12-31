@@ -715,7 +715,7 @@ python python/examples/reciprocal_strength.py reflex   --out results/strength   
 ```
 
 `roots`, `steps` and `test` are measures outside the rule: the posterior root reflexes with the thresholds of the search, and
-the H reflex by the time step. On a notebook of 2 cores, `one` takes 3 minutes, `together` 14 and `reflex` 20.
+the H reflex by the time step. With `--same-pulse` the pulse lasts the same with every step, 1.05 ms. On a notebook of 2 cores, `one` takes 3 minutes, `together` 14 and `reflex` 20.
 
 ### The descending command against EEG and pyramidal tract neurons
 

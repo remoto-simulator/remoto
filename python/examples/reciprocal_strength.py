@@ -70,6 +70,11 @@ def base(args, step_ms: float, current: bool, motoneurons: bool = True):
     if current:
         s.table("INJECTED_CURRENT").set({"ACTIVE": 1, "CD_SIGNAL": "random", "TINI": 0, "TFIN": 1000},
                                         CD_NUCLEUS="IN_ext", CD_NEURON_TYPE="IaIn")
+    if getattr(args, "same_pulse", False):
+        # a pulse is on at every step within its width of its start, both ends included, so one of 1 ms lasts 1.05 ms
+        # with a step of 0.05 and 1.025 with 0.025 (section 14.3); this width gives it 1.05 ms with each of the three steps
+        for nerve in ("PTN", "CPN"):
+            s.settings["nerveStimulus"].setdefault(nerve, {})["pulseWidth"] = 1.05 - step_ms / 2
     return s
 
 
@@ -243,7 +248,7 @@ def steps(args) -> tuple[list[dict], str]:
                        "| set | step (ms) | test (mV) | " + " | ".join(f"{x:g}, {i} ms" for x, i, _ in wanted) + " |",
                        "|" + "---|" * (len(wanted) + 3)]
     for step in (0.05, 0.025, 0.0125):
-        of = calibrate(args, args.seeds, step)
+        of = calibrate(args, args.seeds, 0.05 if args.same_current else step)
         for point in (NOW, known[args.sets[0]]):
             got = ratios(args, point, step, of, wanted)
             rows += got
@@ -309,6 +314,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--seeds", type=int, nargs="+", help="1 and 2; in reflex, 1 to 5; in roots and steps, 1 to 3; in test, 1 to 5")
     p.add_argument("--sets", nargs="+", default=["G 40, T 2–20, F 5–15", "G 30, T 2–20, F 5–15", "G 60, T 2–20, F 6–18"],
                    help="reflex: the sets, as the table of together names them")
+    p.add_argument("--same-pulse", action="store_true",
+                   help="the pulse lasts 1.05 ms with every step, as with 0.05 ms, and not one step more than 1 ms")
+    p.add_argument("--same-current", action="store_true", help="steps: each seed keeps the test current that it has with 0.05 ms")
     p.add_argument("--jobs", type=int, default=2, help="runs at the same time")
     args = p.parse_args(argv)
     args.seeds = args.seeds or {"reflex": [1, 2, 3, 4, 5], "test": [1, 2, 3, 4, 5], "roots": [1, 2, 3], "steps": [1, 2, 3]}.get(args.stage, [1, 2])
