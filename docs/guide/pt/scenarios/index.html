@@ -160,6 +160,19 @@
           <p><b>Os legados servem para validar as pesquisas já publicadas com eles.</b> Têm o id começado por
             <code>legacy-</code> e mantêm os valores do modelo como foram publicados. Em várias linhas da matriz de
             validade, esses valores não reproduzem as pessoas.</p>
+          <p id="may-change"><b>Alguns cenários ainda podem mudar de uma versão do ReMoto para outra.</b> Os publicados antes
+            da versão 4.0.0 mantêm os valores: os 19 do banco original, os 16 do projectFR e os 6 do ReMoto_AIDP, 41 ao
+            todo. Os que entraram na 4.0.0 ou depois dela podem receber outros valores, porque o ReMoto 4 ainda não foi
+            divulgado formalmente: são os calibrados e todos os outros montados para o ReMoto 4. O
+            <a href="https://github.com/remoto-simulator/remoto/blob/master/CHANGELOG.md" target="_blank" rel="noopener">registro de mudanças</a>
+            diz o nome de cada cenário cujos resultados mudam.</p>
+          <p>O começo do id não separa uns dos outros, pois alguns dos que podem mudar também começam por
+            <code>legacy-</code>. O que separa é a origem, no campo <code>origin.source</code> do arquivo JSON. Num cenário que
+            pode mudar, ela começa por <code>ReMoto 4</code>, ou é <code>ReMoto_AIDP</code> com o número de uma issue, como
+            <code>#119</code>.</p>
+          <p>Uma correção do simulador pode mudar os resultados de qualquer cenário, inclusive dos antigos, e muda também a
+            versão do motor. Toda simulação guarda o cenário exato e a versão do motor, e com os dois
+            <a href="../simulation/#determinism">um resultado se repete</a> bit a bit.</p>
           <p>Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
             verbete abaixo diz o que está ligado naquele cenário.</p>
         </div>
