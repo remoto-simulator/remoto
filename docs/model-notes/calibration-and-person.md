@@ -1604,6 +1604,8 @@ Each letter is the median of seeds 1 to 5 of that line in a set: B the base, SG 
 - that the forecast must lose no line and pass the guard, with no margin for its own error;
 - the command found in seed 6.
 
+**Accepted on 2026-12-31.** The maintainer accepted the five, as they are written, before the formula ran: it runs only with the six sets complete, and they were not.
+
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
 On a date still to be set, after the release of 4.14.0 (the notes of 2026-12-27 in section 42.5), one frozen model of the ankle
