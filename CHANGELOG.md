@@ -28,6 +28,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The constitution and the guide say which public scenarios may change** (issue #269; section 8 of `CONSTITUTION.md`). The 41 published before 4.0.0 keep their values: 19 of the original database, 16 of projectFR and 6 of ReMoto_AIDP. Those added in 4.0.0
+  or after it may get other values, because ReMoto 4 has not been formally announced yet, and this file names each one whose results change. The field `origin.source` of the scenario tells the two apart, and not the prefix `legacy-`. No scenario and no result of the simulator changes.
 - **The model notes have a second source in people for the reciprocal inhibition of the soleus, and the thresholds of the tibialis anterior at the roots** (issue #270, part 1; section 45.7 of the model notes). At rest the inhibition begins
   at 0.6 to 0.75 of the motor threshold in three studies, and two studies of the time course agree at 2 and 3 ms and not at 4 ms. In four studies the reflex of the roots begins in the tibialis anterior at 0.99 to 1.12 times the current of the
   triceps surae, as in `posterior-root-reflexes`. The files of today can give the nerve and the roots different thresholds. No value of the profile, no scenario and no result of the simulator changes.
