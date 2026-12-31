@@ -2881,12 +2881,11 @@ at 10 ms:
 | F 7–10 | 0.3 | 0.42 | 0.66 | 0.79 | 0.84 | 0.86 | 0.90 | 0.92 |
 | F 6–12 | 0.3 | 0.46 | 0.70 | 0.80 | 0.86 | 0.89 | 0.91 | 0.92 |
 | F 7–9, G 150 | 0.3 | 0.64 | 0.83 | 0.91 | 0.93 | 0.94 | 0.95 | 0.96 |
-| F 6–12 | 1.3 | 0.29 | 0.57 | 0.78 | 0.86 | 0.90 | 0.91 | 0.93 |
+| F 6–12 | 1.3 | 0.30 | 0.58 | 0.78 | 0.86 | 0.90 | 0.92 | 0.94 |
 
 **3. The delay does not mend it.** F 6 to 12 is the only one that fails only in time, so it is the only one that the rule runs again with 1.3 ms. With
-60 nS it has the size and the shape, 0.29 and 0.83 at 0.8 and 0.9, and the inhibition is still largest at 2 ms or before, and stronger there. These are seeds 1 to 5. The size, 0.860
-(0.012), is within one standard error of the limit, so the rule asks for seeds 6 to 10 too. They were not run: the time fails by so much that
-they could not change the verdict.
+60 nS it has the size and the shape, 0.30 and 0.79 at 0.8 and 0.9, and the inhibition is still largest at 2 ms or before, and stronger there. With
+seeds 1 to 5 the size, 0.860 (0.012), was within one standard error of the limit, so seeds 6 to 10 were run too. The values are the mean of the ten, with the size at 0.862 (0.014).
 
 No set passes, so steps 4 and 5 do not apply.
 
@@ -2907,7 +2906,7 @@ reflex at 5 ms nearest to that of people:
   and is too strong, 0.75 at 5 ms.
 - **What is missing is an inhibition that lasts.** In the model it falls to half in 1 ms after its largest value and to a quarter in 2 ms. In the 6 people of Delwaide
   and Oliver it is largest at 6 ms and at 8 ms still has half of it. In the one person of Hultborn et al. it is the same at 5 and at 6.8 ms.
-- **So the size at 5 ms hides a stronger effect.** With delays up to 2.3 ms and about the size of people at 5 ms, the reflex at 2 ms falls to 0.29 to 0.64 of the
+- **So the size at 5 ms hides a stronger effect.** With delays up to 2.3 ms and about the size of people at 5 ms, the reflex at 2 ms falls to 0.30 to 0.64 of the
   test, and in people it is at 0.89 to 1.07.
 - **Where it could come from.** The interneurons fire once each, all within 2 ms (F 7 to 10 at 10.8 mA, seeds 1 and 2), and the inhibition is short. A longer inhibition in the motoneuron would change the reciprocal
   and the recurrent ones too. Interneurons that fire spread in time would not. Which of the two people have was not looked for, and neither is
