@@ -1453,6 +1453,72 @@ inhibitions, 1 to 3 for the rest. *Inside* counts the eight widths in each of th
 
 Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Munson, J Neurophysiol 57:1227.
 
+### 37.13 The rule of version 5 of the profile, written before the runs (issue #269)
+
+Written on 2026-12-30, before any run of this issue. It is a proposal, and holds from the day that the maintainer accepts it, with the date written here. That the profile stays in version 3, with the exact duration of the pulse and nothing else, is a valid result.
+
+**What had been seen when this was written.** Versions 2, 3 and 4 (sections 37.9 to 37.12); the gate, where version 3 hits 1 of the 12 measures (section 42.5); and the search of section 14.8, with its measures of the nerve. No source reserved in section 42.2 was opened. The twelve measures of the gate were seen, so none of them is a
+blind test of version 5, and none chooses a value here.
+
+**The words** *base*, *set*, *line*, *inside*, *distance outside* and *at the edge* are those of section 37.11.
+
+**1. The base** is version 3 with one change: the pulse of the nerve lasts exactly its width (`pulseSteps` at `"width"`, section 14.3), decided by the maintainer on 2026-12-30. At a step of 0.05 ms the pulse of 1 ms goes from 1.05 to 1.00 ms.
+
+- Only the lines with a pulse in a nerve can change. The others are those of version 3 on the same engine, and are not measured again: one contraction, seed 1, has to come out the same, digit for digit.
+- Every current in mA is expected to go up a little, by less than 5%. A line that is a ratio of two currents, or an amplitude over another, is compared with people. A current in mA is told, and is not a line.
+- The thresholds of the Ia fibres stay. They are fitted again only if the threshold of the H reflex over that of the M wave leaves the quartiles of people at one of the eight widths of section 14.2.
+
+**2. What may be added to the base.** A closed list. Each entry needs the word of the maintainer before its runs, and an entry that was not accepted is not tried.
+
+| entry | values | where it comes from | state on 2026-12-30 |
+|---|---|---|---|
+| N, the nerve | `axonThresholdSTD` 15% in place of 5; Ia synapses on the motoneurons of the triceps surae at 360 nS in place of 330 | section 14.8 | a candidate; waits for the maintainer |
+| P, the pool | the condition of section 14.9 that is ahead. It needs `iaSizeWeight`, an option that is off by default and is only on the branch of issue #249 | section 14.9 | a condition is ahead by the first criterion; the runs of what it may lose have not ended |
+| R, the rates of the soleus | what issues #268 and #260 find, if it is a value of the profile and not an equation | issues #268, #260 | not begun |
+
+- N and P both move the Ia synapse, and in opposite directions. Together, the conductance is found again by the rule of section 14.9: from 180 to 480 nS in steps of 30, the one with Hmax/Mmax nearest to 0.50 in seed 1. It is one value more, and is counted as such.
+- **An option of the engine that is off by default may enter the profile. A change that alters the result of a published scenario may not:** it stops the issue, and goes to the maintainer.
+- *The sets:* the base; the base with each entry accepted, alone; and the base with all of them. With three entries they are five sets. None is added after a result is seen.
+
+**3. The lines, and which entry reaches them**
+
+| lines | how many | N | P | R |
+|---|---|---|---|---|
+| nerve and reflex, all of the second table of section 37.12, and the five lines of section 14.8 | 25 rows | yes | yes | yes |
+| the latency of the stretch reflex; G and K | 3 | yes | yes | yes |
+| **voluntary contraction of the triceps surae:** rates at recruitment, slopes, plateau rates, torque at 0° and 20°, SD of the force, median frequency of the EMG, coherences and variation of the intervals | all of section 37.12 | **yes,** by the Ia synapse | yes | yes |
+| the 36 lines of section 41.7 | 36 | yes | yes | yes |
+| the tibialis anterior in a contraction | 8 rows | no: one contraction has to come out the same | no | no |
+
+The Ia synapse acts in a contraction too, because the spindles fire. So N is not a change of the nerve only, and **no set enters the profile before its contractions are measured.** For each set the maximal contraction is measured again (section 46.1), and the command of each level is found again by the torque.
+
+**4. The choice**
+
+- *Seeds 1 to 5 choose.* Among the sets that lose nothing, the one ahead has more lines inside, over all the lines of point 3; then the smaller sum of the distances outside; then fewer values moved. It takes the place of the base only with two lines more inside, because one line can be won by chance among so many.
+- *What may not be lost,* the guard and the steps that count are those of point 3 of section 37.11. These have no exception: Hmax/Mmax and the order of the two thresholds at every width; the latency of the stretch reflex, not later in four or five of the five seeds; the maximal torque; no motoneuron that fires on its own at rest;
+  the two pools whole at 100 spikes/s.
+- *Fitted again, and only when its own line moves:* `recurrentDischarge` of the soleus, by the persistence of the F wave, when it is 0.10 or more from people, in 0.0077 to 0.023 (section 37.11). With N it is 0.71 against 0.83 to 0.86, so it would be.
+- *Seeds 6 to 10 and half the step check, once,* the set chosen and the base, in every line that changed side. A line that changes side in one group only is at the edge. At 0.025 ms the pulse already has the same duration, by `pulseSteps`.
+- **If every set loses something,** none is chosen by the rule. The maintainer sees the set with more lines inside and each loss with its size, and accepts it or not. The rule does not change after the runs.
+
+**5. When it stops.** The sets run once. If none is ahead of the base, version 5 is the base.
+
+**6. The time.** From the runs of section 37.12, three at a time on one computer of 12 threads:
+
+| part, one set | hours |
+|---|---:|
+| maximal contraction and the search of the commands | 0.4 |
+| contractions of the triceps surae, G and K, seeds 1 to 5 | 1.8 |
+| the 36 lines of section 41.7 | 0.5 |
+| nerve and reflex, with the eight widths | 1.6 |
+| latency of the stretch reflex | 1.2 |
+| **one set, seeds 1 to 5** | **5.5** |
+| the check, for the set chosen | 6 to 8 |
+
+The base needs only the nerve, 1.6 hours. With one entry accepted it is about 14 hours in all, with two about 25, and with three about 31. Sets do not depend on one another, so two or three computers divide it.
+
+**7. What does not change.** Versions 1 to 4 of the profile, the published scenarios that are older than 4.0.0, the default of `pulseSteps` and the results of the engine.
+
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
 On a date still to be set, after the release of 4.14.0 (the notes of 2026-12-27 in section 42.5), one frozen model of the ankle
