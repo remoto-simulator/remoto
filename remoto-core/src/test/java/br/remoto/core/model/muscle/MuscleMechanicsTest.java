@@ -34,8 +34,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * feita para ser avaliada ali — mas nada no código impede. É mecanismo concreto para a pergunta
  * sobre força negativa no músculo de Hill, em {@code MODEL-NOTES.md}, seção 7.
  *
- * <p>As velocidades medidas num cenário de estiramento ficam em ±1 L0/s, longe do limite, então
- * isto não afeta os cenários publicados — é borda, não defeito corrente.
+ * <p>In the 26 public scenarios with this muscle an active fibre shortens at 2.6 L0/s at most, a third of
+ * the limit, so this does not affect them (issue #271; section 7 of {@code MODEL-NOTES.md}). A muscle at
+ * rest passes the limit at the start of some runs, with no active force to be negative.
  */
 class MuscleMechanicsTest {
 
@@ -192,9 +193,9 @@ class MuscleMechanicsTest {
                         HillMuscle.MAXIMUM_VELOCITY_F)
                 .isNegative();
 
-        // E a borda não é alcançada pelos cenários: num estiramento imposto a velocidade fica em
-        // ±1 L0/s, quase uma ordem de grandeza abaixo do limite.
-        assertThat(HillMuscle.forceVelocity(1.0, -1.0, true))
+        // The public scenarios do not reach it: their fastest shortening of an active fibre is 2.6 L0/s,
+        // measured at every step (issue #271; section 7 of MODEL-NOTES.md).
+        assertThat(HillMuscle.forceVelocity(1.0, -2.7, true))
                 .as("na faixa que os cenários exercitam a força continua positiva")
                 .isPositive();
     }

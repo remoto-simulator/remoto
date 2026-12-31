@@ -67,6 +67,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 - **The knee angle of the gastrocnemii is said as the program has it** (issue #271). The page of the equations, the help of the parameter in the editor and the comment of the code said that the geometry exists with the knee at 0° only. MG and LG have it at 0° in the four joint models,
   and at 90° in the position task and the inverted pendulum, as the guide and the figure of the editor already said; SOL and TA do not depend on the knee. A test pins it through the joint models. No result of the simulator changes.
+- **The model notes give the velocities that the fibres of the Hill type muscle reach in the public scenarios** (issue #271; section 7 of the model notes). They said that these stay within ±1 L0/s, from one scenario. Read at every step of the 26 with this muscle, an active fibre
+  shortens at 2.6 L0/s at most, a third of the velocity beyond which the formula of the force turns negative. Only a muscle at rest passes it, at the start of some runs, where there is no active force. No scenario and no result of the simulator changes.
 
 ### Results changed
 

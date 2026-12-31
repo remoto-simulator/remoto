@@ -66,9 +66,27 @@ negligible effect within the fitted range. `Vmax` is therefore **an extrapolated
 measured value**, and the region beyond it is outside the fit by construction. The negative force
 there is the arithmetic of a rational function continued past its root, not a claim of the model.
 
-The velocities the scenarios exercise stay within ±1 L0/s, almost an order of magnitude below the
-limit: it is an edge case, not a current defect. `MuscleMechanicsTest` pins the table of constants
-and the behaviour; if anyone clamps the force at zero, the assertion fails on purpose, so that the
+**In the public scenarios no active fibre reaches the limit** (issue #271). The velocity was read at every step of the 26 that have this muscle, over their whole
+duration, with a copy of the engine `…-one1-exp1-num1` that only reads it: the results with and without the reading are the same, byte for byte, in the
+scenario compared, `legacy-hill-muscle`. In L0/s, negative in the shortening:
+
+| fibres | shortening, the fastest | lengthening, the fastest |
+|---|---|---|
+| active above 1%, after the first 100 ms | −2.2: LG at 1.02 s of `legacy-full-model` and at 2.07 s of `legacy-force-task` | 1.4: SOL in `legacy-clonus` |
+| active above 1%, in the first 100 ms | −2.6: TA at 63 ms of `legacy-spindle-sinusoidal-stretch` | 0.1 |
+| at rest, after the first 100 ms | −4.7: SOL in `legacy-ankle-impedance` | 12.1: TA in `legacy-ankle-impedance` |
+| at rest, in the first 100 ms | −9.9: TA at 5.5 ms of seven scenarios | 31.8: SOL at 1.8 ms of the two of `ankle-perturbations` |
+
+- **An active fibre shortens at a third of the limit at most.** In the perturbations of the ankle, the stretch reflex, the postural control and the ramp of
+  `legacy-hill-muscle` it stays between −0.9 and 1.2 after the first 100 ms. The fastest are the start of the contraction of the force tasks, −1.5 to
+  −2.2, the response to the pulse in `legacy-full-model`, −2.2, the release of the foot in the position tasks, up to −1.9, and the bursts of the clonus, up to −1.9.
+- **At the start the muscle leaves its initial length** and passes the limit in the TA, before any fibre is active. The active force is then 0, so
+  nothing negative enters the result. With a muscle at rest there is no active force to be negative at any velocity.
+- **It is an edge case, not a current defect.** A scenario of yours with a faster movement of an active muscle can reach it: look at the velocity of the muscle.
+
+This section said until 2026-12-31 that the velocities stay within ±1 L0/s, from one scenario of stretch.
+
+`MuscleMechanicsTest` pins the table of constants and the behaviour; if anyone clamps the force at zero, the assertion fails on purpose, so that the
 change gets discussed. There is precedent in the source itself for clamping: it adjusted `Vmax`
 precisely because what happens at the extrapolated end should be plausible, and measured that doing
 so does not alter the useful range.
