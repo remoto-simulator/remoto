@@ -1743,3 +1743,60 @@ The rate of the SOL at 30% has already left people at 4 times. In these runs no 
 - The noise was tried in three forms without a value to fit, and the `gKQ` in two values. Other forms, other values and the two changed together were not tried, as the rule asks.
 - The cause of the high rate of the soleus at 50%, and of its low coherence at 10%, is not found.
 - That 5 times loses no line of the 36 does not make it a candidate: it wins none either, and the other lines of section 37.12 were not measured with it here.
+
+### 41.8 Why the soleus fires too fast at high force: the sources, the model as it is and the rule, written before the runs (issue #268)
+
+Written on 2026-12-30, before any run with a change. **At half of the maximal torque every S unit of the soleus already fires, at 12.5 spikes/s, and makes 96% of the force of the muscle; no FF unit fires. In people the soleus fires at 8.0 there, and at about 10.7 in a maximal effort.**
+This is a diagnosis: no value is chosen, and that none of the hypotheses is the cause is a valid result.
+
+**1. The model as it is.** Version 3 of the profile, the ankle at 0°, the contraction of section 41.6 shortened to 6 s, with the window from 2 to 6 s; seeds 1 to 5, medians. At 50% it gives the 12.5 spikes/s of the long one. The engine is that of release 4.14.0 without the recording of the signals.
+
+| | 10% | 30% | 50% | 100% |
+|---|---:|---:|---:|---:|
+| units that fire: SOL (of 900) | 484 | 752 | 837 | 900 |
+| the same, GM (of 600), GL (of 260) | 184, 78 | 283, 124 | 411, 177 | 600, 260 |
+| rate: SOL, GM, GL (spikes/s) | 7.0, 6.9, 6.8 | 9.9, 9.8, 10.0 | 12.5, 11.5, 11.6 | 18.8, 19.1, 19.1 |
+| people, the same (Hug et al., 2021) | 7.0, 8.4, 7.7 | 7.8, 10.4, 10.4 | 8.0, 13.0, 11.6 | – |
+| force of the tendon: SOL, GM, GL (N) | 220, 31, 14 | 672, 95, 43 | 1046, 191, 88 | 1710, 656, 301 |
+| of the maximal force of its units, SOL and GM | 0.11, 0.03 | 0.34, 0.08 | 0.53, 0.16 | 0.87, 0.61 |
+| units of the SOL that fire: S, FR, FF | 60, 0, 0% | 94, 0, 0% | 100, 73, 0% | 100, 100, 100% |
+
+- **The rate is too high at the maximum too:** 18.8 spikes/s, against 10.7 ± 2.9 in the maximal effort of Bellemare et al. The error is not of the 50% only.
+- **In people the rate of the soleus hardly grows from 10 to 50%, and that of the gastrocnemii does.** In the model the three grow alike, because they have the same motoneurons and the same command.
+- **The force against the rate, from the equation of the units and not from a run.** With every unit at one rate the soleus gives half of its maximum at 6.9 spikes/s and each gastrocnemius at 16.1. The S units of the soleus reach it at 3.4 to 5.8, the FR at 6.5 to 12.8 and the FF at 14.0 to 20.4.
+  The 28% of the force of the soleus that is not in use at 50%, and the 59% of the GM, belong to FR and FF units.
+
+**2. The sources.** Read in the abstract, except where a section is given.
+
+| what | source | value |
+|---|---|---|
+| recruitment | Oya et al. (2009, [doi:10.1113/jphysiol.2009.175695](https://doi.org/10.1113/jphysiol.2009.175695)); 42 units of the soleus of 5 people | units are recruited up to near 95% of the maximum; those recruited later fire faster, at the start and at the peak |
+| | Hali et al. (2020, [doi:10.1016/j.neuroscience.2019.12.023](https://doi.org/10.1016/j.neuroscience.2019.12.023)); 157 units, ramps up to 100% | the thresholds of the soleus are 41% below those of the GM and 54% below those of the GL |
+| rate in a maximal effort | Bellemare et al. (1983, [doi:10.1152/jn.1983.50.6.1380](https://doi.org/10.1152/jn.1983.50.6.1380)); soleus, 4 people | 10.7 ± 2.9 spikes/s |
+| force against the rate | Macefield et al. (1996, [doi:10.1152/jn.1996.75.6.2509](https://doi.org/10.1152/jn.1996.75.6.2509)); 13 units of the toe extensors | half of the force at 9.6 ± 0.6 (SE) Hz, lower in the slower units. No source of single units of the triceps surae was found |
+| contraction time | Vandervoort and McComas (1983), section 28.1 | SOL 156.5 ± 14.7 ms, GM 113.7 ± 19.6, GL 100.0 ± 10.8; the model has 139.0, 79.5 and 70.5 |
+| rates by the level | Hug et al. (2021), section 41.6 | the table above |
+
+**3. The changes.** One at a time, on version 3, and each with a value fixed here. None is a proposal for the profile.
+
+| change | what it does | hypothesis |
+|---|---|---|
+| R1.5 | the threshold of every motoneuron of the soleus, over the lowest one (12.35 mV), times 1.5: the last unit goes from 20.9 to 25.2 mV | 1, recruitment too early: predicts a lower rate |
+| R0.5 | the same, times 0.5: 16.6 mV | the opposite of 1: the strong units come earlier and take the force |
+| T | `TAU_FORCE` times 1.126 in the soleus, 1.430 in the GM and 1.418 in the GL, the contraction times of people over those of the model | 2, the twitches add up too little |
+| D0.8, D0.65 | the synapses of the command on the soleus times 0.8 and 0.65, those on the gastrocnemii as they are | 3, the share of the command among the muscles |
+| K | `gKQ` of the S units of the soleus at 9 times the original value, in place of 6 | 4, added from point 1: the S units go on speeding up after they have little force to give |
+
+- For each change the maximal torque is found again, as the highest over the rates of the command (75 to 200 spikes/s in steps of 25, seed 1), and the command of 50% of *that* maximum, in seed 1, within 0.75 points. Then seeds 2 to 5.
+- A change that needs a new equation is not tried. The ratio of the tetanus to the twitch, which sets the shape of the curve, is a constant in the engine.
+
+**4. What decides.** The median rate of the soleus at 50% in each seed. It has to fall by 2.1 spikes/s to reach the fastest person (10.4).
+
+- *Kept:* it falls by 1.1 or more, half of the way, in the five seeds. *Enough alone:* the median of the seeds is between 6.4 and 10.4.
+- *Discarded:* it falls by less, or rises.
+- Two values of one change count as one hypothesis: it is kept if one of them is.
+- *Told, and not judged:* the maximal torque beside the 89 to 114 N·m estimated in people, the rate at the maximum beside 10.7, the rates of the GM and the GL beside people, and the force of each muscle.
+- A hypothesis that is kept is also run at 10 and 30%, to see what it takes out of people there.
+
+**5. When it stops.** The changes run once, and no value is added after a result is seen. If more than one is kept, they are not combined here: the combination belongs to the rule of the next version of the profile (issue #269). The profile, the published scenarios and the engine do not change.
+The threshold and the synapses touch the reflex, and `gKQ` the ΔF: what each would cost there is said, and measured only if the maintainer wants the correction. The rate at which a unit starts to fire belongs to issue #260. No measure of the gate is used, and the sources reserved in section 42.2 stay closed.
