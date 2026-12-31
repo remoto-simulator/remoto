@@ -438,14 +438,14 @@ public final class LegacyScreens {
                                 + " with the ISI mean 0, it is the rate itself (any rate profile). Start, Stop and"
                                 + " the other signal fields are not used.",
                         "Imported spike trains: a tract given trains made outside ReMoto (from a CSV file, under"
-                                + " Spike trains from a CSV file below, or by Scenario.set_tract_trains of pyremoto,"
+                                + " Spike trains from a CSV file, or by Scenario.set_tract_trains of pyremoto,"
                                 + " which both write the tractSpikeTrains of the settings) fires those trains, one per"
                                 + " axon, and its number of axons is the number of trains. Its"
                                 + " distribution, ISI mean, Std and modulation do not reach the synapses, but they"
                                 + " still set the numbers its generator draws: changing them gives another"
-                                + " realization of the rest of the run, as another seed would. Removing the trains"
-                                + " gives the tract back its point process, with the values above; after the save,"
-                                + " its axons can change.",
+                                + " realization of the rest of the run, as another seed would. Taking the trains out (the"
+                                + " button in the card of the tract, or Removed in All parameters) gives the tract back"
+                                + " its point process, with the values it has there; after that, its axons can change.",
                         "Order of the gamma process over time: pairs of a time (ms) and an order, as \"0 10; 2000"
                                 + " 1\". Each order holds from its time to the next, and the Std of the tract before the"
                                 + " first; each spike is drawn with the order of the instant the tract fires, as in"

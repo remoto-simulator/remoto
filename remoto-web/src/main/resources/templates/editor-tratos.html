@@ -3,7 +3,11 @@
 <body>
 <!-- Descending Commands in cards, one for each tract (TractCards, issue #246; used by editor.html). The
      fields are those of the lists of the screen, with the same names. One that the present choices of the
-     tract do not use is hidden, and still posted; editor.js shows and hides them as the choices change -->
+     tract do not use is hidden, and still posted; editor.js shows and hides them as the choices change.
+     The spikes of a tract are made by ReMoto or imported from a file, and its card says which (issue #275).
+     With imported trains the fields of the generator are dimmed: they keep their values, and are saved. The
+     trains leave by a form of their own (tirar-trens, below the form of the screen), since a form cannot be
+     inside another; the page comes back to the card with the answer -->
 <div th:fragment="cartoes(cartoes)" class="cartoes-tratos"
      th:attr="data-taxas=@{/editor/{id}/tract-commands(id=${scenario.id})},data-sem-taxa=#{editor.tracts.rate.unknown}">
   <th:block th:each="c : ${cartoes.on}"><section th:replace="~{editor-tratos :: cartao(${c}, false)}"></section></th:block>
@@ -14,19 +18,36 @@
   </th:block>
 </div>
 
-<section th:fragment="cartao(c, desligado)" class="cartao cartao-trato" th:data-trato="${c.index}"
-         th:classappend="${(desligado ? 'desligado' : '') + (c.refused(recusados) ? ' com-recusa' : '')}">
+<section th:fragment="cartao(c, desligado)" class="cartao cartao-trato" th:id="|trato-${c.index}|" th:data-trato="${c.index}"
+         th:classappend="${(desligado ? 'desligado' : '') + (c.refused(recusados) ? ' com-recusa' : '') + (c.imported() ? ' importado' : '')}">
   <header>
     <h3 th:text="${c.label}">Corticomotor direto (CM_ext)</h3>
     <a th:if="${c.whole}" class="comando-inteiro" th:href="#{editor.tracts.whole.url}" target="_blank" rel="noopener"
        th:text="#{editor.tracts.whole}">representa o comando descendente inteiro</a>
+    <span class="origem-trato" th:text="${c.imported()} ? #{editor.tracts.source.imported} : #{editor.tracts.source.made}">Disparos gerados pelo ReMoto</span>
     <span class="taxa-trato" aria-live="polite" th:classappend="${c.command.above} ? 'acima'"
           th:text="${c.command.rate}">até 140 disparos/s em cada axônio</span>
     <label class="ligar-trato"><th:block th:replace="~{editor-campo :: campo(${c.active}, false)}"></th:block>
       <span class="rotulo-ligar" th:text="#{editor.tracts.turnOn}">Ligar</span><span class="rotulo-ligado"
             th:text="#{editor.tracts.on}">Ligado</span></label>
   </header>
+  <th:block th:if="${removedFrom == c.key}">
+    <p th:if="${removedTrains != null}" class="ok" role="status" th:text="${removedTrains}">Retirados.</p>
+    <ul th:if="${removeErrors != null}" class="erro" role="alert"><li th:each="e : ${removeErrors}" th:text="${e}">erro</li></ul>
+  </th:block>
+  <input th:if="${c.trains != null}" type="hidden" th:name="${c.trains.name()}" th:value="${c.trains.selected()}">
   <div class="corpo-trato">
+    <div th:if="${c.imported()}" class="trens-trato">
+      <p th:text="#{editor.tracts.imported(${c.count})}">Este trato dispara os 400 trens importados.</p>
+      <details class="tirar-trens">
+        <summary class="botao secundario" th:text="#{editor.tracts.remove}">Retirar os trens importados</summary>
+        <p><th:block th:text="#{editor.tracts.remove.why(${c.count})}">Os trens saem do cenário.</th:block>
+          <a th:href="@{/editor/{id}/trains.csv(id=${scenario.id},tract=${c.key})}" download
+             th:text="#{editor.tracts.remove.download}">Baixar os trens (CSV)</a></p>
+        <button type="submit" form="tirar-trens" name="tract" th:value="${c.key}"
+                th:text="#{editor.tracts.remove.confirm}">Retirar e salvar</button>
+      </details>
+    </div>
     <div class="campos-trato">
       <th:block th:each="i : ${c.process}"><div th:replace="~{editor-tratos :: campo(${i}, ${c})}"></div></th:block>
     </div>

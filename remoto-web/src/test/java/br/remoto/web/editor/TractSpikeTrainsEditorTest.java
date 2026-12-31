@@ -79,6 +79,21 @@ class TractSpikeTrainsEditorTest {
         assertThat(cell(reopened, INPUTS, TRACT, "Axons").value()).isEqualTo("300");
     }
 
+    /** The button of the card (issue #275): the trains leave, and every value of the generator stays. */
+    @Test
+    void takingTheTrainsOutChangesNothingElse() throws Exception {
+        LegacyEditor editor = open(C9);
+        Map<String, String> before = form(editor.view("input", Map.of()));
+        before.remove(cell(editor.view("input", Map.of()), TRAINS, TRACT, "Trains").name());
+
+        assertThat(editor.removeTrains("DT:CM_ext")).isEqualTo(400);
+        assertThat(editor.removeTrains("DT:CM_ext")).as("there are none left").isZero();
+
+        LegacyConfig saved = editor.save().config();
+        assertThat(saved.settings()).doesNotContainKey(LegacySettings.TRACT_SPIKE_TRAINS);
+        assertThat(form(LegacyEditor.open(saved, 1000, 0.05).view("input", Map.of()))).isEqualTo(before);
+    }
+
     @Test
     void aScenarioWithoutTrainsHasNothingInTheirSection() throws Exception {
         LegacyEditor editor = open(A5);

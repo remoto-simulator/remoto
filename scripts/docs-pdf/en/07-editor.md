@@ -193,6 +193,21 @@ off keeps its axons and its process, and not its modulation. At the top of the c
 command asks of each axon, over 100 ms, which follows what is typed; it turns red above 100 spikes/s, more than
 a descending neuron is known to sustain. *All parameters* has the tracts side by side, with every field.
 
+The top of the card also says where the spikes of the tract come from (new in ReMoto 4.15): **Spikes made by
+ReMoto**, by the process that the fields describe, or **Spikes imported from a file**. The imported trains replace
+the spikes made in that tract, and the other tracts go on with theirs. The card then says how many trains the tract
+fires, and the fields that no longer drive its spikes are dimmed; they keep their values when the scenario is saved.
+**Take the imported trains out** gives the tract back to ReMoto: it says first that the trains leave the scenario,
+and has the link to download them; **Take out and save** then takes them out and saves the scenario.
+
+Below the cards are *Save*, the import of trains from a CSV file and, at the end, the notes on each field.
+
+<figure>
+<img src="../img/tratos-en.jpg" alt="The card of a tract with imported trains, on the Descending Commands screen">
+<figcaption><b>Figure 5.</b> <i>Descending Commands</i>, with a tract that fires 400 imported trains: its card says
+where the spikes come from, and the fields that no longer drive them are dimmed.</figcaption>
+</figure>
+
 | Tract | Who it reaches |
 |---|---|
 | **CM_ext**, **CM_flex** | Direct corticomotor: the motoneurons of the extensors (SOL, MG, LG) and of the flexor (TA). With the calibrated profile of the ankle, from version 3, the axons stand for the whole descending command, and the names are Descending command of the triceps surae and of the tibialis anterior; where each muscle of the triceps surae has a tract of its own, the name is that of the muscle, in the indirect tracts too |
@@ -212,7 +227,7 @@ a descending neuron is known to sustain. *All parameters* has the tracts side by
 | **Start, Stop, Peak, Frequency, Delay, Width, Modulating frequency, Modulating factor** | The fields of the signal |
 | **Series modulation** (new in ReMoto 4) | The points, time [ms] and value. With the target *rate* and the ISI mean at 0, the value is the rate itself: any rate profile |
 | **Order of the gamma process over time** (new in ReMoto 4), in *Advanced* | For a tract with the gamma process, pairs of a time [ms] and an order, as `0 10; 2000 1`: each order holds from its time to the next, and the Std before the first. It is the command of ReMoto_AIDP, with order 10 in the first 2 s. Empty, the order of the Std for the whole run |
-| **Imported spike trains** (new in ReMoto 4.6), in *Advanced* | Each tract given trains made outside ReMoto (`tractSpikeTrains`, written by **Spike trains from a CSV file**, below, or by `Scenario.set_tract_trains` of pyremoto), with the number of trains and of spikes, and *Trains*: *Kept* or *Removed*. Such a tract fires its trains, one per axon: its distribution, ISI mean, Std and modulation do not reach the synapses, though they still set the numbers its generator draws (changing them gives another realization of the rest of the run, as another seed would), and its **Axons** must stay the number of trains; to change them, remove the trains and save first |
+| **Imported spike trains** (new in ReMoto 4.6) | A tract given trains made outside ReMoto (`tractSpikeTrains`, written by **Spike trains from a CSV file**, below, or by `Scenario.set_tract_trains` of pyremoto) fires them, one per axon: its distribution, ISI mean, Std and modulation do not reach the synapses, though they still set the numbers its generator draws (changing them gives another realization of the rest of the run, as another seed would), and its **Axons** must stay the number of trains; to change them, take the trains out first. In *All parameters* the trains are taken out by *Trains*: *Kept* or *Removed* |
 | **Spike trains from a CSV file** (new in ReMoto 4.7), below the screen | Gives the chosen tract the trains of a CSV file and saves the scenario at once. One spike per line, `axon,time_ms`: the axons counted from 0, in any order, and a header line allowed, by the same rules as `Scenario.set_tract_trains`, so the same file gives the same trains in both. The tract gets as many axons as the highest axon plus one, or the number in *Axons*, which keeps the axons without spikes at the end. A file that breaks a rule is refused with the number of its line, and the scenario stays as it was; a tract takes at most 1,000 axons and 1,000,000 spikes. The page says when the axons of the tract changed, when spikes come after the end of the simulation (they do not reach the synapses) and when the tract is not active. *Download the trains of …* gives the trains of each tract as such a file, which imports back as the same trains |
 
 Mind the direction: with the target *ISI*, a **negative** Peak shortens the interval and therefore

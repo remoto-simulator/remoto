@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // The screenshots that exist only in the user manual (scripts/docs-pdf.py), written to
-// scripts/docs-pdf/img/: for now the page of a batch of repetitions, lote-{pt,en}.jpg. The other
+// scripts/docs-pdf/img/: the page of a batch of repetitions, lote-{pt,en}.jpg, and the screen of the
+// descending commands with a tract that fires imported trains, tratos-{pt,en}.jpg. The other
 // screens of the manual are the ones of the quick guide (scripts/guide-screenshots.mjs).
 //
-//   node scripts/manual-screenshots.mjs [http://localhost:8081] [--browser=path]
+//   node scripts/manual-screenshots.mjs [http://localhost:8081] [--browser=path] [--only=tratos]
 //
 // The server must be up. Needs only Node (>= 22) and Chrome, Chromium or Edge. Each language runs
 // in a temporary browser profile, so the batch is made in an area of its own: five repetitions of
-// the public scenario B1, which take a few seconds.
+// the public scenario B1, which take a few seconds, and a copy of C9.
 
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -22,6 +23,7 @@ const outDir = resolve(dirname(fileURLToPath(import.meta.url)), 'docs-pdf', 'img
 
 const SCENARIO = 'legacy-h-reflex-m-wave';
 const REPETITIONS = 5;
+const WITH_TRAINS = 'legacy-imported-spike-trains';
 const VIEW_W = 1100;
 const VIEW_H = 900;
 const OUT_W = 800;
@@ -140,23 +142,35 @@ async function capture(cdp, untilSelector, file) {
   console.log('written ' + file);
 }
 
+/** A request of the page itself: same origin, with the token of the cookie. */
+function post(path, body) {
+  return `(async () => {
+      const token = (document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || "";
+      const res = await fetch("${baseUrl}/simulator/api/${path}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": decodeURIComponent(token) },
+        body: ${body === undefined ? 'undefined' : `JSON.stringify(${JSON.stringify(body)})`},
+      });
+      if (!res.ok) throw new Error("${path} refused: HTTP " + res.status + " " + await res.text());
+      return res;
+    })()`;
+}
+
 async function captureLanguage(lang) {
   const profileDir = mkdtempSync(join(tmpdir(), `remoto-manual-${lang}-`));
   const { proc, cdp } = await launch(profileDir);
   try {
     await cdp.call('Page.navigate', { url: `${baseUrl}/simulator/${lang}/` });
-    await cdp.waitFor('Boolean(document.querySelector("#cenarios details"))');
-    // the batch is asked for as the page would: same origin, with the token of the cookie
-    const batchId = await cdp.eval(`(async () => {
-      const token = (document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || "";
-      const res = await fetch("${baseUrl}/simulator/api/batches", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": decodeURIComponent(token) },
-        body: JSON.stringify({ publicScenarioId: "${SCENARIO}", repetitions: ${REPETITIONS} }),
-      });
-      if (!res.ok) throw new Error("batch refused: HTTP " + res.status + " " + await res.text());
-      return (res.headers.get("Location") || "").split("/").pop();
-    })()`);
+    await cdp.waitFor('document.readyState === "complete" && document.cookie.includes("XSRF-TOKEN=")');
+    const copyId = await cdp.eval(`${post(`scenarios/public/${WITH_TRAINS}/copy`)}.then(r => r.json()).then(s => s.id)`);
+    await cdp.call('Page.navigate', { url: `${baseUrl}/simulator/editor/${copyId}?screen=input&lang=${lang}` });
+    await cdp.waitFor('document.readyState === "complete" && Boolean(document.querySelector("#trato-0 .trens-trato"))');
+    await capture(cdp, '#trato-0', join(outDir, `tratos-${lang}.jpg`));
+    if (args.includes('--only=tratos')) {
+      return;
+    }
+    const batchId = await cdp.eval(`${post('batches', { publicScenarioId: SCENARIO, repetitions: REPETITIONS })}
+        .then(r => (r.headers.get("Location") || "").split("/").pop())`);
     if (!batchId) {
       throw new Error('the server did not say where the batch is');
     }

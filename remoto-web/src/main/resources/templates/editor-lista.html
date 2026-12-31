@@ -30,5 +30,10 @@
       th:text="${sec.idleMark(r.cells[i])}">1</sup></td>
 </tr>
 
+<!-- the notes of a screen: what its fields are, one by one. The link of its introduction comes here -->
+<ul th:fragment="notas(notas)" class="notas" id="notas-tela" th:aria-label="#{editor.notes.aria}">
+  <li th:each="n : ${notas}" th:text="${n}">nota</li>
+</ul>
+
 </body>
 </html>

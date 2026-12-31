@@ -881,7 +881,9 @@ kbd {
 .seletor-radios[data-corrente] .opcao-seletor:has(input:checked) .marca-opcao { color: transparent; background: #b9e4c6; }
 .nota-seletor[hidden] { display: none; }
 /* a part of the screen opened by the search stays below the bar at the top */
-.secao-editor { scroll-margin-top: calc(var(--topo) + 12px); }
+.secao-editor, .cartao-trato, .importar-trens, #notas-tela { scroll-margin-top: calc(var(--topo) + 12px); }
+/* the bar has two lines there */
+@media (max-width: 640px) { .cartao-trato, .importar-trens, #notas-tela { scroll-margin-top: 103px; } }
 .secao-editor h3 { margin-top: 16px; }
 /* Neural Elements as cards (NetworkCards): a grid of pools by type, and the interneurons of each side */
 /* Synapses - connections in cards by origin: each card is a table of its own, and the column of the
@@ -909,6 +911,15 @@ kbd {
 .cartao-trato { margin-bottom: 14px; }
 .cartao-trato > header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
 .cartao-trato h3 { margin: 0; }
+/* where the spikes of the tract come from; with imported trains it stands out, and says it in place of the rate */
+.origem-trato { color: var(--suave); }
+.importado .origem-trato { color: var(--texto); font-weight: 600; }
+.importado .taxa-trato { display: none; }
+.trens-trato { margin-top: 10px; }
+.trens-trato p { margin: 0 0 8px; max-width: 75ch; }
+.tirar-trens > summary { width: fit-content; list-style: none; cursor: pointer; }
+.tirar-trens > summary::-webkit-details-marker { display: none; }
+.tirar-trens[open] > summary { margin-bottom: 8px; }
 .taxa-trato { color: var(--suave); font-variant-numeric: tabular-nums; }
 .taxa-trato.acima { color: var(--erro); font-weight: 600; }
 .cartao-trato > header h3 { margin-right: auto; }
@@ -1029,6 +1040,7 @@ kbd {
 .form-geral textarea { resize: vertical; }
 .form-geral button { align-self: flex-start; }
 /* Descending Commands: the spike trains of a tract from a CSV file, and the download (issue #138) */
+.importar-trens { margin-top: 18px; }
 .form-trens { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; margin-bottom: 10px; }
 .form-trens label { display: flex; flex-direction: column; gap: 4px; max-width: 100%; }
 .form-trens select, .form-trens input {
@@ -1152,7 +1164,8 @@ label.nome-curva { cursor: pointer; min-height: 28px; }
 #form-tela .fora-da-faixa { border-color: var(--erro); background: var(--erro-clara); }
 /* a field the engine does not read with the model choices of the saved scenario: it steps back
    (the muted ink keeps the contrast of small text) and stays editable */
-.tabela-editor input.sem-efeito, .tabela-editor select.sem-efeito {
+.tabela-editor input.sem-efeito, .tabela-editor select.sem-efeito,
+.campo-trato input.sem-efeito, .campo-trato select.sem-efeito {
   color: var(--suave); background: transparent; border-style: dashed; }
 .tabela-editor input[type=checkbox].sem-efeito { opacity: .6; }
 .nota-sem-efeito { margin: 0 0 8px; color: var(--suave); font-size: .85rem; max-width: 75ch; }

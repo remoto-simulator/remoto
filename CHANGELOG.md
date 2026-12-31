@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **Descending Commands says in each card whether the spikes of the tract are made by ReMoto or imported from a file** (issue #275). The imported trains replace the spikes made in that tract, and the screen only said so in the notes, with the fields as if they still drove the tract.
+  The card now says how many trains the tract fires and dims the fields that no longer drive its spikes, which keep their values when the scenario is saved, and a button takes the trains out, after pointing to their download. The import of trains opens with what it replaces.
+  *Save* comes right after the cards, then the import, and the notes at the end; the other screens keep the notes above *Save*. No value, no scenario and no result of the simulator changes.
 - **`scripts/calibrated-scenarios.py` can write a calibrated scenario again on the current version of the profile** (issue #194, preparation). `remade` keeps the task of the scenario and what it has of its own on purpose, as the loss of motoneurons with age and the
   thresholds of the roots, takes the rest from the profile, and refuses a scenario that would lose something else. The three scenarios of the teaching tasks (issue #113) are
   made from `h-reflex-m-wave` with what their lessons are about: the strong pulse, the loss of motoneurons and the doubled Ia gain. A test lists the 25 calibrated scenarios and these three as waiting, and holds each one that leaves the list to the profile, to a reason for each value of its own and to

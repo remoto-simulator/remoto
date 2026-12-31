@@ -246,6 +246,23 @@ public final class LegacyEditor {
         return before;
     }
 
+    /**
+     * Takes the imported spike trains out of a tract, which goes back to the spikes of its point process (issue #275). Its number
+     * of axons stays the number of trains it had.
+     *
+     * @return the number of trains taken out, 0 when it had none
+     * @throws NoSuchElementException when the scenario has no such tract
+     */
+    public int removeTrains(String tract) {
+        NeuronVO n = tract(tract);
+        int trains = n.getSpikeTrainCount();
+        if (trains > 0) {
+            n.setSpikeTrains(null);
+            conf.setChangedConfiguration(true);
+        }
+        return trains;
+    }
+
     private NeuronVO tract(String key) {
         return LegacyScreens.tracts(conf).stream()
                 .filter(n -> key != null && key.equals(n.getCdNucleus() + ":" + n.getType()))

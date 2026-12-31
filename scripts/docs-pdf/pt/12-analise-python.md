@@ -105,7 +105,7 @@ fig.savefig("soleo.png", dpi=150)
 
 <figure>
 <img src="../img/python-soleo-pt.png" alt="Disparos, EMG e força do sóleo">
-<figcaption><b>Figura 5.</b> O que o programa acima desenha para a contração do sóleo: cada ponto do
+<figcaption><b>Figura 6.</b> O que o programa acima desenha para a contração do sóleo: cada ponto do
 gráfico de cima é o disparo de um motoneurônio, com os de menor limiar embaixo.</figcaption>
 </figure>
 
@@ -396,7 +396,7 @@ Hmáx/Mmáx = 0.41
 
 <figure>
 <img src="../img/python-curva-hm-pt.png" alt="A curva de recrutamento da onda M e do reflexo H">
-<figcaption><b>Figura 6.</b> A curva de recrutamento que o programa acima desenha: cinco intensidades, três
+<figcaption><b>Figura 7.</b> A curva de recrutamento que o programa acima desenha: cinco intensidades, três
 sementes cada, com o desvio-padrão entre as sementes.</figcaption>
 </figure>
 
