@@ -1558,7 +1558,7 @@ it is about 20 hours, and the check 4 to 5 more:
 **8. One set between, after the six: the formula before the results, and one run that confirms** (added on 2026-12-31)
 
 **The decision of the maintainer, of 2026-12-31.** A value between those of the list may be tried after the six sets, and only in this way: the formula that names it is written and sent before the results, it names one set at most, and that set counts only if one run with seeds that did not choose it, 6 to 10, confirms it.
-The rest of this point is the formula, and is a proposal: its choices are listed at the end, for the maintainer to accept or to change before the formula runs.
+The rest of this point is the formula. Its choices are listed at the end, with their acceptance.
 
 - **Why.** Each entry has one value, so the six sets are corners. A set can lose by little a line that a part of the entry would keep: point 2 already tells that G alone passes the maximal torque of people by 2 to 3 N·m and the plateau rate of the SOL at 50% by 0.3 spikes/s.
   Points 2 and 5 did not let a value between be tried, so that no value is fitted to a result that was seen. This point keeps that protection in another way: who sees the results does not choose the value, the formula does, and the value counts only with other seeds.
@@ -1604,13 +1604,16 @@ Each letter is the median of seeds 1 to 5 of that line in a set: B the base, SG 
 **The clause for the next rules.** A rule of a search lets a value that is not on its list be tried after its results only if: (1) the formula that names the value is in the rule, sent before the results; (2) it names one value at most, and runs once;
 (3) that value runs once, with seeds that had no part in the choice, and is judged by the criteria of the rule; (4) if it is not confirmed, nothing else is tried.
 
-**The choices of this point that have no source.** They are recommendations, for the maintainer to accept or to change before the formula runs:
+**The choices of this point that have no source.** They were recommendations. **The maintainer accepted the five as they are on 2026-12-31, before the formula ran:**
 
 - the grid in quarters of each entry;
 - the plain sum where two entries were not measured together;
 - two lines more inside than the reference, in the forecast and in the run;
 - that the forecast must lose no line and pass the guard, with no margin for its own error;
 - the command found in seed 6.
+
+*What had a result at that hour,* about 10:30 of 2026-12-31. Only the base was complete, and was judged: 94 of the 129 lines inside. Of G there were the lines of section 41.11, run in issue #260: the trapezoids and the 36 lines of section 41.7. Of N, its nerve in section 14.8, the 36 lines in seed 1 and a few contractions. Of S, only the maximal torque.
+There was nothing of S with G, nor of the three together but the count of its axons. No set but the base had been judged.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
