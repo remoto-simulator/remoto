@@ -1749,7 +1749,7 @@ The rate of the SOL at 30% has already left people at 4 times. In these runs no 
 Written on 2026-12-30, before any run with a change. **At half of the maximal torque every S unit of the soleus already fires, at 12.5 spikes/s, and makes 96% of the force of the muscle; no FF unit fires. In people the soleus fires at 8.0 there, and at about 10.7 in a maximal effort.**
 This is a diagnosis: no value is chosen, and that none of the hypotheses is the cause is a valid result.
 
-**1. The model as it is.** Version 3 of the profile, the ankle at 0°, the contraction of section 41.6 shortened to 6 s, with the window from 2 to 6 s; seeds 1 to 5, medians. At 50% it gives the 12.5 spikes/s of the long one. The engine is that of release 4.14.0 without the recording of the signals.
+**1. The model as it is.** Version 3 of the profile, the ankle at 0°, the contraction of section 41.6 shortened to 6 s, with the window from 2 to 6 s; the mean of seeds 1 and 2, and seed 1 at 100%. (Corrected on 2026-12-31: this said seeds 1 to 5, but the other thirteen runs had stopped for lack of memory. The five seeds are in section 41.9.) At 50% it gives the 12.5 spikes/s of the long one. The engine is that of release 4.14.0 without the recording of the signals.
 
 | | 10% | 30% | 50% | 100% |
 |---|---:|---:|---:|---:|
