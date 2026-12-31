@@ -7,6 +7,8 @@ program only runs them. The protocol, the scenario and the motor threshold are t
 - ``together``: the synapse of the fibres, the thresholds of the interneurons and of the fibres, and the noise.
 - ``reflex``: the conditioned reflex of the sets ahead, with the strength of ``IN IaIn-MN`` that gives the size of people.
 - ``roots``: the posterior root reflexes, from which the thresholds of the fibres of the TA come, with those of the sets.
+- ``steps``: not a step of the rule; the reflex with the time step at 0.05, 0.025 and 0.0125 ms.
+- ``test``: not a step of the rule; the H reflex with no conditioning pulse, by current, seed and time step.
 
 The first two count the interneurons that fire, with the motoneurons off, so they do not depend on the H reflex. Writes
 ``<stage>.csv`` (one line per run) and ``<stage>.md`` under ``--out``.
@@ -215,6 +217,43 @@ def reflex(args) -> tuple[list[dict], str]:
     return rows, "\n".join(lines) + "\n"
 
 
+def test_alone(args) -> tuple[list[dict], str]:
+    """Not a step of the rule: the H reflex with no conditioning pulse, in the present model, by current, seed and time step."""
+    empty = types.SimpleNamespace(circuit="reciprocal", set={})
+    keys = [(seed, c) for seed in args.seeds for c in (si.SUPRAMAXIMAL_MA, *si.CURVE_MA)]
+    rows, sizes = [], (0.05, 0.025, 0.0125)
+    for step in sizes:
+        got = runs(base(args, step, False), [si.pulses(seed, empty, ptn=c) for seed, c in keys], si.REFLEX, args.jobs)
+        top = {seed: r["m"] for (seed, c), r in zip(keys, got) if c == si.SUPRAMAXIMAL_MA}
+        rows += [{"seed": seed, "current_ma": c, "step_ms": step, "m_max_mv": top[seed], "h_mv": r["h"], "m_mv": r["m"], "units": r["units"]}
+                 for (seed, c), r in zip(keys, got)]
+    lines = ["Present model, no conditioning pulse. In each cell: H reflex (mV); motoneurons of the soleus that fire; M wave (mV).", "",
+             "| seed | current (mA) | " + " | ".join(f"{s:g} ms" for s in sizes) + " |", "|" + "---|" * (len(sizes) + 2)]
+    for seed, c in keys:
+        cells = [next(r for r in rows if (r["seed"], r["current_ma"], r["step_ms"]) == (seed, c, s)) for s in sizes]
+        lines.append(f"| {seed} | {c:g} | " + " | ".join(f"{r['h_mv']:.2f}; {r['units']:.0f}; {r['m_mv']:.2f}" for r in cells) + " |")
+    return rows, "\n".join(lines) + "\n"
+
+
+def steps(args) -> tuple[list[dict], str]:
+    """Not a step of the rule: how much the reflex depends on the time step, in the present model and in the first of ``--sets``."""
+    known = {name(p): p for p in points("together")}
+    wanted = [(0.8, 2, OUTPUT[0]), (1.25, 2, OUTPUT[0]), *((1.0, i, OUTPUT[0]) for i in (1, 2, 3, 4, 5))]
+    rows, lines = [], ["`IN IaIn-MN` at 10 nS. The reflex over the test: mean of the seeds, and each seed.", "",
+                       "| set | step (ms) | test (mV) | " + " | ".join(f"{x:g}, {i} ms" for x, i, _ in wanted) + " |",
+                       "|" + "---|" * (len(wanted) + 3)]
+    for step in (0.05, 0.025, 0.0125):
+        of = calibrate(args, args.seeds, step)
+        for point in (NOW, known[args.sets[0]]):
+            got = ratios(args, point, step, of, wanted)
+            rows += got
+            tests = dict.fromkeys((r["seed"], r["test_mv"]) for r in got)
+            cells = [[r["h_over_test"] for r in got if (r["strength"], r["interval_ms"]) == (x, i)] for x, i, _ in wanted]
+            lines.append(f"| {name(point)} | {step} | " + ", ".join(f"{v:.2f}" for _, v in tests) + " | "
+                         + " | ".join(f"{statistics.mean(c):.3f} ({', '.join(f'{v:.2f}' for v in c)})" for c in cells) + " |")
+    return rows, "\n".join(lines) + "\n"
+
+
 def roots(args) -> tuple[list[dict], str]:
     """The posterior root reflexes, from which the thresholds of the Ia fibres of the TA come (section 14.4), with the present
     ones and with those of ``--sets``: the first reflex by current, and the second over the first at 5.8 mA."""
@@ -264,17 +303,17 @@ def points(stage: str) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("stage", choices=["one", "together", "reflex", "roots"])
+    p.add_argument("stage", choices=["one", "together", "reflex", "roots", "steps", "test"])
     p.add_argument("--out", required=True)
     p.add_argument("--profile", default="ankle-3")
-    p.add_argument("--seeds", type=int, nargs="+", help="1 and 2; in reflex, 1 to 5; in roots, 1 to 3")
+    p.add_argument("--seeds", type=int, nargs="+", help="1 and 2; in reflex, 1 to 5; in roots and steps, 1 to 3; in test, 1 to 5")
     p.add_argument("--sets", nargs="+", default=["G 40, T 2–20, F 5–15", "G 30, T 2–20, F 5–15", "G 60, T 2–20, F 6–18"],
                    help="reflex: the sets, as the table of together names them")
     p.add_argument("--jobs", type=int, default=2, help="runs at the same time")
     args = p.parse_args(argv)
-    args.seeds = args.seeds or {"reflex": [1, 2, 3, 4, 5], "roots": [1, 2, 3]}.get(args.stage, [1, 2])
-    if args.stage in ("reflex", "roots"):
-        rows, text = (reflex if args.stage == "reflex" else roots)(args)
+    args.seeds = args.seeds or {"reflex": [1, 2, 3, 4, 5], "test": [1, 2, 3, 4, 5], "roots": [1, 2, 3], "steps": [1, 2, 3]}.get(args.stage, [1, 2])
+    if args.stage in ("reflex", "roots", "steps", "test"):
+        rows, text = {"reflex": reflex, "roots": roots, "steps": steps, "test": test_alone}[args.stage](args)
         write(args, rows, f"# {args.stage}: seeds {args.seeds}, profile {args.profile}\n\n" + text)
         return
     rows = count(points(args.stage), args)
