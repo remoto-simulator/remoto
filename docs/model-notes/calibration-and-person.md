@@ -1613,7 +1613,7 @@ Each letter is the median of seeds 1 to 5 of that line in a set: B the base, SG 
 - the command found in seed 6.
 
 *What had a result at that hour,* about 10:30 of 2026-12-31. Only the base was complete, and was judged: 94 of the 129 lines inside. Of G there were the lines of section 41.11, run in issue #260: the trapezoids and the 36 lines of section 41.7. Of N, its nerve in section 14.8, the 36 lines in seed 1 and a few contractions. Of S, only the maximal torque.
-There was nothing of S with G, nor of the three together but the count of its axons. No set but the base had been judged.
+There was nothing of S with G, nor of the three together. No set but the base had been judged.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
