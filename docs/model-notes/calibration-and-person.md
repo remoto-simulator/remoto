@@ -1455,9 +1455,10 @@ Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Mu
 
 ### 37.13 The rule of version 5 of the profile, written before the runs (issue #269)
 
-Written on 2026-12-30, before any run of this issue. It is a proposal, and holds from the day that the maintainer accepts it, with the date written here. That the profile stays in version 3, with the exact duration of the pulse and nothing else, is a valid result.
+Written on 2026-12-30 and changed on 2026-12-31, in both before any run of this issue. **The maintainer accepted on 2026-12-31 the test of the three entries N, S and G of point 2, alone and together, over the base with the exact duration of the pulse.** The rule holds from that day. The step of the axons that S needs, in point 2,
+was found when this was written, and is told to the maintainer beside it. That the profile stays in version 3, with the exact duration of the pulse and nothing else, is a valid result.
 
-**What had been seen when this was written.** Versions 2, 3 and 4 (sections 37.9 to 37.12); the gate, where version 3 hits 1 of the 12 measures (section 42.5); and the search of section 14.8, with its measures of the nerve. No source reserved in section 42.2 was opened. The twelve measures of the gate were seen, so none of them is a
+**What had been seen when this was written.** Versions 2, 3 and 4 (sections 37.9 to 37.12); the gate, where version 3 hits 1 of the 12 measures (section 42.5); the search of section 14.8, with its measures of the nerve; and, for the change of 2026-12-31, the results of issues #249, #268 and #260 (sections 14.9, 41.9 and 41.11). So a part of what S and G do is known, and point 2 says it. No source reserved in section 42.2 was opened. The twelve measures of the gate were seen, so none of them is a
 blind test of version 5, and none chooses a value here.
 
 **The words** *base*, *set*, *line*, *inside*, *distance outside* and *at the edge* are those of section 37.11.
@@ -1470,27 +1471,50 @@ blind test of version 5, and none chooses a value here.
 
 **2. What may be added to the base.** A closed list. Each entry needs the word of the maintainer before its runs, and an entry that was not accepted is not tried.
 
-| entry | values | where it comes from | state on 2026-12-30 |
+| entry | values | where it comes from | state on 2026-12-31 |
 |---|---|---|---|
-| N, the nerve | `axonThresholdSTD` 15% in place of 5; Ia synapses on the motoneurons of the triceps surae at 360 nS in place of 330 | section 14.8 | a candidate; waits for the maintainer |
-| P, the pool | the condition of section 14.9 that is ahead. It needs `iaSizeWeight`, an option that is off by default and is only on the branch of issue #249 | section 14.9 | a condition is ahead by the first criterion; the runs of what it may lose have not ended |
-| R, the rates of the soleus | what issues #268 and #260 find, if it is a value of the profile and not an equation | issues #268, #260 | not begun |
+| N, the nerve | `axonThresholdSTD` 15% in place of 5; Ia synapses on the motoneurons of the triceps surae at 360 nS in place of 330 | section 14.8 | accepted for the test |
+| S, the share of the soleus | the synapses of the descending tract on the motoneurons of the SOL times 0.65, 390 nS in place of 600; and the axons of the tract as below | section 41.9 | accepted for the test |
+| G, the `gKQ` along the pool | `BETA` of the S units of the SOL, GM and GL from 0.0186 to 0.0503 ms⁻¹, 2.7 times, in place of 0.025 to 0.0375, 1.5 times; the FR rows at 0.0820 in place of 0.05 | sections 41.10 and 41.11 | accepted for the test |
 
-- N and P both move the Ia synapse, and in opposite directions. Together, the conductance is found again by the rule of section 14.9: from 180 to 480 nS in steps of 30, the one with Hmax/Mmax nearest to 0.50 in seed 1. It is one value more, and is counted as such.
-- **An option of the engine that is off by default may enter the profile. A change that alters the result of a published scenario may not:** it stops the issue, and goes to the maintainer.
-- *The sets:* the base; the base with each entry accepted, alone; and the base with all of them. With three entries they are five sets. None is added after a result is seen.
+- **P, the spread of the pool, left the list.** The condition that was ahead in section 14.9 loses more than it wins, and the profile does not need `iaSizeWeight`.
+- **S has one value because one was run with a gain,** and no source gives the share of people. 0.80 was run too, and was below the cut of section 41.8. No value between or below is added.
+- **S alone does not fire the whole soleus at 100 spikes/s,** the limit of an axon (section 26.4): 888 of the 900 units in seed 1, and the whole pool at 125. Point 4 does not let that pass. So S comes with more axons in the tract of the three muscles, `CM_ext`, by the rule that section 37.11 already has: up from 1200 in steps of 200, to the
+  smallest number at which the three pools fire whole at 100 spikes/s in each of seeds 1 to 5, and at most 2400. It is found once, for the base with S, before any other run of S, and the set with all the entries keeps it. Where a scenario gives each muscle a tract of its own, as the 36 lines of section 41.7 do, the three tracts have that number: with more axons in the tract of the SOL alone, the change would undo itself. If that set is not whole with it, it goes up by the same rule.
+- **An option of the engine that is off by default may enter the profile. A change that alters the result of a published scenario may not:** it stops the issue, and goes to the maintainer. None of the three entries needs either.
+- *The sets are five:* the base; the base with N; with S; with G; and with the three. An entry that is not accepted takes its set away, and the last set is that of the entries accepted. None is added after a result is seen.
+
+**What S and G can do to each other.** Known from sections 41.9 and 41.11, before the runs. The sums are accounts, and not runs.
+
+| | base | G | S | together, what is expected |
+|---|---:|---:|---:|---|
+| plateau rate of the SOL in the ramp to 50% (7.9–10.0 spikes/s) | 8.7 | **10.3** | not run | **S can pay for G.** In a hold at 50%, S takes 12% off the rate of the SOL; the same part of 10.3 leaves 9.1 |
+| rate of the SOL in the hold at 50% (6.4–10.4 spikes/s) | 12.6 | 12.7 | 1.6 lower by the procedure of section 41.9 | near 11, still outside |
+| maximal torque at 0°, at 100 spikes/s (89–114 N·m, estimated) | 111 | **116 to 117** | 99.5 in seed 1, with 1200 axons and the SOL not whole | **S pays for G only if few axons are needed.** The axons give back the torque that S takes: with 1600, S alone is expected near 112, as the base, and the two together outside; with 1400, near 106 and 111 |
+| rate of the GM in the hold at 50% (9.8–15.1 spikes/s) | 11.4 | 11.9 | 1.2 higher | both raise it, near 13, where the median of people is |
+
+- **G alone is known to lose two lines,** the maximal torque and the plateau rate of the SOL at 50%, so the rule cannot choose it. It is in the list to say what G does, beside the set with the three. Its runs of sections 41.10 and 41.11 are not repeated if one of them, seed 1, comes out the same on the engine of this
+  issue, digit for digit.
+- **The forces of the muscles do not come down to pay for it.** Below 38 N/cm² these notes have no source (section 37.11).
 
 **3. The lines, and which entry reaches them**
 
-| lines | how many | N | P | R |
+| lines | how many | N | S | G |
 |---|---|---|---|---|
-| nerve and reflex, all of the second table of section 37.12, and the five lines of section 14.8 | 25 rows | yes | yes | yes |
+| nerve and reflex, all of the second table of section 37.12, and the five lines of section 14.8 | 25 rows | yes | no: the tract is silent at rest, and one run has to come out the same, digit for digit | yes |
 | the latency of the stretch reflex; G and K | 3 | yes | yes | yes |
 | **voluntary contraction of the triceps surae:** rates at recruitment, slopes, plateau rates, torque at 0° and 20°, SD of the force, median frequency of the EMG, coherences and variation of the intervals | all of section 37.12 | **yes,** by the Ia synapse | yes | yes |
 | the 36 lines of section 41.7 | 36 | yes | yes | yes |
 | the tibialis anterior in a contraction | 8 rows | no: one contraction has to come out the same | no | no |
 
-The Ia synapse acts in a contraction too, because the spindles fire. So N is not a change of the nerve only, and **no set enters the profile before its contractions are measured.** For each set the maximal contraction is measured again (section 46.1), and the command of each level is found again by the torque.
+The Ia synapse acts in a contraction too, because the spindles fire. So N is not a change of the nerve only, and **no set enters the profile before its contractions are measured.** The command of each level is found again by the torque, for each set.
+
+**One maximal torque, by one procedure, for every set and for the base.** It is the mean over seeds 1 to 5 of the torque with a constant command of **100 spikes/s**, in the posture and in the window of each group of lines.
+
+- *Not the lowest rate of the grid that fires the whole pool* (section 46.1), and not the highest torque of a grid. They can fall at another command in each set, and half of the maximum is then another contraction. That happened in section 41.9, where the same model gave 12.5 and 13.3 spikes/s.
+- *100 spikes/s,* because it is the limit of an axon, the pools of every set have to be whole there, and it is the command of the maxima of version 3, so its contractions stand.
+- The base is measured by it in the same runs as the sets. If its torque is not that of version 3, digit for digit, on the same engine, its contractions are measured again.
+- *Told, and not used:* the lowest rate of the grid of section 46.1 that fires the whole pool, and the torque at 125, 150 and 200 spikes/s in seed 1, for every set.
 
 **4. The choice**
 
@@ -1505,17 +1529,20 @@ The Ia synapse acts in a contraction too, because the spindles fire. So N is not
 
 **6. The time.** From the runs of section 37.12, three at a time on one computer of 12 threads:
 
-| part, one set | hours |
-|---|---:|
-| maximal contraction and the search of the commands | 0.4 |
-| contractions of the triceps surae, G and K, seeds 1 to 5 | 1.8 |
-| the 36 lines of section 41.7 | 0.5 |
-| nerve and reflex, with the eight widths | 1.6 |
-| latency of the stretch reflex | 1.2 |
-| **one set, seeds 1 to 5** | **5.5** |
-| the check, for the set chosen | 6 to 8 |
+| part | one set, seeds 1 to 5 | base | N | S | G | the three |
+|---|---:|---:|---:|---:|---:|---:|
+| the axons of S | 0.2 | | | 0.2 | | |
+| maximal contraction, commands and contractions of the triceps surae, with G and K | 2.7 | | 2.7 | 2.7 | 2.0 | 2.7 |
+| the 36 lines of section 41.7, with their maximal contraction | 1.6 | | 1.6 | 1.6 | done | 1.6 |
+| nerve and reflex, with the eight widths | 1.6 | 1.6 | 1.6 | one run | 1.6 | 1.6 |
+| latency of the stretch reflex | 1.2 | | 1.2 | 1.2 | 1.2 | 1.2 |
+| **hours** | **7.1** | **1.6** | **7.1** | **5.7** | **4.8** | **7.1** |
 
-The base needs only the nerve, 1.6 hours. With one entry accepted it is about 14 hours in all, with two about 25, and with three about 31. Sets do not depend on one another, so two or three computers divide it.
+The sum is 26 hours, and the check of the set chosen 6 to 8 more. The first and the third rows are corrected on 2026-12-31 by the hours that the runs of sections 37.12 and 41.11 took: the first text had 5.5 hours for a set, with 0.5 for the 36 lines. Sets do not depend on one another. On two computers, one with three runs at a time and one with two,
+it is about 17 hours, and the check 4 to 5 more:
+
+- *the first, three at a time:* the base, S, G, and the contractions of the three together, about 16 hours;
+- *the second, two at a time:* N, and the nerve and the stretch reflex of the three together, about 15 hours.
 
 **7. What does not change.** Versions 1 to 4 of the profile, the published scenarios that are older than 4.0.0, the default of `pulseSteps` and the results of the engine.
 
