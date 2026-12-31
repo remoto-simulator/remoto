@@ -5,9 +5,12 @@ package br.remoto.core.model.joint;
  * MG, LG) e do tibial anterior (TA), por polinômios de 4º grau no ângulo do tornozelo (graus).
  *
  * <p>Os do MG e do LG dependem do joelho: os coeficientes existem para joelho em 0 e em 90; com
- * outro valor, comprimento e braço ficam 0. Como no original, o ângulo do joelho chega aqui em
- * radianos e é comparado com 0 e com 90, de modo que só o joelho estendido (0) tem coeficientes.
- * Para um músculo desconhecido, os valores anteriores ficam.
+ * outro valor, comprimento e braço ficam 0. Para um músculo desconhecido, os valores anteriores ficam.
+ *
+ * <p>The knee angle is compared with 0 and with 90, and, as in the original, its unit depends on the
+ * joint model: the position task and the inverted pendulum give it in degrees, and there the knee has
+ * coefficients at 0 and at 90 degrees; the isometric and the imposed-angle ankle give it in radians,
+ * and there only the straight knee (0) has them.
  *
  * <p>The polynomials are fits to the leg model of Arnold et al. (2010, Ann Biomed Eng 38:269), made
  * by L. A. Elias on 2012-05-31; they are not a measurement (MODEL-NOTES.md, section 23.11). The moment
