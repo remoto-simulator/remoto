@@ -18,7 +18,8 @@ Nothing is fit here: the profile is used as it is. ``--profile`` chooses its ver
   the velocities, the thresholds and the synapses of those of the medial gastrocnemius, its Ia axons are
   off, and it is as long as the tibial nerve. The Ia axons of the medial gastrocnemius have no synapse on
   the soleus in ReMoto, so what the pulse does below the motor threshold is the Ib pathway alone. With
-  ``--ib-threshold ia`` the Ib axons take the thresholds of the Ia axons.
+  ``--ib-threshold ia`` the Ib axons take the thresholds of the Ia axons. With ``--strengths`` and
+  ``--interval 5`` the pulse changes in size, as in Fig. 3 of Gritti and Schieppati (1989) (issue #215).
 
 Each seed is a run with its own draws, and so with thresholds of its own: as each person, it has its motor threshold
 (the smallest current with an M wave of 0.1 mV, in steps of 2%) and its test current (the reflex nearest
@@ -153,8 +154,13 @@ def reciprocal(s: Scenario, seed: int, args) -> list[dict]:
 
 
 def ib(s: Scenario, seed: int, args) -> list[dict]:
-    return conditioned(s, seed, args, (2, 3, 4, 5, 6, 8, 10),
-                       {"ib": "units(spikes-stimulus-TA-Ib,0,95)", "interneurons": "units(spikes-IN_ext-IbIn,0,95)"})
+    if not args.strengths:
+        return conditioned(s, seed, args, (2, 3, 4, 5, 6, 8, 10),
+                           {"ib": "units(spikes-stimulus-TA-Ib,0,95)", "interneurons": "units(spikes-IN_ext-IbIn,0,95)"})
+    # above the motor threshold the twitch fires the tendon organs too, later: these windows have the volley of the pulse alone
+    at = TEST_MS - args.interval
+    return conditioned(s, seed, args, (args.interval,), {"ib": f"units(spikes-stimulus-TA-Ib,{at - 1:g},{at + 3:g})",
+                                                         "interneurons": f"units(spikes-IN_ext-IbIn,{at + 8:g},{at + 17:g})"}, args.strengths)
 
 
 def recurrent(s: Scenario, seed: int, args) -> list[dict]:
@@ -212,7 +218,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--jobs", type=int, default=2, help="seeds at the same time")
     p.add_argument("--strength", type=float, default=1.0, help="the conditioning pulse over the motor threshold")
     p.add_argument("--strengths", type=float, nargs="+", metavar="TIMES",
-                   help="reciprocal: the curve by the strength of the conditioning pulse, at one interval, in place of the time course")
+                   help="reciprocal and ib: the curve by the strength of the conditioning pulse, at one interval, in place of the time course")
     p.add_argument("--interval", type=float, default=2.0, help="with --strengths, the interval (ms)")
     p.add_argument("--renshaw", choices=["dense", "sparse", "off"], default="dense")
     p.add_argument("--ib-threshold", choices=["profile", "ia"], default="profile")
@@ -220,8 +226,8 @@ def main(argv: list[str] | None = None) -> None:
                    help="recurrent: the first pulse (mA)")
     p.add_argument("--set", type=changed, action="append", default=[], metavar="ADDRESS=VALUE")
     args = p.parse_args(argv)
-    if args.strengths and args.circuit != "reciprocal":
-        p.error("--strengths is only of reciprocal")
+    if args.strengths and args.circuit == "recurrent":
+        p.error("--strengths is only of reciprocal and ib")
     args.set = dict(args.set)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
