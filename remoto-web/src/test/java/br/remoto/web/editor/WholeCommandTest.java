@@ -125,7 +125,10 @@ class WholeCommandTest {
                     "RBE_ext", "Descending command of the medial gastrocnemius (ExcINs_ext)",
                     "RBI_ext", "Descending command of the lateral gastrocnemius (InhINs_ext)"));
             assertThat(WholeCommand.noted(config)).as(id).isEmpty();
-            assertThat(WholeCommand.names(with(config, "tractSizeWeight", Map.of()))).as("%s without the mark of the profile", id).isEmpty();
+            assertThat(WholeCommand.oneForEachMuscle(config)).as(id).isTrue();
+            LegacyConfig unmarked = with(config, "tractSizeWeight", Map.of());
+            assertThat(WholeCommand.names(unmarked)).as("%s without the mark of the profile", id).isEmpty();
+            assertThat(WholeCommand.oneForEachMuscle(unmarked)).as("%s without the mark of the profile", id).isFalse();
         }
         // with the two gastrocnemii exchanged the names follow the synapses, and not the codes
         assertThat(WholeCommand.names(exchanged(oneEach("coherence-triceps-30-mvc"), "RBE_ext", "RBI_ext")))
@@ -139,9 +142,36 @@ class WholeCommandTest {
         LegacyConfig noLateral = off(oneEach("coherence-triceps-30-mvc"), "RBI_ext", Set.of("LG"));
         assertThat(WholeCommand.names(noLateral)).as("no tract to the lateral gastrocnemius").isEmpty();
         assertThat(WholeCommand.noted(noLateral)).containsExactly("CM_ext");
+        assertThat(WholeCommand.oneForEachMuscle(noLateral)).isFalse();
 
         LegacyConfig group = axons(axons(config("maximal-contraction-triceps"), "CM_ext", 1200), "RBE_ext", 1200);
         assertThat(WholeCommand.names(group)).as("CM_ext to the three muscles, and an indirect tract").isEqualTo(Map.of("CM_ext", TRICEPS));
+        assertThat(WholeCommand.oneForEachMuscle(group)).isFalse();
+    }
+
+    /** The name of the soleus is right, and the sentence that each muscle has a tract of its own would not be (issue #276). */
+    @Test
+    void whereTheGastrocnemiiShareATractNotEachMuscleHasItsOwn() {
+        LegacyConfig shared = shared(oneEach("coherence-triceps-30-mvc"), "RBI_ext", "RBE_ext");
+        assertThat(poolsOf(shared, "RBE_ext")).containsExactly("LG", "MG");
+        assertThat(WholeCommand.names(shared)).isEqualTo(Map.of("CM_ext", "Descending command of the soleus (CM_ext)"));
+        assertThat(WholeCommand.oneForEachMuscle(shared)).isFalse();
+    }
+
+    /**
+     * What the names of the muscles and the sentence of the screen take for granted in the scenarios of the coherence: each tract
+     * excites its muscle, the one that the original calls inhibitory too (issue #276).
+     */
+    @Test
+    void theTractsOfTheCoherenceExciteTheirMuscles() {
+        for (String id : List.of("coherence-triceps-30-mvc", "coherence-triceps-30-mvc-noise")) {
+            LegacyConfig.Table synapses = config(id).tables().get("CONDUCTANCE_TYPE");
+            List<String> c = synapses.columns();
+            List<List<Object>> ofTheTracts = synapses.rows().stream().filter(row -> String.valueOf(row.get(c.indexOf("CD_CONDUCTANCE_TYPE")))
+                    .matches("TR (CM|RBE|RBI)_ext-MN .*") && ((Number) row.get(c.indexOf("ACTIVE"))).intValue() == 1).toList();
+            assertThat(ofTheTracts).as("%s: three tracts, on three types of motoneuron", id).hasSize(9)
+                    .allSatisfy(row -> assertThat(((Number) row.get(c.indexOf("E"))).doubleValue()).as("%s, mV above the rest", row).isEqualTo(70));
+        }
     }
 
     @Test
@@ -161,6 +191,29 @@ class WholeCommandTest {
     /** A scenario of the coherence, with the axons of version 3 of the profile in the three tracts. */
     private static LegacyConfig oneEach(String id) {
         return axons(axons(axons(config(id), "CM_ext", 1200), "RBE_ext", 1200), "RBI_ext", 1200);
+    }
+
+    /** The synapses of a tract given to another one. */
+    private static LegacyConfig shared(LegacyConfig config, String from, String to) {
+        LegacyConfig.Table synapses = config.tables().get("CONDUCTANCE_TYPE");
+        int type = synapses.columns().indexOf("CD_CONDUCTANCE_TYPE");
+        int active = synapses.columns().indexOf("ACTIVE");
+        List<List<Object>> rows = new ArrayList<>();
+        for (List<Object> row : synapses.rows()) {
+            String code = String.valueOf(row.get(type));
+            boolean on = ((Number) row.get(active)).intValue() == 1;
+            if (code.startsWith("TR " + to + "-MN ") && !on) {
+                continue;   // the synapse of the other tract takes its place
+            }
+            List<Object> copy = new ArrayList<>(row);
+            if (code.startsWith("TR " + from + "-MN ") && on) {
+                copy.set(type, code.replace(from, to));
+            }
+            rows.add(copy);
+        }
+        Map<String, LegacyConfig.Table> tables = new LinkedHashMap<>(config.tables());
+        tables.put("CONDUCTANCE_TYPE", new LegacyConfig.Table(synapses.columns(), rows));
+        return new LegacyConfig(config.format(), config.idConfiguration(), tables, config.settings());
     }
 
     /** The synapses of two tracts exchanged. */

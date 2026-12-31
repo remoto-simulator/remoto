@@ -207,7 +207,7 @@ diz de onde vêm os disparos, e os campos que não os comandam mais ficam esmaec
 
 | Trato | Quem ele alcança |
 |---|---|
-| **CM_ext**, **CM_flex** | Corticomotor direto: os motoneurônios dos extensores (SOL, MG, LG) e do flexor (TA). Com o perfil calibrado do tornozelo, da versão 3 em diante, os axônios representam o comando descendente inteiro, e os nomes são Comando descendente do tríceps sural e do tibial anterior; onde cada músculo do tríceps sural tem um trato próprio, o nome é o do músculo, também nos tratos indiretos |
+| **CM_ext**, **CM_flex** | Corticomotor direto: os motoneurônios dos extensores (SOL, MG, LG) e do flexor (TA). Com o perfil calibrado do tornozelo, da versão 3 em diante, os axônios representam o comando descendente inteiro, e os nomes são Comando descendente do tríceps sural e do tibial anterior; onde cada músculo do tríceps sural tem um trato próprio, o nome é o do músculo, também nos tratos indiretos, e uma frase acima dos cartões avisa que o código entre parênteses não diz se o trato excita ou inibe |
 | **ExcINs_ext**, **ExcINs_flex** | Indireto, por interneurônios excitatórios |
 | **InhINs_ext**, **InhINs_flex** | Indireto, por interneurônios inibitórios |
 | **Ruído sináptico** excitatório e inibitório | Uma entrada de fundo independente, excitatória ou inibitória, nos motoneurônios |

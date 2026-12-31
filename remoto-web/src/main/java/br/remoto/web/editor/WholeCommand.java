@@ -125,6 +125,17 @@ public final class WholeCommand {
         return names;
     }
 
+    /**
+     * Whether each muscle of the triceps surae has a tract of its own, with its name: the code after the name, which speaks of
+     * interneurons that excite or inhibit in the indirect tracts, then needs a sentence (issue #276). One name of a muscle is not
+     * enough, since the other two can share a tract.
+     */
+    public static boolean oneForEachMuscle(LegacyConfig config) {
+        Map<String, String> names = names(config);
+        return MUSCLES.keySet().stream().allMatch(pool -> names.entrySet().stream()
+                .anyMatch(name -> name.getValue().equals(ofOne(pool, name.getKey()))));
+    }
+
     /** One muscle of the triceps surae has this tract and no other, and the other two have the others. */
     private static boolean eachHasItsOwn(Set<String> own, Set<String> ofOthers) {
         return MUSCLES.keySet().containsAll(own)

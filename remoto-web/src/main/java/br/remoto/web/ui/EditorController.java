@@ -540,6 +540,7 @@ class EditorController {
                 model.addAttribute("cartoesTratos",
                         br.remoto.web.editor.TractCards.of(view, editor.tracts(), editor.tractCommands(),
                                 editor.wholeCommand()));
+                model.addAttribute("umTratoPorMusculo", editor.oneTractForEachMuscle());
                 model.addAttribute("avisosTaxa", editor.tractRateNotices());
                 model.addAttribute("taxaLimite", br.remoto.web.editor.TractRateNotice.LIMIT);
                 model.addAttribute("maxEixos", TractTrainsCsv.MAX_AXONS);

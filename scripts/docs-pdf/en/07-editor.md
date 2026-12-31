@@ -210,7 +210,7 @@ where the spikes come from, and the fields that no longer drive them are dimmed.
 
 | Tract | Who it reaches |
 |---|---|
-| **CM_ext**, **CM_flex** | Direct corticomotor: the motoneurons of the extensors (SOL, MG, LG) and of the flexor (TA). With the calibrated profile of the ankle, from version 3, the axons stand for the whole descending command, and the names are Descending command of the triceps surae and of the tibialis anterior; where each muscle of the triceps surae has a tract of its own, the name is that of the muscle, in the indirect tracts too |
+| **CM_ext**, **CM_flex** | Direct corticomotor: the motoneurons of the extensors (SOL, MG, LG) and of the flexor (TA). With the calibrated profile of the ankle, from version 3, the axons stand for the whole descending command, and the names are Descending command of the triceps surae and of the tibialis anterior; where each muscle of the triceps surae has a tract of its own, the name is that of the muscle, in the indirect tracts too, and a sentence above the cards says that the code in parentheses does not say whether the tract excites or inhibits |
 | **ExcINs_ext**, **ExcINs_flex** | Indirect, through excitatory interneurons |
 | **InhINs_ext**, **InhINs_flex** | Indirect, through inhibitory interneurons |
 | Excitatory and inhibitory **Synaptic noise** | An independent background input, excitatory or inhibitory, on the motoneurons |

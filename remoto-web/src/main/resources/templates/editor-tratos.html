@@ -10,6 +10,7 @@
      inside another; the page comes back to the card with the answer -->
 <div th:fragment="cartoes(cartoes)" class="cartoes-tratos"
      th:attr="data-taxas=@{/editor/{id}/tract-commands(id=${scenario.id})},data-sem-taxa=#{editor.tracts.rate.unknown}">
+  <p th:if="${umTratoPorMusculo}" class="nota-tratos" th:text="#{editor.tracts.oneForEach}">Cada músculo tem o seu trato.</p>
   <th:block th:each="c : ${cartoes.on}"><section th:replace="~{editor-tratos :: cartao(${c}, false)}"></section></th:block>
   <th:block th:unless="${#lists.isEmpty(cartoes.off)}">
     <h3 class="tratos-desligados" th:text="#{editor.tracts.off(${#lists.size(cartoes.off)})}">Tratos desligados (5)</h3>

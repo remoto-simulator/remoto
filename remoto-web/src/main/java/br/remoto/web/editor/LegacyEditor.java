@@ -183,6 +183,11 @@ public final class LegacyEditor {
         return WholeCommand.noted(original);
     }
 
+    /** Each muscle of the triceps surae has a tract of its own, with its name (issue #276). */
+    public boolean oneTractForEachMuscle() {
+        return WholeCommand.oneForEachMuscle(original);
+    }
+
     /** The tracts whose axons are asked for more than a descending neuron sustains, for the screen Descending Commands (issue #230). */
     public List<TractRateNotice> tractRateNotices() {
         return LegacyScreens.tracts(conf).stream().map(n -> TractRateNotice.of(n, conf.getTFin()))

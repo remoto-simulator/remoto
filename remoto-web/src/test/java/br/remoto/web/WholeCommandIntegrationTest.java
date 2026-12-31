@@ -59,6 +59,12 @@ class WholeCommandIntegrationTest {
     private static final List<String> NOTES = List.of("comando-inteiro", "CM_ext: the axons stand for", "(CM_ext): stands for",
             "(CM_ext): representa o comando");
 
+    /** Where each muscle has a tract of its own, above the cards (issue #276). */
+    private static final String CODE = "In this scenario each muscle of the triceps surae has a tract of its own. The code in parentheses is only the"
+            + " name of the tract in ReMoto, and does not say whether it excites or inhibits.";
+    private static final String CODE_PT = "Neste cenário, cada músculo do tríceps sural tem o seu próprio trato. O código entre parênteses é só o nome"
+            + " do trato no ReMoto, e não diz se ele excita ou inibe.";
+
     @TempDir
     static Path data;
     @TempDir
@@ -157,6 +163,23 @@ class WholeCommandIntegrationTest {
         String run = run(session, ONE_EACH);
         assertThat(tracts(session, run, "en-US", "label")).containsAll(en);
         assertThat(tracts(session, run, "pt-BR", "label")).containsAll(pt);
+    }
+
+    @Test
+    void aSentenceSaysWhatTheCodeIsOnlyWhereEachMuscleHasATractOfItsOwn() throws Exception {
+        for (String scenario : SOURCES.keySet()) {
+            MockHttpSession session = new MockHttpSession();
+            String address = "/editor/" + copy(session, scenario) + "?screen=input";
+            String en = page(session, address, "en-US");
+            String pt = page(session, address, "pt-BR");
+            if (scenario.equals(ONE_EACH)) {
+                assertThat(en).as("above the cards").containsSubsequence(CODE, "Descending command of the soleus (CM_ext)</h3>");
+                assertThat(pt).containsSubsequence(CODE_PT, "Comando descendente do sóleo (CM_ext)</h3>");
+            } else {
+                assertThat(en).as(scenario).doesNotContain("The code in parentheses");
+                assertThat(pt).as(scenario).doesNotContain("O código entre parênteses");
+            }
+        }
     }
 
     /** CM_ext to the soleus, a tract to the medial gastrocnemius and none to the lateral: no name of the muscles would be right. */
