@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **Why the soleus fires too fast at high force: one cause found, and it is a part** (issue #268; sections 41.8 and 41.9 of the model notes). At half of the maximal torque the soleus of the profile fires at 13.3 spikes/s, and people at 8.0. Six changes were run one at a time, by a rule written before: the spread of the
+  recruitment, wider and narrower, the duration of the twitches, the `gKQ` of the S units, and the command to the soleus at 80 and 65%. Only the last goes half of the way to the fastest person, to 11.7 spikes/s, and brings the gastrocnemius medialis to 13.3, beside 13.0 in people; it is not enough alone.
+  No value of the profile, no scenario and no result of the simulator changes.
 - **The model notes have a second source in people for the reciprocal inhibition of the soleus, and the thresholds of the tibialis anterior at the roots** (issue #270, part 1; section 45.7 of the model notes). At rest the inhibition begins
   at 0.6 to 0.75 of the motor threshold in three studies, and two studies of the time course agree at 2 and 3 ms and not at 4 ms. In four studies the reflex of the roots begins in the tibialis anterior at 0.99 to 1.12 times the current of the
   triceps surae, as in `posterior-root-reflexes`. The files of today can give the nerve and the roots different thresholds. No value of the profile, no scenario and no result of the simulator changes.

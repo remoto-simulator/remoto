@@ -17,21 +17,21 @@ notes, so a section cited here and not found here is in the
   steadiest person (section 46.4).
 - With those commands the units fire more regularly than those of every person (section 38.6). A
   noise of each motoneuron of its own gives the irregularity of people, but takes the coherence to
-  chance (section 39). A weaker one gives a part of both only at the edges of the range of people, and
-  not in every seed (section 40). With three quarters of the slow input common to the three muscles,
+  chance (section 39). A weaker one gives a part of both, not in every seed (section 40). With three quarters of the slow input common to the three muscles,
   the triceps surae at 30% has all three inside the range of people in every seed, but not at 10 and
   50% (section 41).
+- At half of the maximum the soleus fires at 13 spikes/s, and people at 8. Its share of the command is a
+  part of the cause (section 41.9).
 - The gamma order of the tract is inside the range of the pyramidal tract neurons of monkeys (section
   26.1).
-- An axon has a limit of 100 spikes/s in a hold; many scenarios are above it. The calibrated pools reach their
-  maximum at it with more axons (section 26.4).
+- An axon has a limit of 100 spikes/s in a hold; many scenarios are above it (section 26.4).
 
 **What it changes for who uses the model**
 
 - To study the common input, start from A28 (triceps surae) or A29 (tibialis anterior), knowing that
   the force fluctuates more than that of people and the units fire more regularly than theirs.
 - A42 is A28 with a noise of each motoneuron of its own and units as irregular as those of people, at
-  30% only; its force fluctuates near the most variable person (section 41).
+  30% only (section 41).
 - The order of a gamma tract is in `legacy.settings.tractStd`, not in the column `STD`. With order 0
   the tract stays silent and the run reports success (section 4).
 - No descending spike train of a person is open: the command is judged by what it leaves in the motor
@@ -1800,3 +1800,48 @@ This is a diagnosis: no value is chosen, and that none of the hypotheses is the 
 
 **5. When it stops.** The changes run once, and no value is added after a result is seen. If more than one is kept, they are not combined here: the combination belongs to the rule of the next version of the profile (issue #269). The profile, the published scenarios and the engine do not change.
 The threshold and the synapses touch the reflex, and `gKQ` the ΔF: what each would cost there is said, and measured only if the maintainer wants the correction. The rate at which a unit starts to fire belongs to issue #260. No measure of the gate is used, and the sources reserved in section 42.2 stay closed.
+
+### 41.9 Why the soleus fires too fast at high force: the result (issue #268)
+
+Runs of 2026-12-31, by the rule of section 41.8, seeds 1 to 5. **One change of the six is kept: the command to the soleus times 0.65. It takes 1.6 spikes/s off the rate of the soleus at 50%, half of the way to the fastest person and a third of the way to the median, and is not enough alone. It is kept only with the correction of point 2.
+A wider or a narrower recruitment changes nothing, the longer twitches almost nothing, and the stronger `gKQ` and the command times 0.8 stay below the cut.**
+
+**1. The model as it is, in the five seeds.** The table of section 41.8 has two. With five the medians are the same within 0.1 spikes/s and 4 units: 488, 750, 834 and 900 units of the SOL
+at 10, 30, 50 and 100%, at 7.0, 10.0, 12.6 and 18.8 spikes/s; 183, 281, 409 and 600 of the GM, at 7.0, 9.9, 11.5 and 19.1; 78, 122, 177 and 260 of the GL, at 6.9, 9.9, 11.6 and 19.1. Nothing said there changes.
+
+**2. A correction to the reading of the rule.** The rule finds the maximal torque of each change again, with commands up to 200 spikes/s. The 12.5 spikes/s of the model as it is came from the maximal torque of the gate, 111.8 N·m, taken at 100 spikes/s, the lowest
+command that recruits the whole pool. At 200 spikes/s it is 123.4 N·m, so half of the maximum was a harder contraction in the changes than in the model that they are compared with. The model as it is was run again by the procedure of the changes, after the first changes were seen, and gives 13.3 spikes/s.
+The fall below is against it. Against the 12.5, the fall of D0.65 is 0.8 to 0.9 and no change is kept: the table has both.
+
+| at 50% of its own maximum | rate of the SOL (spikes/s) | fall in the five seeds | the same, against 12.5 | GM, GL (spikes/s) | active: SOL, GM, GL | force of the SOL, GM, GL (N) | maximal torque (N·m); rate of the SOL there |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| people | 8.0 (6.4–10.4) | | | 13.0, 11.6 | | | 89 to 114, estimated; 10.7 |
+| the model as it is | 13.28 | | | 12.1, 12.2 | 848, 442, 191 | 1120, 228, 105 | 123.4; 23.2 |
+| R1.5 | 13.33 | −0.08 to −0.03 | −0.8 | 12.6, 12.6 | 826, 477, 205 | 1039, 270, 124 | 121.7; 22.4 |
+| R0.5 | 13.21 | 0.04 to 0.09 | −0.6 | 11.5, 11.5 | 876, 405, 175 | 1235, 186, 86 | 124.7; 24.0 |
+| T | 13.00 | 0.23 to 0.30 | −0.4 | 11.8, 11.8 | 842, 428, 185 | 1143, 250, 115 | 127.3; 23.2 |
+| D0.8 | 12.57 | 0.68 to 0.75 | 0.0 | 12.7, 12.7 | 835, 479, 208 | 1047, 277, 128 | 122.2; 21.8 |
+| **D0.65** | **11.68** | **1.55 to 1.63** | 0.8 to 0.9 | 13.3, 13.3 | 822, 503, 218 | 951, 320, 147 | 120.6; 20.5 |
+| K | 12.68 | 0.57 to 0.63 | −0.1 | 12.1, 12.2 | 849, 446, 195 | 1120, 236, 108 | 123.1; 21.6 |
+
+Taken the other way, every maximum at 100 spikes/s and the rate at half of it interpolated in seed 1, D0.65 is again the furthest: 12.7 in the model as it is, 12.6 with T, 12.4 with R1.5, 12.1 with K, 11.7 with D0.8 and 10.8 with D0.65. R0.5 has no run that low.
+
+**3. What each hypothesis leaves.**
+
+- **1, the recruitment: discarded.** Moving the thresholds only changes who fires: with R1.5 half of the FR units go silent at 50% and with R0.5 half of the FF fire, and the command that is found again brings the rate back.
+- **2, the twitches: discarded.** Longer twitches add up more, but so do those of the maximum, and half of it asks for almost the same rate. They also take the maximal torque further above people.
+- **3, the share of the command: kept, and a part.** With less command the soleus gives 67% of the tendon force of the three muscles, against 77%, and the GM goes to 13.3 spikes/s, beside the 13.0 of people. At 10 and 30% the three muscles stay inside people:
+
+| rate (spikes/s) | SOL, 10% | GM, 10% | GL, 10% | SOL, 30% | GM, 30% | GL, 30% |
+|---|---:|---:|---:|---:|---:|---:|
+| people, median and range | 7.0 (5.9–8.6) | 8.4 (6.5–10.1) | 7.7 (5.4–10.3) | 7.8 (5.5–10.3) | 10.4 (8.8–12.2) | 10.4 (7.6–12.7) |
+| the model as it is, by the same procedure | 7.3 | 7.2 | 7.3 | 10.3 | 10.3 | 10.3 |
+| D0.65 | 6.8 | 8.4 | 8.5 | 9.6 | 11.3 | 11.3 |
+
+- **4, the `gKQ` of the S units: discarded,** at half of the cut. It is also the value that already costs ΔF (section 41.7).
+
+**4. How much is missing.** From the equation of the units and not from a run: with the units that are active at 50%, each at 8.0/13.3 of its rate, the soleus would give 842 N in place of 1110, and the two gastrocnemii would have to give 1.7 times what they give. At 10.4 spikes/s, the
+fastest person, 1.3 times. Starting from D0.65, 1.35 and 1.1 times. So the soleus of the model fires fast because, at half of the torque, too much of it is asked from the soleus and all its S units are already in. No source of the share of the torque among the three muscles in people was read here.
+
+**5. What a correction would touch.** The share of the command is a value of the scenario: it needs no equation and no change of the engine. It does not reach the reflexes at rest. It moves every command and every line of the voluntary contraction, among them the coherence between the muscles, and it was not checked against them.
+It goes to the list of the next version of the profile (issue #269) as a direction with one value tried, and not as a value. D0.65 is not chosen: no value between or below was run, and the rule adds none.
