@@ -1455,8 +1455,8 @@ Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Mu
 
 ### 37.13 The rule of version 5 of the profile, written before the runs (issue #269)
 
-Written on 2026-12-30 and changed on 2026-12-31, in both before any run of this issue. **The maintainer accepted on 2026-12-31 the test of the three entries N, S and G of point 2, alone and together, over the base with the exact duration of the pulse.** The rule holds from that day. The step of the axons that S needs, in point 2,
-was found when this was written, and is told to the maintainer beside it. That the profile stays in version 3, with the exact duration of the pulse and nothing else, is a valid result.
+Written on 2026-12-30 and changed on 2026-12-31, in both before any run of this issue. **The maintainer accepted on 2026-12-31 the test of the three entries N, S and G of point 2, alone and together, over the base with the exact duration of the pulse.** The rule holds from that day. On the same day, and still before any run, the maintainer accepted two additions: the step of the axons that S needs, in point 2,
+and a sixth set, S and G without N. That the profile stays in version 3, with the exact duration of the pulse and nothing else, is a valid result.
 
 **What had been seen when this was written.** Versions 2, 3 and 4 (sections 37.9 to 37.12); the gate, where version 3 hits 1 of the 12 measures (section 42.5); the search of section 14.8, with its measures of the nerve; and, for the change of 2026-12-31, the results of issues #249, #268 and #260 (sections 14.9, 41.9 and 41.11). So a part of what S and G do is known, and point 2 says it. No source reserved in section 42.2 was opened. The twelve measures of the gate were seen, so none of them is a
 blind test of version 5, and none chooses a value here.
@@ -1480,9 +1480,9 @@ blind test of version 5, and none chooses a value here.
 - **P, the spread of the pool, left the list.** The condition that was ahead in section 14.9 loses more than it wins, and the profile does not need `iaSizeWeight`.
 - **S has one value because one was run with a gain,** and no source gives the share of people. 0.80 was run too, and was below the cut of section 41.8. No value between or below is added.
 - **S alone does not fire the whole soleus at 100 spikes/s,** the limit of an axon (section 26.4): 888 of the 900 units in seed 1, and the whole pool at 125. Point 4 does not let that pass. So S comes with more axons in the tract of the three muscles, `CM_ext`, by the rule that section 37.11 already has: up from 1200 in steps of 200, to the
-  smallest number at which the three pools fire whole at 100 spikes/s in each of seeds 1 to 5, and at most 2400. It is found once, for the base with S, before any other run of S, and the set with all the entries keeps it. Where a scenario gives each muscle a tract of its own, as the 36 lines of section 41.7 do, the three tracts have that number: with more axons in the tract of the SOL alone, the change would undo itself. If that set is not whole with it, it goes up by the same rule.
+  smallest number at which the three pools fire whole at 100 spikes/s in each of seeds 1 to 5, and at most 2400. It is found once, for the base with S, before any other run of S, and the two other sets with S keep it. Where a scenario gives each muscle a tract of its own, as the 36 lines of section 41.7 do, the three tracts have that number: with more axons in the tract of the SOL alone, the change would undo itself. If one of them is not whole with it, that set goes up by the same rule, and says so.
 - **An option of the engine that is off by default may enter the profile. A change that alters the result of a published scenario may not:** it stops the issue, and goes to the maintainer. None of the three entries needs either.
-- *The sets are five:* the base; the base with N; with S; with G; and with the three. An entry that is not accepted takes its set away, and the last set is that of the entries accepted. None is added after a result is seen.
+- *The sets are six:* the base; the base with N; with S; with G; with S and G; and with the three. None is added after a result is seen. S and G together are there because each can pay for a loss of the other, below, and without that set a loss by N would hide it.
 
 **What S and G can do to each other.** Known from sections 41.9 and 41.11, before the runs. The sums are accounts, and not runs.
 
@@ -1493,7 +1493,7 @@ blind test of version 5, and none chooses a value here.
 | maximal torque at 0°, at 100 spikes/s (89–114 N·m, estimated) | 111 | **116 to 117** | 99.5 in seed 1, with 1200 axons and the SOL not whole | **S pays for G only if few axons are needed.** The axons give back the torque that S takes: with 1600, S alone is expected near 112, as the base, and the two together outside; with 1400, near 106 and 111 |
 | rate of the GM in the hold at 50% (9.8–15.1 spikes/s) | 11.4 | 11.9 | 1.2 higher | both raise it, near 13, where the median of people is |
 
-- **G alone is known to lose two lines,** the maximal torque and the plateau rate of the SOL at 50%, so the rule cannot choose it. It is in the list to say what G does, beside the set with the three. Its runs of sections 41.10 and 41.11 are not repeated if one of them, seed 1, comes out the same on the engine of this
+- **G alone is known to lose two lines,** the maximal torque and the plateau rate of the SOL at 50%, so the rule cannot choose it. It is in the list to say what G does, beside the two sets that have it with S. Its runs of sections 41.10 and 41.11 are not repeated if one of them, seed 1, comes out the same on the engine of this
   issue, digit for digit.
 - **The forces of the muscles do not come down to pay for it.** Below 38 N/cm² these notes have no source (section 37.11).
 
@@ -1529,20 +1529,20 @@ The Ia synapse acts in a contraction too, because the spindles fire. So N is not
 
 **6. The time.** From the runs of section 37.12, three at a time on one computer of 12 threads:
 
-| part | one set, seeds 1 to 5 | base | N | S | G | the three |
-|---|---:|---:|---:|---:|---:|---:|
-| the axons of S | 0.2 | | | 0.2 | | |
-| maximal contraction, commands and contractions of the triceps surae, with G and K | 2.7 | | 2.7 | 2.7 | 2.0 | 2.7 |
-| the 36 lines of section 41.7, with their maximal contraction | 1.6 | | 1.6 | 1.6 | done | 1.6 |
-| nerve and reflex, with the eight widths | 1.6 | 1.6 | 1.6 | one run | 1.6 | 1.6 |
-| latency of the stretch reflex | 1.2 | | 1.2 | 1.2 | 1.2 | 1.2 |
-| **hours** | **7.1** | **1.6** | **7.1** | **5.7** | **4.8** | **7.1** |
+| part | one set, seeds 1 to 5 | base | N | S | G | S and G | the three |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| the axons of S | 0.2 | | | 0.2 | | | |
+| maximal contraction, commands and contractions of the triceps surae, with G and K | 2.7 | | 2.7 | 2.7 | 2.0 | 2.7 | 2.7 |
+| the 36 lines of section 41.7, with their maximal contraction | 1.6 | | 1.6 | 1.6 | done | 1.6 | 1.6 |
+| nerve and reflex, with the eight widths | 1.6 | 1.6 | 1.6 | one run | 1.6 | that of G: one run | 1.6 |
+| latency of the stretch reflex | 1.2 | | 1.2 | 1.2 | 1.2 | 1.2 | 1.2 |
+| **hours** | **7.1** | **1.6** | **7.1** | **5.7** | **4.8** | **5.5** | **7.1** |
 
-The sum is 26 hours, and the check of the set chosen 6 to 8 more. The first and the third rows are corrected on 2026-12-31 by the hours that the runs of sections 37.12 and 41.11 took: the first text had 5.5 hours for a set, with 0.5 for the 36 lines. Sets do not depend on one another. On two computers, one with three runs at a time and one with two,
-it is about 17 hours, and the check 4 to 5 more:
+The sum is 32 hours, and the check of the set chosen 6 to 8 more. The first and the third rows are corrected on 2026-12-31 by the hours that the runs of sections 37.12 and 41.11 took: the first text had 5.5 hours for a set, with 0.5 for the 36 lines. Sets do not depend on one another. On two computers, one with three runs at a time and one with two,
+it is about 20 hours, and the check 4 to 5 more:
 
-- *the first, three at a time:* the base, S, G, and the contractions of the three together, about 16 hours;
-- *the second, two at a time:* N, and the nerve and the stretch reflex of the three together, about 15 hours.
+- *the first, three at a time:* the base, S, G, S and G, and the 36 lines of the three together, about 19 hours;
+- *the second, two at a time:* N, and the rest of the three together, about 19 hours.
 
 **7. What does not change.** Versions 1 to 4 of the profile, the published scenarios that are older than 4.0.0, the default of `pulseSteps` and the results of the engine.
 
