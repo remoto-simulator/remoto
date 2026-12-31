@@ -704,6 +704,19 @@ python python/examples/spinal_inhibition.py ib         --out results/inhibition
 Each writes a CSV with one line per run and a table of the means. With `--set` any number of the scenario changes, to find
 what a result depends on. `--profile ankle-1` repeats the tables of section 45, which are of version 1 of the profile, and `ankle-2` the rows of section 37.9. Five seeds take 3 to 9 minutes on a notebook of 4 cores.
 
+`python/examples/reciprocal_strength.py` is the search of issue #211: whether the parameters that exist make the
+reciprocal inhibition grow with the strength of the pulse. The rule is in section 45.4 and the result, that no value
+changes, in section 45.5.
+
+```bash
+python python/examples/reciprocal_strength.py one      --out results/strength   # one parameter at a time
+python python/examples/reciprocal_strength.py together --out results/strength   # 150 sets
+python python/examples/reciprocal_strength.py reflex   --out results/strength   # the three sets ahead, on the H reflex
+```
+
+`roots`, `steps` and `test` are measures outside the rule: the posterior root reflexes with the thresholds of the search, and
+the H reflex by the time step. On a notebook of 2 cores, `one` takes 3 minutes, `together` 14 and `reflex` 20.
+
 ### The descending command against EEG and pyramidal tract neurons
 
 Two examples judge the descending command by open recordings (issue #101), since no descending

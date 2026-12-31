@@ -2606,3 +2606,116 @@ runs of step 2 had ended, at 20:26, with their result not yet opened. The grid, 
   pulse of 5.8 mA still gives a first reflex in the TA. It is told with the set, and the maintainer weighs the two.
 - **The shape is of one person.** The bands of 0.5 to 1.25 come from one curve of Crone et al. (1987), and not from the mean
   of a group. The result and its line in the validity matrix say so.
+
+### 45.5 The search by the strength of the pulse: no value changes (issue #211)
+
+**Of the 169 sets tried, 21 make the number of interneurons that fire grow with the pulse inside the bands of section 45.4. The three
+ahead went on to the reflex, and none is kept. So no value of the profile changes.** `python/examples/reciprocal_strength.py`,
+version 3 of the profile, engine `…-one1-exp1`. The people of the shape are one person of Crone et al. (1987), and not a group.
+
+#### By the rule
+
+**1. One at a time: none of the 19 sets passes** (seeds 1 and 2). In every one the count no longer grows from 0.7 of the motor
+threshold on, so all miss at least the bands of 0.8 and 1.25. F 6 to 18 mA alone gives 0.50 at 0.6 and all the interneurons from 0.7;
+a weaker synapse alone, G 20 to 40 nS, lowers the count and leaves it flat. The connection, the thresholds of the interneurons and
+the current, constant or random, leave all the interneurons firing, or all but one, from 0.6 on.
+
+**2. Together: 21 of the 150 sets pass** (seeds 1 and 2), and all of them change F and G. In each cell, the shape at 0.6, 0.8 and 1.25,
+and the interneurons that fire at the motor threshold, of 350. In bold, the sets that pass. The bands are at most 0.35, 0.30 to
+0.75, and 1.20 to 1.80, with 105 to 315 interneurons. The people have 0.14, 0.52 and 1.48. In "none" no interneuron fires at the motor
+threshold, and where one fires the shape says nothing.
+
+| N | T | G | F 3.15–6.3 | F 5–10 | F 5–15 | F 6–12 | F 6–18 |
+|---|---|---|---|---|---|---|---|
+| 0 | 10–20 | 120 | 1.00 1.00 1.00; 350 | 0.86 1.00 1.00; 350 | 0.09 1.00 1.00; 350 | 0.00 1.00 1.00; 350 | 0.00 0.46 1.00; 350 |
+| 0 | 10–20 | 60 | 1.00 1.00 1.00; 350 | 0.04 1.00 1.00; 350 | 0.00 0.26 1.31; 268 | 0.00 0.47 1.00; 350 | 0.00 0.00 2.84; 110 |
+| 0 | 10–20 | 40 | 0.99 1.00 1.00; 332 | 0.00 0.55 1.00; 332 | 0.00 0.00 3.07; 84 | 0.00 0.05 1.42; 234 | none; 0 |
+| 0 | 10–20 | 30 | 0.97 1.00 1.00; 185 | 0.00 0.35 1.00; 185 | 0.00 0.00 123.00; 1 | 0.00 0.00 1.71; 108 | none; 0 |
+| 0 | 10–20 | 20 | 0.92 1.00 1.00; 26 | 0.00 0.00 1.00; 26 | none; 0 | none; 0 | none; 0 |
+| 0 | 5–20 | 120 | 1.00 1.00 1.00; 350 | 0.90 1.00 1.00; 350 | 0.39 1.00 1.00; 350 | 0.13 1.00 1.00; 350 | 0.00 0.63 1.00; 350 |
+| 0 | 5–20 | 60 | 1.00 1.00 1.00; 350 | 0.35 1.00 1.00; 350 | 0.06 0.54 1.19; 294 | 0.00 0.64 1.00; 350 | **0.00 0.35 1.73; 188** |
+| 0 | 5–20 | 40 | 1.00 1.00 1.00; 338 | 0.13 0.70 1.00; 338 | **0.00 0.45 1.68; 172** | **0.00 0.45 1.23; 274** | 0.00 0.12 1.98; 99 |
+| 0 | 5–20 | 30 | 1.00 1.00 1.00; 237 | 0.04 0.66 1.00; 237 | 0.00 0.29 1.84; 107 | **0.00 0.35 1.25; 190** | 0.00 0.00 2.76; 46 |
+| 0 | 5–20 | 20 | 0.99 1.00 1.00; 130 | 0.00 0.56 1.00; 130 | 0.00 0.00 2.92; 36 | 0.00 0.09 1.37; 95 | none; 0 |
+| 0 | 2–20 | 120 | 1.00 1.00 1.00; 350 | 0.92 1.00 1.00; 350 | 0.48 1.00 1.00; 350 | 0.28 1.00 1.00; 350 | 0.08 0.71 1.00; 350 |
+| 0 | 2–20 | 60 | 1.00 1.00 1.00; 350 | 0.44 1.00 1.00; 350 | 0.24 0.64 1.15; 304 | 0.09 0.71 1.00; 350 | **0.00 0.52 1.54; 216** |
+| 0 | 2–20 | 40 | 1.00 1.00 1.00; 340 | 0.29 0.75 1.00; 340 | **0.17 0.61 1.49; 202** | 0.03 0.55 1.19; 286 | **0.00 0.49 1.63; 136** |
+| 0 | 2–20 | 30 | 0.99 1.00 1.00; 260 | 0.25 0.73 1.00; 260 | **0.14 0.56 1.53; 146** | **0.00 0.54 1.23; 212** | 0.00 0.41 1.63; 99 |
+| 0 | 2–20 | 20 | 0.99 1.00 1.00; 166 | 0.19 0.72 1.00; 166 | 0.00 0.49 1.63; 88 | **0.00 0.50 1.24; 134** | 0.00 0.30 1.91; 53 |
+| 2 | 10–20 | 120 | 1.00 1.00 1.00; 350 | 0.89 1.00 1.00; 350 | 0.16 0.99 1.00; 350 | 0.01 1.00 1.00; 350 | 0.00 0.50 1.00; 349 |
+| 2 | 10–20 | 60 | 1.00 1.00 1.00; 350 | 0.11 0.99 1.00; 350 | **0.00 0.31 1.23; 284** | 0.00 0.52 1.00; 350 | 0.00 0.05 2.52; 126 |
+| 2 | 10–20 | 40 | 0.99 1.00 1.00; 330 | 0.01 0.60 1.00; 330 | 0.00 0.09 2.73; 102 | 0.00 0.16 1.30; 254 | 0.00 0.05 6.43; 21 |
+| 2 | 10–20 | 30 | 0.99 1.00 1.00; 205 | 0.00 0.40 1.00; 205 | 0.00 0.03 4.77; 30 | 0.00 0.06 1.65; 124 | 0.00 0.50 46.50; 1 |
+| 2 | 10–20 | 20 | 1.00 1.00 1.00; 53 | 0.00 0.14 1.00; 53 | 0.00 0.50 22.50; 1 | 0.00 0.06 3.12; 17 | 0.00 0.00 4.00; 0 |
+| 2 | 5–20 | 120 | 1.00 1.00 1.00; 350 | 0.91 1.00 1.00; 350 | 0.43 1.00 1.00; 350 | 0.18 1.00 1.00; 350 | 0.02 0.68 1.00; 350 |
+| 2 | 5–20 | 60 | 1.00 1.00 1.00; 350 | 0.38 0.99 1.00; 350 | 0.12 0.56 1.15; 304 | 0.03 0.68 1.00; 350 | **0.01 0.40 1.61; 204** |
+| 2 | 5–20 | 40 | 1.00 1.00 1.00; 336 | 0.17 0.74 1.00; 336 | **0.07 0.48 1.61; 185** | 0.02 0.49 1.17; 288 | 0.00 0.29 1.94; 109 |
+| 2 | 5–20 | 30 | 0.99 1.00 1.00; 255 | 0.12 0.67 1.00; 255 | **0.04 0.40 1.79; 119** | **0.01 0.39 1.27; 202** | 0.01 0.21 2.41; 61 |
+| 2 | 5–20 | 20 | 0.99 1.00 1.00; 149 | 0.06 0.58 1.00; 149 | 0.03 0.25 2.21; 54 | 0.00 0.28 1.38; 108 | 0.03 0.17 3.15; 22 |
+| 2 | 2–20 | 120 | 1.00 1.00 1.00; 350 | 0.93 1.00 1.00; 350 | 0.48 1.00 1.00; 350 | 0.26 1.00 1.00; 350 | 0.06 0.74 1.00; 350 |
+| 2 | 2–20 | 60 | 1.00 1.00 1.00; 350 | 0.45 0.99 1.00; 350 | 0.20 0.65 1.14; 308 | 0.07 0.74 1.00; 350 | **0.03 0.49 1.47; 226** |
+| 2 | 2–20 | 40 | 0.99 1.00 1.00; 340 | 0.27 0.80 1.00; 340 | **0.14 0.59 1.45; 212** | 0.04 0.54 1.16; 296 | **0.03 0.37 1.63; 147** |
+| 2 | 2–20 | 30 | 0.98 1.00 1.00; 275 | 0.20 0.72 1.00; 275 | **0.12 0.50 1.55; 156** | **0.04 0.50 1.23; 226** | 0.03 0.34 1.80; 99 |
+| 2 | 2–20 | 20 | 0.98 1.00 1.00; 176 | 0.15 0.69 1.00; 176 | 0.09 0.41 1.80; 90 | **0.02 0.37 1.21; 147** | 0.04 0.39 2.34; 51 |
+
+The random current of 2 mV makes at most 12 interneurons fire without a pulse, 3%, so no set fails for that.
+
+**3. The reflex: the three sets ahead fail in the time course, and do not repeat with half the step.** They change F, G and T.
+The reflex at the motor threshold and the shape are at 2 ms. Seeds 1 to 5 with 0.05 ms, 1 to 3 with 0.025 ms:
+
+| set | `IN IaIn-MN` (nS) | step (ms) | reflex at the motor threshold | shape at 0.5, 0.6, 0.8, 1.25 | reflex at 2, 3, 4, 5 ms | outside |
+|---|---:|---:|---:|---|---|---|
+| people | | | 0.85 | −0.24, 0.14, 0.52, 1.48 | 0.85, 0.85, 0.88, 0.89 | |
+| G 40, T 2–20, F 5–15 | 10 | 0.05 | 0.845 | 0.00, 0.17, 0.68, 1.32 | 0.845, 0.910, 0.937, 0.937 | 3 and 4 ms |
+| | | 0.025 | 0.920 | 0.00, −0.05, 0.25, 2.13 | 0.920, 0.982, 0.987, 0.988 | size, 0.8, 1.25, 2 to 5 ms |
+| G 30, T 2–20, F 5–15 | 15 | 0.05 | 0.835 | 0.00, 0.12, 0.69, 1.35 | 0.835, 0.911, 0.932, 0.897 | 3 and 4 ms |
+| | | 0.025 | 0.894 | 0.00, −0.04, 0.26, 2.09 | 0.894, 0.974, 0.986, 0.959 | size, 0.8, 1.25, 3 to 5 ms |
+| G 60, T 2–20, F 6–18 | 10 | 0.05 | 0.842 | 0.00, 0.00, 0.57, 1.31 | 0.842, 0.909, 0.935, 0.937 | 3 and 4 ms |
+| | | 0.025 | 0.919 | 0.00, 0.00, 0.31, 2.11 | 0.919, 0.981, 0.987, 0.987 | size, 1.25, 2 to 5 ms |
+
+- **Where the limit is.** With these parameters the curve becomes gradual, inside the bands, and has the size of people at the motor
+  threshold, at 0.05 ms; but the inhibition ends too soon, at 3 and 4 ms, in the three sets.
+- **Half the step does not give the same answers,** though the same Ia fibres and interneurons fire, to one. This is not of the sets
+  alone: the present model moves by 0.06, and they by 0.07 to 0.09 (below). The time course at 0.05 ms is enough for none to be kept.
+- **Seeds 1 to 3 with 0.05 ms** give 0.839, 0.821 and 0.833 at the motor threshold, so the difference between the two steps is not
+  that of the seeds.
+
+#### Outside the rule, after the result
+
+None of this chose or excluded a set.
+
+**The reflex by the time step.** The present model and the first set, both with 10 nS in `IN IaIn-MN`, seeds 1 to 3, each seed with
+its own test current at each step. Reflex over the test at the motor threshold, but for the first two columns, at 2 ms:
+
+| | step (ms) | test reflex of each seed (mV) | 0.8 | 1.25 | 1 ms | 2 | 3 | 4 | 5 |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| present | 0.05 | 3.51, 2.80, 2.15 | 0.805 | 0.805 | 0.612 | 0.805 | 0.895 | 0.937 | 0.959 |
+| | 0.025 | 2.94, 2.88, 2.15 | 0.868 | 0.868 | 0.647 | 0.868 | 0.979 | 0.980 | 0.987 |
+| | 0.0125 | 3.42, 2.74, 2.70 | 0.811 | 0.811 | 0.621 | 0.811 | 0.872 | 0.906 | 0.933 |
+| G 40, T 2–20, F 5–15 | 0.05 | 3.51, 2.80, 2.15 | 0.906 | 0.778 | 0.666 | 0.839 | 0.928 | 0.958 | 0.954 |
+| | 0.025 | 2.94, 2.88, 2.15 | 0.980 | 0.830 | 0.690 | 0.920 | 0.982 | 0.987 | 0.988 |
+| | 0.0125 | 3.42, 2.74, 2.70 | 0.892 | 0.790 | 0.659 | 0.837 | 0.908 | 0.919 | 0.913 |
+
+- With 0.0125 ms the inhibition comes back near that of 0.05 ms, so the difference at 0.025 ms does not shrink with the step.
+- At 3 ms the set stays above the band of people, 0.80 to 0.90, at the three steps.
+
+**The posterior roots.** The addition to the rule asks for them only if a set with another F is kept, and none is. They were measured
+all the same, in a simpler way than in the lines of the validity matrix: `posterior-root-reflexes` with version 3 of the profile, seeds
+1 to 3, the peak to peak of the EMG from 11 to 35 ms after the pulse, eight currents from 4 to 20 mA. At the 5.8 mA of the scenario:
+
+| F (mA) | first reflex of the SOL over its largest | first reflex of the TA over its largest | current at which the TA has half of its largest |
+|---|---:|---:|---|
+| 3.15 to 6.3, the present | 0.62 (0.52–0.68) | 0.71 (0.63–0.84) | 5 to 5.8 mA |
+| 5 to 15 | 0.62 (0.52–0.68) | 0.00 | near 12 mA |
+| 6 to 18 | 0.62 (0.52–0.68) | 0.00 | 12 to 16 mA |
+
+The soleus is the same in the three. With the pulse that gives the first reflex of the soleus the TA has none, and in the people of
+Krenn et al. the two muscles answer in the same recordings (section 14.4).
+
+**The values that were rounded.** The runs are of the engine before `num1` (issue #264), which rounded a value of a table to 4
+decimals. In this search only the currents of the pulse have more, by the remainder of the product, below 10⁻¹⁴ mA, and the old
+and the new rounding give the same value.
+
+**What it changes for who uses the model.** Nothing in the values: the inhibition stays all or none, with the reflex at 0.82 of the
+test from 0.35 of the motor threshold on. Do not read a run with a weaker or a stronger peroneal pulse as a graded reciprocal
+inhibition.

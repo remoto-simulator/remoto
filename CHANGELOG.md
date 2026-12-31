@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The parameters that exist do not make the reciprocal inhibition of the soleus grow with the pulse as in people, and no value changes** (issue #211; sections 45.4 and 45.5 of the model notes). In the model a pulse from 0.35 of the motor threshold on fires all the Ia
+  interneurons; in the one person of Crone et al. (1987) the inhibition grows from 0.6 to beyond the threshold. Of 169 sets of the synapses, the thresholds and the current of the interneurons and of the thresholds of the Ia fibres, chosen by a rule written before,
+  21 make the number of interneurons gradual, and the three ahead lose the time course of the inhibition at 3 and 4 ms. The example `reciprocal_strength.py` repeats the search. No scenario and no result of the simulator changes.
 - **A noise of the motoneurons that follows the level, and a lower `gKQ`, were tried, and neither takes the place of the present values** (issue #266; sections 41.6 and 41.7 of the model notes). Two forms of the noise that grow with the command have no more
   measures inside people at 10 and 50% of the maximum than the present one. With 5 times the original `gKQ` in the triceps surae, and not 6, nothing is won or lost; with 4 times, the rate of the soleus at 30% and the maximal torque go above people, and the ΔF of the soleus goes from 0.66 to 0.88 spikes/s,
   with the lowest person at 1.82. No value of the profile, no scenario and no result of the simulator changes.
