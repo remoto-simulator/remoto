@@ -1458,11 +1458,8 @@ Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Mu
 Written on 2026-12-30 and changed on 2026-12-31, in both before any run of this issue. **The maintainer accepted on 2026-12-31 the test of the three entries N, S and G of point 2, alone and together, over the base with the exact duration of the pulse.** The rule holds from that day. On the same day, and still before any run, the maintainer accepted two additions: the step of the axons that S needs, in point 2,
 and a sixth set, S and G without N. That the profile stays in version 3, with the exact duration of the pulse and nothing else, is a valid result.
 
-<<<<<<< HEAD
-=======
 *Added on 2026-12-31, after the runs of the six sets had begun and before who wrote it had read a result:* point 8, by a decision of the maintainer of that day. It changes nothing in points 1 to 7 for the six sets, which are judged as written, and adds one step after them.
 
->>>>>>> gh/master
 **What had been seen when this was written.** Versions 2, 3 and 4 (sections 37.9 to 37.12); the gate, where version 3 hits 1 of the 12 measures (section 42.5); the search of section 14.8, with its measures of the nerve; and, for the change of 2026-12-31, the results of issues #249, #268 and #260 (sections 14.9, 41.9 and 41.11). So a part of what S and G do is known, and point 2 says it. No source reserved in section 42.2 was opened. The twelve measures of the gate were seen, so none of them is a
 blind test of version 5, and none chooses a value here.
 
@@ -1558,8 +1555,6 @@ it is about 20 hours, and the check 4 to 5 more:
 
 **7. What does not change.** Versions 1 to 4 of the profile, the published scenarios that are older than 4.0.0, the default of `pulseSteps` and the results of the engine.
 
-<<<<<<< HEAD
-=======
 **8. One set between, after the six: the formula before the results, and one run that confirms** (added on 2026-12-31)
 
 **The decision of the maintainer, of 2026-12-31.** A value between those of the list may be tried after the six sets, and only in this way: the formula that names it is written and sent before the results, it names one set at most, and that set counts only if one run with seeds that did not choose it, 6 to 10, confirms it.
@@ -1617,7 +1612,6 @@ Each letter is the median of seeds 1 to 5 of that line in a set: B the base, SG 
 - that the forecast must lose no line and pass the guard, with no margin for its own error;
 - the command found in seed 6.
 
->>>>>>> gh/master
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
 On a date still to be set, after the release of 4.14.0 (the notes of 2026-12-27 in section 42.5), one frozen model of the ankle
