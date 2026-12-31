@@ -206,6 +206,21 @@ the one in section 7 — decide which side something belongs on *before* committ
   convenience.
 - **The public scenarios are a reference set**, and the names and labels the published papers
   cite do not change without a migration path for people following those papers.
+- **Where a public scenario came from says whether its values may change** (decided by the
+  maintainer on 30 December 2026, issue #269). The field `origin.source` of its file has it.
+  - **Those published before 4.0.0 do not change.** They are 41: 19 of the original database
+    (`ReMoto`), 16 of projectFR (`projectFR, ...`) and 6 of ReMoto_AIDP (`ReMoto_AIDP, S0` to `S2`).
+    Other people compare their results with them. A better value, a new version of a profile and an
+    option of the engine do not enter them. A correction of the engine still reaches them, with a
+    new engine version (section 3). If it gives a key of the file another meaning, the file is
+    written again only so that the scenario keeps what it had, as in issue #241.
+  - **Those added in 4.0.0 or after it may change**, without a migration path, because ReMoto 4 has
+    not been formally announced yet. Their source starts with `ReMoto 4`, or is `ReMoto_AIDP` with
+    the number of an issue. No option and no second scenario is made only to keep one of them as it
+    was: the scenario is corrected.
+  - **`CHANGELOG.md` names each scenario whose results changed**, and the references of the tests are
+    made again as section 2 requires.
+  - **The prefix `legacy-` is not the criterion.** Some of the scenarios that may change have it too.
 - **Scenario behaviour is covered by golden-master tests**, so a change in what a public scenario
   produces is always visible in a diff.
 

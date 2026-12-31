@@ -8,7 +8,7 @@ notes, so a section cited here and not found here is in the
 
 **What was found**
 
-- With a constant command, groups of a few units have a coherence near chance from 1 to 5 Hz, and
+- With a constant command, small groups of units have a coherence near chance from 1 to 5 Hz, and
   those of people do not (sections 11 and 26).
 - A slow modulation of the command brings that coherence to the values of people, and an oscillation
   brings that from 15 to 30 Hz. The force then fluctuates more than theirs: in the triceps surae, 2.4
@@ -16,20 +16,22 @@ notes, so a section cited here and not found here is in the
 - At 15 to 30% of its maximum, the force of A11 with a constant command is as steady as that of the
   steadiest person (section 46.4).
 - With those commands the units fire more regularly than those of every person (section 38.6). A
-  noise of each motoneuron of its own gives the irregularity of people, but takes the coherence to
-  chance (section 39). A weaker one gives a part of both, not in every seed (section 40). With three quarters of the slow input common to the three muscles,
+  noise of each motoneuron of its own corrects that, but takes the coherence to
+  chance (section 39); a weaker one gives a part of both (section 40). With three quarters of the slow input common to the three muscles,
   the triceps surae at 30% has all three inside the range of people in every seed, but not at 10 and
   50% (section 41).
-- At half of the maximum the soleus fires at 13 spikes/s, and people at 8. Its share of the command is a
+- At half of the maximum the soleus fires at 13 spikes/s, people at 8. Its share of the command is a
   part of the cause (section 41.9).
+- A `gKQ` that closes faster along the slow units brings the rates at recruitment inside people, and the
+  maximal torque above them (section 41.11).
 - The gamma order of the tract is inside the range of the pyramidal tract neurons of monkeys (section
   26.1).
-- An axon has a limit of 100 spikes/s in a hold; many scenarios are above it (section 26.4).
+- An axon holds at most 100 spikes/s; many scenarios are above it (section 26.4).
 
 **What it changes for who uses the model**
 
-- To study the common input, start from A28 (triceps surae) or A29 (tibialis anterior), knowing that
-  the force fluctuates more than that of people and the units fire more regularly than theirs.
+- To study the common input, start from A28 (triceps surae) or A29 (tibialis anterior), with the
+  two differences above.
 - A42 is A28 with a noise of each motoneuron of its own and units as irregular as those of people, at
   30% only (section 41).
 - The order of a gamma tract is in `legacy.settings.tractStd`, not in the column `STD`. With order 0
@@ -1845,3 +1847,143 @@ fastest person, 1.3 times. Starting from D0.65, 1.35 and 1.1 times. So the soleu
 
 **5. What a correction would touch.** The share of the command is a value of the scenario: it needs no equation and no change of the engine. It does not reach the reflexes at rest. It moves every command and every line of the voluntary contraction, among them the coherence between the muscles, and it was not checked against them.
 It goes to the list of the next version of the profile (issue #269) as a direction with one value tried, and not as a value. D0.65 is not chosen: no value between or below was run, and the rule adds none.
+
+### 41.10 The rate at which the units of the soleus start: what the model lacks, the sources and the rule, written before the runs (issue #260)
+
+Written on 2026-12-31, before any run with a change. **In people the units recruited later tend to start faster, clearly in the GM and weakly in the soleus. In the model they do not. The weight of the command on each unit cannot give that in a ramp, whatever the unit; it needs a property of the unit itself.**
+The rule below tries one, the afterhyperpolarization along the slow units. That it does not reach people is a valid result.
+
+**1. The measure itself.** The units of Hug et al. (2021, section 15), and version 3 in the trapezoids of section 37.12, seeds 1 to 5, both by `pyremoto.recruitment`: the mean of the first three intervals.
+
+| Rate at recruitment (spikes/s) by the threshold of the unit, in % of the maximum; medians, people / version 3 (units of the people) | SOL | GM |
+|---|---|---|
+| ramp to 10%: 0–3% | 5.0 / 5.8 (9) | 6.7 / 5.9 (65) |
+| 3–5% | 5.1 / 5.9 (6) | 5.9 / 6.0 (22) |
+| 5–10% | 6.5 / 5.7 (25) | 6.3 / 5.7 (65) |
+| ramp to 30%: 0–3% | 6.2 / 6.4 (7) | 7.4 / 6.4 (12) |
+| 3–5% | fewer than 5 units | 7.1 / 6.5 (15) |
+| 5–10% | 6.2 / 6.4 (5) | 6.9 / 6.4 (35) |
+| 10–15% | 6.3 / 6.4 (6) | 7.6 / 6.4 (36) |
+| 15–20% | 6.9 / 6.3 (10) | 8.4 / 6.4 (49) |
+| 20–25% | 6.9 / 6.1 (15) | 9.1 / 6.2 (41) |
+| 25–30% | **5.7** / 5.7 (5) | 8.1 / 6.2 (26) |
+| ramp to 50%: 10–15% | fewer than 5 units | **9.4** / 6.9 (8) |
+| 15–20% | 6.8 / 6.8 (5) | 7.8 / 6.8 (22) |
+| 20–25% | 7.9 / 6.7 (9) | 7.5 / 6.7 (13) |
+| 25–30% | 7.6 / 6.7 (10) | 9.2 / 6.7 (22) |
+| 30–40% | 8.2 / 6.6 (5) | 9.1 / 6.5 (37) |
+| 40–50% | 8.4 / 6.1 (18) | 9.4 / 5.9 (19) |
+
+| Slope of the rate against the threshold, within one ramp (spikes/s per %) | people: median (positive, of the people with a slope) | version 3 |
+|---|---|---:|
+| SOL, 10, 30 and 50% | +0.034 (3 of 3), +0.026 (**2 of 4**), +0.043 (3 of 4) | −0.017, −0.009, −0.011 |
+| GM, 10, 30 and 50% | −0.017 (**1 of 5**), +0.013 (5 of 6), +0.035 (6 of 6) | −0.010, −0.007, −0.020 |
+
+- **The growth with the threshold is a tendency of the medians, and not of every person or band.** It is clear in the GM at 30 and 50%, weak in the soleus, and absent in the GM at 10%. The bands in bold go against it.
+- Six people, and few units of the soleus: the medians by band are a direction, and not a target.
+- *Corrected on 2026-12-31, with no result of the runs seen:* the first text of this section (commit `d04ecf9e`) left out five bands and the ramp to 10%, among them those in bold, and said that every later unit starts faster. The conditions and what decides did not change.
+- The ramp is not the cause: it lasts 5.3 to 5.6 s in the medians of the people, and 5 s in the model.
+- The growth that version 3 has, from 5.8 to 6.8 spikes/s between the ramps to 10 and 50%, is in units of the same threshold: it comes from the faster ramp.
+- The force of the model rises late: in the ramp to 50% it is at 8% of the maximum when half of the time is gone, and that of the people was asked to rise in a line. It is told, and not corrected here.
+
+**2. What each unit has when it starts.** The same runs, with a copy of the engine that writes, at each spike, the conductance of the excitation on the dendrite, of `gKQ` and of the persistent calcium (means of 100 ms). It gives the same results as the runs of section 37.12, and is not in the repository. Medians of the first and of the last sixth of the units of
+the SOL recruited up to 0.5 s before the end of the ramp; the GM gives the same within 6%.
+
+| | ramp to 10% | 30% | 50% |
+|---|---:|---:|---:|
+| rate at recruitment (spikes/s) | 5.8 → 5.8 | 6.4 → 6.3 | 6.8 → 6.6 |
+| excitation at the first spike (µS) | 0.085 → 0.138 | 0.089 → 0.217 | 0.093 → 0.293 |
+| how fast it grows, in % of itself in a second | 38 → 23 | 59 → 23 | 79 → 26 |
+| `gKQ` at the fourth spike (µS) | 0.42 → 0.44 | 0.51 → 0.53 | 0.59 → 0.60 |
+| persistent calcium at the first spike (µS) | 0.058 → 0.081 | 0.056 → 0.100 | 0.054 → 0.117 |
+
+- **The excitation grows three times more slowly, for its size, in the last units.** In a ramp that starts from zero, what a unit gets is *w·r·t* and it starts when that reaches its need, so the growth over the need is 1/*t*: the weight *w* is not in it. A command that is stronger on the late units recruits them earlier, and does not make them start
+  faster for the same time of recruitment. This is an account of the equation, and the measured 79 and 26% are the 75 and 25% that it gives at 1.3 and 4.0 s of ramp.
+- **The two things that grow along the pool hold the rate level, and no more.** `gKQ` closes faster in the later S units (`BETA` from 0.025 to 0.0375 ms⁻¹) and the persistent calcium is stronger. Alone, that made a later unit start faster (section 15.1); in the ramp the slower growth of the excitation cancels it.
+
+**3. The sources.** Read in the abstract, found in PubMed.
+
+| candidate | source | what it says | what is done |
+|---|---|---|---|
+| later units start faster | Oya et al. (2009, [doi:10.1113/jphysiol.2009.175695](https://doi.org/10.1113/jphysiol.2009.175695)); soleus, 42 units of 5 people | those recruited late start faster and reach a higher peak; the authors relate it to an intrinsic property other than the persistent inward currents | the direction |
+| the command on the late units | Binder et al. (1998, [doi:10.1152/jn.1998.80.1.241](https://doi.org/10.1152/jn.1998.80.1.241)), Powers et al. (1993, [doi:10.1152/jn.1993.70.4.1460](https://doi.org/10.1152/jn.1993.70.4.1460)); cat, triceps surae | the pyramidal tract and the red nucleus give more current to the fast motoneurons than to the slow ones | **not tried:** point 2 |
+| the persistent current along the pool | Oya et al. (2009) | not the cause | not tried; `gammaCa` is one value for the pool |
+| the afterhyperpolarization along the pool | Bakels and Kernell (1993, [doi:10.1113/jphysiol.1993.sp019596](https://doi.org/10.1113/jphysiol.1993.sp019596)); rat; Cope et al. (1986, [doi:10.1152/jn.1986.55.6.1202](https://doi.org/10.1152/jn.1986.55.6.1202)); cat, soleus; Gossen et al. (2003, [doi:10.1113/jphysiol.2003.048132](https://doi.org/10.1113/jphysiol.2003.048132)); people, a muscle of the hand | its duration follows that of the twitch. In the S units of the soleus of the model the twitch goes from 170 to about 130 ms, 1.3 times, and `BETA` already 1.5 times | supports what the model has, and no more |
+| | Zwaagstra and Kernell (1980, [doi:10.1016/0304-3940(80)90278-5](https://doi.org/10.1016/0304-3940(80)90278-5)); 76 hindlimb motoneurons of the cat | 55 to 265 ms, 4.8 times, over every type | **tried,** as the widest reading |
+| the noise of the command | section 15.1 | less noise raises the start of every unit alike | not tried |
+| an inhibition that grows with the force | – | no source with the size of it in the soleus of people was found | not tried |
+
+**4. The conditions.** Only `BETA` of `gKQ` in the S, FR and FF rows of the SOL, the GM and the GL, on version 3. The S units go from *b* to *q·b*, with the same geometric mean as today (0.0306 ms⁻¹), so that the middle of the pool does not change. The FF row stays, and the FR row is the one that gives *q·b* at the last S unit: 0.0820 and 0.1202 in place of 0.05. The engine joins the types at the mean of their rows, so the FR units and the first FF ones close faster too.
+
+| | *q* | `BETA`, first and last S unit (ms⁻¹) |
+|---|---:|---:|
+| version 3 | 1.5 | 0.025, 0.0375 |
+| G2.7 | 2.7, the middle of the other two on a logarithmic scale | 0.0186, 0.0503 |
+| G4.8 | 4.8 | 0.0140, 0.0671 |
+
+**5. What decides.** For each condition the maximal torque and the commands of 10, 30 and 50% are found again, as in section 37.12, and the three trapezoids run with seeds 1 to 5.
+
+- *The lines:* the six rates at recruitment of section 37.12, SOL and GM at 10, 30 and 50%. Version 3 has three inside.
+- *Ahead* is a condition with more lines inside and none lost. Between two, the one with more lines; then the smaller *q*.
+- *Told, and not judged:* the rate by the band of threshold beside point 1, the rate of the plateau of the SOL and the slope of the rate against the force, the maximal torque.
+- *What may not be lost,* measured only for a condition ahead: the lines of the voluntary contraction of section 41.7, ΔF of the soleus, and the depression of the H reflex at 1 Hz. A line that leaves people goes to the maintainer with its size.
+
+**6. When it stops.** The two run once. No value is added after a result is seen, and none is taken into the profile here: a condition ahead is a candidate for issue #269. If none is ahead, the limitation stays with its cause. The engine and the published scenarios do not change. The sources reserved in section 42.2 stay closed.
+
+### 41.11 The rate at which the units of the soleus start: the result (issue #260)
+
+Runs of 2026-12-31, by the rule of section 41.10, seeds 1 to 5: 92 minutes for the two conditions, none failed. **G2.7 is ahead: the six lines are inside the range of people, against three with version 3, and none of the lines of the rule is lost. It is a candidate for issue #269 and is not adopted here.
+It has a cost outside the lines of the rule: the maximal torque and the plateau rate of the soleus at 50% leave the range of people.** G4.8 has three inside, as version 3, and loses two that version 3 has.
+
+**1. The two conditions.** Medians of the five seeds; † is outside the range of people.
+
+| | people, median range | version 3 | G2.7 | G4.8 |
+|---|---:|---:|---:|---:|
+| rate at recruitment, SOL, 10% (spikes/s) | 5.1–6.0 | 5.85 | **5.88** | 6.38 † |
+| the same, 30% | 6.7–7.9 | 6.35 † | **7.25** | 8.45 † |
+| the same, 50% | 5.0–8.6 | 6.64 | **7.85** | 9.41 † |
+| rate at recruitment, GM, 10% | 5.7–7.5 | 5.91 | **5.95** | 6.47 |
+| the same, 30% | 6.4–9.0 | 6.37 † | **7.22** | 8.39 |
+| the same, 50% | 7.0–10.0 | 6.67 † | **7.83** | 9.41 |
+| **lines inside, of six** | | **3** | **6** | **3** |
+| plateau rate, SOL, 10, 30 and 50% | 5.6–8.6, 7.2–9.6, 7.9–10.0 | 7.09, 7.90, 8.70 | 6.85, 8.99, 10.33 † | 7.02, 10.37 †, 12.78 † |
+| slope of the rate against the force, SOL, 10, 30 and 50% (spikes/s per % of the maximum) | 0.13–0.68, 0.19–0.38, 0.15–0.45 | 0.393, 0.245, 0.201 | 0.396, 0.256, 0.247 | 0.420, 0.286, 0.307 |
+| the same, GM | 0.45–0.88, 0.26–0.45, 0.22–0.34 | 0.391 †, 0.242 †, 0.202 † | 0.398 †, 0.263, 0.244 | 0.399 †, 0.290, 0.298 |
+| maximal torque with the command at 100 spikes/s (N·m) | 89–114 | 111.1 | 116.4 † | 120.0 † |
+
+With G2.7 the six lines are inside in each of the five seeds.
+
+**2. Along the pool.** The slope of the rate at recruitment against the threshold, in spikes/s per % of the maximum:
+
+| | SOL, 10, 30 and 50% | GM, 10, 30 and 50% |
+|---|---:|---:|
+| people | 0.034, 0.026, 0.043 | −0.017, 0.013, 0.035 |
+| version 3 | −0.017, −0.009, −0.011 | −0.010, −0.007, −0.020 |
+| G2.7 | 0.178, 0.077, 0.046 | 0.188, 0.079, 0.028 |
+| G4.8 | 0.332, 0.150, 0.095 | 0.329, 0.152, 0.076 |
+
+At 50% G2.7 has the slope of people. At 10 and 30% it is three to five times theirs in the SOL, and in the GM people have almost none. So the medians are inside, but the shape is right only at the highest level. In the ramp to 50% the units of the SOL start at 6.1 spikes/s below 3% of the maximum and at 7.9 from 30 to 40%, and at 7.3 from 40 to 50%;
+those of the GM at 6.1, 7.8 and 6.7. The last band comes down in every condition, version 3 among them (6.1 and 5.9 there), and why was not looked for.
+
+**3. What may not be lost.** Measured only for G2.7, as the rule says, seeds 1 to 5.
+
+| | people | version 3 | G2.7 |
+|---|---:|---:|---:|
+| lines of the voluntary contraction inside (section 41.7), of 36 | | 30 | 31 |
+| the same, inside the quartiles | | 11 | 12 |
+| SD of the force at 10% (% of the maximum) | 0.092–0.200 | 0.213 † | 0.195 |
+| rate of the SOL at 50% of the maximum (spikes/s) | 6.4–10.4 | 12.58 † | 12.69 † |
+| ΔF of the soleus, 12 largest (spikes/s) | 1.82, the lowest person | 0.70 † | 1.02 † |
+| depression of the H reflex at 1 Hz (%) | 57 | 44.9 | 44.9 |
+| maximal torque in the posture of those lines (N·m) | 89–114 | 111.8 | 117.0 † |
+
+- **No line is lost and one enters,** the SD of the force at 10%. It is close to the limit: 0.177 to 0.213 in the seeds. The other five that are outside with version 3 stay outside.
+- **ΔF rises a little** and stays below every person: 0.93 to 1.17 in the seeds.
+- **The H reflex does not change at all.** The depression is the same in every seed, digit by digit, and so is the curve of the reflex. A unit at rest fires once for each stimulus, and `gKQ` acts only after a spike.
+- **It does not help the rate of the soleus at high force** (section 41.9): 12.69 against 12.58 spikes/s.
+
+**4. The cost.** The later S units fire faster, and the maximal torque goes up by 5 N·m, to 2 to 3 N·m above the highest person, and the plateau of the SOL at 50% goes from 8.70 to 10.33 spikes/s, against 10.0 in the fastest person. The two were told and not judged by the rule of section 41.10. The rule of issue #269 (section 37.13) does judge them,
+so G2.7 alone cannot pass it. A smaller share of the command to the soleus (section 41.9) lowers both, and the two together are one of the sets of that rule.
+
+**5. What this says of the cause.** The runs agree with the account of section 41.10, point 2: the later units need an afterhyperpolarization that is faster than version 3 gives them, to pay for the slower growth of their excitation. A ratio of 2.7 between the last and the first S unit pays for it at 50%, and too much at low force. The ratio is inside what was measured in animals,
+and no measure of it in the soleus of people was found. No profile, no scenario and no result of the simulator changes.

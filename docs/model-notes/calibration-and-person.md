@@ -1458,6 +1458,11 @@ Sources: Eccles, Eccles and Lundberg, J Physiol 142:275; Foehring, Sypert and Mu
 Written on 2026-12-30 and changed on 2026-12-31, in both before any run of this issue. **The maintainer accepted on 2026-12-31 the test of the three entries N, S and G of point 2, alone and together, over the base with the exact duration of the pulse.** The rule holds from that day. On the same day, and still before any run, the maintainer accepted two additions: the step of the axons that S needs, in point 2,
 and a sixth set, S and G without N. That the profile stays in version 3, with the exact duration of the pulse and nothing else, is a valid result.
 
+<<<<<<< HEAD
+=======
+*Added on 2026-12-31, after the runs of the six sets had begun and before who wrote it had read a result:* point 8, by a decision of the maintainer of that day. It changes nothing in points 1 to 7 for the six sets, which are judged as written, and adds one step after them.
+
+>>>>>>> gh/master
 **What had been seen when this was written.** Versions 2, 3 and 4 (sections 37.9 to 37.12); the gate, where version 3 hits 1 of the 12 measures (section 42.5); the search of section 14.8, with its measures of the nerve; and, for the change of 2026-12-31, the results of issues #249, #268 and #260 (sections 14.9, 41.9 and 41.11). So a part of what S and G do is known, and point 2 says it. No source reserved in section 42.2 was opened. The twelve measures of the gate were seen, so none of them is a
 blind test of version 5, and none chooses a value here.
 
@@ -1527,6 +1532,13 @@ The Ia synapse acts in a contraction too, because the spindles fire. So N is not
 
 **5. When it stops.** The sets run once. If none is ahead of the base, version 5 is the base.
 
+**What was fixed while the runs went on,** on 2026-12-31, and is the same for the base and for every set:
+
+- *The axons of S* (point 2): 1400 and 1600 leave a part of the FF units of the SOL silent at 100 spikes/s, in five and in three of the five seeds. With **1800** the three pools are whole in the five. The maximal torque of S is then 114.9 N·m (114.7 to 115.0), above the 114 of people.
+- *The lines that count are 129:* those with a range of people. A measure with only one point of people (the fall of the H reflex, the reciprocal inhibition, the persistence of the F wave) cannot be inside: it is told when it goes one step away. The program that judges was sent before any set was complete.
+- *The eight widths of the pulse are read in the filtered EMG,* as in section 37.12, and up to 70 mA. The first program read the raw EMG. The change was made with the base seen and no other set. In this reading the maximal M wave is 1.5 to 3% larger than with the 21.5 mA of section 37.12, and the posterior root reflex over it is 0.507 in the base, against 0.52 to 0.54 there and
+  0.52 in the lower quartile of people: that line is at the edge.
+
 **6. The time.** From the runs of section 37.12, three at a time on one computer of 12 threads:
 
 | part | one set, seeds 1 to 5 | base | N | S | G | S and G | the three |
@@ -1546,6 +1558,66 @@ it is about 20 hours, and the check 4 to 5 more:
 
 **7. What does not change.** Versions 1 to 4 of the profile, the published scenarios that are older than 4.0.0, the default of `pulseSteps` and the results of the engine.
 
+<<<<<<< HEAD
+=======
+**8. One set between, after the six: the formula before the results, and one run that confirms** (added on 2026-12-31)
+
+**The decision of the maintainer, of 2026-12-31.** A value between those of the list may be tried after the six sets, and only in this way: the formula that names it is written and sent before the results, it names one set at most, and that set counts only if one run with seeds that did not choose it, 6 to 10, confirms it.
+The rest of this point is the formula, and is a proposal: its choices are listed at the end, for the maintainer to accept or to change before the formula runs.
+
+- **Why.** Each entry has one value, so the six sets are corners. A set can lose by little a line that a part of the entry would keep: point 2 already tells that G alone passes the maximal torque of people by 2 to 3 N·m and the plateau rate of the SOL at 50% by 0.3 spikes/s.
+  Points 2 and 5 did not let a value between be tried, so that no value is fitted to a result that was seen. This point keeps that protection in another way: who sees the results does not choose the value, the formula does, and the value counts only with other seeds.
+- **What had been seen when this was written.** What the top of this section lists, and the runs of the search of section 37.12, which test the forecast below. No value of a run of this issue. The runs of the six sets had begun on the morning of 2026-12-31, and this point was written and sent on that same morning, by who had read none of their results.
+  So it was added after the runs began and before their results, and the reader should count it as such.
+  *Added later on 2026-12-31:* two values were already known to the project when the formula was sent, though not read by who wrote it: the maximal torque of S with 1800 axons, 114.9 N·m, and that of G, 116 to 117. Both are above the 114 of people.
+
+**The forecast.** For each line with a range of people, with *n*, *s* and *g* from 0 to 1 the part of N, of S and of G:
+
+    y = B + n(N − B) + s(S − B) + g(G − B) + s·g·(SG − S − G + B) + n·s·g·(T − N − SG + B)
+
+Each letter is the median of seeds 1 to 5 of that line in a set: B the base, SG the set with S and G, T the three together.
+
+- It gives the six sets back as they were measured. Where two entries were not measured together without the third, N with S and N with G, it is the plain sum.
+- A part of an entry takes each of its values that part of the way from the value of the base to that of the entry: `axonThresholdSTD` is 5 + 10*n* %, and the Ia synapse 330 + 30*n* nS; the synapse of the tract on the SOL is 600 − 210*s* nS;
+  `BETA` of `gKQ` is 0.025 − 0.0064*g* in the S row and 0.05 + 0.032*g* in the FR row, in ms⁻¹.
+- **The grid** has the parts 0, 1/4, 1/2, 3/4 and 1 of each entry: 125 points, six of them measured.
+
+**The candidate, one at most.**
+
+- Among the points that were not measured, those whose forecast loses no line (none that is inside in the base is outside in the forecast) and passes the guard (none that is outside goes a quarter of the width of its range farther).
+- Among those, the first in the order of point 4: more lines inside; then the smaller sum of the distances outside; then fewer entries; then the smaller sum of the parts.
+- It is the candidate only if its forecast has two lines more inside than the *reference* has, measured. The reference is the set that points 4 and 5 leave after the six: one of them, or the base. Otherwise there is no candidate, and the result of the six stands.
+- **The formula runs once,** when the six sets are complete with seeds 1 to 5, as it is written here. No other grid, order or candidate comes after a result.
+
+**The run that confirms.**
+
+- The candidate runs once, in all the lines of point 3, with **seeds 6 to 10**. Its maximal torque is that of 100 spikes/s, the mean of seeds 6 to 10, and the command of each level is found again by the torque, in seed 6 where the six sets use seed 1.
+  If it has a part of S, the axons of the tract are found again by the rule of point 2, in seeds 6 to 10. It is about 7 hours, as one set of point 6.
+- **It is confirmed** if, with those seeds, it loses nothing by point 4 and has two lines more inside than the reference has. Point 4 counts here whole: the lines that are inside in the base, the guard, and what has no exception, which the forecast does not see
+  (the order of the two thresholds, the latency of the stretch reflex, no motoneuron that fires on its own at rest, the pools whole at 100 spikes/s).
+- **Confirmed,** it takes the place of the reference, and gets the check of point 4 with the other group of seeds, 1 to 5, and with half the step, in every line that changed side. A line that changes side in one group only is at the edge. Every line that it wins is fitted (point 9 of section 37.11).
+- **Not confirmed,** the result of the six stands. No second candidate, no other part of an entry and no change of the formula.
+- **What this point replaces.** "None is added after a result is seen" and "No value between or below is added", in point 2, and "The sets run once", in point 5, hold for everything but this one candidate.
+
+**How good the forecast is, and where that is known.** In the twelve lines of the trapezoids of the search of section 37.12, from its saved runs, with `gammaCa` and `gKQ` in the place of the entries:
+
+- *The sum of the effects of each value alone,* against the sets that have the two: the side of 72 of 72 lines in the six sets with five seeds in all of them, with a median error of 3% of the width of the range and 12% at most.
+  With seed 1 alone, in the twenty sets of stage 2, the side of 232 of 240 lines; the count of lines inside is right in fifteen sets, wrong by one in four and by two in one (`gammaCa` 0.35 with 8 times: 5 forecast, 7 measured).
+- *A straight line between two measured values,* against those measured between them: the side of 36 of 36 lines, with an error of 8% of the width at most.
+- **For N, S and G, and for the lines of the nerve and of the coherences, it is a hypothesis.** The six sets test it before the formula runs: S with G, and the three together, are forecast by the sum and are measured. That result is told with the candidate. It does not decide: the run that confirms does.
+
+**The clause for the next rules.** A rule of a search lets a value that is not on its list be tried after its results only if: (1) the formula that names the value is in the rule, sent before the results; (2) it names one value at most, and runs once;
+(3) that value runs once, with seeds that had no part in the choice, and is judged by the criteria of the rule; (4) if it is not confirmed, nothing else is tried.
+
+**The choices of this point that have no source.** They are recommendations, for the maintainer to accept or to change before the formula runs:
+
+- the grid in quarters of each entry;
+- the plain sum where two entries were not measured together;
+- two lines more inside than the reference, in the forecast and in the run;
+- that the forecast must lose no line and pass the guard, with no margin for its own error;
+- the command found in seed 6.
+
+>>>>>>> gh/master
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
 On a date still to be set, after the release of 4.14.0 (the notes of 2026-12-27 in section 42.5), one frozen model of the ankle

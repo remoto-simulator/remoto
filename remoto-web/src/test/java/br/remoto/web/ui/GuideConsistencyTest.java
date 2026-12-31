@@ -1,5 +1,8 @@
 package br.remoto.web.ui;
 
+import br.remoto.storage.DataLayout;
+import br.remoto.storage.JsonCodec;
+import br.remoto.storage.scenario.PublicScenarioCatalog;
 import br.remoto.web.editor.LegacyScreens;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -12,6 +15,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -143,6 +148,34 @@ class GuideConsistencyTest {
                             text, m.hasMatch() ? m.group() : "")
                     .isFalse();
         }
+    }
+
+    /**
+     * Which public scenarios may change (issue #269): those published before 4.0.0 do not, and the field
+     * {@code origin.source} tells them from the others. A scenario with a source of neither kind has no rule, and a
+     * number that the catalog no longer gives makes the guide and the constitution promise something else.
+     */
+    @Test
+    void theOriginOfEachScenarioSaysWhetherItMayChange() throws IOException {
+        Pattern mayChange = Pattern.compile("ReMoto 4(, #\\d+)?|ReMoto_AIDP, #\\d+");
+        Map<String, Integer> fixed = new TreeMap<>();
+        new PublicScenarioCatalog(new DataLayout(Path.of("target"), Path.of("..", "scenarios")), new JsonCodec())
+                .origins().forEach((id, origin) -> {
+                    if (!mayChange.matcher(origin.source()).matches()) {
+                        assertThat(origin.source()).as("the source of %s", id)
+                                .matches("ReMoto|projectFR, \\S.*|ReMoto_AIDP, S[012]");
+                        fixed.merge(origin.source().split(",")[0], 1, Integer::sum);
+                    }
+                });
+        assertThat(fixed).as("the scenarios published before 4.0.0, which do not change")
+                .containsExactly(Map.entry("ReMoto", 19), Map.entry("ReMoto_AIDP", 6), Map.entry("projectFR", 16));
+
+        assertThat(plainText(DOCS.resolve("guide/scenarios/index.html"))).contains("the 19 of the original database,"
+                + " the 16 of projectFR and the 6 of ReMoto_AIDP, 41 in all");
+        assertThat(plainText(DOCS.resolve("guide/pt/scenarios/index.html"))).contains("os 19 do banco original,"
+                + " os 16 do projectFR e os 6 do ReMoto_AIDP, 41 ao todo");
+        assertThat(plainText(Path.of("..", "CONSTITUTION.md"))).contains("They are 41: 19 of the original database"
+                + " (`ReMoto`), 16 of projectFR (`projectFR, ...`) and 6 of ReMoto_AIDP (`ReMoto_AIDP, S0` to `S2`)");
     }
 
     @Test

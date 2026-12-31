@@ -160,6 +160,19 @@
           <p><b>The legacy ones are there to validate the work already published with them.</b> Their id starts with
             <code>legacy-</code>, and they keep the values of the model as published. In several rows of the validity
             matrix, those values do not reproduce people.</p>
+          <p id="may-change"><b>Some scenarios may still change from one version of ReMoto to the next.</b> Those published
+            before version 4.0.0 keep their values: the 19 of the original database, the 16 of projectFR and the 6 of
+            ReMoto_AIDP, 41 in all. Those added in 4.0.0 or after it may get other values, because ReMoto 4 has not been
+            formally announced yet: they are the calibrated ones and all the others built for ReMoto 4. The
+            <a href="https://github.com/remoto-simulator/remoto/blob/master/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>
+            names each scenario whose results change.</p>
+          <p>The start of the id does not tell them apart, since some that may change start with <code>legacy-</code> too.
+            The origin does, in the field <code>origin.source</code> of the JSON file. In a scenario that may change, it
+            starts with <code>ReMoto 4</code>, or is <code>ReMoto_AIDP</code> with the number of an issue, as
+            <code>#119</code>.</p>
+          <p>A correction of the simulator can change the results of any scenario, the older ones too, and it changes the
+            engine version. Every simulation records the exact scenario and the engine version, and with the two
+            <a href="../simulation/#determinism">a result repeats</a> bit for bit.</p>
           <p>Almost everything in the model starts switched off (<a href="../models/#read">see
               Models</a>): each entry below says what is switched on in that scenario.</p>
         </div>
