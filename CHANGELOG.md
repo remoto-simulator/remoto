@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **Wider spreads along the soleus pool bring the start of the H reflex nearer to people and make other measures worse, and no value changes** (issue #249; section 14.9 of the model notes). Spreads of the threshold, of the Ia synapse and of the MUAP, taken from sources of the cat and of
+  the 2008 model by a rule written before, were tried alone and together. The three together put three of the three points of the curve inside people, against one, but a tenth of the Ia fibres still gives no reflex. The threshold of the reflex falls below people at every width of the pulse, the depression
+  at 1 Hz goes from 45 to 20% (people 57%), the maximal torque from 112 to 116 N·m, the rate of the soleus at 50% of the maximum from 12.6 to 14.3 spikes/s (people 8.0), and 27 lines of the voluntary contraction are inside people in place of 30. No value of the profile, no scenario and no result of the simulator changes.
 - **The model notes have a second source in people for the reciprocal inhibition of the soleus, and the thresholds of the tibialis anterior at the roots** (issue #270, part 1; section 45.7 of the model notes). At rest the inhibition begins
   at 0.6 to 0.75 of the motor threshold in three studies, and two studies of the time course agree at 2 and 3 ms and not at 4 ms. In four studies the reflex of the roots begins in the tibialis anterior at 0.99 to 1.12 times the current of the
   triceps surae, as in `posterior-root-reflexes`. The files of today can give the nerve and the roots different thresholds. No value of the profile, no scenario and no result of the simulator changes.

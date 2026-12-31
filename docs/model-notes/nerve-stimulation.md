@@ -12,20 +12,19 @@ notes, so a section cited here and not found here is in the
   after it or never; in people it comes well before. Lower thresholds of the Ia afferents, a sensory
   time constant of 1.0 ms and weaker Ia synapses give the order and the Hmax/Mmax of people (section
   14.2).
-- As published, the H reflex does not fall with the rate of the pulses. The depression of the Ia
-  synapses of the calibrated clones, 1.7% per spike recovering in 4500 ms, was fitted to a source read
-  the wrong way round: at 1 to 5 Hz it takes 21 to 32% of the reflex, and people lose 57 to 70%
-  (section 14.1).
+- As published, the H reflex does not fall with the rate of the pulses. The depression of the
+  calibrated clones was fitted to a source read the wrong way round: at 1 to 5 Hz it takes 21 to 32% of
+  the reflex, and people lose 57 to 70% (section 14.1).
 - The Ia afferents alone give the latency and the size of the posterior root reflex of people,
   not its depression by a pair of pulses. No fast depression tried gives the pairs and the trains
   together (sections 14.4 and 14.5).
 - In the calibrated profile the first motoneuron of the soleus at rest answers when 46% of the Ia
-  fibres fire; in relaxed people a tenth of the fibres already gives a tenth of the reflex. A constant
-  current that brings the pool near its threshold moves the start of the curve, and not its width
-  (section 14.6).
+  fibres fire; in relaxed people a tenth of the fibres gives a tenth of the reflex. A constant
+  current moves the start of the curve, not its width (section 14.6).
 - No pair of values of the depression gives both the pairs of pulses 1 to 5 s apart and the trains of people.
   The profile follows the trains (section 14.7).
 - A wider spread of axon thresholds makes the M wave grow as in people; not adopted (section 14.8).
+- Wider spreads in the pool bring that start nearer to people and make other measures worse (section 14.9).
 - In a train whose period is not a whole number of steps, the first pulse of 1 ms lasts one step more
   than most of the others (section 14.3).
 - There is no F wave unless `recurrentDischarge` is set. Its persistence grows with that probability
@@ -1333,6 +1332,57 @@ A line that leaves people goes to the maintainer with its size.
 **6. When it stops, and what it does not touch.** If no condition is ahead, no other value is tried. The profile, the published scenarios and their results do not change: a condition ahead is an option or a candidate for
 the next version of the profile, and the maintainer decides. The thresholds of the axons and their spread belong to issue #267, whose result may move the input of this curve. No measure of the gate is used.
 The sources reserved in section 42.2 stay closed.
+
+#### The result of the two stages
+
+Runs of 2026-12-30, seeds 1 to 5. **The three changes together, `TIA`, are ahead of the profile: three lines inside against one, and a distance of 26 against 67. They do not reproduce the start of the curve, since with 10% of the Ia fibres
+no motoneuron answers and people have a tenth of the reflex, and they take other measures out of people. So the result is a limitation with its cause, and not a set for the profile.**
+
+| condition | Ia synapses (nS) | output at 10% of the Ia fibres | at 43% | at 80% | distance | Hmax/Mmax | Ia fibres at the first motoneuron (%) | median over the first 2% |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| people | | 9.7 | 28.1 | 51.5 | | 0.47–0.54 | | about 24 |
+| the profile | 330 | 0.0 | 0.0 * | 22.3 (21.0–27.4) * | 67.0 | 0.51 (0.45–0.54) | 46.0 (45.8–47.2) | 1.70 (1.64–1.74) |
+| `T` | 330 | 0.0 | 4.6 (4.0–5.2) * | 35.8 (32.2–41.1) * | 48.9 | 0.56 (0.50–0.58) | 29.0 (27.8–31.0) | 2.31 (2.12–2.38) |
+| `I` | 330 | 0.0 | 2.3 (2.1–2.9) * | 34.6 (31.0–39.6) * | 52.3 | 0.56 (0.50–0.58) | 35.0 (33.2–36.5) | 1.96 (1.88–2.01) |
+| `A` | 330 | 0.0 | 0.2 (0.0–0.3) * | 40.2 (35.1–47.1) | 49.1 | 0.61 (0.52–0.64) | 46.0 (45.8–47.2) | 1.70 (1.64–1.74) |
+| **`TIA`** | **270** | 0.0 | **18.2 (14.7–20.1)** | **45.3 (38.7–52.2)** | **26.4** | 0.58 (0.50–0.60) | 27.8 (25.0–29.0) | 2.72 (2.65–2.82) |
+
+Median of the seeds (lowest and highest seed); an asterisk marks a line more than 13.9 points from the people. The line at 10% is inside in every condition only because the spread of the people reaches zero, so it is not reproduced in any.
+Stage 1, the distance in seed 1: `TIA` 35.9, `TA` 39.4, `TI` 44.0, `IA` 48.1, `T` 52.4, `A` 54.0, `I` 55.9 and the profile 68.3. No motoneuron fired on its own in 1 s in any condition.
+
+- **No single change is enough,** and each one alone takes 15 to 18 points off the distance.
+- **The threshold and the synapse act on who answers first; the MUAP acts only on how much the first ones weigh.** With `A` the motoneurons answer exactly as in the profile, and the output at 80% goes from 22 to 40%. That part has no source in people for its order.
+- **The prediction is not met.** The median motoneuron needs 2.7 times the Ia fibres of the first 2%, against 1.7 in the profile and an indirect estimate of 24. The spreads of the cat, even at their widest reading, give a small part of it.
+- **`I` goes beyond its source.** The effective current at the soma, from the geometry of the two compartments with the soma at rest, was calculated and not run. With the same conductance on every motoneuron, the first one already gets 2.1 times the current of the last FF one,
+  with 100 nS open, and 1.8 times with 330: the factor of two of Heckman and Binder was in the model before the change. With `I` it is 4.0 and 3.4. So `I` counts the size twice, and `TIA` should be read as an upper limit of what these spreads can do.
+
+**What `TIA` loses.** Median of seeds 1 to 5 (lowest and highest seed), beside the profile in the same runs.
+
+| line | people | the profile | `TIA` |
+|---|---:|---:|---:|
+| threshold of the H reflex over that of the M wave, 0.05 to 2 ms, eight widths | 0.80 to 0.39, quartiles in section 14.2 | 0.69 to 0.37, inside the quartiles in the eight | **0.59 to 0.31, outside in the eight** |
+| Hmax/Mmax, the eight widths | 0.47 to 0.54 | 0.53, inside in the eight | 0.58 to 0.59, inside in the eight |
+| Mmax (mV), told and not a line of the rule | 10.3 to 12.6 | 14.5 to 14.6 | 5.0 to 5.1, below the first quartile in the eight |
+| maximal torque of the triceps surae at 0° (N·m) | 89 to 114, estimated | 111.8 | **115.6** |
+| depression of the H reflex by 10 pulses at 1 Hz, first reflex at half of Hmax (%) | 57 | 44.9 (43.0–47.7) | **20.1 (15.5–25.6)** |
+| ΔF of the soleus, the 12 largest units, a ramp to about 20% of the maximal torque (spikes/s) | 2.11 to 3.2 between the quartiles, 1.82 the lowest | 0.70 (0.68–0.79) | 0.66 (0.59–0.81) |
+| lines of the voluntary contraction at 10, 30 and 50% (section 41.7) inside the range of the people | | 30 of 36 | **27 of 36** |
+
+- **The reflex comes too early.** The lowest thresholds go down with the spread, so the first motoneurons answer to fewer Ia fibres, and the reflex reaches its criterion at 0.31 to 0.59 of the current of the M wave. The Ia thresholds of version 3 were fitted with the narrow pool.
+- **The depression at 1 Hz falls to less than half.** The first reflex is of the same size in both, 28 and 27% of Mmax in seed 1. In a pool whose thresholds are close together a small loss at the synapse silences many motoneurons; in a pool that is spread it silences few.
+  The narrow pool of the profile and its depression at 1 Hz go together, and a wider pool would need a stronger depression of the synapse. That was not tried: the rule adds no value after a result is seen.
+- **The soleus fires faster at every level.** Its median rate at 10, 30 and 50% is 8.4, 11.7 and 14.3 spikes/s, against 6.9, 9.9 and 12.6 in the profile and 7.0, 7.8 and 8.0 in people. About as many of its motoneurons are active
+  (502, 749 and 831, against 495, 762 and 836), so the change is in how fast each one fires, and the first ones, with a lower threshold, are further above it. At 50% the profile was already above people, and `TIA` takes it further.
+- **Four lines leave people and one comes in.** Out go the rate and the coefficient of variation of the soleus at 30% (11.7 spikes/s, people up to 10.3; 0.090, people from 0.092) and the rates of the two gastrocnemii at 10% (GM 5.5, people from
+  6.5; GL 5.407, people from 5.410). The second and the fourth are at the edge. In comes the standard deviation of the torque at 10% (0.135, people 0.092 to 0.200; the profile 0.213).
+- **The gastrocnemii were not changed.** Their rates at 10% fall because the command was found again, and the soleus with a lower threshold needs less of it.
+
+**The conclusion.** The start of the curve needs a wider spread of who answers first than the sources allow in this model, and the spread that they do allow makes worse the order of the two waves, the depression at 1 Hz and the rate of the soleus.
+The rule names `TIA` as the condition ahead, by the curve alone; by what may not be lost, it is not proposed for the next version of the profile. The curve of the profile stays a limitation, with three causes: the thresholds
+of its S units are close together and high, all of them have the same Ia synapse, and the first ones to answer have the smallest MUAPs. No other value was tried. What was not tested: a stronger depression of the synapse
+with the wider pool, and Ia thresholds fitted again to it.
+
+`I` needs an option of the engine that was written for these runs and is not in the release. `T` and `A` use only values of the scenario.
 
 ## 20. The F wave: the recurrent discharge and the waves it gives
 
