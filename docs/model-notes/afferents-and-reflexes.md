@@ -2747,7 +2747,14 @@ and the new rounding give the same value.
 test from 0.35 of the motor threshold on. Do not read a run with a weaker or a stronger peroneal pulse as a graded reciprocal
 inhibition.
 
-### 45.6 The Ib inhibition by the strength of the pulse: the model as it is, and the rule of the search (issue #215)
+### 45.6 The Ib inhibition by the strength of the pulse: the rule of the search, and no value changes (issue #215)
+
+**Of the 96 sets tried, 32 give the number of interneurons that fire the curve of people by the strength of the pulse. The three ahead went on
+to the reflex, and none has the time of people: the inhibition is largest at 2 ms, the shortest interval run, or before, and in people at 5 to 7 ms. So no
+value changes.** The
+result is at the end of the section, after the rule, which was written first.
+
+#### The rule
 
 *Written on 2026-12-30, before any value was tried.* The question is whether the parameters that exist can give the Ib
 inhibition of the soleus at rest the size and the time of people. "Nothing changes" is a valid result.
@@ -2846,6 +2853,80 @@ motoneuron, shared with the reciprocal and the recurrent inhibitions. A value th
 because they may change the motor threshold, the reflex and the duration of the pulse. The common peroneal nerve stands for the nerve
 of the medial gastrocnemius, as in section 45.3. No profile, no published scenario and no engine changes in this issue before that
 decision. The sources reserved in section 42.2 stay closed.
+
+#### The result: no value changes
+
+*2026-12-31.* `python/examples/ib_strength.py`, version 3 of the profile, engine `…-one1-exp1-num1`, step 0.05 ms.
+
+**1. The count: 32 of the 96 sets pass** (seeds 1 and 2). By the order of the rule, the three ahead are F 7 to 10 and F 6 to 12, which change
+only the thresholds of the Ib fibres, and F 7 to 9 with G 150. So the strength is within the reach of the parameters that exist: the present
+thresholds, 10 to 16 mA, are too high.
+
+**2. The reflex: the three fail in the time.** Seeds 1 to 5, and 6 to 10 too, because a condition of size or of shape was within one
+standard error of its limit in each set. Mean of the ten, with the standard error:
+
+| set | `IN IbIn-MN` (nS) | size, at 5 ms | shape at 0.6, 0.7, 0.8, 0.9 | outside |
+|---|---:|---:|---|---|
+| people | | 0.885 (0.85 to 0.92) | −0.09, 0.00, 0.52, 1.04 | |
+| F 7–10 | 90 | 0.837 (0.012) | 0.00, 0.01, 0.45, 0.97 | size, time |
+| F 6–12 | 90 | 0.856 (0.013) | 0.00, 0.01, 0.31, 0.80 | time |
+| F 7–9, G 150 | 120 | 0.932 (0.008) | 0.00, 0.00, 0.36, 0.99 | size, time |
+
+The reflex over the test, at the motor threshold, by the interval. The rule asks for the largest inhibition at 4, 5 or 6 ms, and at most half of it at 2 and
+at 10 ms:
+
+| set | delay (ms) | 2 ms | 3 | 4 | 5 | 6 | 8 | 10 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| people, Delwaide and Oliver (1988) | | 1.07 | 0.97 | 0.94 | 0.87 | 0.85 | 0.92 | 1.02 |
+| F 7–10 | 0.3 | 0.42 | 0.66 | 0.79 | 0.84 | 0.86 | 0.90 | 0.92 |
+| F 6–12 | 0.3 | 0.46 | 0.70 | 0.80 | 0.86 | 0.89 | 0.91 | 0.92 |
+| F 7–9, G 150 | 0.3 | 0.64 | 0.83 | 0.91 | 0.93 | 0.94 | 0.95 | 0.96 |
+| F 6–12 | 1.3 | 0.29 | 0.57 | 0.78 | 0.86 | 0.90 | 0.91 | 0.93 |
+
+**3. The delay does not mend it.** F 6 to 12 is the only one that fails only in time, so it is the only one that the rule runs again with 1.3 ms. With
+60 nS it has the size and the shape, 0.29 and 0.83 at 0.8 and 0.9, and the inhibition is still largest at 2 ms or before, and stronger there. These are seeds 1 to 5. The size, 0.860
+(0.012), is within one standard error of the limit, so the rule asks for seeds 6 to 10 too. They were not run: the time fails by so much that
+they could not change the verdict.
+
+No set passes, so steps 4 and 5 do not apply.
+
+#### Outside the rule: what is missing
+
+None of this chose or excluded a set. F 7 to 10, seeds 1 to 3, with longer delays. For each delay `IN IbIn-MN` is the value of the list that brings the
+reflex at 5 ms nearest to that of people:
+
+| delay (ms) | `IN IbIn-MN` (nS) | 2 ms | 3 | 4 | 5 | 6 | 8 | 10 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2.3 | 30 | 0.30 | 0.44 | 0.72 | 0.85 | 0.90 | 0.94 | 0.96 |
+| 3.3 | 10 | 1.00 | 0.49 | 0.75 | 0.88 | 0.95 | 0.98 | 0.99 |
+| 4.3 | 10 | 1.00 | 1.00 | 0.49 | 0.75 | 0.88 | 0.96 | 0.99 |
+
+- **The other two sets with 1.3 ms.** They were run too, before the ten seeds put them outside by size. With F 7 to 10 and 45 nS, and with F 7 to 9, G 150 and 120 nS, the
+  reflex at 5 ms is 0.87 and 0.89 and the shape is inside the bands. At 2 ms it is 0.32 and 0.35, so they fail in the time as well (seeds 1 to 5).
+- **A delay only moves the curve.** With the same 10 nS, 1 ms more gives the same values 1 ms later. The peak is at 3 ms with 3.3 ms and at 4 ms with 4.3 ms, so with the 0.3 ms of today it would be near 0 ms. With 4.3 ms the inhibition has the time that the rule asks for,
+  and is too strong, 0.75 at 5 ms.
+- **What is missing is an inhibition that lasts.** In the model it falls to half in 1 ms after its largest value and to a quarter in 2 ms. In the 6 people of Delwaide
+  and Oliver it is largest at 6 ms and at 8 ms still has half of it. In the one person of Hultborn et al. it is the same at 5 and at 6.8 ms.
+- **So the size at 5 ms hides a stronger effect.** With delays up to 2.3 ms and about the size of people at 5 ms, the reflex at 2 ms falls to 0.29 to 0.64 of the
+  test, and in people it is at 0.89 to 1.07.
+- **Where it could come from.** The interneurons fire once each, all within 2 ms (F 7 to 10 at 10.8 mA, seeds 1 and 2), and the inhibition is short. A longer inhibition in the motoneuron would change the reciprocal
+  and the recurrent ones too. Interneurons that fire spread in time would not. Which of the two people have was not looked for, and neither is
+  proposed here.
+
+**What the Ib fibres of the triceps would do.** Step 4 is only for a set that passes, but F 7 to 10 and F 6 to 12, with the output of 90 nS, were run in it. The reflex of the soleus
+over that without the Ib fibres, seeds 1 to 3:
+
+| protocol | current (mA) | F 7–10 | F 6–12 |
+|---|---:|---:|---:|
+| H reflex | 5.2, 5.5, 6 | 0.99, 1.04, 1.03 | 0.99, 1.04, 1.03 |
+| H reflex | 7, 8, 10, 12 | 1.02, 0.99, 0.97, 0.97 | 0.97, 0.97, 0.93, 0.93 |
+| posterior roots | 5, 5.8 | 1.00, 0.98 | 1.00, 0.98 |
+| posterior roots | 7, 9, 12 | 1.01, 0.54, 0.21 | 0.82, 0.44, 0.20 |
+
+At the currents of step 4 both keep the reflexes. Above them, not: lower thresholds take most of the posterior root reflex away at 9 and 12 mA.
+
+**What it changes for who uses the model.** Nothing in the values. A pulse at the motor threshold still gives no Ib inhibition at rest, and a stronger one gives
+too much of it. Do not take the size, the threshold or the time of this inhibition from a run.
 
 ### 45.7 The reciprocal inhibition: a second source in people, and the roots of the tibialis anterior (issue #270, part 1)
 

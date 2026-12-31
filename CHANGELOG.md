@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The parameters that exist do not give the Ib inhibition of the soleus at rest the time of people, and no value changes** (issue #215; section 45.6 of the model notes). In the model a pulse at the motor threshold gives no Ib inhibition,
+  and in people it takes 11 to 13% of the reflex. Of 96 sets of the thresholds of the Ib fibres, their synapse and the thresholds of the interneurons, chosen by a rule written before, 32 give the curve of people by the strength. In the three
+  ahead the inhibition is largest at 2 ms or before, and in people at 5 to 7 ms. The example `ib_strength.py` repeats the search. No scenario and no result of the simulator changes.
 - **The model notes have a second source in people for the reciprocal inhibition of the soleus, and the thresholds of the tibialis anterior at the roots** (issue #270, part 1; section 45.7 of the model notes). At rest the inhibition begins
   at 0.6 to 0.75 of the motor threshold in three studies, and two studies of the time course agree at 2 and 3 ms and not at 4 ms. In four studies the reflex of the roots begins in the tibialis anterior at 0.99 to 1.12 times the current of the
   triceps surae, as in `posterior-root-reflexes`. The files of today can give the nerve and the roots different thresholds. No value of the profile, no scenario and no result of the simulator changes.
