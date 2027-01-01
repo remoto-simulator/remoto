@@ -89,7 +89,9 @@ class ScenarioParametersTest {
 
     /**
      * Whatever a public scenario keeps in its settings is in the table: each one is changed, or taken
-     * out, and the table has to change. A setting that no screen edits belongs in
+     * out, and the table has to change. A list of numbers is changed too: the twitch of Raikova and
+     * Aladjov that the legacy scenarios keep is the one the engine has without it, so that taking it out
+     * changes nothing. A setting that no screen edits belongs in
      * {@link LegacyScreens#onlyInTheFile}, or two scenarios that differ in it would look the same.
      */
     @Test
@@ -144,6 +146,9 @@ class ScenarioParametersTest {
             }
             if (factor != 0 && place.get(last) instanceof Number n && !(n instanceof Integer)) {
                 place.put(last, n.doubleValue() == 0 ? 0.5 : n.doubleValue() * factor);
+            } else if (factor != 0 && place.get(last) instanceof List<?> numbers && !numbers.isEmpty()
+                    && numbers.stream().allMatch(Number.class::isInstance)) {
+                place.put(last, numbers.stream().map(n -> ((Number) n).doubleValue() * factor).toList());
             } else {
                 place.remove(last);
             }
