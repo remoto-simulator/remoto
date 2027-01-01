@@ -23,6 +23,9 @@ import numpy as np
 from pyremoto import Scenario
 
 REPO = Path(__file__).resolve().parents[2]
+#: The changes that made the calibrated scenarios of the gate, as they were when it ran (release 4.14.0). The public scenarios
+#: were made again with version 5 of the profile and other commands (issue #194), and the gate keeps the tasks of its protocol.
+TASKS = Path(__file__).resolve().parent / "tasks"
 
 CALIBRATED, COMPARATOR = "calibrated", "comparator"
 MODELS = (CALIBRATED, COMPARATOR)
@@ -172,8 +175,8 @@ def builder() -> ModuleType:
 
 
 def diff_of(name: str) -> dict:
-    """The changes that make a calibrated scenario from its original; none in a scenario that is an original."""
-    path = builder().DIFFS / f"{name}{builder().SUFFIX}"
+    """The changes that made a calibrated scenario of the gate from its original; none in a scenario that is an original."""
+    path = TASKS / f"{name}{builder().SUFFIX}"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"from": name}
 
 
@@ -190,9 +193,9 @@ def is_task(change: dict) -> bool:
 def _with_profile(name: str) -> str:
     """The text of a calibrated scenario as the gate tests it: the original, the task, and then the profile.
 
-    The file of ``scenarios/`` keeps the values it was published with, which are those of the calibration of its day.
-    Here none of them is used: of the changes that made it only those of the task are, and the profile comes last. So a
-    value that a version of the profile changes is that of the profile, and one that it gives up is that of the original."""
+    The file of ``tasks/`` has the values of the calibration of its day. Here none of them is used: of its changes only
+    those of the task are, and the profile comes last. So a value that a version of the profile changes is that of the
+    profile, and one that it gives up is that of the original."""
     built, diff = builder(), diff_of(name)
     task = {"from": diff["from"], "name": f"{name} with the profile of the ankle",
             "description": "A scenario of the gate (section 42 of the model notes).", "origin": {"source": "ReMoto 4"},

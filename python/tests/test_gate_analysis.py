@@ -155,13 +155,21 @@ def test_the_lab_on_the_real_engine(engine, tmp_path):
 
 
 def _published(name):
-    return json.loads((REPO / "scenarios" / f"{name}.json").read_text(encoding="utf-8"))["legacy"]
+    """A scenario of the gate as release 4.14.0 had it: its original with the changes that the gate keeps, or the original."""
+    if name.startswith("legacy-"):
+        return json.loads((REPO / "scenarios" / f"{name}.json").read_text(encoding="utf-8"))["legacy"]
+    return json.loads(c.builder().build_text(c.diff_of(name), name))["legacy"]
+
+
+def test_the_gate_keeps_the_task_of_each_calibrated_scenario():
+    calibrated = {name for name, _ in c.SCENARIOS.values() if not name.startswith("legacy-")}
+    assert {p.name.removesuffix(c.builder().SUFFIX) for p in c.TASKS.iterdir()} == calibrated
 
 
 def test_a_calibrated_scenario_is_its_task_with_the_profile():
-    """Two ways to one scenario: the original, its task and the profile, or the file of scenarios/ and the profile.
+    """Two ways to one scenario: the original, its task and the profile, or the scenario of release 4.14.0 and the profile.
 
-    They are the same while the profile has every value of the calibration that those files have. A version of the
+    They are the same while the profile has every value of the calibration that those scenarios had. A version of the
     profile that gives one of them up fails here, and the difference is then written here with its reason."""
     built, names = c.builder(), sorted({calibrated for calibrated, _ in c.SCENARIOS.values()})
     assert len(names) == 7

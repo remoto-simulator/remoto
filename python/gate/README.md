@@ -74,7 +74,7 @@ comparator: it was chosen after seeing the rates that its whole pool needs.
 
 | Measure | What is open | What the code does |
 |---|---|---|
-| all | the scenarios of the list have to be built with one version of the profile | it builds them: the original, the changes of the task (the command, the stimulus, the duration, which neurons are on), and then the profile. The files of `scenarios/` do not change. It refuses any version but 3 |
+| all | the scenarios of the list have to be built with one version of the profile | it builds them: the original, the changes of the task (the command, the stimulus, the duration, which neurons are on), and then the profile. The files of `scenarios/` do not change. The tasks are in `tasks/`, as release 4.14.0 had them, since the public scenarios were made again after the gate (issue #194). It refuses any version but 3 |
 | all | the axons of version 3 of the profile (section 37.10). The profile names one tract for each group of muscles | in the scenario of measures 4 and 5 the tracts of the gastrocnemii are copies of that of the soleus, and get as many axons. The steps of the search of a command are of the same input, so with more axons they are of a lower rate |
 | 6 | the slow part of the common input, which the task had for the tract of 400 axons | 1.25 times as deep in the calibrated model, chosen again in the scenario of section 37.10; the comparator keeps its own |
 | all | how many seeds may give no value | the median needs 3 of the 5; with fewer, the model gives no value |
