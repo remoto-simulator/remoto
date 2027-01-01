@@ -97,7 +97,7 @@ class WholeCommandTest {
         LegacyConfig legacy = config("legacy-command-20-hz");
         assertThat(WholeCommand.tracts(axons(legacy, "CM_ext", 1200))).as("a legacy scenario with the 1200 axons of the profile").isEmpty();
 
-        LegacyConfig calibrated = config("maximal-contraction-triceps");
+        LegacyConfig calibrated = triceps("maximal-contraction-triceps");
         assertThat(WholeCommand.tracts(axons(calibrated, "CM_ext", 1000))).as("300 axons on each motoneuron").containsExactly("CM_ext");
         assertThat(WholeCommand.tracts(axons(calibrated, "CM_ext", 466))).as("139.8 axons, no more than the direct ones").isEmpty();
         assertThat(WholeCommand.tracts(axons(calibrated, "CM_ext", 467))).as("140.1 axons").containsExactly("CM_ext");
@@ -107,7 +107,7 @@ class WholeCommandTest {
     /** The soleus is part of the group: the name does not change when the synapses of the gastrocnemii are turned off. */
     @Test
     void theNameStaysWhereOnlyTheSoleusIsConnected() {
-        LegacyConfig config = off(axons(config("maximal-contraction-triceps"), "CM_ext", 1200), "CM_ext", Set.of("MG", "LG"));
+        LegacyConfig config = off(axons(triceps("maximal-contraction-triceps"), "CM_ext", 1200), "CM_ext", Set.of("MG", "LG"));
         assertThat(poolsOf(config, "CM_ext")).containsExactly("SOL");
         assertThat(WholeCommand.names(config)).isEqualTo(Map.of("CM_ext", TRICEPS));
         assertThat(WholeCommand.noted(config)).isEmpty();
@@ -143,7 +143,7 @@ class WholeCommandTest {
         assertThat(WholeCommand.noted(noLateral)).containsExactly("CM_ext");
         assertThat(WholeCommand.oneForEachMuscle(noLateral)).isFalse();
 
-        LegacyConfig group = axons(axons(config("maximal-contraction-triceps"), "CM_ext", 1200), "RBE_ext", 1200);
+        LegacyConfig group = axons(axons(triceps("maximal-contraction-triceps"), "CM_ext", 1200), "RBE_ext", 1200);
         assertThat(WholeCommand.names(group)).as("CM_ext to the three muscles, and an indirect tract").isEqualTo(Map.of("CM_ext", TRICEPS));
         assertThat(WholeCommand.oneForEachMuscle(group)).isFalse();
     }
@@ -186,9 +186,14 @@ class WholeCommandTest {
         }
     }
 
+    /** A calibrated scenario whose tract of the tibialis anterior has the 400 axons of the original, and so no name of its own here. */
+    private static LegacyConfig triceps(String id) {
+        return axons(config(id), "CM_flex", 400);
+    }
+
     /** A scenario of the coherence, with the axons of version 3 of the profile in the three tracts. */
     private static LegacyConfig oneEach(String id) {
-        return axons(axons(axons(config(id), "CM_ext", 1200), "RBE_ext", 1200), "RBI_ext", 1200);
+        return axons(axons(axons(triceps(id), "CM_ext", 1200), "RBE_ext", 1200), "RBI_ext", 1200);
     }
 
     /** The synapses of a tract given to another one. */
@@ -234,7 +239,7 @@ class WholeCommandTest {
     /** The name would leave out a muscle that the tract drives: the one of the original stays, with the note of issue #239. */
     @Test
     void aTractThatReachesAnotherMuscleKeepsTheNameOfTheOriginalWithTheNote() {
-        LegacyConfig calibrated = axons(config("maximal-contraction-triceps"), "CM_ext", 1200);
+        LegacyConfig calibrated = axons(triceps("maximal-contraction-triceps"), "CM_ext", 1200);
         assertThat(WholeCommand.names(alsoTo(calibrated, "TA", 0))).as("a synapse that is off").isEqualTo(Map.of("CM_ext", TRICEPS));
 
         LegacyConfig both = alsoTo(calibrated, "TA", 1);
