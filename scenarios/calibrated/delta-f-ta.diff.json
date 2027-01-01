@@ -1,128 +1,36 @@
 {
   "from": "legacy-delta-f-ta",
-  "origin": {"name": "delta-f-ta-triangle-calibrated", "source": "ReMoto 4"},
+  "origin": {
+    "name": "delta-f-ta-triangle-calibrated",
+    "source": "ReMoto 4"
+  },
   "name": "Triangular contraction of the tibialis anterior up to 20% MVC",
-  "description": "A calibrated clone of legacy-delta-f-ta with the pool of maximal-contraction-ta (issue #160): tractSizeWeight 1.75 in the TA, so the synapses of the tract weigh (Rn0 / Rn)^1.75 on the FR and FF units and 1 on the S units, and the twitch tensions times 674/1269.54, so the sum of gpeak · twTet of the 350 units is 674 N and the maximal contraction recruits the whole pool at the rates of people. The triangle is that of the original: the torque rises to 20 % of the maximal one in 10 s and comes back down in 10 s, after 1 s of rest and before 1 s more. The maximal torque is now 26.49 N·m (the tract in a Poisson process at 400 spikes/s, constant commands of 5 s, the torque averaged from 2 to 5 s over seeds 1 to 3) instead of 18.97, so the series of the CM_flex tract was calibrated again in the same way, on constant commands in its gamma process of order 4 from 80 to 400 spikes/s: from 62.5 spikes/s, at which the pool is silent, to 197.506 spikes/s at the peak. In seeds 1 to 5 the torque peaks at 19.4 to 20.7 % of the maximal one, 179 to 185 motoneurons fire, against 109 to 122 in the original, and the median ΔF is −0.03 spikes/s; the median unit is recruited at 7.3 spikes/s and peaks at 18.9 (MODEL-NOTES.md section 17). ΔF of each unit is delta_f(run.spikes(\"disparos-TA\")) of pyremoto (issue #96).",
+  "description": "The torque of the tibialis anterior rises to 20% of its maximum and comes back in a triangle, the contraction used to estimate persistent inward currents in people (ΔF). Look at the spikes beside the torque: most units stop at a weaker command than the one at which they started. The triangle of legacy-delta-f-ta on the ankle model. The rate of the 1800 axons of the tract goes from 0 to 27.95 spikes/s in 10 s and back in 10 s, with the shape that makes the torque rise by 2% of the maximum per second (issue #160). The torque peaks at 5.5 N·m, 20% of the 27.1 N·m of the maximal contraction (maximal-contraction-ta). In seeds 1 to 10 the median ΔF is 2.77 spikes/s (2.68 to 2.81), over 131 to 144 units that have one. That is below the 4.2 of the young adults of the open dataset OSF 3maut, and below the 3.36 to 4.98 of their quartiles. In legacy-delta-f-ta, without the persistent current of the dendrites, ΔF stays near zero. Change the seed, and measure each unit with the function delta_f of pyremoto. The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses version 5 of the ankle model (sections 37.9, 37.10 and 37.15 of MODEL-NOTES.md), which was adopted and has not been through the gate yet. Its values were chosen with these measures of people already seen, so the agreement is a calibration, not a prediction. The file scenarios/calibrated/delta-f-ta.diff.json gives the source of each change.",
+  "profile": "ankle-5",
   "settings": {
-    "tractSizeWeight": {
-      "TA": 1.75
-    },
     "tractSeries": {
       "DT:CM_flex": [
-        [
-          0.0,
-          62.5
-        ],
-        [
-          1000.0,
-          62.5
-        ],
-        [
-          1020.8,
-          80.0
-        ],
-        [
-          1482.6,
-          100.0
-        ],
-        [
-          2719.85,
-          120.0
-        ],
-        [
-          4637.6,
-          140.0
-        ],
-        [
-          6728.1,
-          160.0
-        ],
-        [
-          8845.3,
-          180.0
-        ],
-        [
-          11000.0,
-          197.506
-        ],
-        [
-          13154.7,
-          180.0
-        ],
-        [
-          15271.9,
-          160.0
-        ],
-        [
-          17362.4,
-          140.0
-        ],
-        [
-          19280.15,
-          120.0
-        ],
-        [
-          20517.4,
-          100.0
-        ],
-        [
-          20979.2,
-          80.0
-        ],
-        [
-          21000.0,
-          62.5
-        ],
-        [
-          22000.0,
-          62.5
-        ]
+        [0.0, 0.0],
+        [1000.0, 0.0],
+        [1020.8, 3.622],
+        [1482.6, 7.762],
+        [2719.85, 11.902],
+        [4637.6, 16.043],
+        [6728.1, 20.182],
+        [8845.3, 24.322],
+        [11000.0, 27.946],
+        [13154.7, 24.322],
+        [15271.9, 20.182],
+        [17362.4, 16.043],
+        [19280.15, 11.902],
+        [20517.4, 7.762],
+        [20979.2, 3.622],
+        [21000.0, 0.0],
+        [22000.0, 0.0]
       ]
     }
   },
   "why": {
-    "tractSizeWeight": "the exponent the authors chose in issue #159 (MODEL-NOTES.md section 23.7): the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units, so the whole pool fires with the S units at the rates of people at the maximal contraction; the same as in maximal-contraction-ta",
-    "tractSeries": "the series of legacy-delta-f-ta remade on the calibration of issue #94 with the keys of maximal-contraction-ta: constant commands of 5 s, the tract in the gamma process of order 4, the torque averaged from 2 to 5 s over seeds 1 to 3, in % of the maximal torque of the clone (26.49 N·m, the tract in a Poisson process at 400 spikes/s); each point placed when a torque rising at 2 % of the maximal one per second reaches its level, up to 20 %"
-  },
-  "tables": [
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "TA",
-        "CD_MOTORUNIT_TYPE": "S"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.008,
-        "TWITCH_TENSION2": 0.9025
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "TA",
-        "CD_MOTORUNIT_TYPE": "FR"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.9025,
-        "TWITCH_TENSION2": 1.0087
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "TA",
-        "CD_MOTORUNIT_TYPE": "FF"
-      },
-      "set": {
-        "TWITCH_TENSION1": 1.0087,
-        "TWITCH_TENSION2": 1.1414
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
-    }
-  ]
+    "tractSeries": "the series of release 4.14.0 without its base rate of 62.5 spikes/s and times 0.207, the factor with which the torque peaks at 20% of the maximal torque of the model, 27.1 N·m, with seed 1 (sections 37.10 and 37.15 of the model notes, issue #194). The shape is that of issue #160: each point placed when a torque that rises at 2% of the maximum per second reaches its level. It starts from 0 because of the persistent currents of the profile (section 37.9)"
+  }
 }

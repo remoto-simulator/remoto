@@ -222,17 +222,17 @@ class ScenarioParametersTest {
         Map<String, String> form = new LinkedHashMap<>();
         editor.view("input", Map.of()).sections().forEach(s -> s.rows().forEach(r -> r.cells().forEach(c -> {
             if (c.kind() != Field.Kind.BOOLEAN || c.checked()) {
-                form.put(c.name(), c.label().equals("Direct corticomotor (CM_ext) — Axons") ? "1200"
+                form.put(c.name(), c.label().equals("Descending command of the triceps surae (CM_ext) — Axons") ? "400"
                         : c.selected() == null ? c.value() : c.selected());
             }
         })));
         assertThat(editor.apply("input", Map.of(), form)).isEmpty();
         LegacyEditor.Saved saved = editor.save();
-        Scenario whole = new Scenario(scenario.id(), scenario.name(), scenario.description(), scenario.schemaVersion(), scenario.seed(),
+        Scenario few = new Scenario(scenario.id(), scenario.name(), scenario.description(), scenario.schemaVersion(), scenario.seed(),
                 saved.durationMs(), saved.stepMs(), scenario.engine(), LegacyJson.toMap(saved.config()));
-        assertThat(items(scenario)).contains("Direct corticomotor (CM_ext)");
-        assertThat(items(whole)).contains("Descending command of the triceps surae (CM_ext)").doesNotContain("Direct corticomotor (CM_ext)");
-        assertThat(differences(values(scenario), values(whole))).filteredOn(k -> k.startsWith("input/"))
+        assertThat(items(scenario)).contains("Descending command of the triceps surae (CM_ext)").doesNotContain("Direct corticomotor (CM_ext)");
+        assertThat(items(few)).contains("Direct corticomotor (CM_ext)").doesNotContain("Descending command of the triceps surae (CM_ext)");
+        assertThat(differences(values(scenario), values(few))).filteredOn(k -> k.startsWith("input/"))
                 .containsExactly("input//p0/CM_ext/quantity");
     }
 

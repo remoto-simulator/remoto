@@ -309,18 +309,18 @@ the tracts when each muscle has its own:
 ```python
 from pyremoto import maximal_contraction
 
-found = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", parallel=4)
+found = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", from_hz=25, parallel=4)
 found.command_hz, found.torque, found.rates["TA"]
 found.percent(5.3)                         # the level of a torque of 5.3 N·m, in % of the maximum
 ```
 
 Or from the shell: `python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex
---torque 5.3`. The maximum is the mean torque from 1.5 to 2.5 s with the tract in a Poisson process, at
+--from-hz 25 --torque 5.3`. The maximum is the mean torque from 1.5 to 2.5 s with the tract in a Poisson process, at
 the lowest rate, in steps of 25 spikes/s, at which every motoneuron fires twice or more in that second, in
 most of the seeds 1 to 5 (section 46 of `MODEL-NOTES.md`). Read the rates of the units beside those of
 people: a pool can need rates that no person reaches to fire whole. When the pool is already whole at the
-first rate of the grid, a warning says to start lower (`from_hz`, `--from-hz`): with the axons of version 3 of
-the ankle profile it is whole at 100 spikes/s, so start at 25. Another warning says when the tract of the
+first rate of the grid, a warning says to start lower (`from_hz`, `--from-hz`): with the axons of the
+ankle profile since version 3 it is whole at 100 spikes/s, so start at 25. Another warning says when the tract of the
 maximum fires above 100 spikes/s, more than a descending axon is known to sustain (section 26.4).
 
 ## Read a run

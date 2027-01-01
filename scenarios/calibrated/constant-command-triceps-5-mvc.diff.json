@@ -1,18 +1,24 @@
 {
   "from": "legacy-trapezoid-triceps",
-  "origin": {"name": "recruitment-triceps-constant-5-calibrated", "source": "ReMoto 4"},
+  "origin": {
+    "name": "recruitment-triceps-constant-5-calibrated",
+    "source": "ReMoto 4"
+  },
   "name": "Triceps surae at 5% MVC with a constant command",
-  "description": "A calibrated clone of legacy-trapezoid-triceps (issue #139): the soleus and the two gastrocnemii with the ankle isometric, but with the rate of the 400 axons of CM_ext held constant for 12 s at 74.863 spikes/s, the value that gives 5% of the maximal torque of the model (the calibration of MODEL-NOTES.md section 15), instead of the trapezoid, and with the MUAP of the ReMoto_AIDP scenarios in the three muscles (issue #82): the amplitude and duration factors of their soleus, a thickness of 18.4 mm and the MUAP curves of the Fortran ReMoto. Over 2 to 12 s the torque is 4.4% of 173.3 N·m, the maximal torque of the model with the tract at 250 spikes/s (mean of seeds 1 to 5). The median frequency of the EMG without noise and filter, processed as de Freitas and Kohn (2024) did (issue #97, section 21), is 126.9 Hz in the soleus, against 121.4 ± 18.6 Hz in their 20 people at 5% MVC, and 149.5 Hz in the lateral gastrocnemius, against 133.5 ± 23.0 Hz: those rows of the validity matrix reproduce. The medial gastrocnemius gives 134.1 Hz, against 122.9 ± 20.9 Hz, within one standard deviation of the people. With the MUAP of legacy-trapezoid-triceps the three are 42 to 120 Hz above the people. Only the median frequency was compared with people in this clone: the rates, the recruitment and the variability of its units were not. Everything else is legacy-trapezoid-triceps.",
+  "description": "The triceps surae holds 5% of its maximal torque for 12 s, under a constant command. Look at the EMG of the three muscles beside the torque: its median frequency is near that of people, a little high in the soleus. The ankle does not move. The rate of the 1800 axons of the tract rises from 0 to 15.227 spikes/s in the first second and stays there. It is the rate that gives 5% of the maximal torque of the model; from 2 to 12 s the torque is 4.9%. 100% is 119.6 N·m, the torque of the model with every motoneuron firing (the tract at 100 spikes/s), a little above the 89 to 114 N·m estimated for people. The median frequency of the EMG without noise and filter, processed as de Freitas and Kohn (2024) did, is 142.9 Hz in the soleus, 143.4 Hz in the medial gastrocnemius and 140.2 Hz in the lateral (medians of seeds 6 to 10). In their 20 people at 5% it is 121.4 ± 18.6, 122.9 ± 20.9 and 133.5 ± 23.0 Hz: the soleus is 2.9 Hz beyond one standard deviation of the people, and the two gastrocnemii are within it, the medial one at the edge. The seed alone moves these frequencies by 11 to 19 Hz. Only the median frequency was compared with people here. Change the seed to see that variation, or compare with constant-command-triceps-10-mvc and constant-command-triceps-20-mvc, the same at 10% and 20%, and with legacy-trapezoid-triceps, the triceps surae as published. The sensory fibres are off in this scenario, as they were in the runs compared with people; with them on, part of the agreement of this version of the model is not there. It uses version 5 of the ankle model (section 37.15 of MODEL-NOTES.md), which was adopted and has not been through the gate yet. Its values were chosen with these measures of people already seen, so the agreement is a calibration, not a prediction. The file scenarios/calibrated/constant-command-triceps-5-mvc.diff.json gives the source of each change.",
+  "profile": "ankle-5",
   "durationMs": 12000.0,
   "settings": {
-    "muapModel": {
-      "SOL": "fortran",
-      "MG": "fortran",
-      "LG": "fortran"
+    "tractSeries": {
+      "DT:CM_ext": [
+        [0.0, 0.0],
+        [1000.0, 15.227],
+        [12000.0, 15.227]
+      ]
     }
   },
   "why": {
-    "muapModel": "the MUAP curves of the Fortran ReMoto, as in the ReMoto_AIDP scenarios (issue #82)"
+    "tractSeries": "the rate of the tract: from 0 to 15.227 spikes/s in 1 s, and constant from there to the end. It is the rate that gives 5% of the maximal torque of the model, 119.6 N·m, searched again for version 5 of the profile, with seed 1 and the torque averaged from 3 to 8 s (issues #269 and #194). It starts from 0 because of the persistent currents of the profile (section 37.9 of the model notes)"
   },
   "tables": [
     {
@@ -23,23 +29,6 @@
       },
       "rows": 1,
       "why": "12 s, the duration of the runs of section 21"
-    },
-    {
-      "table": "DESCENDING_COMMANDS",
-      "where": {
-        "CD_NUCLEUS": "DT",
-        "CD_NEURON_TYPE": "CM_ext"
-      },
-      "set": {
-        "CD_SIGNAL": "constant",
-        "MOD_TYPE": "rate",
-        "TINI": 0,
-        "TFIN": 12000.0,
-        "AMP": 74.863,
-        "WIDTH": 0
-      },
-      "rows": 1,
-      "why": "the rate that gives 5% of the maximal torque (MODEL-NOTES.md sections 15 and 21, issue #97)"
     },
     {
       "table": "NEURON_TYPE",
@@ -54,76 +43,21 @@
       "why": "no base rate under the constant command"
     },
     {
-      "table": "MOTORUNIT_TYPE",
+      "table": "DESCENDING_COMMANDS",
       "where": {
-        "CD_NUCLEUS": [
-          "SOL",
-          "MG",
-          "LG"
-        ],
-        "CD_MOTORUNIT_TYPE": "S"
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
       },
       "set": {
-        "AMP_EMG1": 0.01,
-        "AMP_EMG2": 0.61,
-        "DUR_EMG1": 1.2,
-        "DUR_EMG2": 1.1
+        "CD_SIGNAL": "series",
+        "MOD_TYPE": "rate",
+        "TINI": 0,
+        "TFIN": 12000.0,
+        "AMP": 0,
+        "WIDTH": 0
       },
-      "rows": 3,
-      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": [
-          "SOL",
-          "MG",
-          "LG"
-        ],
-        "CD_MOTORUNIT_TYPE": "FR"
-      },
-      "set": {
-        "AMP_EMG1": 0.61,
-        "AMP_EMG2": 0.81,
-        "DUR_EMG1": 1.1,
-        "DUR_EMG2": 1.0
-      },
-      "rows": 3,
-      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": [
-          "SOL",
-          "MG",
-          "LG"
-        ],
-        "CD_MOTORUNIT_TYPE": "FF"
-      },
-      "set": {
-        "AMP_EMG1": 0.81,
-        "AMP_EMG2": 1.0,
-        "DUR_EMG1": 1.0,
-        "DUR_EMG2": 0.9
-      },
-      "rows": 3,
-      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
-    },
-    {
-      "table": "MISCELLANEOUS",
-      "where": {
-        "PROPERTY": [
-          "thicknessSOL",
-          "thicknessMG",
-          "thicknessLG"
-        ]
-      },
-      "set": {
-        "VALUE": 18.4
-      },
-      "rows": 3,
-      "why": "the thickness of the subcutaneous tissue of the ReMoto_AIDP scenarios, 18.4 mm (issue #82)"
+      "rows": 1,
+      "why": "the command of the tract is its series of rates (settings tractSeries), from the start to the end of the run"
     }
   ]
 }

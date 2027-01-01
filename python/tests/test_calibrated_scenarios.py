@@ -186,11 +186,12 @@ def test_a_class_that_does_not_exist_is_refused(tmp_path, monkeypatch):
         calibrated.profile("x")
 
 
-def test_no_public_scenario_takes_a_later_version_yet():
-    # the scenarios of version 1 are as they were published; those of the last version come with issue #194
-    named = {d.name: json.loads(d.read_text(encoding="utf-8")).get("profile") for d in DIFFS}
-    assert {n: p for n, p in named.items() if p} == {
-        f"{n}.diff.json": "ankle-1" for n in ("ankle-perturbations", "maximal-contraction-triceps")}
+def test_a_scenario_names_the_version_of_its_profile_by_its_number():
+    # the shortcut moves with each version adopted, and a scenario would change with it, with no run that says so
+    named = {d.name[: -len(calibrated.SUFFIX)]: json.loads(d.read_text(encoding="utf-8")).get("profile") for d in DIFFS}
+    current = f"ankle-{calibrated.profile(ADOPTED)['version']}"
+    assert {n: p for n, p in named.items() if n not in WAITING and p != current} == {"h-reflex-m-wave-published-ia": None}
+    assert {n: p for n, p in named.items() if n in WAITING and p} == {"ankle-perturbations": "ankle-1"}
 
 
 @pytest.mark.parametrize("profile", PROFILES, ids=lambda p: p.name)
@@ -203,29 +204,9 @@ def test_every_value_of_a_profile_says_where_it_comes_from(profile):
     assert sorted(data.get("why", {})) == sorted(data.get("settings", {})), f"{profile.name}: a setting without its source"
 
 
-def test_every_value_of_version_1_is_that_of_a_calibrated_clone():
-    # the profile gathers the values of the clones (issue #170): each of its changes is one of a
-    # diff, with the same where and set (the Ia afferents of the TA without their ACTIVE, which is
-    # the protocol of scenario B14), and each of its settings is merged from the diffs, but for those
-    # the authors chose with the profile, which say so
-    data = calibrated.profile("ankle-1")
-    changes = [c for d in DIFFS for c in json.loads(d.read_text(encoding="utf-8")).get("tables", [])]
-    for change in data["tables"]:
-        found = [c for c in changes if c["table"] == change["table"] and c["where"] == change["where"]
-                 and all(c["set"].get(k) == v for k, v in change["set"].items())]
-        assert found, f"no clone has {change['table']} {change['where']} {change['set']}"
-    settings = [json.loads(d.read_text(encoding="utf-8")).get("settings", {}) for d in DIFFS]
-    chosen = data.get("chosen", {})
-    for key, value in data["settings"].items():
-        for muscle, v in value.items():
-            if muscle in chosen.get(key, {}):
-                assert "MODEL-NOTES.md" in chosen[key][muscle] and "37." in chosen[key][muscle], f"{key} {muscle}: where"
-                continue
-            assert any(s.get(key, {}).get(muscle) == v for s in settings), f"no clone has {key} {muscle} {v}"
-
-
 # The values of each version of each model (issue #189). A change of a value is a new version: raise
-# "version" in the profile and add its digest here; the digest of a version never changes.
+# "version" in the profile and add its digest here; the digest of a version never changes. Those of version 1 came from
+# the calibrated scenarios of its day (issue #170), which release 4.14.0 is the last one to have.
 VERSIONS = {"ankle-1": {1: "2644b09a1b080ca6d751faf3e99f37b6c68bc119aa110f1f332e1115121abe8f"},
             "ankle-2": {2: "a82dbd8046a1bed109ab09079ee9f3d660d302f21b7ca3992a81588628aa5098"},
             "ankle-3": {3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b"},
@@ -313,9 +294,11 @@ WITH_DIFF = [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS]
 NAMES = sorted({*WITH_DIFF, *calibrated.LESSONS})
 ADOPTED = "ankle"  # the shortcut to the current version of the profile
 AXON_LIMIT_HZ = 100.0  # the most that an axon of a tract keeps up (section 26.4 of the model notes)
-#: The scenarios that are not on the adopted profile yet: all of them, until each one is made again, renamed or withdrawn.
-#: One that is made again leaves this list, and the test below then holds it.
-WAITING = set(NAMES)
+#: The scenarios kept to compare, with values that the profile replaced: they are never on it.
+TO_COMPARE = set(calibrated.SHOWS_ANOTHER_VALUE)
+#: The scenarios that are not on the adopted profile yet. One that is made again leaves this list, and the test below then holds it.
+WAITING = {"ankle-perturbations", "delta-f-ta-ageing", "force-variability-triceps-5-mvc-ageing", "h-reflex-depression", "h-reflex-m-wave",
+           "h-reflex-spasticity", "m-wave-motoneuron-loss", "m-wave-supramaximal", "position-task-ageing", "posterior-root-reflexes"}
 #: What a scenario on the profile has with another value than the profile, on purpose. The reason is in the ``why`` of its diff.
 ON_PURPOSE = {
     "posterior-root-reflexes": {"settings.nerveStimulus.PTN.tauSensory"},
@@ -381,10 +364,28 @@ def _problems(name, scenario, profile):
 def test_a_calibrated_scenario_is_on_the_adopted_profile(name):
     scenario = json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
     said = _problems(name, scenario, calibrated.profile(ADOPTED))
-    if name in WAITING:
-        assert said, f"{name} is on the adopted profile: take it out of WAITING"
+    if name in WAITING | TO_COMPARE:
+        assert said, f"{name} is on the adopted profile: take it out of the list"
     else:
         assert said == []
+
+
+@pytest.mark.parametrize("name", sorted(set(NAMES) - WAITING - TO_COMPARE))
+def test_the_description_has_the_axons_and_the_command_of_the_file(name):
+    data = json.loads((REPO / "scenarios" / f"{name}.json").read_text(encoding="utf-8"))
+    types, commands = (data["legacy"]["tables"][t] for t in ("NEURON_TYPE", "DESCENDING_COMMANDS"))
+    on = {r["CD_NEURON_TYPE"]: r["QUANTITY"] for r in (dict(zip(types["columns"], row)) for row in types["rows"])
+          if r["CD_NUCLEUS"] == "DT" and r["ACTIVE"] and r["CD_NEURON_TYPE"].endswith(("_ext", "_flex"))}
+    assert {int(n) for n in re.findall(r"(\d+) axons", data["description"])} == set(on.values())
+    rates, series = set(), data["legacy"]["settings"].get("tractSeries", {})
+    for row in (dict(zip(commands["columns"], row)) for row in commands["rows"]):
+        if row["CD_NUCLEUS"] == "DT" and row["CD_NEURON_TYPE"] in on:
+            points = [rate for _, rate in series.get(f"DT:{row['CD_NEURON_TYPE']}", [])] or [row["AMP"]]
+            plateau = points[len(points) // 10:] if len(points) > 100 else points  # a command of a level rises in the first second
+            rates |= {max(points), sum(plateau) / len(plateau)}
+    assert max(rates) <= 100, "more than an axon is known to sustain (section 26.4)"
+    said = re.findall(r"(\d+(?:\.\d+)?) spikes/s", data["description"])
+    assert [n for n in said if any(float(n) == pytest.approx(rate, rel=1e-3) for rate in rates)], (said[:4], rates)
 
 
 @pytest.fixture(scope="module")
@@ -394,14 +395,12 @@ def again():
 
 
 def test_made_again_only_the_commands_are_left_to_search(again):
-    # these eight are above the limit of an axon. The other commands of a contraction are searched again too, because the
+    # this one is above the limit of an axon. The other commands of a contraction are searched again too, because the
     # tracts of the profile have more axons, and no value here shows it
     profile = calibrated.profile(ADOPTED)
     left = {name: _problems(name, scenario, profile) for name, scenario in again.items()}
     assert all(len(said) == 1 and said[0].startswith("a command of ") for said in left.values() if said), left
-    assert {name for name, said in left.items() if said} == {
-        "coherence-ta-20-mvc", "coherence-triceps-30-mvc-noise", "constant-command-triceps-20-mvc", "delta-f-ta",
-        "delta-f-ta-ageing", "maximal-contraction-ta", "maximal-contraction-triceps", "trapezoid-triceps"}
+    assert {name for name, said in left.items() if said} == {"delta-f-ta-ageing"}
 
 
 def test_made_again_it_is_the_scenario_that_the_gate_tests(monkeypatch):
@@ -410,6 +409,7 @@ def test_made_again_it_is_the_scenario_that_the_gate_tests(monkeypatch):
     import conditions
     names = sorted({name for name, _ in conditions.SCENARIOS.values() if name in NAMES})
     assert len(names) == 6
+    monkeypatch.setattr(calibrated, "DIFFS", conditions.TASKS)  # the tasks that the gate keeps, with the commands of its protocol
     for name in names:
         # the gate tests one version, which may not be the adopted one
         ours = json.loads(calibrated.build_text(calibrated.remade(name, conditions.PROFILE), name))["legacy"]

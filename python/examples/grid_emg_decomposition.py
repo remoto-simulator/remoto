@@ -8,7 +8,7 @@ Running this file simulates steady contractions of the tibialis anterior, makes 
     python python/examples/grid_emg_decomposition.py --out results/grid-emg
 
 The contraction is A19 (``maximal-contraction-ta``, the tibialis anterior with the keys of
-issue #159) with its tract at the constant rate of each level of section 15.2 (10% 153.0, 30% 231.6
+issue #159) as release 4.14.0 has it, with its tract at the constant rate of each level of section 15.2 (10% 153.0, 30% 231.6
 and 50% 278.6 spikes/s), for ``--seconds`` (12 by default); the EMG is decomposed from 2 s to the end,
 at 2048 Hz, with the settings of MUedit that the files of Avrillon et al. (2024) give (those of
 ``decompose``). ``--levels``, ``--seeds`` and ``--snr`` choose the runs; ``--runs DIR`` keeps them
@@ -22,6 +22,10 @@ It writes ``units.csv``, one line per unit of the run that fired in the window (
 fibres, discharges and its pair), ``found.csv``, one line per unit found (its discharges, SIL, CoV, its
 pair and the unit of the run it agrees with most, paired or not), and ``levels.csv``, one line per
 run, and prints the totals.
+
+The public scenario was made again with version 5 of the profile of the ankle (issue #194): its tract has
+1800 axons, and not 400, and these rates would be far above the levels they stand for. So this file makes
+the former scenario from the legacy one.
 """
 
 from __future__ import annotations
@@ -39,18 +43,25 @@ from pyremoto.hdemg import grid_emg
 
 SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 LEVELS = {10: 153.0, 30: 231.6, 50: 278.6}
+#: the twitch tensions of A19 in release 4.14.0, from the first to the last unit of each type (section 23.6 of the model notes)
+TWITCH = {"S": (0.008, 0.9025), "FR": (0.9025, 1.0087), "FF": (1.0087, 1.1414)}
 MATCH = 0.3
 FROM_MS = 2000.0
 
 
 def scenario(level: int, seconds: float) -> Scenario:
-    s = Scenario.load(SCENARIOS / "maximal-contraction-ta.json")
+    s = Scenario.load(SCENARIOS / "legacy-trapezoid-ta.json")
     ms = seconds * 1000.0
     s.duration_ms = ms
+    s.settings["tractSizeWeight"] = {"TA": 1.75}
     s.table("CONFIGURATION").set({"TFIN": ms})
-    if s.table("DESCENDING_COMMANDS").set({"TFIN": ms, "AMP": LEVELS[level]},
-                                          CD_NUCLEUS="DT", CD_NEURON_TYPE="CM_flex") != 1:
-        raise SystemExit("A19 has no signal of the tract CM_flex")
+    command = {"CD_SIGNAL": "constant", "MOD_TYPE": "rate", "TINI": 0, "TFIN": ms, "AMP": LEVELS[level], "WIDTH": 0}
+    changed = [s.table("DESCENDING_COMMANDS").set(command, CD_NUCLEUS="DT", CD_NEURON_TYPE="CM_flex"),
+               s.table("NEURON_TYPE").set({"MEAN": 0, "DISTRIBUTION": "P"}, CD_NUCLEUS="DT", CD_NEURON_TYPE="CM_flex")]
+    changed += [s.table("MOTORUNIT_TYPE").set({"TWITCH_TENSION1": first, "TWITCH_TENSION2": last}, CD_NUCLEUS="TA", CD_MOTORUNIT_TYPE=kind)
+                for kind, (first, last) in TWITCH.items()]
+    if changed != [1] * 5:
+        raise SystemExit(f"a change of A19 did not find its one row: {changed}")
     return s
 
 

@@ -16,7 +16,7 @@ Most of the seeds, and not all of them, because the last units to be recruited c
 seed: asking for all makes the command rise with the number of seeds, without a new unit in the pool.
 
 >>> from pyremoto import maximal_contraction
->>> found = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex")
+>>> found = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", from_hz=25)
 >>> found.command_hz, found.torque, found.rates["TA"]
 >>> found.percent(5.3)      # the level of a torque of 5.3 N·m, in % of the maximum
 
@@ -26,7 +26,7 @@ contraction of the same muscle. So is the rate of the tract, which is that of ea
 100 spikes/s, the most that a descending neuron is known to sustain (section 26.4), a warning says so
 and the result stands.
 
-From the command line: ``python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex``.
+From the command line: ``python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex --from-hz 25``.
 """
 
 from __future__ import annotations

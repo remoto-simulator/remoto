@@ -1642,11 +1642,11 @@ for t in found.trials:                     <span class="c"># every candidate: a 
             <code>maximal_contraction</code> finds it, for the muscles of a contraction and the tract that drives them, or the
             list of the tracts when each muscle has its own:</p>
         </div>
-        <pre class="term"><span class="p">$</span> python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex --torque 5.3
+        <pre class="term"><span class="p">$</span> python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex --from-hz 25 --torque 5.3
 
 <span class="c"># the same from Python</span>
 from pyremoto import maximal_contraction
-found = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", parallel=4)
+found = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", from_hz=25, parallel=4)
 found.command_hz, found.torque, found.rates["TA"]
 found.percent(5.3)                         <span class="c"># the level of a torque of 5.3 N·m</span></pre>
         <div class="prose">

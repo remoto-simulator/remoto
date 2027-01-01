@@ -46,9 +46,10 @@ python REPOSITORY/python/neuron/measure.py neuron.json      # some minutes; --ce
 ```
 
 The values come from the scenario `maximal-contraction-triceps` with version 2 of the profile of the ankle
-(`scenarios/calibrated/profiles/ankle-2.profile.json`, issue #202), which `scenario.py` builds: the public scenario keeps version 1. Version 2 has the
+(`scenarios/calibrated/profiles/ankle-2.profile.json`, issue #202), which `scenario.py` builds: the public scenario had version 1 then. Version 2 has the
 calcium current of the rule `"sustained"` and `gammaCa` 0.3, as `protocol.json` does, and changes no value of these
-three motoneurons. So `neuron.json` is the same with the two versions.
+three motoneurons. So `neuron.json` is the same with the two versions. It is not that of version 5, on which the public scenario is now (issue #194): there the
+slow potassium channel of the S and FR units closes at other rates (`BETA` of `gKQ-S` and `gKQ-FR`; section 37.15 of the model notes).
 
 The values, and the measures of ReMoto, come from two tests that only run when they are asked to write a file. From the
 top of the repository, with absolute paths:

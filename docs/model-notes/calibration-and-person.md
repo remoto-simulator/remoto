@@ -917,8 +917,8 @@ in the same gamma process, as in D5 and D8.
 
 Version 1 gathered values found one at a time. Version 2 is chosen as a whole, after the corrections of the engine
 of releases 4.11.0 and 4.12.0. It is the file `ankle-2.profile.json`, `"profile": "ankle-2"` in a diff, and was `"ankle"` until version 3 (section 37.10). Version 1 is as it
-was, value for value, in `ankle-1.profile.json`, `"profile": "ankle-1"`: the three public scenarios made with it, E18,
-E19 and A41, name it and do not change, and it is the one to repeat a result of sections 37.1 to 37.8, 23 or 45.
+was, value for value, in `ankle-1.profile.json`, `"profile": "ankle-1"`: it is the one to repeat a result of sections 37.1 to 37.8, 23 or 45.
+Three public scenarios were made with it, E18, E19 and A41, and named it. Issue #194 withdrew E19 and is making the others again on version 5 (section 37.15).
 
 **What changed from version 1:**
 
@@ -1691,7 +1691,7 @@ Runs of 2027-01-01. **Version 5 of the profile is version 3 with the exact durat
 by five conditions written before its runs, two of which were corrected before any run that they judge (below). The five hold, and the maintainer adopted the set on 2027-01-01, with the maximal torque above people.
 
 It is the file `ankle-5.profile.json`, `"profile": "ankle-5"` in a diff, and from now on `"ankle"` is this version. Its status is *under test*, which means **adopted, and not yet through the gate**: the gate tested version 3 (section 42.5). Version 3 is as it was, value for value, in `ankle-3.profile.json`, and the gate and the examples of these notes name it by its number.
-No public scenario uses version 5 yet, and none changes here.
+No public scenario changed with it. Nine were then made again on it, and they are at the end of this section.
 
 **What changes from version 3**
 
@@ -1827,6 +1827,28 @@ Of the 36 lines of section 41.7 that have a range of people, 31 are inside in bo
 - **In the train at 1 Hz with a first reflex of 19% of Mmax** there is no current for it in two of the three seeds: at the smallest current of the curve the reflex already has 22 and 21% of Mmax. So that line of section 37.12 is not in the table.
 
 **What is not known yet.** The lines that changed side were not measured at half the step, which point 4 of section 37.13 asks for to say which ones are at the edge; the set that fits with the afferents on was not searched; and the gate has not been run on this version.
+
+**The public scenarios made again on version 5 (issue #194, 2027-01-01).** Nine have a command found for it in the runs of this section. Each one keeps its task, takes every other value from `ankle-5` and lost the calibration of its own that it had. Every descending axon now stays at or below the 100 spikes/s that one is known to keep up (section 26.4): seven of the nine were above.
+The highest rate is that of the command, and the level is what was measured with the seeds of the last column.
+
+| scenario | axons of each tract | highest rate of an axon (spikes/s): 4.14.0, now | level measured | seeds |
+|---|---:|---:|---|---|
+| A16 `constant-command-triceps-5-mvc` | 1800 | 74.9, 15.2 | 4.9% of the maximal torque of the model | 6 to 10 |
+| A17 `constant-command-triceps-10-mvc` | 1800 | 86.4, 19.0 | 9.9% | 6 to 10 |
+| A18 `constant-command-triceps-20-mvc` | 1800 | 103.8, 24.8 | 19.8% | 6 to 10 |
+| A19 `maximal-contraction-ta` | 1800 | 400, 100 | 27.1 N·m, every motoneuron fires | 1 to 5 |
+| A20 `delta-f-ta` | 1800 | 197.5, 27.9 | 5.5 N·m at the peak, 20% | 1 to 10 |
+| A22 `trapezoid-triceps` | 1800 | 144.0, 29.1 | 28.8% on the plateau | 6 to 10 |
+| A29 `coherence-ta-20-mvc` | 1800 | 240.1, 32.1 | 19.8% | 1 to 5 |
+| A41 `maximal-contraction-triceps` | 1800 | 300, 100 | 119.4 to 119.7 N·m, above the 89 to 114 of people; every motoneuron fires | 6 to 10 |
+| A42 `coherence-triceps-30-mvc-noise` | 1800 | 139.7, 29.1 | 30.1% | 6 to 10 |
+
+- **The sensory fibres are off in the nine,** as in the lines above, and the description of each one says so. What version 5 loses with them on is in the table of the afferents above.
+- **The command of a level was searched with seed 1.** In A16 to A18 and A22 it is a constant rate, or the height of the trapezoid. In the other three it is a factor on the series of rates of release 4.14.0: 0.207 in A20, after taking out its base of 62.5 spikes/s, 0.1333 in A29 and 0.208 in A42.
+- **Every command starts from 0,** because of the persistent currents of the profile (section 37.9).
+- **In A29 the slow part of the command is 1.25 times as deep** as in release 4.14.0, chosen with version 3 (section 37.10).
+- **The gate does not change.** It keeps the changes that made its scenarios as release 4.14.0 had them, in `python/gate/tasks/`, and builds them with version 3.
+- A scenario that is on another version of the profile, or on none, is still to be made again. Release 4.14.0 has the nine with their former values, and a copy of one keeps the values it was made with.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 

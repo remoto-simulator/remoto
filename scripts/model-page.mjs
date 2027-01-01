@@ -7,7 +7,7 @@
 // those of the profile with a number that is the current version (scenarios/calibrated/profiles/ankle-5);
 // its results against people are read from the tables of section 37.15 of the model notes, by the lines
 // that scripts/model-page-words.json chooses; the public scenarios are the lists of changes that name
-// a version, version 1 until issue #194 makes them again; the verdict of the gate is that of the version it tested; and the rows that name this version are read
+// this version; the verdict of the gate is that of the version it tested; and the rows that name this version are read
 // from the page of the validity matrix, so scripts/validity-page.mjs runs first at a release. The names of the values in the two
 // languages are in scripts/model-page-words.json, with the short history of the versions: a value
 // without a name, or a file of a version without its line in the history, stops this script. The
@@ -30,7 +30,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DOCS = join(ROOT, 'docs');
 const PROFILE_NAME = 'ankle-5';
 const TESTED_NAME = 'ankle-3'; // the version that the gate tested (section 42.5)
-const USED = 'ankle-1'; // the version of the public scenarios, until issue #194
+const TO_COMPARE = ['h-reflex-m-wave-published-ia']; // kept with published values to compare, and never on the profile (issue #194)
 const RESULTS = '37.15'; // the section with the current version against people
 const PROFILE = `scenarios/calibrated/profiles/${PROFILE_NAME}.profile.json`;
 const CALIBRATED = 'scenarios/calibrated';
@@ -155,9 +155,11 @@ const cell = (text, lang) => {
 
 // ---------------------------------------------------------------- the scenarios and the rows
 
-const scenarios = readdirSync(join(ROOT, CALIBRATED)).filter((name) => name.endsWith('.diff.json')).sort()
+const calibrated = readdirSync(join(ROOT, CALIBRATED)).filter((name) => name.endsWith('.diff.json')).sort()
   .map((name) => ({ id: name.slice(0, -'.diff.json'.length), ...JSON.parse(read(`${CALIBRATED}/${name}`)) }))
-  .filter((diff) => diff.profile === USED);
+  .filter((diff) => !TO_COMPARE.includes(diff.id));
+const waiting = calibrated.some((diff) => diff.profile !== PROFILE_NAME); // still to be made again with this version
+const scenarios = calibrated.filter((diff) => diff.profile === PROFILE_NAME);
 if (!scenarios.length) fail('no scenario uses the profile');
 
 /** The title of a scenario in the guide, in the language of the page: "A41 · Maximal contraction...". */
@@ -209,7 +211,7 @@ const TEXT = {
     groupHead: ['Group of measures', `Hits of version ${tested.version}`, 'Needed', `Verdict on version ${tested.version}`], hits: (hits, all) => `${hits} of ${all}`,
     versionsLead: `This page is about version ${model.version}. A name with a number never changes its values, so it is the one to use in work that `
       + `others will repeat. The name <code>ankle</code> alone is a shortcut to the current version, now ${current}. `
-      + `The public scenarios with the model still use version ${USED.split('-')[1]}, and the original ones use none.`,
+      + 'Each calibrated scenario says which version it uses, and the original ones use none.',
     versionsHead: ['Version', 'What changed', 'Where it stands', 'Notes'], section: 'section',
     valuesLead: `The model is a list of changes to a scenario: what is not here stays as the scenario has it. `
       + `The names in <code>code</code> are those of the file. How the values were chosen is in sections ${out(sectionUrl('37.9'), '37.9')}, ${out(sectionUrl('37.10'), '37.10')} and ${out(sectionUrl('37.15'), '37.15')} of the model notes.`,
@@ -222,9 +224,8 @@ const TEXT = {
     rowsLead: (n) => n === 0 ? `The <a href="../validity/">validity matrix</a> gets the rows of version ${model.version} with the next release. Until then they are in ${out(`${BLOB}MODEL-NOTES.md`, 'the model notes')}.`
       : `The ${count(n, 'row', 'rows')} of the <a href="../validity/">validity matrix</a> that ${n === 1 ? 'names' : 'name'} this version.`,
     row: 'the whole row',
-    scenariosLead: (n) => `No public scenario uses version ${model.version} yet. Version ${USED.split('-')[1]} is still that of ${n} of them, each with the changes that its task asks for. `
-      + `The calibrated scenarios are to be made again with version ${model.version} (issue ${out(`${REPO}/issues/194`, '#194')}). `
-      + 'The other calibrated scenarios have sets of parameters of their own.',
+    scenariosLead: (n) => `${count(n, 'public scenario uses', 'public scenarios use')} version ${model.version}, each with the changes that its task asks for.`
+      + (waiting ? ` The other calibrated scenarios are still to be made again with it (issue ${out(`${REPO}/issues/194`, '#194')}).` : ''),
     compared: 'has a row in the matrix', notCompared: 'not yet compared with people', from: 'Written from', changes: 'its changes',
     use: `<p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "${PROFILE_NAME}"</code>, and run `
       + `<code>scripts/calibrated-scenarios.py</code> (${out(sectionUrl('37'), 'section 37')} of the model notes). The command then has to be adjusted: `
@@ -260,7 +261,7 @@ const TEXT = {
     groupHead: ['Grupo de medidas', `Acertos da versão ${tested.version}`, 'Mínimo', `Veredito sobre a versão ${tested.version}`], hits: (hits, all) => `${hits} de ${all}`,
     versionsLead: `Esta página é sobre a versão ${model.version}. Um nome com número nunca muda os seus valores, então é o que se deve usar em trabalho que `
       + `outros vão repetir. O nome <code>ankle</code>, sozinho, é um atalho para a versão atual, hoje a ${current}. `
-      + `Os cenários públicos com o modelo ainda usam a versão ${USED.split('-')[1]}, e os originais não usam nenhuma.`,
+      + 'Cada cenário calibrado diz que versão usa, e os originais não usam nenhuma.',
     versionsHead: ['Versão', 'O que mudou', 'Situação', 'Notas'], section: 'seção',
     valuesLead: 'O modelo é uma lista de mudanças sobre um cenário: o que não está aqui fica como o cenário tem. '
       + `Os nomes em <code>código</code> são os do arquivo. Como os valores foram escolhidos está nas seções ${out(sectionUrl('37.9'), '37.9')}, ${out(sectionUrl('37.10'), '37.10')} e ${out(sectionUrl('37.15'), '37.15')} das notas do modelo.`,
@@ -273,9 +274,8 @@ const TEXT = {
     rowsLead: (n) => n === 0 ? `A <a href="../validity/">matriz de validade</a> recebe as linhas da versão ${model.version} no próximo lançamento. Até lá, elas estão ${out(`${BLOB}MODEL-NOTES.md`, 'nas notas do modelo')}, em inglês.`
       : `${n === 1 ? 'A linha' : `As ${n} linhas`} da <a href="../validity/">matriz de validade</a> que ${n === 1 ? 'cita' : 'citam'} esta versão, em inglês.`,
     row: 'a linha inteira',
-    scenariosLead: (n) => `Nenhum cenário público usa ainda a versão ${model.version}. A versão ${USED.split('-')[1]} ainda é a de ${n} deles, cada um com as mudanças que a sua tarefa pede. `
-      + `Os cenários calibrados serão refeitos com a versão ${model.version} (issue ${out(`${REPO}/issues/194`, '#194')}). `
-      + 'Os outros cenários calibrados têm conjuntos próprios de parâmetros.',
+    scenariosLead: (n) => `${count(n, 'cenário público usa', 'cenários públicos usam')} a versão ${model.version}, cada um com as mudanças que a sua tarefa pede.`
+      + (waiting ? ` Os outros cenários calibrados ainda serão refeitos com ela (issue ${out(`${REPO}/issues/194`, '#194')}).` : ''),
     compared: 'tem linha na matriz', notCompared: 'ainda não comparado com pessoas', from: 'Escrito a partir de', changes: 'as mudanças dele',
     use: `<p>Para pôr o modelo em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "${PROFILE_NAME}"</code>, e rode `
       + `<code>scripts/calibrated-scenarios.py</code> (${out(sectionUrl('37'), 'seção 37')} das notas do modelo). Depois é preciso ajustar o comando: `

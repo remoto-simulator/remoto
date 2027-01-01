@@ -1,9 +1,12 @@
 {
   "from": "legacy-trapezoid-triceps",
-  "origin": {"name": "recruitment-triceps-maximal-torque-calibrated", "source": "ReMoto 4"},
+  "origin": {
+    "name": "recruitment-triceps-maximal-torque-calibrated",
+    "source": "ReMoto 4"
+  },
   "name": "Maximal contraction of the triceps surae",
-  "description": "A calibrated clone of legacy-trapezoid-triceps in a maximal contraction (the tract in a Poisson process at a constant 300 spikes/s for 2.5 s), the calibrated profile of the ankle (issue #170) and the forces of the triceps surae brought to the torque of people (issue #176). The maximal force of each muscle takes a specific tension of 38 N/cm² in place of the 61 N/cm² of Arnold et al. (2010), with their cross-sectional areas: 2233.9, 813.6 and 377.5 N in the soleus and the medial and lateral gastrocnemius with the Hill muscle. The SOCDS muscle, that of the scenario, has no pennation, so its twitch tensions sum those forces times the cosine of the pennation (0.880, 0.985 and 0.978). At 0° the torque is 112.9 to 113.2 N·m, and 99.1 to 99.2 N·m with the Hill muscle (seeds 1 to 3), both inside the 89 to 114 N·m estimated for the triceps surae alone in the 14 men of Stafilidis and Sickinger (2019). The 38 N/cm² were chosen for that torque, so it is a calibration and not a validation. They lie inside the interquartile range of the measurements in people (20 to 43 N/cm², Persad et al., 2024), but above those in the plantar flexors (median 10.4). All 1760 motoneurons fire, the median S unit at 19 Hz, as the 19.9 ± 7.3 Hz of the soleus of people (Kallio et al., 2013). The choices are provisional. Everything else is legacy-trapezoid-triceps.",
-  "profile": "ankle-1",
+  "description": "The maximal contraction of the triceps surae, with every motoneuron of its three muscles firing. Look at the torque and at the spikes of the soleus: the units fire at the rates of people, and the torque is a little above theirs. The 1800 axons of the tract fire in a Poisson process at a constant 100 spikes/s for 2.5 s, the most that a descending neuron seems to sustain, from recordings in monkeys (section 26.4 of MODEL-NOTES.md). All 1760 motoneurons fire. In seeds 6 to 10 the torque at 0°, as stored, is 119.4 to 119.7 N·m, above the 89 to 114 N·m estimated for the triceps surae alone in the 14 men of Stafilidis and Sickinger (2019). This is the loss that was accepted with version 5 of the model. At 20° of dorsiflexion it is 101.6 N·m, below their 120 to 154. The force of the soleus is 1755 N, and its median S unit fires at 20.1 spikes/s, as in the soleus of people in the maximal contraction (19.9 ± 7.3, Kallio et al., 2013). The maximal force of each muscle takes a specific tension of 38 N/cm², chosen for the torque of people in an earlier version of the model (section 23.10 of MODEL-NOTES.md). Change the angle of the ankle, with this muscle and with the Hill-type one: with this one the torque follows only the moment arms, and with the other it follows the length of the muscle too. The sensory fibres are off in this scenario; with them on, and the Hill-type muscle, the torque is 100.5 N·m, and one or two of the 50 FF units of the soleus stay silent in four of the five seeds. It uses version 5 of the ankle model (section 37.15 of MODEL-NOTES.md), which was adopted and has not been through the gate yet. Its values were chosen with these measures of people already seen, so the agreement is a calibration, not a prediction. The file scenarios/calibrated/maximal-contraction-triceps.diff.json gives the source of each change.",
+  "profile": "ankle-5",
   "durationMs": 2500.0,
   "tables": [
     {
@@ -14,23 +17,6 @@
       },
       "rows": 1,
       "why": "2.5 s, the runs of sections 23.6 and 23.7, measured from 1.5 to 2.5 s"
-    },
-    {
-      "table": "DESCENDING_COMMANDS",
-      "where": {
-        "CD_NUCLEUS": "DT",
-        "CD_NEURON_TYPE": "CM_ext"
-      },
-      "set": {
-        "CD_SIGNAL": "constant",
-        "MOD_TYPE": "rate",
-        "TINI": 0,
-        "TFIN": 2500.0,
-        "AMP": 300.0,
-        "WIDTH": 0
-      },
-      "rows": 1,
-      "why": "the maximal command of the clone: the lowest rate, on a grid of 25 spikes/s, at which every unit of the three nuclei fires in seeds 1 to 3 (MODEL-NOTES.md section 23.8, issue #164)"
     },
     {
       "table": "NEURON_TYPE",
@@ -46,154 +32,21 @@
       "why": "the axons of the tract in a Poisson process with no base rate, as the maximal contraction of sections 23.3 to 23.7"
     },
     {
-      "table": "MOTORUNIT_TYPE",
+      "table": "DESCENDING_COMMANDS",
       "where": {
-        "CD_NUCLEUS": "SOL",
-        "CD_MOTORUNIT_TYPE": "S"
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
       },
       "set": {
-        "TWITCH_TENSION1": 0.013,
-        "TWITCH_TENSION2": 0.8257
+        "CD_SIGNAL": "constant",
+        "MOD_TYPE": "rate",
+        "TINI": 0,
+        "TFIN": 2500.0,
+        "AMP": 100.0,
+        "WIDTH": 0
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 3586·(38/61)·cos(28.3°)/4526.20, rounded to the 4 places of the columns of the original database: the maximal force of the soleus at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "SOL",
-        "CD_MOTORUNIT_TYPE": "FR"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.8257,
-        "TWITCH_TENSION2": 1.0864
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 3586·(38/61)·cos(28.3°)/4526.20, rounded to the 4 places of the columns of the original database: the maximal force of the soleus at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "SOL",
-        "CD_MOTORUNIT_TYPE": "FF"
-      },
-      "set": {
-        "TWITCH_TENSION1": 1.0864,
-        "TWITCH_TENSION2": 1.3037
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 3586·(38/61)·cos(28.3°)/4526.20, rounded to the 4 places of the columns of the original database: the maximal force of the soleus at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "MG",
-        "CD_MOTORUNIT_TYPE": "S"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.0042,
-        "TWITCH_TENSION2": 0.4714
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 1306·(38/61)·cos(9.9°)/2890.27, rounded to the 4 places of the columns of the original database: the maximal force of the medial gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "MG",
-        "CD_MOTORUNIT_TYPE": "FR"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.4714,
-        "TWITCH_TENSION2": 0.5269
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 1306·(38/61)·cos(9.9°)/2890.27, rounded to the 4 places of the columns of the original database: the maximal force of the medial gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "MG",
-        "CD_MOTORUNIT_TYPE": "FF"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.5269,
-        "TWITCH_TENSION2": 0.5962
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 1306·(38/61)·cos(9.9°)/2890.27, rounded to the 4 places of the columns of the original database: the maximal force of the medial gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "LG",
-        "CD_MOTORUNIT_TYPE": "S"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.0044,
-        "TWITCH_TENSION2": 0.5012
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 606·(38/61)·cos(12.0°)/1252.55, rounded to the 4 places of the columns of the original database: the maximal force of the lateral gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "LG",
-        "CD_MOTORUNIT_TYPE": "FR"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.5012,
-        "TWITCH_TENSION2": 0.5601
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 606·(38/61)·cos(12.0°)/1252.55, rounded to the 4 places of the columns of the original database: the maximal force of the lateral gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "MOTORUNIT_TYPE",
-      "where": {
-        "CD_NUCLEUS": "LG",
-        "CD_MOTORUNIT_TYPE": "FF"
-      },
-      "set": {
-        "TWITCH_TENSION1": 0.5601,
-        "TWITCH_TENSION2": 0.6338
-      },
-      "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 606·(38/61)·cos(12.0°)/1252.55, rounded to the 4 places of the columns of the original database: the maximal force of the lateral gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue #176, MODEL-NOTES.md section 23.10)"
-    },
-    {
-      "table": "HILL_TYPE_MUSCULOTENDON_PARAMETERS",
-      "where": {
-        "CD_MUSCLE": "SOL"
-      },
-      "set": {
-        "MAXIMUM_MUSCLE_FORCE": 2233.9
-      },
-      "rows": 1,
-      "why": "the 3586 N of the soleus in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue #176, MODEL-NOTES.md section 23.10); without the cosine of the pennation, which the Hill muscle applies itself"
-    },
-    {
-      "table": "HILL_TYPE_MUSCULOTENDON_PARAMETERS",
-      "where": {
-        "CD_MUSCLE": "MG"
-      },
-      "set": {
-        "MAXIMUM_MUSCLE_FORCE": 813.6
-      },
-      "rows": 1,
-      "why": "the 1306 N of the medial gastrocnemius in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue #176, MODEL-NOTES.md section 23.10); without the cosine of the pennation, which the Hill muscle applies itself"
-    },
-    {
-      "table": "HILL_TYPE_MUSCULOTENDON_PARAMETERS",
-      "where": {
-        "CD_MUSCLE": "LG"
-      },
-      "set": {
-        "MAXIMUM_MUSCLE_FORCE": 377.5
-      },
-      "rows": 1,
-      "why": "the 606 N of the lateral gastrocnemius in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue #176, MODEL-NOTES.md section 23.10); without the cosine of the pennation, which the Hill muscle applies itself"
+      "why": "the tract at a constant 100 spikes/s, the most that a descending axon is known to keep up (section 26.4 of the model notes), and a rate at which every motoneuron of the three muscles fires (section 37.15)"
     }
   ]
 }

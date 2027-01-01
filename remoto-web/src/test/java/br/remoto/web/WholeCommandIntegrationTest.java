@@ -21,7 +21,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -40,12 +39,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ActiveProfiles("dev")
 class WholeCommandIntegrationTest {
 
-    /** A calibrated scenario with the 1200 axons of version 3 of the profile, 50 ms long. */
+    /** A calibrated scenario, with the 1800 axons of its profile, 50 ms long. */
     private static final String CALIBRATED = "maximal-contraction-triceps";
     private static final String LEGACY = "legacy-command-20-hz";
     /** The same calibrated scenario, with CM_ext turned off. */
     private static final String OFF = "maximal-contraction-triceps-off";
-    /** CM_ext to the soleus, and a tract to each gastrocnemius, all with 1200 axons. */
+    /** CM_ext to the soleus, and a tract to each gastrocnemius, all with 1800 axons. */
     private static final String ONE_EACH = "coherence-triceps-30-mvc-noise";
     /** The same, with the tract of the lateral gastrocnemius turned off. */
     private static final String NOTED = "coherence-triceps-30-mvc-noise-noted";
@@ -84,8 +83,8 @@ class WholeCommandIntegrationTest {
             for (var row : types.get("rows")) {
                 String type = row.get(columns.indexOf("CD_NEURON_TYPE")).asString();
                 var values = (tools.jackson.databind.node.ArrayNode) row;
-                if (type.equals("CM_ext") || file.equals(ONE_EACH) && Set.of("RBE_ext", "RBI_ext").contains(type)) {
-                    values.set(columns.indexOf("QUANTITY"), 1200);
+                if (file.equals(LEGACY) && type.equals("CM_ext")) {
+                    values.set(columns.indexOf("QUANTITY"), 1800);
                 }
                 if (type.equals(TURNED_OFF.get(id))) {
                     values.set(columns.indexOf("ACTIVE"), 0);
@@ -106,7 +105,7 @@ class WholeCommandIntegrationTest {
         String id = copy(session, CALIBRATED);
         String en = page(session, "/editor/" + id + "?screen=input", "en-US");
         assertThat(en).as("the card").contains(TRICEPS + "</h3>");
-        assertThat(en).as("CM_flex still has 400 axons, 80 on a motoneuron").contains("Direct corticomotor (CM_flex)</h3>");
+        assertThat(en).as("the tract of the other muscle").contains("Descending command of the tibialis anterior (CM_flex)");
         assertThat(en).as("the list of the import from a CSV file").contains(TRICEPS + "</option>");
         String pt = page(session, "/editor/" + id + "?screen=input", "pt-BR");
         assertThat(pt).contains(TRICEPS_PT + "</h3>", TRICEPS_PT + "</option>");
@@ -127,14 +126,14 @@ class WholeCommandIntegrationTest {
     void theImportOfSpikeTrainsUsesTheNameThatTheScreenShows() throws Exception {
         MockHttpSession session = new MockHttpSession();
         String id = copy(session, CALIBRATED);
-        String done = importTrains(session, id, "1200");
-        assertThat(done).contains(TRICEPS + ": 1,200 spike trains, 2 spikes, imported from trains.csv and saved.",
+        String done = importTrains(session, id, "1800");
+        assertThat(done).contains(TRICEPS + ": 1,800 spike trains, 2 spikes, imported from trains.csv and saved.",
                 "Download the trains of " + TRICEPS + " (CSV)").doesNotContain("Direct corticomotor (CM_ext)");
 
         String fewer = importTrains(session, id, "400");
         assertThat(fewer).as("120 axons on a motoneuron: the name of the original is back, in the messages too")
-                .contains("The axons of Direct corticomotor (CM_ext) went from 1,200 to 400, one per train.").doesNotContain(TRICEPS);
-        assertThat(importTrains(session, id, "1200")).contains("The axons of " + TRICEPS + " went from 400 to 1,200, one per train.");
+                .contains("The axons of Direct corticomotor (CM_ext) went from 1,800 to 400, one per train.").doesNotContain(TRICEPS);
+        assertThat(importTrains(session, id, "1800")).contains("The axons of " + TRICEPS + " went from 400 to 1,800, one per train.");
     }
 
     @Test

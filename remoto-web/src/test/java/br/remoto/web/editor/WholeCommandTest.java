@@ -68,7 +68,7 @@ class WholeCommandTest {
     }
 
     /**
-     * Today none has it: they use version 1, or no profile. When one moves to version 3 the name comes with it. A failure of the
+     * A calibrated scenario has it from version 3 on, and one still on version 1, or on no profile, does not. A failure of the
      * second list means a tract with that many axons and with muscles that no name says: it is shown with the note.
      */
     @Test
@@ -101,7 +101,7 @@ class WholeCommandTest {
         assertThat(WholeCommand.tracts(axons(calibrated, "CM_ext", 1000))).as("300 axons on each motoneuron").containsExactly("CM_ext");
         assertThat(WholeCommand.tracts(axons(calibrated, "CM_ext", 466))).as("139.8 axons, no more than the direct ones").isEmpty();
         assertThat(WholeCommand.tracts(axons(calibrated, "CM_ext", 467))).as("140.1 axons").containsExactly("CM_ext");
-        assertThat(WholeCommand.tracts(axons(calibrated, "RBE_ext", 5000))).as("an indirect tract to the three muscles has the right name already").isEmpty();
+        assertThat(WholeCommand.tracts(axons(axons(calibrated, "CM_ext", 400), "RBE_ext", 5000))).as("an indirect tract to the three muscles has the right name already").isEmpty();
     }
 
     /** The soleus is part of the group: the name does not change when the synapses of the gastrocnemii are turned off. */

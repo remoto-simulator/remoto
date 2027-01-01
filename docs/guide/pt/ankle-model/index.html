@@ -118,7 +118,7 @@
       <div class="sec-body">
         <h2>As versões do modelo</h2>
         <div class="prose">
-          <p>Esta página é sobre a versão 5. Um nome com número nunca muda os seus valores, então é o que se deve usar em trabalho que outros vão repetir. O nome <code>ankle</code>, sozinho, é um atalho para a versão atual, hoje a 5. Os cenários públicos com o modelo ainda usam a versão 1, e os originais não usam nenhuma.</p>
+          <p>Esta página é sobre a versão 5. Um nome com número nunca muda os seus valores, então é o que se deve usar em trabalho que outros vão repetir. O nome <code>ankle</code>, sozinho, é um atalho para a versão atual, hoje a 5. Cada cenário calibrado diz que versão usa, e os originais não usam nenhuma.</p>
         </div>
         <div class="tbl-wrap"><table class="am-versions">
             <thead><tr><th>Versão</th><th>O que mudou</th><th>Situação</th><th>Notas</th></tr></thead>
@@ -498,18 +498,53 @@
       <div class="sec-body">
         <h2>Os cenários públicos</h2>
         <div class="prose">
-          <p>Nenhum cenário público usa ainda a versão 5. A versão 1 ainda é a de 2 deles, cada um com as mudanças que a sua tarefa pede. Os cenários calibrados serão refeitos com a versão 5 (issue <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">#194</a>). Os outros cenários calibrados têm conjuntos próprios de parâmetros.</p>
+          <p>9 cenários públicos usam a versão 5, cada um com as mudanças que a sua tarefa pede. Os outros cenários calibrados ainda serão refeitos com ela (issue <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">#194</a>).</p>
         </div>
         <ul class="cat">
           <li>
-            <b><a href="../scenarios/#ankle-perturbations">E18 &middot; Perturbações de posição do tornozelo durante uma contração leve</a></b>
-            <i>ankle-perturbations &middot; tem linha na matriz</i>
-            <p>Escrito a partir de <a href="../scenarios/#legacy-ankle-perturbations"><code>legacy-ankle-perturbations</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/ankle-perturbations.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+            <b><a href="../scenarios/#coherence-ta-20-mvc">A29 &middot; Tibial anterior a 20% da CVM com uma entrada lenta e uma oscilação beta comuns às suas unidades</a></b>
+            <i>coherence-ta-20-mvc &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-ta"><code>legacy-trapezoid-ta</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/coherence-ta-20-mvc.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#coherence-triceps-30-mvc-noise">A42 &middot; Tríceps sural a 30% da CVM com entrada lenta comum e ruído de cada motoneurônio</a></b>
+            <i>coherence-triceps-30-mvc-noise &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/coherence-triceps-30-mvc-noise.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#constant-command-triceps-10-mvc">A17 &middot; Tríceps sural a 10% da CVM com comando constante</a></b>
+            <i>constant-command-triceps-10-mvc &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/constant-command-triceps-10-mvc.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#constant-command-triceps-20-mvc">A18 &middot; Tríceps sural a 20% da CVM com comando constante</a></b>
+            <i>constant-command-triceps-20-mvc &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/constant-command-triceps-20-mvc.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#constant-command-triceps-5-mvc">A16 &middot; Tríceps sural a 5% da CVM com comando constante</a></b>
+            <i>constant-command-triceps-5-mvc &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/constant-command-triceps-5-mvc.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#delta-f-ta">A20 &middot; Contração em triângulo do tibial anterior até 20% da CVM</a></b>
+            <i>delta-f-ta &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-delta-f-ta"><code>legacy-delta-f-ta</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/delta-f-ta.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#maximal-contraction-ta">A19 &middot; Contração máxima do tibial anterior</a></b>
+            <i>maximal-contraction-ta &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-ta"><code>legacy-trapezoid-ta</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/maximal-contraction-ta.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
           </li>
           <li>
             <b><a href="../scenarios/#maximal-contraction-triceps">A41 &middot; Contração máxima do tríceps sural</a></b>
             <i>maximal-contraction-triceps &middot; tem linha na matriz</i>
             <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/maximal-contraction-triceps.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#trapezoid-triceps">A22 &middot; Contração em trapézio do tríceps sural a 30% da CVM</a></b>
+            <i>trapezoid-triceps &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/trapezoid-triceps.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
           </li>
         </ul>
       </div>

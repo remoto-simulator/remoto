@@ -64,12 +64,28 @@ class TractRateNoticeTest {
         assertThat(TractRateNotice.of(tract(0, "constant", "rate", 0, 2000, 100, 0), 2000)).as("at the limit").isNull();
     }
 
-    /** The published scenarios stay as they are: the notice says it, and nothing refuses them. */
+    /** The legacy scenarios stay as they are: the notice says it, and nothing refuses them. */
     @Test
-    void theMaximalContractionShowsItAndTheHeldPositionDoesNot() throws IOException {
-        assertThat(notices("maximal-contraction-triceps")).singleElement().satisfies(n -> assertThat(n.rate()).isGreaterThan(250));
+    void aLegacyForceTaskShowsItAndTheHeldPositionDoesNot() throws IOException {
+        assertThat(notices("legacy-force-task")).singleElement().satisfies(n -> assertThat(n.rate()).isEqualTo(250));
         assertThat(notices("h-reflex-m-wave")).isEmpty();
         assertThat(notices("ankle-perturbations")).as("69 spikes/s").isEmpty();
+        assertThat(notices("maximal-contraction-triceps")).as("at the limit").isEmpty();
+    }
+
+    /** A calibrated scenario asks no axon for more than it sustains (issue #194): the one left is still to be made again. */
+    @Test
+    void noCalibratedScenarioIsAboveTheLimit() throws IOException {
+        List<String> above = new java.util.ArrayList<>();
+        try (var files = java.nio.file.Files.list(SCENARIOS)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".json")).sorted().toList()) {
+                String id = file.getFileName().toString().replace(".json", "");
+                if (!id.startsWith("legacy-") && !notices(id).isEmpty()) {
+                    above.add(id);
+                }
+            }
+        }
+        assertThat(above).containsExactly("delta-f-ta-ageing");
     }
 
     /** The limit of the axons of a tract is above that of the cells of a type, and the ankle profile fits in it. */

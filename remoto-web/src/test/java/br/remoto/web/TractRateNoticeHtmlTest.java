@@ -46,14 +46,14 @@ class TractRateNoticeHtmlTest {
     @Test
     void aTractAboveTheLimitIsNamedWithItsRateInTheLanguageOfThePage() throws Exception {
         MockHttpSession session = new MockHttpSession();
-        String id = copy(session, "maximal-contraction-triceps");
+        String id = copy(session, "legacy-force-task");
         String en = screen(session, id, "input", "en-US");
         assertThat(en).contains("id=\"aviso-taxa\"").contains("More than 100 spikes/s in each axon, in this scenario as saved.")
-                .contains("(CM_ext), up to 300.").contains("fire at about 100 spikes/s")
+                .contains("(CM_ext), up to 250.").contains("fire at about 100 spikes/s")
                 .contains("cortex, brain stem and interneurons").contains("not an anatomical count");
         String pt = screen(session, id, "input", "pt-BR");
         assertThat(pt).contains("Mais de 100 disparos/s em cada axônio, neste cenário como está salvo.")
-                .contains("(CM_ext), até 300.").contains("disparam a cerca de 100 disparos/s")
+                .contains("(CM_ext), até 250.").contains("disparam a cerca de 100 disparos/s")
                 .contains("córtex, tronco encefálico e interneurônios").contains("não uma contagem anatômica");
         assertThat(en + pt).as("a message without its text").doesNotContain("??editor.tractRate");
         assertThat(screen(session, id, "motoneuron", "en-US")).as("only where the tracts are").doesNotContain("aviso-taxa");
@@ -66,7 +66,7 @@ class TractRateNoticeHtmlTest {
     @Test
     void afterASaveTheNoticeComesWithSavedBeforeTheMenuAndTheTables() throws Exception {
         MockHttpSession session = new MockHttpSession();
-        String id = copy(session, "maximal-contraction-triceps");
+        String id = copy(session, "legacy-force-task");
         for (String language : List.of("en-US", "pt-BR")) {
             String html = body(get("/editor/" + id).param("screen", "input").param("saved", "1").session(session)
                     .header("Accept-Language", language));

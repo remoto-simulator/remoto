@@ -1,5 +1,6 @@
 """Writes the scenario that cells.json comes from: maximal-contraction-triceps with version 2 of the
-profile of the ankle (issue #202). The public scenario keeps version 1 of the profile.
+profile of the ankle (issue #202). The public scenario is on version 5 (issue #194), whose slow
+potassium channel closes at other rates in the S and FR units, so these cells are not its cells.
 
     python scenario.py FILE.json
 """

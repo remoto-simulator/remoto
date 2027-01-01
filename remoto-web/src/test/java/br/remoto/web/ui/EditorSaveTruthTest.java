@@ -132,7 +132,14 @@ class EditorSaveTruthTest {
      */
     @Test
     void aLimitedValueIsReportedAlsoWhenTheTractChangesItsName() {
-        Scenario scenario = new JsonCodec().read(Path.of("..", "scenarios", "maximal-contraction-triceps.json"), Scenario.class);
+        Scenario whole = new JsonCodec().read(Path.of("..", "scenarios", "maximal-contraction-triceps.json"), Scenario.class);
+        LegacyEditor fewer = open(whole);
+        Map<String, String> axons = asPosted(fewer.view("input", Map.of()));
+        axons.put(nameOf(fewer.view("input", Map.of()), "Descending command of the triceps surae (CM_ext) — Axons"), "400");
+        assertThat(fewer.apply("input", Map.of(), axons)).isEmpty();
+        LegacyEditor.Saved few = fewer.save();
+        Scenario scenario = new Scenario(whole.id(), whole.name(), whole.description(), whole.schemaVersion(), whole.seed(),
+                few.durationMs(), few.stepMs(), whole.engine(), LegacyJson.toMap(few.config()));
         LegacyEditor editor = open(scenario);
         ScreenView view = editor.view("input", Map.of());
         Map<String, String> form = asPosted(view);

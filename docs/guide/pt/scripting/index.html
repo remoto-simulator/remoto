@@ -1638,11 +1638,11 @@ for t in achado.trials:                    <span class="c"># cada candidato: um 
             <code>maximal_contraction</code> acha esse máximo, para os músculos de uma contração e o trato que os comanda, ou
             a lista dos tratos quando cada músculo tem o seu:</p>
         </div>
-        <pre class="term"><span class="p">$</span> python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex --torque 5.3
+        <pre class="term"><span class="p">$</span> python -m pyremoto maximal maximal-contraction-ta --muscle TA --tract CM_flex --from-hz 25 --torque 5.3
 
 <span class="c"># o mesmo em Python</span>
 from pyremoto import maximal_contraction
-achado = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", parallel=4)
+achado = maximal_contraction("maximal-contraction-ta", ["TA"], tract="CM_flex", from_hz=25, parallel=4)
 achado.command_hz, achado.torque, achado.rates["TA"]
 achado.percent(5.3)                        <span class="c"># o nível de um torque de 5,3 N·m</span></pre>
         <div class="prose">
