@@ -272,15 +272,16 @@ public class ScenarioTexts {
         return own.description();
     }
 
-    /** What the search box of the list matches: id, the id and the title it had (issue #193), and name and description in English and in the page language. */
+    /** What the search box of the list matches: id, every id and title it had (issues #193 and #194), and name and description in English and in the page language. */
     public String search(Scenario s) {
         String local = name(s) + ' ' + description(s);
         String original = s.name() + ' ' + (s.description() == null ? "" : s.description());
         String all = local.equals(original) ? original : local + ' ' + original;
         String former = FormerScenarios.all().values().stream().filter(f -> f.renamed() && f.use().equals(s.id()))
-                .map(f -> f.id() + ' ').findFirst().orElse("");
-        String title = FORMER_TITLES.entrySet().stream().filter(t -> t.getValue().equals(s.name()))
-                .map(t -> t.getKey() + ' ').findFirst().orElse("");
+                .map(f -> f.id() + ' ').collect(java.util.stream.Collectors.joining());
+        String title = java.util.stream.Stream.of(FORMER_TITLES, TITLES_UNTIL_4_14).flatMap(t -> t.entrySet().stream())
+                .filter(t -> t.getValue().equals(s.name()))
+                .map(t -> t.getKey() + ' ').collect(java.util.stream.Collectors.joining());
         return (s.id() + ' ' + former + title + all).toLowerCase(LocaleContextHolder.getLocale());
     }
 

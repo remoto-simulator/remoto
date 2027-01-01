@@ -305,6 +305,10 @@ class ScenarioTextsTest {
                 org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.forLanguageTag(language));
                 assertThat(catalog.list().stream().map(texts::name)).as("the titles in %s", language).doesNotHaveDuplicates()
                         .noneMatch(t -> t.contains("(calibrat") || t.contains("(calibrad"));
+                assertThat(texts.search(catalog.find("force-variability-triceps-5-mvc-ageing").orElseThrow()))
+                        .as("the search finds it by each name and title it had")
+                        .contains("projectfr-force-variability-ageing-calibrated ", "force-variability-5-mvc-ageing ",
+                                "force variability at 5% mvc of the ageing ankle (calibrated) ");
             }
         } finally {
             org.springframework.context.i18n.LocaleContextHolder.setLocale(before);
