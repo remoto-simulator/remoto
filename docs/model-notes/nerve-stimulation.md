@@ -1209,7 +1209,7 @@ The profile did not change: the set is a candidate, and the maintainer decides.
 - The M wave at Hmax, which does not choose, leaves people: 3.7% of Mmax (2.8–5.6), against 8.1 [5.8–9.8]. The present set gives 7.5 (0.3–15.3).
 - **A correction of the check.** A pulse of 1 ms has both its ends, so it lasts 1.05 ms at a step of 0.05 ms and 1.025 at 0.025 (section 14.3). The runs at 0.025 ms had begun with that difference and were stopped after the first seed, unread; all of them were made with a pulse of 1.03 ms, which lasts 1.05 there too, as in section 14.1.
 
-**An addition, outside the rule: the pulse of exactly 1 ms** (`pulseSteps` `"width"`, seeds 1 to 5, 0.05 ms). It became the base of version 5 of the profile (section 37.13, point 1). The new set has four lines inside and the present one two. The new one gives 1.30, 1.71, 0.646†, 0.63 and 0.46, in the order of the table; the third quartile of the H reflex at *I*₅₀ is 0.645. So the choice does not hang on the extra step of the pulse.
+**An addition, outside the rule: the pulse of exactly 1 ms** (`pulseSteps` `"width"`, seeds 1 to 5, 0.05 ms). It became the base of version 5 of the profile (section 37.13, point 1), which has the new set too (section 37.15). The new set has four lines inside and the present one two. The new one gives 1.30, 1.71, 0.646†, 0.63 and 0.46, in the order of the table; the third quartile of the H reflex at *I*₅₀ is 0.645. So the choice does not hang on the extra step of the pulse.
 
 **What may not be lost** (point 5), the medians of seeds 1 to 5 at the eight widths:
 

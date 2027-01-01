@@ -2,7 +2,7 @@
 
 One pair of values, ``TAU`` and ``VARIATION``, sets the depression of the Ia synapses on the motoneurons. This
 script measures whether one pair gives both what people show in trains of 10 pulses and what they show in pairs
-of pulses 1 to 5 s apart, on the calibrated profile of the ankle. It regenerates the tables of section 14.7 of
+of pulses 1 to 5 s apart, on version 3 of the calibrated profile of the ankle. It regenerates the tables of section 14.7 of
 ``MODEL-NOTES.md``:
 
     python python/examples/h_reflex_depression.py run    --out results/h-reflex-depression
@@ -99,7 +99,7 @@ def scenario(current_ma: float, scale: float = 1.0, pulses: int = 1, period_ms: 
              values: tuple[float, float] = PROFILE, half_step: bool = False) -> Scenario:
     """The soleus at rest with the profile and ``pulses`` pulses of ``current_ma``, ``period_ms`` apart."""
     s = Scenario.from_json(calibrated().build_text(
-        {"from": "legacy-h-reflex-m-wave", "profile": "ankle", "name": "213", "description": "issue #213",
+        {"from": "legacy-h-reflex-m-wave", "profile": "ankle-3", "name": "213", "description": "issue #213",
          "origin": {"name": "213", "source": "ReMoto 4"}}, "213"))
     last_ms = FIRST_MS + (pulses - 1) * period_ms
     s.duration_ms = last_ms + AFTER_MS

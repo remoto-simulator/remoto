@@ -2,8 +2,8 @@
 
 Each circuit is measured as it was in people lying or sitting at rest, on ``legacy-h-reflex-conditioned``
 with the profile of the ankle (``scenarios/calibrated/profiles/``) and the neurons the protocol needs turned on.
-Nothing is fit here: the profile is used as it is. ``--profile`` chooses its version: ``ankle``, the last one, or
-``ankle-1``, that of the tables of section 45 of ``MODEL-NOTES.md``.
+Nothing is fit here: the profile is used as it is. ``--profile`` chooses its version: ``ankle-3``, that
+of the results in ``MODEL-NOTES.md``, ``ankle-1``, that of the tables of section 45, or ``ankle``, the current one.
 
 - ``reciprocal``: a pulse of 1 ms on the common peroneal nerve at the motor threshold of the tibialis
   anterior, then the test reflex, at 0 to 10 ms (Crone et al., 1987; Hirabayashi et al., 2018). With ``--strengths``
@@ -212,7 +212,8 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("circuit", choices=["reciprocal", "recurrent", "ib"])
     p.add_argument("--out", required=True)
-    p.add_argument("--profile", default="ankle", help="ankle (its last version), ankle-2 (section 37.9) or ankle-1 (section 45)")
+    p.add_argument("--profile", default="ankle-3",
+                   help="ankle-3 (that of the results in the notes), ankle (the current version), ankle-2 (section 37.9) or ankle-1 (section 45)")
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     p.add_argument("--step-ms", type=float, default=0.05)
     p.add_argument("--jobs", type=int, default=2, help="seeds at the same time")

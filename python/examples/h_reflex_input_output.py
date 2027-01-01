@@ -1,7 +1,7 @@
 """The input-output curve of the H reflex of the soleus at rest: the comparison of issue #212.
 
 How much of the motoneuron pool answers for each fraction of the Ia fibres that a pulse fires, in the
-calibrated profile of the ankle (``scenarios/calibrated/profiles/``), against the 16 relaxed people of
+version 3 of the calibrated profile of the ankle (``scenarios/calibrated/profiles/``), against the 16 relaxed people of
 McComas, de Bruin and Fu (2018, J Neurophysiol 119:887, doi:10.1152/jn.00273.2017). It regenerates the
 tables of section 14.6 of ``MODEL-NOTES.md``:
 
@@ -92,7 +92,7 @@ def scenario(label: str, current_ma: float | None) -> Scenario:
     background_na, gmax_ns = CONDITIONS[label]
     name = f"212 {label}"
     s = Scenario.from_json(calibrated().build_text(
-        {"from": "legacy-h-reflex-m-wave", "profile": "ankle", "name": name, "description": "issue #212",
+        {"from": "legacy-h-reflex-m-wave", "profile": "ankle-3", "name": name, "description": "issue #212",
          "origin": {"name": name, "source": "ReMoto 4"}}, name))
     pulse_ms = PULSE_MS if current_ma is not None else REST_MS
     end_ms = pulse_ms + END_MS - PULSE_MS

@@ -19,9 +19,9 @@ notes, so a section cited here and not found here is in the
 - The values the calibration measured one at a time were gathered in version 1 of a profile of the
   ankle (sections 37.1 to 37.3). Version 2 is chosen as a whole: five of its values hold most of the
   comparisons with people (section 37.9). Version 3 has more descending axons, an effective number, so
-  that each fires at 100 spikes/s at the maximal force (section 37.10). A search for a version 4, by a
-  rule written before its runs, left the profile in version 3 (sections 37.11 and 37.12).
-- The gate tested version 3 with twelve measures of sources never used before (section 42). **No group of measures passes**: 1 hit
+  that each fires at 100 spikes/s at the maximal force (section 37.10). Version 4 was not adopted (section 37.12).
+  Version 5 puts 105 of 129 lines inside people, against 96, and its maximal torque is 5.5 N·m above them (section 37.15).
+- The gate tested version 3, and not 5, with twelve measures of sources never used before (section 42). **No group of measures passes**: 1 hit
   in 12, and the model before the calibration is closer to people in 7. Where each error comes from
   is in section 42.5.
 
@@ -32,9 +32,9 @@ notes, so a section cited here and not found here is in the
 - A new study of the ankle can start from the profile (`"profile": "ankle"` in a diff of
   `scenarios/calibrated/`) or from a public clone that has it: E18, E19 (section 37.6) or A41
   (section 23.10).
-- `"ankle"` is a shortcut to the current version of the profile, which is 3. In work that others will repeat, write
-  `"ankle-3"`: a name with a number never changes its values. `"ankle-1"` and `"ankle-2"` repeat the results of versions 1
-  and 2, and `"ankle-4"` is the one tried and not adopted (section 37.12). Sections 37.9 and 37.10 say what changed, and 37.1 which values the profile leaves out.
+- `"ankle"` is a shortcut to the current version, which is 5. In work that others will repeat, write
+  `"ankle-5"`: a name with a number never changes its values. Sections 37.9, 37.10, 37.12 and 37.15 say what changed.
+- The gains of version 5 were measured with the afferents off. With them on, part is not there (section 37.15).
 - Do not compare ReMoto with a source of the reserves of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject
@@ -1058,8 +1058,8 @@ the maximal contraction and the commands found again) give:
 
 ### 37.10 Version 3: more axons, each one slower (issue #230)
 
-Version 3 is version 2 with more axons in the two descending tracts, and nothing else. It is the file `ankle.profile.json`, `"profile": "ankle"`
-in a diff. Version 2 is as it was, value for value, in `ankle-2.profile.json`, `"profile": "ankle-2"`, and is the one to repeat a result of section 37.9.
+Version 3 is version 2 with more axons in the two descending tracts, and nothing else. It is the file `ankle-3.profile.json`, `"profile": "ankle-3"`
+in a diff, and was `"ankle"` until version 5 (section 37.15). Version 2 is as it was, value for value, in `ankle-2.profile.json`, `"profile": "ankle-2"`, and is the one to repeat a result of section 37.9.
 No public scenario uses version 2 or 3.
 
 | tract | axons, version 2 | version 3 | connectivity | axons on each motoneuron | rate that fires the whole pool, version 2 | version 3 |
@@ -1287,7 +1287,7 @@ says so.
 
 ### 37.12 The search for version 4, and why the profile stays in version 3 (issue #237)
 
-The search of section 37.11 ran, and no set of it took the place of version 3. `ankle.profile.json` is still version 3, value for value, and `"profile": "ankle"` still gives it.
+The search of section 37.11 ran, and no set of it took the place of version 3. `ankle.profile.json` stayed version 3, value for value, until version 5 (section 37.15); `"profile": "ankle-3"` gives it.
 
 **How the search ran.** By the rule of section 37.11, in the stages that it names, on the engine `hfv1` (that of `master` on 2026-12-27) and at 0.05 ms. The measures reserved for the gate (section 42.2) were not calculated.
 
@@ -1626,7 +1626,7 @@ There was nothing of S with G, nor of the three together. No set but the base ha
 ### 37.14 The six sets of version 5, and the candidate that was not confirmed (issue #269)
 
 Runs of 2026-12-31 and 2027-01-01, by the rule of section 37.13. **Each of the five changed sets loses something, so the rule chooses none, and the one candidate of point 8 is not confirmed.** By points 4 and 5 what stays is the base: version 3 with the exact duration of the pulse. The rule leaves to the maintainer to accept a set with its losses.
-On 2027-01-01 that word had not been given, and no value had entered the profile.
+That word came later on 2027-01-01, for the three together, after a test of its own (section 37.15). This section is as it was written before it, with no value in the profile.
 
 **How they ran.** The engine is `exp1`, that of release 4.14.0, at 0.05 ms, with seeds 1 to 5 and `recurrentDischarge` 0.009 in every set. For the stretch reflex the base had only seed 1: seeds 2 to 5 entered on 2027-01-01, at 1:26, before the set of the three together was complete. No line is missing in any set.
 
@@ -1673,7 +1673,7 @@ On 2027-01-01 that word had not been given, and no value had entered the profile
 The 15 lines of the trapezoids and all the others of a voluntary contraction came out with N as in the base, but for differences in the last digits. What moves is where the Ia afferents are on: the nerve, the stretch reflex, G and K. So that N loses no line of a contraction says nothing of a contraction with the spindles working.
 
 **What was looked at by hand.** The contraction of the tibialis anterior is the same in every set. The pools are whole at 100 spikes/s in each of the five seeds. The threshold of the H reflex is below that of the M wave at the eight widths. The stretch reflex is not later in four of the five seeds in any set.
-**Not looked at:** whether a motoneuron fires on its own at rest in the changed sets. It can take a set out and not bring one in, so it does not change the verdict, and it has to be looked at before a changed set is adopted.
+**Not looked at:** whether a motoneuron fires on its own at rest in the changed sets. It can take a set out and not bring one in, so it does not change the verdict, and it has to be looked at before a changed set is adopted. Section 37.15 looks at it for the three together.
 
 **The forecast of point 8.** The sum of the effects gives the three together the right side in 125 of the 129 lines, with 101 inside, as measured. For S with G it is right in 83 of the 87 lines that they can move, with a median error of 2.6% of the width of the range and 38% at most, in the slope of the GM at 50%.
 
@@ -1683,6 +1683,149 @@ The 15 lines of the trapezoids and all the others of a voluntary contraction cam
 In the base it is 110.6 to 111.3 with the same seeds. That line has no exception. The forecast cannot see it: it is a straight line, and the number of axons moves in steps of 200. There is no second candidate.
 
 **What this leaves.** Each entry still does what its own section says, and the three together have seven lines more inside than the base. What holds them back first is the maximal torque, which the rule does not let pass: G makes the later S units fire faster, and S needs more axons in the tract of the three muscles so that the last FF units of the soleus fire.
+
+### 37.15 Version 5: the three changes together (issue #269)
+
+Runs of 2027-01-01. **Version 5 of the profile is version 3 with the exact duration of the pulse and the three entries N, S and G of section 37.13 together.** The rule of that section chose none of its sets (section 37.14), and leaves to the maintainer to accept one with its losses. The maintainer first asked for a test of the three together with five seeds that had not chosen them,
+by five conditions written before its runs, two of which were corrected before any run that they judge (below). The five hold, and the maintainer adopted the set on 2027-01-01, with the maximal torque above people.
+
+It is the file `ankle-5.profile.json`, `"profile": "ankle-5"` in a diff, and from now on `"ankle"` is this version. Its status is *under test*, which means **adopted, and not yet through the gate**: the gate tested version 3 (section 42.5). Version 3 is as it was, value for value, in `ankle-3.profile.json`, and the gate and the examples of these notes name it by its number.
+No public scenario uses version 5 yet, and none changes here.
+
+**What changes from version 3**
+
+| value | version 3 | version 5 | where it comes from |
+|---|---:|---:|---|
+| duration of a pulse of 1 ms at a step of 0.05 ms (`pulseSteps`) | 1.05 ms | 1.00 ms (`"width"`) | section 14.3 |
+| N: spread of the thresholds of the axons of the nerves (`axonThresholdSTD`) | 5% | 15% | section 14.8 |
+| N: Ia synapses on the motoneurons of the SOL, GM and GL | 330 nS | 360 nS | section 14.8 |
+| S: synapses of the descending tract on the motoneurons of the SOL | 600 nS | 390 nS | section 41.9 |
+| S: axons of the tract of the triceps surae (`CM_ext`), and those on each motoneuron | 1200, 360 | 1800, 540 | section 37.13 |
+| G: `BETA` of the `gKQ` in the S and FR rows of the SOL, GM and GL (ms⁻¹) | 0.025, 0.05 | 0.0186, 0.0820 | section 41.11 |
+| `recurrentDischarge` of the SOL, fitted again | 0.009 | 0.014 | sections 20 and 37.11 |
+
+With 0.009 the persistence of the F wave of the soleus is 0.71 here. With seeds 1 to 5 it is 0.81 at 0.013, 0.85 at 0.014 and 0.87 at 0.015, and the nearest to 0.845, the middle of the two groups of people, stays.
+
+**What to know before using it**
+
+- **Its gains hold with the afferents off.** The 129 lines below have the Ia, Ib and II fibres off in a voluntary contraction, as in section 37.12. With them on, three of the five gains that are larger than the seeds are not there.
+- **The maximal torque of the triceps surae at 0° is 119.5 N·m, above the 114 of people.** In version 3 it is 111.1. It is the one loss that the maintainer accepted beforehand.
+- **Nine of its fourteen gains are smaller than the variation of the seeds.** So the count of lines says more than each of these nine.
+- **The set was chosen after its results with seeds 1 to 5 had been seen,** and checked with seeds 6 to 10. The sources are the same ones that guided its values, so this is not a test with new data. That is what the gate is for.
+- **The command of a contraction has to be found again:** the same command gives another torque.
+
+**The five conditions.** Version 5 and the base, which is version 3 with the exact pulse, both with seeds 6 to 10. The engine is `exp1`, at 0.05 ms; the command of each level is the one found with seed 1.
+
+| condition | result |
+|---|---|
+| 1. more of the 129 lines inside people than in the base | **105 against 96:** 14 won and 5 lost |
+| 2. no clear loss but the maximal torque, and none in the lines that may not be lost | the torque is the only one. Hmax/Mmax is inside at the eight widths; the H reflex has the lower threshold in every seed and width; the stretch reflex is later in two of the five seeds; the pools are whole at 100 spikes/s |
+| 3. persistence of the F wave of the soleus less than 0.10 from 0.86 and from 0.83 | 0.84, 0.84, 0.85, 0.85 and 0.86 |
+| 4. no motoneuron fires on its own at rest, with the Ia fibres on, seeds 1 to 10 | none of the four muscles fires from 1 to 10 s |
+| 5. with the Ia, Ib and II fibres on, N takes no line of a contraction clearly away | the same 9 of 16 lines inside with and without N, and the same 7 outside |
+
+A loss is *clear* when the median leaves people by more than the larger range of the five seeds, of the base or of the set. Over all the lines the sum of the distances outside goes from 17.66 to 17.01.
+
+**What is won and what is lost,** medians of seeds 6 to 10. *At the edge* is a line that did not change side in the same way with seeds 1 to 5.
+
+| line | base | version 5 | limit | larger than the seeds |
+|---|---:|---:|---:|---|
+| won: rate at recruitment of the SOL at 30% MVC (spikes/s) | 6.32 | 7.03 | 6.7 | **yes** |
+| won: the same, GM at 30 and 50% | 6.35, 6.73 | 7.75, 7.91 | 6.4, 7.0 | **yes, both** |
+| won: slope of the rate against the force, GM at 10 and 30% (Hz per % MVC) | 0.419, 0.243 | 0.621, 0.368 | 0.45, 0.26 | **yes, both** |
+| won: coherence of the GM from 1 to 5 Hz, command of A42 | 0.235 | 0.355 | 0.24 | no; at the edge |
+| won: the same, between GM and GL | 0.123 | 0.159 | 0.138 | no |
+| won: median frequency of the EMG of the GM at 5 and 10% (Hz) | 146.2, 146.8 | 143.4, 142.3 | 143.8, 145.3 | no; at 5%, at the edge |
+| won: amplitude of the F wave of the SOL (µV) | 175 | 203 | 201 | no; at the edge |
+| won: M wave at Hmax, 200 and 300 µs (% of Mmax) | 2.2, 2.1 | 11.7, 8.8 | 6.0, 3.6 | no |
+| won: growth of the M wave with the current, *I*₅₀/*I*₁₀ and *I*₉₀/*I*₁₀ | 1.12, 1.37 | 1.28, 1.63 | 1.27, 1.60 | no |
+| **lost: maximal torque at 0° (N·m)** | 111.1 | 119.5 | 114 | **yes** |
+| lost: median frequency of the EMG of the SOL at 5% (Hz) | 133.6 | 142.9 | 140.0 | no; at the edge |
+| lost: M wave at Hmax, 700, 1000 and 2000 µs (% of Mmax) | 8.6, 9.8, 4.2 | 3.1, 1.9, 1.9 | 4.8, 5.8, 3.2 | no; at 2000 µs, at the edge |
+
+- **Four lines were already outside and go farther:** the slope of the GM at 50%, from 0.192 to 0.413 with people from 0.22 to 0.34, so from one side to the other; the SD of the force at 10% with a constant command, 0.045 to 0.036, and with a gamma process of order 1, 0.184 to 0.084, with people from 0.14 to 0.17; and the second posterior root reflex of the SOL at 25 ms, 0.105 to 0.134, with people up to 0.06.
+- **With seeds 1 to 5** (section 37.14, with `recurrentDischarge` still 0.009) 101 lines are inside against 94. The five gains larger than the seeds are the same ones, and 11 of the 14 gains and 3 of the 5 losses are on the same side.
+
+**With the afferents on.** The trapezoids with the Ia, Ib and II fibres of the triceps surae on, the Hill-type muscle, a fusimotor activity of 50 (dynamic) and 48 (static) spikes/s and the ramp from 3 s on, seeds 6 to 10, against S and G without N. The `gII` interneurons, which take the II fibres to the motoneurons, are off. The base was not in this comparison.
+
+| line | range of people | S and G | version 5 |
+|---|---|---:|---:|
+| rate at recruitment of the SOL at 10, 30 and 50% | 5.1–6.0, 6.7–7.9, 5.0–8.6 | 4.72†, 5.18†, 5.37 | 4.68†, 5.16†, 5.43 |
+| rate at recruitment of the GM | 5.7–7.5, 6.4–9.0, 7.0–10.0 | 5.81, 6.26†, 7.50 | 5.78, 6.22†, 7.46 |
+| slope of the rate of the SOL | 0.13–0.68, 0.19–0.38, 0.15–0.45 | 0.324, 0.305, 0.251 | 0.314, 0.310, 0.245 |
+| slope of the rate of the GM | 0.45–0.88, 0.26–0.45, 0.22–0.34 | 0.574, 0.505†, 0.493† | 0.570, 0.500†, 0.513† |
+| rate of the SOL at the plateau | 5.6–8.6, 7.2–9.6, 7.9–10.0 | 6.01, 7.10†, 7.89† | 6.00, 6.96†, 7.79† |
+| torque at 100 spikes/s | 89–114 | 100.5 | 100.5 |
+
+- So N costs nothing that the seeds would show. But **the rate at recruitment of the SOL and the GM at 30%, and the slope of the GM at 30%, which version 5 wins with the afferents off, are outside with them on,** with and without N.
+- At 100 spikes/s one or two of the 50 FF units of the soleus stay silent in four of the five seeds, and one to three with S and G. With the fibres off none does.
+
+**Found on the way,** and true of version 3 too:
+
+- **With the muscle of summed twitches and the joint still, the spindle gets no length, and the Ia and II fibres do not fire even when they are on.** They fire with the Hill-type muscle. The first text of conditions 4 and 5 used the former and would have tested nothing. It was changed, and accepted by the maintainer, before any run of the sets in those conditions, and so was the start of the ramp:
+  with the fibres on there is a volley at the start of the run, and a ramp from 1 s on left no unit to count.
+- **With every afferent on and that fusimotor activity, version 3 fires at rest:** 126 motoneurons of the SOL, 34 of the GM and 14 of the GL from 1 to 10 s, in seed 1. It comes from the II fibres through `gII`. With the Ia alone none fires. So condition 4 has only the Ia on, and a scenario with the II fibres and `gII` on has to check its rest.
+
+**The lines of version 5.** Medians of seeds 6 to 10; the F wave, the roots and the trains have seeds 6 to 8. A † is outside people, and in the lines with * the range is from the lowest to the highest person. Every line was seen before the set was adopted, and the sources of the rates, the slopes, the maximal torque, the F wave and the M wave chose or guided its values (sections 14.8, 37.9 and 41.11), so none is a prediction.
+The lines of the tibialis anterior are those of version 3 with seeds 1 to 5: no value of its contraction changes, and a contraction came out the same in every set (section 37.14).
+
+| line | people | base | version 5 |
+|---|---|---:|---:|
+| rate at recruitment at 10, 30 and 50% MVC, SOL (spikes/s) | 5.1–6.0, 6.7–7.9, 5.0–8.6* | 5.90, 6.32†, 6.65 | 5.64, 7.03, 7.65 |
+| the same, GM | 5.7–7.5, 6.4–9.0, 7.0–10.0* | 5.92, 6.35†, 6.73† | 6.88, 7.75, 7.91 |
+| slope of the rate against the force at 10, 30 and 50%, SOL (Hz per % MVC) | 0.13–0.68, 0.19–0.38, 0.15–0.45* | 0.421, 0.246, 0.196 | 0.382, 0.234, 0.191 |
+| the same, GM | 0.45–0.88, 0.26–0.45, 0.22–0.34* | 0.419†, 0.243†, 0.192† | 0.621, 0.368, 0.413† |
+| plateau rate of the SOL at 10, 30 and 50% (spikes/s) | 5.6–8.6, 7.2–9.6, 7.9–10.0* | 7.0, 7.9, 8.7 | 6.7, 8.3, 9.4 |
+| maximal torque of the triceps surae at 0° (N·m) | 89–114, estimated | 111.1 | 119.5† |
+| the same at 20° | 120–154, estimated | 94.3† | 101.6† |
+| force of the soleus in the maximal contraction (N) | 1783 ± 118 | 1698 | 1755 |
+| rate of the S units of the SOL in it (spikes/s) | 19.9 ± 7.3 | 18.4 | 20.1 |
+| SD of the force at 10 and 30%, constant command (% MVC) | 0.14–0.17, 0.30–0.42 | 0.045†, 0.103† | 0.036†, 0.175† |
+| the same at 10%, tract with a gamma process of order 1 | 0.14–0.17 | 0.184† | 0.084† |
+| median frequency of the EMG at 5, 10 and 20%, SOL (Hz) | 121.4 ± 18.6, 120.3 ± 21.2, 130.3 ± 23.0 | 133.6, 132.9, 122.4 | 142.9†, 136.5, 131.1 |
+| the same, GM | 122.9 ± 20.9, 124.9 ± 20.4, 135.7 ± 28.0 | 146.2†, 146.8†, 142.6 | 143.4, 142.3, 139.3 |
+| the same, GL | 133.5 ± 23.0, 136.1 ± 25.9, 141.1 ± 35.5 | 136.8, 145.8, 144.9 | 140.2, 143.6, 147.9 |
+| coherence from 1 to 5 Hz at 30%, command of A28: within SOL, GM and GL | 0.08–0.41, 0.24–0.80, 0.15–0.55* | 0.200, 0.294, 0.196 | 0.245, 0.373, 0.234 |
+| the same, between SOL–GM, SOL–GL and GM–GL | from 0.104, 0.115, 0.138* | 0.118, 0.124, 0.112† | 0.123, 0.149, 0.124† |
+| SD of the force in the same runs (% MVC) | 0.21–1.00* | 0.226 | 0.369 |
+| command of A42: coherence within SOL, GM and GL | 0.08–0.41, 0.24–0.80, 0.15–0.55* | 0.160, 0.235†, 0.165 | 0.142, 0.355, 0.198 |
+| the same, between SOL–GM, SOL–GL and GM–GL | from 0.104, 0.115, 0.138* | 0.128, 0.124, 0.123† | 0.134, 0.136, 0.159 |
+| the same runs: variation of the intervals of SOL, GM and GL | 0.11–0.17 | 0.118, 0.116, 0.117 | 0.131, 0.111, 0.111 |
+| the same runs: SD of the force (% MVC) and rate of the SOL (spikes/s) | 0.21–1.00, to 10.3* | 0.47, 9.80 | 0.47, 9.19 |
+| reflex gain G (N·m·s/rad) | 8.2–19.6 | −1.7† | −1.4† |
+| stiffness K (N·m/rad) | 66.2–96.4 | 22.4† | 21.7† |
+| ΔF of the TA at 20% (spikes/s) | 3.36–4.98 | 2.73† | 2.73† |
+| **TA:** maximal torque at −15° (N·m) | 17.4–29.9 | 25.0 | 25.0 |
+| median frequency of the EMG at 5, 10 and 20% (Hz) | 96.5 ± 15.2, 97.6 ± 18.0, 99.8 ± 19.6 | 111.4, 113.1, 111.8 | 111.4, 113.1, 111.8 |
+| coherence at 20%, command of A29, 1–5 and 15–30 Hz | 0.44–0.69, 0.13–0.38 | 0.39†, 0.20 | 0.39†, 0.20 |
+| the same, slow part of the command 1.25 times deeper | 0.44–0.69, 0.13–0.38 | 0.47, 0.20 | 0.47, 0.20 |
+
+Of the 36 lines of section 41.7 that have a range of people, 31 are inside in both. The five outside are the same: in the hold at 10%, the coherence of the SOL (0.114, people from 0.21) and of the GM (0.234, from 0.30); in the hold at 50%, the variation of the intervals of the SOL (0.099, from 0.126) and of the GL (0.104, from 0.125), and the rate of the SOL, **11.4 spikes/s against 12.5 in the base,** with the fastest person at 10.4 (issue #268).
+
+| measure | people: median (quartiles) | base | version 5 |
+|---|---|---|---|
+| threshold of the H reflex over that of the M wave, 50 and 2000 µs | 0.80, 0.39 | 0.70 (0.68–0.71), 0.38 (0.36–0.38) | 0.70 (0.68–0.74), 0.38 (0.36–0.41) |
+| chronaxies of the M wave and of the H reflex (µs) | 575 (471–635), 1116 (815–1274) | 512 (509–516), 1014 (1013–1019) | 512 (504–525), 1013 (1007–1027) |
+| Hmax/Mmax, 50 to 2000 µs | 0.47 to 0.54 | 0.49 to 0.51; inside at 8 of 8 | 0.55 to 0.61; inside at 8 of 8 |
+| M wave at Hmax (% of Mmax) | 7 to 22 | 2.1 to 9.9; inside at 6 of 8 | 1.9 to 15.4; inside at 5 of 8 |
+| maximal M wave of the soleus (mV) | 7.6 to 16.9 | 16.0 (14.4–18.3) | 16.0 (14.4–18.2) |
+| growth with the current at 1 ms (section 14.8): *I*₅₀/*I*₁₀, *I*₉₀/*I*₁₀, and the H reflex at *I*₅₀ over Hmax | 1.27–1.48, 1.60–2.55, 0.45–0.65 | 1.12† (1.11–1.16), 1.37† (1.34–1.43), 0.89† (0.86–0.94) | 1.28 (1.27–1.34), 1.63 (1.56–1.78), 0.70† (0.62–0.71) |
+| fall of the H reflex at 0.1, 0.2, 0.3125 and 0.5 Hz (%) | 0, 2, 8, 24 | 1 (0–3), 6 (5–6), 12 (11–13), 24 (19–25) | 1 (0–2), 7 (4–7), 15 (10–17), 24 (24–25) |
+| the same at 1, 2 and 5 Hz | 57, 68, 70 | 47 (45–47), 67 (63–71), 82 (79–86) | 47 (43–48), 63 (62–70), 80 (78–83) |
+| F wave of the SOL: persistence; amplitude (µV) | 0.86 and 0.83; 370 ± 169 and 350 ± 120 | 0.84 (0.83–0.86); 175† (170–175) | 0.84 (0.84–0.85); 203 (202–219) |
+| the same, TA | 0.32 and 0.33; 143 ± 98 and 165 ± 60 | 0.33; 103 to 105 | 0.33; 103 to 105 |
+| posterior root reflex: maximum over Mmax | 0.64 (0.52–0.74) | 0.52 (0.50–0.58) | 0.62 (0.59–0.68) |
+| its chronaxie (µs); threshold at 50 µs over that at 1000 | 320 (279–354); 6.19 (5.48–6.76) | 346 (344–346); 6.26 (6.26–6.27) | 343 (343–346); 6.25 (6.25–6.27) |
+| second posterior root reflex over the first, SOL, at 25, 50, 200 and 400 ms | 0.01 (to 0.06), 0.02 (0.01–0.13), 0.64 (0.47–0.84), 0.52 (0.35–0.73) | 0.10† (0.10–0.14), 0.01 (0.01–0.01), 0.79 (0.73–0.79), 0.78† (0.77–0.81) | 0.13† (0.12–0.14), 0.01 (0.01–0.01), 0.84 (0.78–0.84), 0.84† (0.79–0.85) |
+| the same, TA | 0.15 (0.07–0.17), 0.18 (0.09–0.24), 0.60 (0.44–0.81), 0.45 (0.35–0.68) | 0.12 (0.11–0.17), 0.65† (0.61–0.70), 0.90† (0.77–0.90), 0.89† (0.85–0.90) | 0.15 (0.12–0.17), 0.55† (0.54–0.56), 0.90† (0.72–0.98), 0.91† (0.74–0.98) |
+| reciprocal inhibition: reflex over the test at 2, 3, 4 and 5 ms | 0.85, 0.85, 0.88, 0.89 | 0.81 (0.66–0.84), 0.90 (0.84–0.96), 0.93 (0.86–0.97), 0.94 (0.89–1.00) | 0.77 (0.69–0.84), 0.87 (0.84–0.88), 0.90 (0.86–0.94), 0.92 (0.91–0.95) |
+| recurrent inhibition, units that fire again; Ib inhibition, reflex over the test | 6 to 87% of the first; 0.89 | 0 to 2; 1.00 | 0 to 2; 1.00 |
+
+- **The threshold of the H reflex, Hmax/Mmax and the M wave at Hmax** have the lowest and the highest median of the eight widths, and how many are inside. The other lines have the median and, in parentheses, the lowest and the highest seed.
+- **The maximal M wave of the soleus** is inside in the median, and one of the five seeds, 18.2 mV, is above people.
+- **In the train at 1 Hz with a first reflex of 19% of Mmax** there is no current for it in two of the three seeds: at the smallest current of the curve the reflex already has 22 and 21% of Mmax. So that line of section 37.12 is not in the table.
+
+**What is not known yet.** The lines that changed side were not measured at half the step, which point 4 of section 37.13 asks for to say which ones are at the edge; the set that fits with the afferents on was not searched; and the gate has not been run on this version.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 

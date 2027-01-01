@@ -660,7 +660,7 @@ The 110 runs take about 1 h 40 min on a desktop of 12 threads, five at a time; `
 ### The input-output curve of the H reflex of the soleus at rest
 
 `python/examples/h_reflex_input_output.py` measures how much of the motoneuron pool of the soleus answers for each fraction of the Ia
-fibres that a pulse of 0.2 ms fires, on `legacy-h-reflex-m-wave` with the profile of the ankle, against the 16 relaxed people of McComas,
+fibres that a pulse of 0.2 ms fires, on `legacy-h-reflex-m-wave` with version 3 of the profile of the ankle, against the 16 relaxed people of McComas,
 de Bruin and Fu (2018) (issue #212; section 14.6 of `MODEL-NOTES.md`). Its conditions are the profile, the conductance of the Ia synapses
 from 300 to 360 nS, a constant current in the soma of the motoneurons, and the synapses fitted again with that current. The values of
 the people are published ones, so there is nothing to download.
@@ -676,7 +676,7 @@ The 2 900 runs take about 45 min on a desktop of 12 threads, six at a time; `run
 ### The depression of the H reflex by pairs of pulses and by trains
 
 `python/examples/h_reflex_depression.py` measures whether one pair of values of the depression of the Ia synapses gives what people show in trains
-at 1 Hz and in pairs of pulses 1 to 5 s apart, on `legacy-h-reflex-m-wave` with the profile of the ankle (issue #213; section 14.7 of
+at 1 Hz and in pairs of pulses 1 to 5 s apart, on `legacy-h-reflex-m-wave` with version 3 of the profile of the ankle (issue #213; section 14.7 of
 `MODEL-NOTES.md`). Its report has the pair of values nearest to each study. The values of the people are published ones, so there is nothing to
 download.
 

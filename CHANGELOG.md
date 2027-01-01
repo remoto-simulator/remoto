@@ -28,6 +28,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The calibrated profile of the ankle has a version 5, and `ankle` is now that version** (issue #269; sections 37.14 and 37.15 of the model notes). `ankle-5` is version 3 with a pulse of the nerve that lasts exactly its width, thresholds of the axons spread by 15% in place of 5 with Ia synapses of 360 nS
+  in place of 330, synapses of the descending tract on the soleus of 390 nS in place of 600 with 1800 axons in place of 1200, and a slow potassium that closes 2.7 times faster in the last slow unit than in the first, in place of 1.5. With five seeds that had not chosen it, 105 of 129 lines are inside people, against 96.
+  Its maximal torque, 119.5 N·m, is above the 114 of people, and nine of its fourteen gains are smaller than the variation of the seeds. The gains were measured with the afferents off, and part of them is not there with them on. The maintainer adopted it, and it has not been through the gate, which tested version 3: its status is *under test*.
+  **Who wrote `"profile": "ankle"` gets other values from now on, and has to find the command of a contraction again; `"ankle-3"` gives those of before.** The gate and the examples of pyremoto whose numbers are in the model notes now name `ankle-3`. No public scenario changes, and no result of the simulator.
 - **Descending Commands says in each card whether the spikes of the tract are made by ReMoto or imported from a file** (issue #275). The imported trains replace the spikes made in that tract, and the screen only said so in the notes, with the fields as if they still drove the tract.
   The card now says how many trains the tract fires and dims the fields that no longer drive its spikes, which keep their values when the scenario is saved, and a button takes the trains out, after pointing to their download. The import of trains opens with what it replaces.
   *Save* comes right after the cards, then the import, and the notes at the end; the other screens keep the notes above *Save*. No value, no scenario and no result of the simulator changes.

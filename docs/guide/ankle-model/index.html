@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="../../assets/site.css">
   <link rel="stylesheet" href="../../assets/validity.css">
   <link rel="stylesheet" href="../../assets/ankle-model.css">
-  <!-- This page is built by scripts/model-page.mjs from scenarios/calibrated/profiles/ankle-3.profile.json
-       (v4.14.0). Do not edit it by hand: the next release writes it again. -->
+  <!-- This page is built by scripts/model-page.mjs from scenarios/calibrated/profiles/ankle-5.profile.json
+       (master). Do not edit it by hand: the next release writes it again. -->
   <script src="../../assets/site.js" defer></script>
   <!-- the language the page opens in (assets/lang.js) -->
   <script src="../../assets/lang.js" data-here="en" data-other="../pt/ankle-model/"></script>
@@ -75,7 +75,7 @@
         <span>Guide &middot; </span><span>Ankle model</span>
       </p>
       <h1>ReMoto ankle model</h1>
-      <p class="lede">One set of parameters for the soleus, the two gastrocnemii and the tibialis anterior, in any task. This page describes version 3, the current one: every value with its source, what it reproduces and what it does not, and how to use it.</p>
+      <p class="lede">One set of parameters for the soleus, the two gastrocnemii and the tibialis anterior, in any task. This page describes version 5, the current one: every value with its source, what it reproduces and what it does not, and how to use it.</p>
     </div>
   </div>
 
@@ -95,14 +95,14 @@
     <section class="sec" id="state">
       <div class="sec-no"><b>1</b>State</div>
       <div class="sec-body">
-        <h2>It did not pass the gate, and what that means</h2>
+        <h2>Adopted, and not yet through the gate</h2>
         <div class="prose">
-          <p class="lead">Version 3 <b>did not pass the gate</b>: none of the four groups of measures has the hits it needs.</p>
-          <p>Its values were chosen together. Some come from another model, and the others were tuned here so that the model comes near people. Whether the whole set also gives what people give in data it had never seen is what the <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190" target="_blank" rel="noopener">gate</a> asked, a test with its measures and rules written before it ran, and its predictions <a href="https://doi.org/10.5281/zenodo.25788777" target="_blank" rel="noopener">deposited</a> before they were compared. It ran on 2026-12-30.</p>
-          <p>Of the twelve measures, the model hits one, the latency of the H reflex. The model from before the calibration hits the same one, and is closer to people in seven of the twelve. So do not take what this version gives in a measure that is not in the validity matrix as what people give. The <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#425-the-dated-notes" target="_blank" rel="noopener">result of the gate</a> has every measure, in the two models.</p>
+          <p class="lead">Version 5 is the current model, and it <b>has not been through the gate</b>. That is what its status, <q>under test</q>, means: it was adopted, and no test with data it had never seen was made of it.</p>
+          <p>Its values were chosen together. Some come from another model, and the others were tuned here so that the model comes near people. Whether the whole set also gives what people give in data it had never seen is what the <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190" target="_blank" rel="noopener">gate</a> asks, a test with its measures and rules written before it runs, and its predictions <a href="https://doi.org/10.5281/zenodo.25788777" target="_blank" rel="noopener">deposited</a> before they are compared.</p>
+          <p>The gate ran on 2026-12-30, with version 3, which <b>did not pass</b>: none of the four groups of measures has the hits it needs, as the table shows. Of the twelve measures, version 3 hits one, the latency of the H reflex. The model from before the calibration hits the same one, and is closer to people in seven of the twelve. Nothing says yet that version 5 does better there. So do not take what it gives in a measure that is not in the validity matrix as what people give. The <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#425-the-dated-notes" target="_blank" rel="noopener">result of the gate</a> has every measure, in the two models.</p>
         </div>
         <div class="tbl-wrap"><table class="am-gate">
-            <thead><tr><th>Group of measures</th><th>Hits</th><th>Needed</th><th>Verdict of the gate</th></tr></thead>
+            <thead><tr><th>Group of measures</th><th>Hits of version 3</th><th>Needed</th><th>Verdict on version 3</th></tr></thead>
             <tbody>
               <tr><td>motor pool</td><td>0 of 6</td><td>3</td><td>does not pass</td></tr>
               <tr><td>nerve</td><td>0 of 2</td><td>1</td><td>does not pass</td></tr>
@@ -118,15 +118,16 @@
       <div class="sec-body">
         <h2>The versions of the model</h2>
         <div class="prose">
-          <p>This page is about version 3. A name with a number never changes its values, so it is the one to use in work that others will repeat. The name <code>ankle</code> alone is a shortcut to the current version, now 3. The public scenarios with the model still use version 1, and the original ones use none.</p>
+          <p>This page is about version 5. A name with a number never changes its values, so it is the one to use in work that others will repeat. The name <code>ankle</code> alone is a shortcut to the current version, now 5. The public scenarios with the model still use version 1, and the original ones use none.</p>
         </div>
         <div class="tbl-wrap"><table class="am-versions">
             <thead><tr><th>Version</th><th>What changed</th><th>Where it stands</th><th>Notes</th></tr></thead>
             <tbody>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Gathers values that were found one at a time, in separate studies of the calibration.</td><td>Used by the public scenarios of this page.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">section 37.1</a></td></tr>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-2.profile.json" target="_blank" rel="noopener"><code>ankle-2</code></a></td><td>The values chosen together, after corrections of the engine, each with its source.</td><td>Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">section 37.9</a></td></tr>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>Version 2 with more axons in the descending tracts, so that the maximal force does not ask more than 100 spikes/s of each axon.</td><td>The current one. It did not pass the gate.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">section 37.10</a></td></tr>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-4.profile.json" target="_blank" rel="noopener"><code>ankle-4</code></a></td><td>Version 3 with a smaller slow potassium conductance in the motoneurons of the triceps surae. It gained three comparisons with people and lost three.</td><td>Tried and not adopted. Kept so that the search can be repeated.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3712-the-search-for-version-4-and-why-the-profile-stays-in-version-3-issue-237" target="_blank" rel="noopener">section 37.12</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Gathers values that were found one at a time, in separate studies of the calibration.</td><td>Used by the public scenarios of this page.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">section 37.1</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-2.profile.json" target="_blank" rel="noopener"><code>ankle-2</code></a></td><td>The values chosen together, after corrections of the engine, each with its source.</td><td>Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">section 37.9</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>Version 2 with more axons in the descending tracts, so that the maximal force does not ask more than 100 spikes/s of each axon.</td><td>It went through the gate, and did not pass. Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">section 37.10</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-4.profile.json" target="_blank" rel="noopener"><code>ankle-4</code></a></td><td>Version 3 with a smaller slow potassium conductance in the motoneurons of the triceps surae. It gained three comparisons with people and lost three.</td><td>Tried and not adopted. Kept so that the search can be repeated.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3712-the-search-for-version-4-and-why-the-profile-stays-in-version-3-issue-237" target="_blank" rel="noopener">section 37.12</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener"><code>ankle-5</code></a></td><td>Version 3 with a pulse that lasts exactly its width, a wider spread of the thresholds of the axons with larger Ia synapses, smaller synapses of the descending tract on the soleus with more axons, and a slow potassium that closes faster along the slow units of the triceps surae. 105 of 129 comparisons are inside people, against 96, and the maximal torque is above them.</td><td>The current one. Adopted, and not yet through the gate.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">section 37.15</a></td></tr>
             </tbody>
         </table></div>
       </div>
@@ -137,7 +138,7 @@
       <div class="sec-body">
         <h2>The values, each with its source</h2>
         <div class="prose">
-          <p>The model is a list of changes to a scenario: what is not here stays as the scenario has it. The names in <code>code</code> are those of the file. How the values were chosen is in sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">37.9</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a> of the model notes.</p>
+          <p>The model is a list of changes to a scenario: what is not here stays as the scenario has it. The names in <code>code</code> are those of the file. How the values were chosen is in sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">37.9</a>, <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a> of the model notes.</p>
         </div>
         <h3>Muscles and EMG</h3>
         <div class="am-value">
@@ -160,10 +161,10 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue <a href="https://github.com/remoto-simulator/remoto/issues/150" target="_blank" rel="noopener">#150</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/muscle-and-torque.md#236-why-the-maximal-torque-of-the-ta-is-low-the-command-recruits-only-the-slow-units" target="_blank" rel="noopener">23.6</a>); the Hill muscle divides by the same sum and does not change</p>
-            <p>A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 3586·(38/61)·cos(28.3°)/4526.20, rounded to the 4 places of the columns of the original database: the maximal force of the soleus at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
-            <p>A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 1306·(38/61)·cos(9.9°)/2890.27, rounded to the 4 places of the columns of the original database: the maximal force of the medial gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
-            <p>A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 606·(38/61)·cos(12.0°)/1252.55, rounded to the 4 places of the columns of the original database: the maximal force of the lateral gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
+            <p>A19 (maximal-contraction-ta): the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue <a href="https://github.com/remoto-simulator/remoto/issues/150" target="_blank" rel="noopener">#150</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/muscle-and-torque.md#236-why-the-maximal-torque-of-the-ta-is-low-the-command-recruits-only-the-slow-units" target="_blank" rel="noopener">23.6</a>); the Hill muscle divides by the same sum and does not change</p>
+            <p>A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 3586·(38/61)·cos(28.3°)/4526.20, rounded to the 4 places of the columns of the original database: the maximal force of the soleus at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
+            <p>A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 1306·(38/61)·cos(9.9°)/2890.27, rounded to the 4 places of the columns of the original database: the maximal force of the medial gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
+            <p>A41 (maximal-contraction-triceps): the twitch tensions of configuration 24 times 606·(38/61)·cos(12.0°)/1252.55, rounded to the 4 places of the columns of the original database: the maximal force of the lateral gastrocnemius at 38 N/cm² in place of the 61 of Arnold et al. (2010), times the cosine of its pennation, which the SOCDS muscle does not have (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
           </details>
         </div>
         <div class="am-value">
@@ -193,7 +194,7 @@
           </table></div>
           <details><summary>Where it comes from</summary>
             <p>B11 (h-reflex-m-wave-published-ia): the MUAP of the ReMoto_AIDP scenarios (issue <a href="https://github.com/remoto-simulator/remoto/issues/82" target="_blank" rel="noopener">#82</a>): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP</p>
-            <p>the amplitudes of the ReMoto_AIDP scenarios, as in the triceps surae, and their durations times 1.4: the MUAP of the tibialis anterior of people has 1.42 times the time constant of that of the triceps surae (issue <a href="https://github.com/remoto-simulator/remoto/issues/149" target="_blank" rel="noopener">#149</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/emg.md#211-why-the-ta-starts-above-the-soleus-the-number-of-active-units-not-the-positions" target="_blank" rel="noopener">21.1</a>)</p>
+            <p>the amplitudes of the ReMoto_AIDP scenarios, as in the triceps surae, and their durations times 1.4: the MUAP of the tibialis anterior of people has 1.42 times the time constant of that of the triceps surae (issue <a href="https://github.com/remoto-simulator/remoto/issues/149" target="_blank" rel="noopener">#149</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/emg.md#211-why-the-ta-starts-above-the-soleus-the-number-of-active-units-not-the-positions" target="_blank" rel="noopener">21.1</a>)</p>
           </details>
         </div>
         <div class="am-value">
@@ -219,12 +220,38 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>A41 (maximal-contraction-triceps): the 3586 N of the soleus in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
-            <p>A41 (maximal-contraction-triceps): the 1306 N of the medial gastrocnemius in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
-            <p>A41 (maximal-contraction-triceps): the 606 N of the lateral gastrocnemius in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
+            <p>A41 (maximal-contraction-triceps): the 3586 N of the soleus in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
+            <p>A41 (maximal-contraction-triceps): the 1306 N of the medial gastrocnemius in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
+            <p>A41 (maximal-contraction-triceps): the 606 N of the lateral gastrocnemius in Arnold et al. (2010), its cross-sectional area times 61 N/cm², at 38 N/cm² (issue <a href="https://github.com/remoto-simulator/remoto/issues/176" target="_blank" rel="noopener">#176</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/muscle-and-torque.md#2310-the-triceps-surae-at-the-torque-of-people-issue-176" target="_blank" rel="noopener">23.10</a>); without the cosine of the pennation, which the Hill muscle applies itself; 38 N/cm² is tuned to the maximal torque of people, and the areas are those of the model of Arnold et al.</p>
           </details>
         </div>
         <h3>Motoneurons and descending command</h3>
+        <div class="am-value">
+          <p class="am-name"><b>Closing rate of the slow potassium of the motoneurons (ms⁻¹): lower in the first slow units, and higher in the later ones</b> <code>MARKOV_TYPE BETA</code></p>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Where</th><th>Value</th><th>Kind</th></tr></thead>
+            <tbody>
+              <tr><td>SOL, MG, LG, gKQ-S</td><td>BETA 0.0186</td><td>tuned here</td></tr>
+              <tr><td>SOL, MG, LG, gKQ-FR</td><td>BETA 0.082</td><td>tuned here</td></tr>
+            </tbody>
+          </table></div>
+          <details><summary>Where it comes from</summary>
+            <p>the closing rate of the slow potassium conductance of the S units, in ms⁻¹, 0.0186 in place of 0.025: with the value of the FR row, which the last S units approach, the conductance lasts longer in the first units of the pool than in the last ones, and the units recruited later start faster, as in people (issue <a href="https://github.com/remoto-simulator/remoto/issues/260" target="_blank" rel="noopener">#260</a>, MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/descending-command.md#4110-the-rate-at-which-the-units-of-the-soleus-start-what-the-model-lacks-the-sources-and-the-rule-written-before-the-runs-issue-260" target="_blank" rel="noopener">41.10</a>, <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/descending-command.md#4111-the-rate-at-which-the-units-of-the-soleus-start-the-result-issue-260" target="_blank" rel="noopener">41.11</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a>)</p>
+            <p>the closing rate of the slow potassium conductance of the FR units, in ms⁻¹, 0.082 in place of 0.05: the other end of the change along the S units (issue <a href="https://github.com/remoto-simulator/remoto/issues/260" target="_blank" rel="noopener">#260</a>, MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/descending-command.md#4110-the-rate-at-which-the-units-of-the-soleus-start-what-the-model-lacks-the-sources-and-the-rule-written-before-the-runs-issue-260" target="_blank" rel="noopener">41.10</a>, <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/descending-command.md#4111-the-rate-at-which-the-units-of-the-soleus-start-the-result-issue-260" target="_blank" rel="noopener">41.11</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a>)</p>
+          </details>
+        </div>
+        <div class="am-value">
+          <p class="am-name"><b>Maximal conductance of the synapses of the descending tract on the motoneurons of the soleus (nS)</b> <code>CONDUCTANCE_TYPE GMAX</code></p>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Where</th><th>Value</th><th>Kind</th></tr></thead>
+            <tbody>
+              <tr><td>SOL, TR CM_ext-MN S, TR CM_ext-MN FR, TR CM_ext-MN FF</td><td>GMAX 390</td><td>tuned here</td></tr>
+            </tbody>
+          </table></div>
+          <details><summary>Where it comes from</summary>
+            <p>the synapses of the descending tract on the motoneurons of the soleus at 0.65 times their conductance (600); those on the gastrocnemii stay at 600: the soleus fires too fast at high force because it takes the same command as the gastrocnemii (issue <a href="https://github.com/remoto-simulator/remoto/issues/268" target="_blank" rel="noopener">#268</a>, MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/descending-command.md#419-why-the-soleus-fires-too-fast-at-high-force-the-result-issue-268" target="_blank" rel="noopener">41.9</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a>). No source gives the share of each muscle in people</p>
+          </details>
+        </div>
         <div class="am-value">
           <p class="am-name"><b>Maximal conductance of the slow potassium of the motoneurons</b> <code>MARKOV_TYPE GMAX</code></p>
           <div class="tbl-wrap"><table>
@@ -236,9 +263,9 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the S units of the three nuclei of the triceps surae, 6 times that of configuration 24 (17); the BETA does not change. The largest of the two values run in issue <a href="https://github.com/remoto-simulator/remoto/issues/161" target="_blank" rel="noopener">#161</a> (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/motoneurons.md#153-the-rateforce-slope-of-the-triceps-surae-and-a-stronger-afterhyperpolarization" target="_blank" rel="noopener">15.3</a>)</p>
-            <p>A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FR units of the three nuclei of the triceps surae, 6 times that of configuration 24 (37.5); the BETA does not change. The largest of the two values run in issue <a href="https://github.com/remoto-simulator/remoto/issues/161" target="_blank" rel="noopener">#161</a> (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/motoneurons.md#153-the-rateforce-slope-of-the-triceps-surae-and-a-stronger-afterhyperpolarization" target="_blank" rel="noopener">15.3</a>)</p>
-            <p>A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FF units of the three nuclei of the triceps surae, 6 times that of configuration 24 (8); the BETA does not change. The largest of the two values run in issue <a href="https://github.com/remoto-simulator/remoto/issues/161" target="_blank" rel="noopener">#161</a> (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/motoneurons.md#153-the-rateforce-slope-of-the-triceps-surae-and-a-stronger-afterhyperpolarization" target="_blank" rel="noopener">15.3</a>)</p>
+            <p>A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the S units of the three nuclei of the triceps surae, 6 times that of configuration 24 (17); the BETA does not change. The largest of the two values run in issue <a href="https://github.com/remoto-simulator/remoto/issues/161" target="_blank" rel="noopener">#161</a> (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/motoneurons.md#153-the-rateforce-slope-of-the-triceps-surae-and-a-stronger-afterhyperpolarization" target="_blank" rel="noopener">15.3</a>)</p>
+            <p>A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FR units of the three nuclei of the triceps surae, 6 times that of configuration 24 (37.5); the BETA does not change. The largest of the two values run in issue <a href="https://github.com/remoto-simulator/remoto/issues/161" target="_blank" rel="noopener">#161</a> (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/motoneurons.md#153-the-rateforce-slope-of-the-triceps-surae-and-a-stronger-afterhyperpolarization" target="_blank" rel="noopener">15.3</a>)</p>
+            <p>A22 (trapezoid-triceps): the GMAX of the slow potassium conductance of the FF units of the three nuclei of the triceps surae, 6 times that of configuration 24 (8); the BETA does not change. The largest of the two values run in issue <a href="https://github.com/remoto-simulator/remoto/issues/161" target="_blank" rel="noopener">#161</a> (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/motoneurons.md#153-the-rateforce-slope-of-the-triceps-surae-and-a-stronger-afterhyperpolarization" target="_blank" rel="noopener">15.3</a>)</p>
           </details>
         </div>
         <div class="am-value">
@@ -250,7 +277,7 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>A19 (maximal-contraction-ta) and A22 (trapezoid-triceps): the exponent the authors chose for the tibialis anterior in issue <a href="https://github.com/remoto-simulator/remoto/issues/159" target="_blank" rel="noopener">#159</a> (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/muscle-and-torque.md#237-the-whole-pool-at-the-rates-of-people-the-weight-of-the-tract-by-size-and-674-n" target="_blank" rel="noopener">23.7</a>), and for the three muscles of the triceps surae in issue <a href="https://github.com/remoto-simulator/remoto/issues/164" target="_blank" rel="noopener">#164</a>: the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units of each nucleus, so the three nuclei fire whole with the S units near the rates of the tibialis anterior of issue <a href="https://github.com/remoto-simulator/remoto/issues/159" target="_blank" rel="noopener">#159</a>; the same in maximal-contraction-triceps-high-tension</p>
+            <p>A19 (maximal-contraction-ta) and A22 (trapezoid-triceps): the exponent the authors chose for the tibialis anterior in issue <a href="https://github.com/remoto-simulator/remoto/issues/159" target="_blank" rel="noopener">#159</a> (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/muscle-and-torque.md#237-the-whole-pool-at-the-rates-of-people-the-weight-of-the-tract-by-size-and-674-n" target="_blank" rel="noopener">23.7</a>), and for the three muscles of the triceps surae in issue <a href="https://github.com/remoto-simulator/remoto/issues/164" target="_blank" rel="noopener">#164</a>: the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units of each nucleus, so the three nuclei fire whole with the S units near the rates of the tibialis anterior of issue <a href="https://github.com/remoto-simulator/remoto/issues/159" target="_blank" rel="noopener">#159</a>; the same in maximal-contraction-triceps-high-tension</p>
           </details>
         </div>
         <div class="am-value">
@@ -258,13 +285,13 @@
           <div class="tbl-wrap"><table>
             <thead><tr><th>Where</th><th>Value</th><th>Kind</th></tr></thead>
             <tbody>
-              <tr><td>SOL</td><td>0.009</td><td>tuned here</td></tr>
+              <tr><td>SOL</td><td>0.014</td><td>tuned here</td></tr>
               <tr><td>TA</td><td>0.002</td><td>tuned here</td></tr>
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>re-fit with every value of this profile, by the rule of the authors in issue <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">#170</a> (a value fit to a single row is fit again with the whole profile): 0.009, the probability at which the persistence of the F wave of the soleus from 20 µV is that of Fisher (1978), 0.86 in 180 stimuli against 0.86 and 0.83; with the Ia afferents of B12 the reflex leaves 248 somas to invade, against 67 or 68 in B11, and the 0.023 of B11 gives 0.99 (MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/nerve-stimulation.md#20-the-f-wave-the-recurrent-discharge-and-the-waves-it-gives" target="_blank" rel="noopener">20</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#373-the-values-chosen-with-the-profile" target="_blank" rel="noopener">37.3</a>)</p>
-            <p>the choice of the authors in issue <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">#170</a>: 0.002, the probability at which the persistence of the F wave of the tibialis anterior from 20 µV is that of Fisher (1978), 0.33 against 0.32 and 0.33, the source of the value of the soleus (MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/nerve-stimulation.md#20-the-f-wave-the-recurrent-discharge-and-the-waves-it-gives" target="_blank" rel="noopener">20</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#373-the-values-chosen-with-the-profile" target="_blank" rel="noopener">37.3</a>)</p>
+            <p>re-fit with every value of this version, by the rule of the authors in issue <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">#170</a> (a value fit to a single row is fit again with the whole profile): 0.014, where the persistence of the F wave of the soleus from 20 µV, the median of seeds 1 to 5, is 0.85, against 0.86 and 0.83 in Fisher (1978). Version 3 has 0.009, which gives 0.71 here: the larger Ia synapses leave fewer somas to invade (MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#20-the-f-wave-the-recurrent-discharge-and-the-waves-it-gives" target="_blank" rel="noopener">20</a>, <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3711-the-rule-of-version-4-written-before-the-runs-issue-237" target="_blank" rel="noopener">37.11</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a>)</p>
+            <p>the choice of the authors in issue <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">#170</a>: 0.002, the probability at which the persistence of the F wave of the tibialis anterior from 20 µV is that of Fisher (1978), 0.33 against 0.32 and 0.33, the source of the value of the soleus (MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#20-the-f-wave-the-recurrent-discharge-and-the-waves-it-gives" target="_blank" rel="noopener">20</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#373-the-values-chosen-with-the-profile" target="_blank" rel="noopener">37.3</a>)</p>
           </details>
         </div>
         <div class="am-value">
@@ -272,13 +299,13 @@
           <div class="tbl-wrap"><table>
             <thead><tr><th>Where</th><th>Value</th><th>Kind</th></tr></thead>
             <tbody>
-              <tr><td>DT, CM_ext</td><td>QUANTITY 1200</td><td>tuned here</td></tr>
+              <tr><td>DT, CM_ext</td><td>QUANTITY 1800</td><td>tuned here</td></tr>
               <tr><td>DT, CM_flex</td><td>QUANTITY 1800</td><td>tuned here</td></tr>
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>1200 axons, of which each motoneuron of the triceps surae receives 30%, that is, 360 (issue <a href="https://github.com/remoto-simulator/remoto/issues/230" target="_blank" rel="noopener">#230</a>, MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/descending-command.md#264-the-highest-rate-of-a-descending-axon-the-limit-of-the-command" target="_blank" rel="noopener">26.4</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a>). The 360 are an effective number, chosen for the pool to fire whole at 100 spikes/s in each axon, where the 400 of version 2 (120 on a motoneuron) needed 300; they are not an anatomical count. They stand for the whole descending command, cortex, brain stem and interneurons: the sources give at most 140 axons with a direct connection from the cortex</p>
-            <p>1800 axons, of which each motoneuron of the tibialis anterior receives 20%, that is, 360 (issue <a href="https://github.com/remoto-simulator/remoto/issues/230" target="_blank" rel="noopener">#230</a>, MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/descending-command.md#264-the-highest-rate-of-a-descending-axon-the-limit-of-the-command" target="_blank" rel="noopener">26.4</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a>). The 360 are an effective number, chosen for the pool to fire whole at 100 spikes/s in each axon, where the 400 of version 2 (80 on a motoneuron) needed 450; they are not an anatomical count. They stand for the whole descending command, cortex, brain stem and interneurons: the sources give at most 140 axons with a direct connection from the cortex</p>
+            <p>1800 axons, of which each motoneuron of the triceps surae receives 30%, that is, 540, in place of the 1200 and 360 of version 3 (issues <a href="https://github.com/remoto-simulator/remoto/issues/230" target="_blank" rel="noopener">#230</a> and #269, MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/descending-command.md#264-the-highest-rate-of-a-descending-axon-the-limit-of-the-command" target="_blank" rel="noopener">26.4</a>, <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a>). The 540 are an effective number, the smallest in steps of 200 axons of the tract with which the whole pool fires at 100 spikes/s in each axon with the smaller synapses on the soleus; they are not an anatomical count. They stand for the whole descending command, cortex, brain stem and interneurons: the sources give at most 140 axons with a direct connection from the cortex. A scenario that gives each muscle a tract of its own has the same number in each one</p>
+            <p>1800 axons, of which each motoneuron of the tibialis anterior receives 20%, that is, 360 (issue <a href="https://github.com/remoto-simulator/remoto/issues/230" target="_blank" rel="noopener">#230</a>, MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/descending-command.md#264-the-highest-rate-of-a-descending-axon-the-limit-of-the-command" target="_blank" rel="noopener">26.4</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a>). The 360 are an effective number, chosen for the pool to fire whole at 100 spikes/s in each axon, where the 400 of version 2 (80 on a motoneuron) needed 450; they are not an anatomical count. They stand for the whole descending command, cortex, brain stem and interneurons: the sources give at most 140 axons with a direct connection from the cortex</p>
           </details>
         </div>
         <div class="am-value">
@@ -290,7 +317,7 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>the persistent calcium current of the dendrite lasts as in the article it comes from, Elias, Chaud and Kohn (2012), and not one pulse (issue <a href="https://github.com/remoto-simulator/remoto/issues/186" target="_blank" rel="noopener">#186</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/motoneurons.md#172-the-calcium-current-by-the-rule-of-its-article-issue-186" target="_blank" rel="noopener">17.2</a>); its size is gammaCa, in tables</p>
+            <p>the persistent calcium current of the dendrite lasts as in the article it comes from, Elias, Chaud and Kohn (2012), and not one pulse (issue <a href="https://github.com/remoto-simulator/remoto/issues/186" target="_blank" rel="noopener">#186</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/motoneurons.md#172-the-calcium-current-by-the-rule-of-its-article-issue-186" target="_blank" rel="noopener">17.2</a>); its size is gammaCa, in tables</p>
           </details>
         </div>
         <div class="am-value">
@@ -302,7 +329,7 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>the size of the persistent calcium current of the dendrite, at which the rates of the units stay with those of people and part of their ΔF is there (issue <a href="https://github.com/remoto-simulator/remoto/issues/186" target="_blank" rel="noopener">#186</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/motoneurons.md#172-the-calcium-current-by-the-rule-of-its-article-issue-186" target="_blank" rel="noopener">17.2</a>)</p>
+            <p>the size of the persistent calcium current of the dendrite, at which the rates of the units stay with those of people and part of their ΔF is there (issue <a href="https://github.com/remoto-simulator/remoto/issues/186" target="_blank" rel="noopener">#186</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/motoneurons.md#172-the-calcium-current-by-the-rule-of-its-article-issue-186" target="_blank" rel="noopener">17.2</a>)</p>
           </details>
         </div>
         <h3>Nerve</h3>
@@ -320,15 +347,27 @@
           </details>
         </div>
         <div class="am-value">
-          <p class="am-name"><b>Threshold of the axons to the stimulus of the nerve</b> <code>nerveStimulus</code></p>
+          <p class="am-name"><b>Threshold of the axons to the stimulus of the nerve, and duration of the pulse</b> <code>nerveStimulus</code></p>
           <div class="tbl-wrap"><table>
             <thead><tr><th>Where</th><th>Value</th><th>Kind</th></tr></thead>
             <tbody>
-              <tr><td>PTN</td><td>thresholdModel charge, tauSensory 1</td><td>tuned here</td></tr>
+              <tr><td>PTN</td><td>thresholdModel charge, tauSensory 1, pulseSteps width</td><td>tuned here</td></tr>
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>B12 (h-reflex-m-wave): the threshold by charge on the posterior tibial nerve (issue <a href="https://github.com/remoto-simulator/remoto/issues/98" target="_blank" rel="noopener">#98</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/nerve-stimulation.md#14-the-h-reflex-and-the-m-wave-against-the-width-of-the-pulse" target="_blank" rel="noopener">14</a>), with the time constant of the sensory axons at 1.0 ms in place of 0.65 and that of the motor axons at its default of 0.45 ms: the set of issue <a href="https://github.com/remoto-simulator/remoto/issues/148" target="_blank" rel="noopener">#148</a> (section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a>), which puts the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) inside the quartiles of their 12 people</p>
+            <p>B12 (h-reflex-m-wave): the threshold by charge on the posterior tibial nerve (issue <a href="https://github.com/remoto-simulator/remoto/issues/98" target="_blank" rel="noopener">#98</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#14-the-h-reflex-and-the-m-wave-against-the-width-of-the-pulse" target="_blank" rel="noopener">14</a>), with the time constant of the sensory axons at 1.0 ms in place of 0.65 and that of the motor axons at its default of 0.45 ms: the set of issue <a href="https://github.com/remoto-simulator/remoto/issues/148" target="_blank" rel="noopener">#148</a> (section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a>), which puts the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) inside the quartiles of their 12 people; and the pulse that lasts exactly its width, 1.00 ms in place of 1.05 for a pulse of 1 ms at a step of 0.05 ms (pulseSteps, issue <a href="https://github.com/remoto-simulator/remoto/issues/156" target="_blank" rel="noopener">#156</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#143-how-many-steps-each-pulse-of-a-train-lasts" target="_blank" rel="noopener">14.3</a>), in the profile from version 5 on (issue <a href="https://github.com/remoto-simulator/remoto/issues/269" target="_blank" rel="noopener">#269</a>, section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3713-the-rule-of-version-5-of-the-profile-written-before-the-runs-issue-269" target="_blank" rel="noopener">37.13</a>)</p>
+          </details>
+        </div>
+        <div class="am-value">
+          <p class="am-name"><b>Spread of the thresholds of the axons around the line of their type, as a fraction of each one</b> <code>MISCELLANEOUS VALUE</code></p>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Where</th><th>Value</th><th>Kind</th></tr></thead>
+            <tbody>
+              <tr><td>axonThresholdSTD</td><td>VALUE 0.15</td><td>tuned here</td></tr>
+            </tbody>
+          </table></div>
+          <details><summary>Where it comes from</summary>
+            <p>the spread of the thresholds of the axons of the nerves, 15% of each one in place of 5%: the M wave grows with the current over a range nearer that of people (issue <a href="https://github.com/remoto-simulator/remoto/issues/267" target="_blank" rel="noopener">#267</a>, MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#148-wider-thresholds-of-the-motor-axons-together-with-the-size-of-the-reflex-issue-267" target="_blank" rel="noopener">14.8</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a>)</p>
           </details>
         </div>
         <div class="am-value">
@@ -341,7 +380,7 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>B12 (h-reflex-m-wave): the thresholds of the Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (18 and 9 mA at 1 ms): the set of issue <a href="https://github.com/remoto-simulator/remoto/issues/148" target="_blank" rel="noopener">#148</a> (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a>)</p>
+            <p>B12 (h-reflex-m-wave): the thresholds of the Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (18 and 9 mA at 1 ms): the set of issue <a href="https://github.com/remoto-simulator/remoto/issues/148" target="_blank" rel="noopener">#148</a> (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a>)</p>
             <p>B14 (posterior-root-reflexes): the thresholds of the Ia afferents of the tibialis anterior at those of the Ia afferents of the posterior tibial nerve, 0.35 times the 18 and 9 mA of configuration 24 at 1 ms (issue <a href="https://github.com/remoto-simulator/remoto/issues/110" target="_blank" rel="noopener">#110</a>); whether they are on is the protocol of each scenario</p>
           </details>
         </div>
@@ -351,11 +390,11 @@
           <div class="tbl-wrap"><table>
             <thead><tr><th>Where</th><th>Value</th><th>Kind</th></tr></thead>
             <tbody>
-              <tr><td>AF Ia-MN S, AF Ia-MN FR, AF Ia-MN FF, SOL, MG, LG</td><td>GMAX 330</td><td>tuned here</td></tr>
+              <tr><td>AF Ia-MN S, AF Ia-MN FR, AF Ia-MN FF, SOL, MG, LG</td><td>GMAX 360</td><td>tuned here</td></tr>
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>B12 (h-reflex-m-wave): the Ia synapses on the motoneurons of the triceps surae at 0.55 times their conductance (600): the set of issue <a href="https://github.com/remoto-simulator/remoto/issues/148" target="_blank" rel="noopener">#148</a> (MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a>)</p>
+            <p>the Ia synapses on the motoneurons of the triceps surae at 0.6 times their conductance in configuration 24 (600), 360 nS in place of the 330 of B12 (h-reflex-m-wave, issue <a href="https://github.com/remoto-simulator/remoto/issues/148" target="_blank" rel="noopener">#148</a>): the value that the search of issue <a href="https://github.com/remoto-simulator/remoto/issues/267" target="_blank" rel="noopener">#267</a> took together with the wider thresholds of the axons, so that the reflex keeps its size (MODEL-NOTES.md sections <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a>, <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#148-wider-thresholds-of-the-motor-axons-together-with-the-size-of-the-reflex-issue-267" target="_blank" rel="noopener">14.8</a> and <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a>)</p>
           </details>
         </div>
         <div class="am-value">
@@ -367,7 +406,7 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>the depression of the Ia synapses on the motoneurons (&quot;D&quot; in place of &quot;N&quot;), fitted again to the H reflex against the rate of the pulses of the 21 people of Ceñal Cisneros et al. (2026), whose table gives what is left of the reflex and not what it loses (issue <a href="https://github.com/remoto-simulator/remoto/issues/188" target="_blank" rel="noopener">#188</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/nerve-stimulation.md#141-the-h-reflex-against-the-rate-of-the-pulses" target="_blank" rel="noopener">14.1</a>). Version 1 had 4500 ms and 1.7%, fitted to the table read the wrong way round</p>
+            <p>the depression of the Ia synapses on the motoneurons (&quot;D&quot; in place of &quot;N&quot;), fitted again to the H reflex against the rate of the pulses of the 21 people of Ceñal Cisneros et al. (2026), whose table gives what is left of the reflex and not what it loses (issue <a href="https://github.com/remoto-simulator/remoto/issues/188" target="_blank" rel="noopener">#188</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#141-the-h-reflex-against-the-rate-of-the-pulses" target="_blank" rel="noopener">14.1</a>). Version 1 had 4500 ms and 1.7%, fitted to the table read the wrong way round</p>
           </details>
         </div>
         <div class="am-value">
@@ -379,7 +418,7 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>the chain fibre of the spindle takes the gains and the fusimotor drive of its source, Mileusnic et al. (2006), in place of those of bag 2 (issue <a href="https://github.com/remoto-simulator/remoto/issues/197" target="_blank" rel="noopener">#197</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/afferents-and-reflexes.md#61-the-chain-fibre-silent-in-the-original-as-an-option" target="_blank" rel="noopener">6.1</a>)</p>
+            <p>the chain fibre of the spindle takes the gains and the fusimotor drive of its source, Mileusnic et al. (2006), in place of those of bag 2 (issue <a href="https://github.com/remoto-simulator/remoto/issues/197" target="_blank" rel="noopener">#197</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/afferents-and-reflexes.md#61-the-chain-fibre-silent-in-the-original-as-an-option" target="_blank" rel="noopener">6.1</a>)</p>
           </details>
         </div>
         <div class="am-value">
@@ -391,7 +430,7 @@
             </tbody>
           </table></div>
           <details><summary>Where it comes from</summary>
-            <p>the synapses of the Ia inhibitory interneurons on the motoneurons of the soleus, at 10 nS in place of 500, which silences the H reflex: the size at which the reciprocal inhibition at rest is near that of people (issue <a href="https://github.com/remoto-simulator/remoto/issues/201" target="_blank" rel="noopener">#201</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/afferents-and-reflexes.md#451-the-reciprocal-inhibition-all-or-none-and-too-strong" target="_blank" rel="noopener">45.1</a>)</p>
+            <p>the synapses of the Ia inhibitory interneurons on the motoneurons of the soleus, at 10 nS in place of 500, which silences the H reflex: the size at which the reciprocal inhibition at rest is near that of people (issue <a href="https://github.com/remoto-simulator/remoto/issues/201" target="_blank" rel="noopener">#201</a>, MODEL-NOTES.md section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/afferents-and-reflexes.md#451-the-reciprocal-inhibition-all-or-none-and-too-strong" target="_blank" rel="noopener">45.1</a>)</p>
           </details>
         </div>
       </div>
@@ -402,29 +441,29 @@
       <div class="sec-body">
         <h2>What it reproduces, and what it does not</h2>
         <div class="prose">
-          <p>The main measures, on the engine of release 4.14.0. Some of these lines were used to choose the values, so they are not predictions: <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#3712-the-search-for-version-4-and-why-the-profile-stays-in-version-3-issue-237" target="_blank" rel="noopener">section 37.12</a> of the model notes says which, and has every line, the seeds and the condition of each. What people give is a range, a mean ± standard deviation or a median, as in the source.</p>
+          <p>The main measures, on the engine of release 4.14.0. In the contractions the Ia, Ib and II afferents are off: with them on, the rates at recruitment at 30% of the soleus and of the medial gastrocnemius are not inside people. Some of these lines were used to choose the values, so they are not predictions: <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">section 37.15</a> of the model notes says which, and has every line, the seeds and the condition of each. What people give is a range, a mean ± standard deviation or a median, as in the source.</p>
         </div>
         <h3>Contractions of the triceps surae</h3>
         <div class="tbl-wrap"><table class="am-results">
-            <thead><tr><th>Measure</th><th>People</th><th>Version 3</th><th>Result</th></tr></thead>
+            <thead><tr><th>Measure</th><th>People</th><th>Version 5</th><th>Result</th></tr></thead>
             <tbody>
-              <tr><td>Plateau rate of the soleus at 10, 30 and 50% MVC (spikes/s)</td><td>5.6–8.6, 7.2–9.6, 7.9–10.0</td><td>7.1, 7.9, 8.7</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
-              <tr><td>Rate at recruitment of the soleus at 10, 30 and 50% MVC (spikes/s)</td><td>5.1–6.0, 6.7–7.9, 5.0–8.6</td><td>5.85, 6.35, 6.64</td><td><span class="vm-st vm-st-open">in part: not at 30%</span></td></tr>
-              <tr><td>The same, medial gastrocnemius</td><td>5.7–7.5, 6.4–9.0, 7.0–10.0</td><td>5.91, 6.37, 6.67</td><td><span class="vm-st vm-st-open">in part: only at 10%</span></td></tr>
-              <tr><td>Slope of the rate against the force, soleus (Hz per % MVC)</td><td>0.13–0.68, 0.19–0.38, 0.15–0.45</td><td>0.393, 0.245, 0.201</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
-              <tr><td>The same, medial gastrocnemius</td><td>0.45–0.88, 0.26–0.45, 0.22–0.34</td><td>0.391, 0.242, 0.202</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
-              <tr><td>Maximal torque at 0° (N·m)</td><td>89–114, estimated</td><td>111.1</td><td><span class="vm-st vm-st-reproduces">reproduces, by calibration</span></td></tr>
-              <tr><td>Maximal torque at 20° (N·m)</td><td>120–154, estimated</td><td>94.2</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
-              <tr><td>Fluctuation of the force at 10 and 30% MVC, constant command (SD, % MVC)</td><td>0.14–0.17, 0.30–0.42</td><td>0.044, 0.107</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
-              <tr><td>Median frequency of the EMG of the soleus at 5, 10 and 20% MVC (Hz)</td><td>121.4 ± 18.6, 120.3 ± 21.2, 130.3 ± 23.0</td><td>136.2, 133.2, 127.7</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
-              <tr><td>The same, medial gastrocnemius</td><td>122.9 ± 20.9, 124.9 ± 20.4, 135.7 ± 28.0</td><td>154.3, 154.6, 147.1</td><td><span class="vm-st vm-st-open">in part: only at 20%</span></td></tr>
-              <tr><td>Stiffness of the ankle (N·m/rad)</td><td>66.2–96.4</td><td>21.9</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
-              <tr><td>Reflex gain of the ankle (N·m·s/rad)</td><td>8.2–19.6</td><td>−1.8</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
+              <tr><td>Plateau rate of the soleus at 10, 30 and 50% MVC (spikes/s)</td><td>5.6–8.6, 7.2–9.6, 7.9–10.0</td><td>6.7, 8.3, 9.4</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
+              <tr><td>Rate at recruitment of the soleus at 10, 30 and 50% MVC (spikes/s)</td><td>5.1–6.0, 6.7–7.9, 5.0–8.6</td><td>5.64, 7.03, 7.65</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
+              <tr><td>The same, medial gastrocnemius</td><td>5.7–7.5, 6.4–9.0, 7.0–10.0</td><td>6.88, 7.75, 7.91</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
+              <tr><td>Slope of the rate against the force, soleus (Hz per % MVC)</td><td>0.13–0.68, 0.19–0.38, 0.15–0.45</td><td>0.382, 0.234, 0.191</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
+              <tr><td>The same, medial gastrocnemius</td><td>0.45–0.88, 0.26–0.45, 0.22–0.34</td><td>0.621, 0.368, 0.413</td><td><span class="vm-st vm-st-open">in part: not at 50%</span></td></tr>
+              <tr><td>Maximal torque at 0° (N·m)</td><td>89–114, estimated</td><td>119.5</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce: above people</span></td></tr>
+              <tr><td>Maximal torque at 20° (N·m)</td><td>120–154, estimated</td><td>101.6</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
+              <tr><td>Fluctuation of the force at 10 and 30% MVC, constant command (SD, % MVC)</td><td>0.14–0.17, 0.30–0.42</td><td>0.036, 0.175</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
+              <tr><td>Median frequency of the EMG of the soleus at 5, 10 and 20% MVC (Hz)</td><td>121.4 ± 18.6, 120.3 ± 21.2, 130.3 ± 23.0</td><td>142.9, 136.5, 131.1</td><td><span class="vm-st vm-st-open">in part: not at 5%</span></td></tr>
+              <tr><td>The same, medial gastrocnemius</td><td>122.9 ± 20.9, 124.9 ± 20.4, 135.7 ± 28.0</td><td>143.4, 142.3, 139.3</td><td><span class="vm-st vm-st-reproduces">reproduces, at the limit at 5%</span></td></tr>
+              <tr><td>Stiffness of the ankle (N·m/rad)</td><td>66.2–96.4</td><td>21.7</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
+              <tr><td>Reflex gain of the ankle (N·m·s/rad)</td><td>8.2–19.6</td><td>−1.4</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
             </tbody>
         </table></div>
         <h3>Contractions of the tibialis anterior</h3>
         <div class="tbl-wrap"><table class="am-results">
-            <thead><tr><th>Measure</th><th>People</th><th>Version 3</th><th>Result</th></tr></thead>
+            <thead><tr><th>Measure</th><th>People</th><th>Version 5</th><th>Result</th></tr></thead>
             <tbody>
               <tr><td>Maximal torque at −15° (N·m)</td><td>17.4–29.9</td><td>25.0</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
               <tr><td>Median frequency of the EMG at 5, 10 and 20% MVC (Hz)</td><td>96.5 ± 15.2, 97.6 ± 18.0, 99.8 ± 19.6</td><td>111.4, 113.1, 111.8</td><td><span class="vm-st vm-st-reproduces">reproduces, at the limit at 5%</span></td></tr>
@@ -433,45 +472,22 @@
         </table></div>
         <h3>Nerve and reflexes</h3>
         <div class="tbl-wrap"><table class="am-results">
-            <thead><tr><th>Measure</th><th>People</th><th>Version 3</th><th>Result</th></tr></thead>
+            <thead><tr><th>Measure</th><th>People</th><th>Version 5</th><th>Result</th></tr></thead>
             <tbody>
-              <tr><td>Threshold of the H reflex over that of the M wave, pulses of 50 and 2000 µs</td><td>0.80, 0.39</td><td>0.70 (0.69–0.72), 0.37 (0.37–0.38); inside at 40 of 40</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
-              <tr><td>Hmax/Mmax, pulses of 50 to 2000 µs</td><td>0.47 to 0.54</td><td>0.48 to 0.58; inside at 40 of 40</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
-              <tr><td>Maximal M wave of the soleus (mV)</td><td>7.6 to 16.9</td><td>11.8 to 16.0</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
-              <tr><td>Fall of the H reflex at 1, 2 and 5 Hz (%)</td><td>57, 68, 70</td><td>45 (43–48), 66 (63–70), 81 (79–84)</td><td><span class="vm-st vm-st-open">in part: only at 2 Hz</span></td></tr>
-              <tr><td>Second posterior root reflex over the first, soleus, at 25, 50, 200 and 400 ms</td><td>0.01 (to 0.06), 0.02 (0.01–0.13), 0.64 (0.47–0.84), 0.52 (0.35–0.73)</td><td>0.11 (0.10–0.12), 0.01, 0.76 (0.73–0.77), 0.76 (0.74–0.80)</td><td><span class="vm-st vm-st-open">in part: at 50 and 200 ms</span></td></tr>
-              <tr><td>Recurrent inhibition (units that fire again) and Ib inhibition (reflex over the test)</td><td>6 to 87% of the first; 0.89</td><td>0 to 4; 1.00</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
+              <tr><td>Threshold of the H reflex over that of the M wave, pulses of 50 and 2000 µs</td><td>0.80, 0.39</td><td>0.70 (0.68–0.74), 0.38 (0.36–0.41)</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
+              <tr><td>Hmax/Mmax, pulses of 50 to 2000 µs</td><td>0.47 to 0.54</td><td>0.55 to 0.61; inside at 8 of 8</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
+              <tr><td>Maximal M wave of the soleus (mV)</td><td>7.6 to 16.9</td><td>16.0 (14.4–18.2)</td><td><span class="vm-st vm-st-reproduces">reproduces</span></td></tr>
+              <tr><td>Fall of the H reflex at 1, 2 and 5 Hz (%)</td><td>57, 68, 70</td><td>47 (43–48), 63 (62–70), 80 (78–83)</td><td><span class="vm-st vm-st-open">in part: only at 2 Hz</span></td></tr>
+              <tr><td>Second posterior root reflex over the first, soleus, at 25, 50, 200 and 400 ms</td><td>0.01 (to 0.06), 0.02 (0.01–0.13), 0.64 (0.47–0.84), 0.52 (0.35–0.73)</td><td>0.13 (0.12–0.14), 0.01 (0.01–0.01), 0.84 (0.78–0.84), 0.84 (0.79–0.85)</td><td><span class="vm-st vm-st-open">in part: at 50 and 200 ms</span></td></tr>
+              <tr><td>Recurrent inhibition (units that fire again) and Ib inhibition (reflex over the test)</td><td>6 to 87% of the first; 0.89</td><td>0 to 2; 1.00</td><td><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></td></tr>
             </tbody>
         </table></div>
         <h3>In the validity matrix</h3>
         <div class="prose">
-          <p>The 4 rows of the <a href="../validity/">validity matrix</a> that name this version.</p>
+          <p>The <a href="../validity/">validity matrix</a> gets the rows of version 5 with the next release. Until then they are in <a href="https://github.com/remoto-simulator/remoto/blob/master/MODEL-NOTES.md" target="_blank" rel="noopener">the model notes</a>.</p>
         </div>
         <ul class="vm-rows am-rows">
-          <li class="am-row">
-            <p class="vm-measure">Output of the H reflex of the soleus at rest against the fraction of the Ia fibres that fire</p>
-            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
-            <p>H/(Mmax − M) at 10, 43 and 80% of the Ia fibres: 0.0, 0.0 and 23.6% (21.0 to 27.4), against 9.7 (± 13.9; 1 to 32 among the people), 28.1 and 51.5%. The first motoneuron answers with 46.2% of the fibres (45.8 to 47.2). From 300 to 360 nS in the Ia synapses the output at 80% is 15.7 to 33.4%. With a constant current of 3 nA in the soma of the motoneurons, the largest with which none fires on its own, 0.0, 11.9 and 58.6%, and Hmax/Mmax 0.74; with the synapses then at 240 nS, which gives Hmax/Mmax back, 0.0, 3.3 and 29.1%</p>
-            <p><a href="../validity/#row-output-of-the-h-reflex-of-the-soleus-at-rest-against-the-fraction-of-the-ia-fibres-that-fire">the whole row</a></p>
-          </li>
-          <li class="am-row">
-            <p class="vm-measure">Depression of the H reflex by a pair of pulses 1 to 5 s apart, and by trains at 1 Hz, with one pair of values of the depression</p>
-            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">does not reproduce (a pair of values for each protocol does)</span></p>
-            <p>with the 2500 ms and 7.5% of the profile, a second reflex of 83, 90 and 97% of the first at 1, 2 and 5 s with half of Hmax, against 40, 56 and 90% in Özyurt et al. and 60, 76 and 98% in Stein et al.; 89 and 92% at 2.5 s with a small and a large reflex, against 52 and 61% in the 7 people of <a class="vm-cite" href="../validity/#ref-field-fote-brown-and-lindley-2006">Field-Fote, Brown and Lindley (2006)</a>. No pair of values from 700 to 5000 ms and from 5.5 to 50% brings the pairs of Özyurt et al. at 2 and 5 s and the train of Floeter and Kohn within 10 points together; the nearest, 1600 ms and 29.5%, gives 71% at 2 s</p>
-            <p><a href="../validity/#row-depression-of-the-h-reflex-by-a-pair-of-pulses-1-to-5-s-apart-and-by-trains-at-1-hz-with-one-pair-of-values-of-the-depression">the whole row</a></p>
-          </li>
-          <li class="am-row">
-            <p class="vm-measure">Amplitude of the surface MUAPs of the units of a weak contraction, triceps surae</p>
-            <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-open">open</span> <span class="vm-st-text">reproduces (5% MVC); open (the level of the MUAPs of people is not known)</span></p>
-            <p>at 5% MVC, 148, 54 and 24 of the 302, 116 and 50 active units of the soleus, the MG and the LG have a surface MUAP of at least the 10th percentile of people (9.3, 11.4 and 10.2 µV), with a median of 21.6, 25.5 and 23.9 µV, against 21.6, 35.4 and 24.0 (10th to 90th percentile 9.3 to 43.9, 11.4 to 115.9 and 10.2 to 89.5); a person has 9, 9 and 6 MUAPs (3 to 23). At 0.7% MVC, 30, 9 and 2. With the MUAP of the scenarios without the profile, 85, 27 and 13 at 5% MVC, with medians of 15.5, 21.7 and 14.7 µV, and 15, 1 and 1 at 0.7%</p>
-            <p><a href="../validity/#row-amplitude-of-the-surface-muaps-of-the-units-of-a-weak-contraction-triceps-surae">the whole row</a></p>
-          </li>
-          <li class="am-row">
-            <p class="vm-measure">What version 3 of the profile of the ankle, with more descending axons, takes out of the range of people</p>
-            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">does not reproduce, by 0.03 spikes/s and 0.1 Hz: version 3 was accepted by the maintainer with these two losses, for a tract that fires at 100 spikes/s and not at 300 and 450 at the maximal force. The search for a version 4 ended with version 3 kept; what the model lacks is a rate at recruitment that grows more with the force (issue <a href="https://github.com/remoto-simulator/remoto/issues/260" target="_blank" rel="noopener">#260</a>)</span></p>
-            <p>rate at recruitment of the GM at 30% MVC 6.37 spikes/s (6.52 in version 2), against 7.7 (6.4 to 9.0); median frequency of the EMG of the TA at 5% 111.8 Hz (106.0 in version 2), against 96.5 ± 15.2, that is, up to 111.7</p>
-            <p><a href="../validity/#row-what-version-3-of-the-profile-of-the-ankle-with-more-descending-axons-takes-out-of-the-range-of-people">the whole row</a></p>
-          </li>
+
         </ul>
       </div>
     </section>
@@ -481,23 +497,23 @@
       <div class="sec-body">
         <h2>The public scenarios</h2>
         <div class="prose">
-          <p>No public scenario uses version 3 yet. Version 1 is still that of 3 of them, each with the changes that its task asks for. The calibrated scenarios are to be made again with a version that passes the gate, and none has passed it yet (issue <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">#194</a>). The other calibrated scenarios have sets of parameters of their own.</p>
+          <p>No public scenario uses version 5 yet. Version 1 is still that of 3 of them, each with the changes that its task asks for. The calibrated scenarios are to be made again with version 5 (issue <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">#194</a>). The other calibrated scenarios have sets of parameters of their own.</p>
         </div>
         <ul class="cat">
           <li>
             <b><a href="../scenarios/#ankle-perturbations">E18 &middot; Ankle position perturbations (calibrated)</a></b>
             <i>ankle-perturbations &middot; has a row in the matrix</i>
-            <p>Written from <a href="../scenarios/#legacy-ankle-perturbations"><code>legacy-ankle-perturbations</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/ankle-perturbations.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
+            <p>Written from <a href="../scenarios/#legacy-ankle-perturbations"><code>legacy-ankle-perturbations</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/ankle-perturbations.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
           </li>
           <li>
             <b><a href="../scenarios/#clonus">E19 &middot; Ankle clonus (calibrated)</a></b>
             <i>clonus &middot; has a row in the matrix</i>
-            <p>Written from <a href="../scenarios/#legacy-clonus"><code>legacy-clonus</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/clonus.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
+            <p>Written from <a href="../scenarios/#legacy-clonus"><code>legacy-clonus</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/clonus.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
           </li>
           <li>
             <b><a href="../scenarios/#maximal-contraction-triceps">A41 &middot; Maximal contraction of the triceps surae at the torque of people (calibrated)</a></b>
             <i>maximal-contraction-triceps &middot; has a row in the matrix</i>
-            <p>Written from <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/maximal-contraction-triceps.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
+            <p>Written from <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/maximal-contraction-triceps.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
           </li>
         </ul>
       </div>
@@ -508,13 +524,13 @@
       <div class="sec-body">
         <h2>Use it and cite it</h2>
         <div class="prose">
-          <p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "ankle-3"</code>, and run <code>scripts/calibrated-scenarios.py</code> (<a href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/docs/model-notes/calibration-and-person.md#37-the-calibrated-profile-of-the-ankle-issue-170" target="_blank" rel="noopener">section 37</a> of the model notes). The command then has to be adjusted: the same command gives another torque.</p>
-          <p>Any change of a value makes a new version. In a publication, give the version of the model and that of ReMoto: <q>ReMoto ankle model, version 3 (gate not passed), ReMoto 4.14.0</q>.</p>
+          <p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "ankle-5"</code>, and run <code>scripts/calibrated-scenarios.py</code> (<a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#37-the-calibrated-profile-of-the-ankle-issue-170" target="_blank" rel="noopener">section 37</a> of the model notes). The command then has to be adjusted: the same command gives another torque.</p>
+          <p>Any change of a value makes a new version. In a publication, give the version of the model and that of ReMoto: <q>ReMoto ankle model, version 5 (under test), ReMoto X.Y.Z</q>.</p>
         </div>
         <ul class="links mt-16">
           <li><a class="btn primary" href="../scenarios/">The scenarios</a></li>
           <li><a class="btn" href="../validity/">Validity matrix</a></li>
-          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/v4.14.0/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener">The file of the model</a></li>
+          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener">The file of the model</a></li>
         </ul>
       </div>
     </section>
