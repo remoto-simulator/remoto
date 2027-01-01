@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.regex.Pattern;
 
@@ -30,6 +31,8 @@ class AnkleModelPageTest {
     /** The page is about the current version; the public scenarios use version 1 until issue #194. */
     private static final Map<?, ?> PROFILE = profile("ankle");
     private static final Map<?, ?> USED = profile("ankle-1");
+    /** The version that the gate tested, whose verdict the page shows. */
+    private static final Map<?, ?> TESTED = profile("ankle-3");
 
     /** The page in the repository is that of the profile as it is: who changes a value builds it again. */
     @Test
@@ -52,9 +55,13 @@ class AnkleModelPageTest {
             for (Object group : ((Map<?, ?>) PROFILE.get("gate")).keySet()) {
                 assertThat(page.equals(PT) || html.contains("<td>" + group + "</td>")).as("%s: %s", page, group).isTrue();
             }
-            assertThat(((Map<?, ?>) PROFILE.get("gate")).values()).as("the verdict of the gate, which the page says in fixed words")
+            assertThat(((Map<?, ?>) PROFILE.get("gate")).values()).as("the gate did not test this version, which the page says in fixed words")
+                    .allMatch(Objects::isNull);
+            assertThat(((Map<?, ?>) TESTED.get("gate")).values()).as("the verdict on the version it tested, in fixed words too")
                     .allMatch("does not pass"::equals);
-            assertThat(html).as("%s: the verdict of the gate", page).contains(page.equals(PT) ? "<b>não passou no marco</b>" : "<b>did not pass the gate</b>");
+            assertThat(html).as("%s: the state of the version", page)
+                    .contains(page.equals(PT) ? "<b>ainda não foi testada no marco</b>" : "<b>has not been through the gate</b>")
+                    .contains(page.equals(PT) ? "com a versão 3, que <b>não passou</b>" : "with version 3, which <b>did not pass</b>");
         }
     }
 
@@ -66,7 +73,7 @@ class AnkleModelPageTest {
             names = files.map(f -> f.getFileName().toString()).filter(n -> n.matches("ankle-\\d+\\.profile\\.json"))
                     .map(n -> n.replace(".profile.json", "")).sorted().toList();
         }
-        assertThat(names).contains("ankle-1", "ankle-2", "ankle-3", "ankle-4");
+        assertThat(names).contains("ankle-1", "ankle-2", "ankle-3", "ankle-4", "ankle-5");
         for (String page : List.of(EN, PT)) {
             String table = read(page).split("<table class=\"am-versions\">")[1].split("</table>")[0];
             assertThat(found("<code>(ankle-\\d+)</code>", table)).as(page).isEqualTo(names);
@@ -91,7 +98,7 @@ class AnkleModelPageTest {
         String english = USED.get("name") + ", version " + version + ", " + USED.get("status");
         String portuguese = "Modelo do tornozelo do ReMoto, versão " + version + ", em teste";
         assertThat(USED.get("status")).as("what the Portuguese says").isEqualTo("under test");
-        assertThat(PROFILE.get("status")).as("the state of the page").isEqualTo("gate not passed");
+        assertThat(PROFILE.get("status")).as("the state of the page").isEqualTo("under test");
         String englishName = String.valueOf(PROFILE.get("name"));
         String portugueseName = "Modelo do tornozelo do ReMoto";
         assertThat(read(EN)).contains("<title>" + englishName + "</title>", "<h1>" + englishName + "</h1>");

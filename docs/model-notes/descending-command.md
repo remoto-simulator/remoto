@@ -1846,7 +1846,7 @@ Taken the other way, every maximum at 100 spikes/s and the rate at half of it in
 fastest person, 1.3 times. Starting from D0.65, 1.35 and 1.1 times. So the soleus of the model fires fast because, at half of the torque, too much of it is asked from the soleus and all its S units are already in. No source of the share of the torque among the three muscles in people was read here.
 
 **5. What a correction would touch.** The share of the command is a value of the scenario: it needs no equation and no change of the engine. It does not reach the reflexes at rest. It moves every command and every line of the voluntary contraction, among them the coherence between the muscles, and it was not checked against them.
-It goes to the list of the next version of the profile (issue #269) as a direction with one value tried, and not as a value. D0.65 is not chosen: no value between or below was run, and the rule adds none.
+It goes to the list of the next version of the profile (issue #269) as a direction with one value tried, and not as a value (version 5 took it, with two other changes: section 37.15). D0.65 is not chosen: no value between or below was run, and the rule adds none.
 
 ### 41.10 The rate at which the units of the soleus start: what the model lacks, the sources and the rule, written before the runs (issue #260)
 
@@ -1983,7 +1983,7 @@ those of the GM at 6.1, 7.8 and 6.7. The last band comes down in every condition
 - **It does not help the rate of the soleus at high force** (section 41.9): 12.69 against 12.58 spikes/s.
 
 **4. The cost.** The later S units fire faster, and the maximal torque goes up by 5 N·m, to 2 to 3 N·m above the highest person, and the plateau of the SOL at 50% goes from 8.70 to 10.33 spikes/s, against 10.0 in the fastest person. The two were told and not judged by the rule of section 41.10. The rule of issue #269 (section 37.13) does judge them,
-so G2.7 alone cannot pass it. A smaller share of the command to the soleus (section 41.9) lowers both, and the two together are one of the sets of that rule.
+so G2.7 alone cannot pass it. A smaller share of the command to the soleus (section 41.9) lowers both, and the two together are one of the sets of that rule. *Later:* version 5 of the profile has both, with the wider thresholds of section 14.8, and a maximal torque of 119.5 N·m (section 37.15).
 
 **5. What this says of the cause.** The runs agree with the account of section 41.10, point 2: the later units need an afterhyperpolarization that is faster than version 3 gives them, to pay for the slower growth of their excitation. A ratio of 2.7 between the last and the first S unit pays for it at 50%, and too much at low force. The ratio is inside what was measured in animals,
 and no measure of it in the soleus of people was found. No profile, no scenario and no result of the simulator changes.

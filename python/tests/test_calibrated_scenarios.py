@@ -115,11 +115,11 @@ PROFILES = sorted(calibrated.PROFILES.glob(f"*{calibrated.PROFILE_SUFFIX}"))
 
 
 def test_each_version_of_the_profile_of_the_ankle_has_a_name_with_its_number():
-    # issue #189: a name with a number never changes its values, and the name alone, which the gate reads, is a shortcut
-    # to the current version
-    assert [p.name for p in PROFILES] == [f"ankle{n}.profile.json" for n in ("-1", "-2", "-3", "-4", "")]
-    assert [calibrated.profile(f"ankle-{n}")["version"] for n in (1, 2, 3, 4)] == [1, 2, 3, 4]
-    assert calibrated.profile("ankle") == calibrated.profile("ankle-3")
+    # issue #189: a name with a number never changes its values, and the name alone is a shortcut to the current version.
+    # The gate reads the one with the number that it tests
+    assert [p.name for p in PROFILES] == [f"ankle{n}.profile.json" for n in ("-1", "-2", "-3", "-4", "-5", "")]
+    assert [calibrated.profile(f"ankle-{n}")["version"] for n in (1, 2, 3, 4, 5)] == [1, 2, 3, 4, 5]
+    assert calibrated.profile("ankle") == calibrated.profile("ankle-5")
 
 
 def test_version_4_was_tried_and_not_adopted():
@@ -134,7 +134,7 @@ def test_version_4_was_tried_and_not_adopted():
 
 def test_version_3_is_version_2_with_more_axons():
     # issue #230: 360 axons on each motoneuron, an effective number for the whole descending command, and nothing else
-    two, three = calibrated.profile("ankle-2"), calibrated.profile("ankle")
+    two, three = calibrated.profile("ankle-2"), calibrated.profile("ankle-3")
     assert three["settings"] == two["settings"] and three["tables"][:-2] == two["tables"]
     connectivity = {"CM_ext": 30, "CM_flex": 20}
     for change, (tract, axons) in zip(three["tables"][-2:], (("CM_ext", 1200), ("CM_flex", 1800))):
@@ -143,7 +143,33 @@ def test_version_3_is_version_2_with_more_axons():
         assert "not an anatomical count" in change["why"] and "cortex, brain stem and interneurons" in change["why"]
 
 
-@pytest.mark.parametrize("name", ["ankle-2", "ankle-3", "ankle-4", "ankle"])
+def test_version_5_is_version_3_with_the_four_changes_of_issue_269():
+    # adopted by the maintainer and not yet through the gate, which tested version 3: its groups have no verdict
+    three, five = calibrated.profile("ankle-3"), calibrated.profile("ankle-5")
+    assert five["status"] == "under test" and set(five["gate"]) == set(three["gate"]) and not any(five["gate"].values())
+    assert "has not been through the gate" in five["description"]
+    settings = json.loads(json.dumps(three["settings"]))
+    settings["nerveStimulus"]["PTN"]["pulseSteps"] = "width"
+    settings["recurrentDischarge"]["SOL"] = 0.014
+    assert five["settings"] == settings
+
+    def cells(profile):
+        listed = lambda v: v if isinstance(v, list) else [v]  # noqa: E731
+        return {(c["table"], muscle, kind, column): value for c in profile["tables"] for column, value in c["set"].items()
+                for muscle in listed(c["where"].get("CD_NUCLEUS"))
+                for kind in listed(next((v for k, v in c["where"].items() if k != "CD_NUCLEUS"), None))}
+
+    before, after = cells(three), cells(five)
+    triceps, units = ("SOL", "MG", "LG"), ("S", "FR", "FF")
+    moved = {("MISCELLANEOUS", None, "axonThresholdSTD", "VALUE"): (None, 0.15),
+             ("NEURON_TYPE", "DT", "CM_ext", "QUANTITY"): (1200, 1800)}
+    moved |= {("CONDUCTANCE_TYPE", m, f"AF Ia-MN {u}", "GMAX"): (330, 360) for m in triceps for u in units}
+    moved |= {("CONDUCTANCE_TYPE", "SOL", f"TR CM_ext-MN {u}", "GMAX"): (None, 390) for u in units}
+    moved |= {("MARKOV_TYPE", m, f"gKQ-{u}", "BETA"): (None, beta) for m in triceps for u, beta in (("S", 0.0186), ("FR", 0.082))}
+    assert {k: (before.get(k), after.get(k)) for k in before.keys() | after.keys() if before.get(k) != after.get(k)} == moved
+
+
+@pytest.mark.parametrize("name", ["ankle-2", "ankle-3", "ankle-4", "ankle-5", "ankle"])
 def test_every_value_from_version_2_on_has_a_class(name):
     data = calibrated.profile(name)
     assert sorted(data["class"]) == sorted(data["settings"])
@@ -204,8 +230,10 @@ VERSIONS = {"ankle-1": {1: "2644b09a1b080ca6d751faf3e99f37b6c68bc119aa110f1f332e
             "ankle-2": {2: "a82dbd8046a1bed109ab09079ee9f3d660d302f21b7ca3992a81588628aa5098"},
             "ankle-3": {3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b"},
             "ankle-4": {4: "6cb2e28ec1cde219a97eaffe83933f6ea0b804a207230275d19dd4b2dccd516d"},
+            "ankle-5": {5: "16d58f4b093e551652c4beac602f7cee32018719e75e6b1bffc9499385414ce4"},
             "ankle": {2: "a82dbd8046a1bed109ab09079ee9f3d660d302f21b7ca3992a81588628aa5098",
-                      3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b"}}
+                      3: "20fe319c926ecd87e7f4263cb93fc2902ac3d5df16861416b2b04df94c162c3b",
+                      5: "16d58f4b093e551652c4beac602f7cee32018719e75e6b1bffc9499385414ce4"}}
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda p: p.name)
@@ -249,9 +277,10 @@ def test_a_diff_with_a_profile_takes_the_profile_and_then_its_own_changes():
     diff = json.loads((calibrated.DIFFS / "posterior-root-reflexes.diff.json").read_text(encoding="utf-8"))
     alone = json.loads(calibrated.build_text(diff, "root"))["legacy"]
     with_profile = json.loads(calibrated.build_text(dict(diff, profile="ankle"), "root"))["legacy"]
-    # the time constant of the roots of the diff wins over that of the nerve of the profile
-    assert with_profile["settings"]["nerveStimulus"]["PTN"]["tauSensory"] == 0.3
-    assert alone["settings"]["nerveStimulus"] == with_profile["settings"]["nerveStimulus"]
+    # the time constant of the roots of the diff wins over that of the nerve of the profile, which gives the pulse that lasts its width
+    assert with_profile["settings"]["nerveStimulus"]["PTN"] == dict(
+        alone["settings"]["nerveStimulus"]["PTN"], tauSensory=0.3, pulseSteps="width")
+    assert alone["settings"]["nerveStimulus"]["PTN"]["tauSensory"] == 0.3
     # and the profile brings what the diff does not have: the slow potassium of A22
     markov = with_profile["tables"]["MARKOV_TYPE"]
     cols = markov["columns"]
@@ -375,16 +404,16 @@ def test_made_again_only_the_commands_are_left_to_search(again):
         "delta-f-ta-ageing", "maximal-contraction-ta", "maximal-contraction-triceps", "trapezoid-triceps"}
 
 
-def test_made_again_it_is_the_scenario_that_the_gate_tests(again, monkeypatch):
+def test_made_again_it_is_the_scenario_that_the_gate_tests(monkeypatch):
     pytest.importorskip("numpy")
     monkeypatch.syspath_prepend(str(REPO / "python" / "gate"))
     import conditions
-    if conditions.PROFILE_VERSION != calibrated.profile(ADOPTED)["version"]:
-        pytest.skip("the gate tests another version of the profile")
     names = sorted({name for name, _ in conditions.SCENARIOS.values() if name in NAMES})
     assert len(names) == 6
     for name in names:
-        ours, gate = json.loads(json.dumps(again[name]["legacy"])), json.loads(conditions._with_profile(name))["legacy"]
+        # the gate tests one version, which may not be the adopted one
+        ours = json.loads(calibrated.build_text(calibrated.remade(name, conditions.PROFILE), name))["legacy"]
+        gate = json.loads(conditions._with_profile(name))["legacy"]
         if name in conditions.SLOW_INPUT:  # the gate makes the slow part of this command deeper, and the command is not made again here
             assert ours["settings"]["tractSeries"].keys() == gate["settings"]["tractSeries"].keys()
             del ours["settings"]["tractSeries"], gate["settings"]["tractSeries"]
@@ -406,7 +435,10 @@ def test_made_again_it_keeps_its_task_and_what_it_has_on_purpose(again):
         diff, new = (json.loads((calibrated.DIFFS / f"{name}.diff.json").read_text(encoding="utf-8")), calibrated.remade(name))
         assert again[name]["legacy"]["settings"].get("cdMotoneuronModel") == old["legacy"]["settings"].get("cdMotoneuronModel")
         for key in calibrated.KEPT.get(name, {"settings": ()})["settings"]:
-            assert new["settings"][key] == diff["settings"][key] and new["why"][key], f"{name}: {key}"
+            # a nerve that only the scenario names also takes from the profile what the scenario does not say of it
+            has, had = _leaves(new["settings"][key], key), _leaves(diff["settings"][key], key)
+            assert had.items() <= has.items() and new["why"][key], f"{name}: {key}"
+            assert {k.rsplit(".", 1)[-1] for k in has.keys() - had.keys()} <= {"pulseSteps"}, f"{name}: {key}"
     # stimulated at the roots: the motor axons keep their thresholds, and the Ia fibres take those of the profile
     old, new = (_rows(s["legacy"], "NEURON_TYPE") for s in (
         json.loads((SCENARIOS / "posterior-root-reflexes.json").read_text(encoding="utf-8")), again["posterior-root-reflexes"]))

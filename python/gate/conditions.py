@@ -53,8 +53,9 @@ SCENARIOS = {
     11: ("h-reflex-m-wave", "legacy-h-reflex-m-wave"),
     12: ("legacy-stretch-reflex", "legacy-stretch-reflex"),
 }
-#: The profile of the calibrated model, and the version of it that the gate tests (issues #202 and #230).
-PROFILE, PROFILE_VERSION = "ankle", 3
+#: The profile of the calibrated model, and the version of it that the gate tests (issues #202 and #230). It has the number in
+#: the name, so that a later version of the profile (issue #269) does not change what the gate tests.
+PROFILE, PROFILE_VERSION = "ankle-3", 3
 #: The axons of each tract in the scenarios as they are published. Version 3 of the profile has 3 and 4.5 times as many, and a
 #: command that gives about the same input is that many times lower.
 PUBLISHED_AXONS = 400

@@ -44,8 +44,8 @@ change of a table, and for the settings in ``class``, ``{setting: class}``.
 A profile is a model with a version (issue #189): ``name``, ``version`` (a whole number, from 1) and
 ``status`` say which, and each clone that takes the profile gets them in ``origin.model``. **A change
 of any value asks for the next version**: python/tests/test_calibrated_scenarios.py keeps the digest
-of the values of each version. The last version of a model has its name, ``ankle``, and an older one that
-public scenarios still use is kept with its number, ``ankle-1``. ``gate`` names the groups of measures of the gate (docs/model-notes/,
+of the values of each version. Each version has a name with its number, as ``ankle-5``, and the
+name alone, ``ankle``, is the current one. ``gate`` names the groups of measures of the gate (docs/model-notes/,
 section 42) and the verdict of each, ``null`` until the gate runs. scripts/model-page.mjs builds the
 page of the model from this file.
 
