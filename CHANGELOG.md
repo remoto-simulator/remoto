@@ -33,7 +33,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   *Save* comes right after the cards, then the import, and the notes at the end; the other screens keep the notes above *Save*. No value, no scenario and no result of the simulator changes.
 - **`scripts/calibrated-scenarios.py` can write a calibrated scenario again on the current version of the profile** (issue #194, preparation). `remade` keeps the task of the scenario and what it has of its own on purpose, as the loss of motoneurons with age and the
   thresholds of the roots, takes the rest from the profile, and refuses a scenario that would lose something else. The three scenarios of the teaching tasks (issue #113) are
-  made from `h-reflex-m-wave` with what their lessons are about: the strong pulse, the loss of motoneurons and the doubled Ia gain. A test lists the 25 calibrated scenarios and these three as waiting, and holds each one that leaves the list to the profile, to a reason for each value of its own and to
+  made from `h-reflex-m-wave` with what their lessons are about: the strong pulse, the loss of motoneurons and the doubled Ia gain. A test lists the calibrated scenarios and these three as waiting, and holds each one that leaves the list to the profile, to a reason for each value of its own and to
   100 spikes/s on each axon. No scenario and no result of the simulator changes.
 - **The parameters that exist do not give the Ib inhibition of the soleus at rest the time of people, and no value changes** (issue #215; section 45.6 of the model notes). In the model a pulse at the motor threshold gives no Ib inhibition,
   and in people it takes 11 to 13% of the reflex. Of 96 sets of the thresholds of the Ib fibres, their synapse and the thresholds of the interneurons, chosen by a rule written before, 32 give the curve of people by the strength. In the three
@@ -86,6 +86,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **Every row of the validity matrix says what its data had already served for** (issue #187). The new column *Origin* tells a fit from a prediction: *chosen* (a value was chosen with this measure), *source already used* (its source chose another value,
   or guides a choice) or *only compared* (no value was chosen with the source). The page of the matrix shows it in each row and has a filter for it beside the one of the status. Of the 61 rows that reproduce something, 31 have a chosen part and 12 are of a source
   only compared, at least in part. The check of the rows corrected the first version of section 47 of the model notes and the class of four sources in section 42.1. No row changes its result or its status, and no scenario and no result of the simulator changes.
+
+### Removed
+
+- **Eight calibrated scenarios** (issue #194). Another one shows the same with values nearer to people, or there is nothing calibrated for them to show. What to use instead:
+  `coherence-triceps-30-mvc-noise` (A42) for `force-variability-10-mvc`, `force-variability-30-mvc` and `coherence-triceps-30-mvc` (A14, A15 and A28): its units are as irregular as in people, and theirs are not;
+  `maximal-contraction-triceps` (A41) for `maximal-contraction-triceps-high-tension` (A21), whose torque is almost twice that of people; `constant-command-triceps-5-mvc`, `-10-mvc` and `-20-mvc` (A16 to A18) for the three
+  with the continuous membrane (A25 to A27), which the editor turns on in any scenario; and `legacy-clonus` (E9) for `clonus` (E19), which gave no clonus: the clonus of the ankle is outside the validity of the model.
+  Release 4.14.0 is the last one that has the eight, and the model notes and the validity matrix keep their measurements. 82 public scenarios, 17 of them with a list of changes. Their codes are not given to other scenarios, a copy that someone has keeps running, and no result of the simulator changes.
 
 ### Fixed
 

@@ -117,28 +117,21 @@ final class ScenarioGroups {
                 "legacy-trapezoid-triceps",
                 "legacy-delta-f-ta",
                 // the calibrated clones (issue #139) take the next codes: no scenario is renumbered
-                "force-variability-10-mvc",
-                "force-variability-30-mvc",
+                // A14, A15, A21 and A25 to A28 were withdrawn (issue #194)
                 "constant-command-triceps-5-mvc",
                 "constant-command-triceps-10-mvc",
                 "constant-command-triceps-20-mvc",
                 "maximal-contraction-ta",
                 "delta-f-ta",
-                "maximal-contraction-triceps-high-tension",
                 "trapezoid-triceps",
                 "force-variability-5-mvc-ageing",
                 "delta-f-ta-ageing",
-                // the clones of A16 to A18 with the continuous membrane (issue #143)
-                "constant-command-triceps-5-mvc-continuous",
-                "constant-command-triceps-10-mvc-continuous",
-                "constant-command-triceps-20-mvc-continuous",
                 // the descending command that gives the coherence of people (issue #167)
-                "coherence-triceps-30-mvc",
                 "coherence-ta-20-mvc",
                 // A30 to A40 were withdrawn (issue #195)
-                // the maximal contraction of A21 at the torque of people (issue #176)
+                // the maximal contraction at the torque of people (issue #176)
                 "maximal-contraction-triceps",
-                // A28 with a noise of each motoneuron and a slow input three quarters common (issue #179)
+                // a noise of each motoneuron and a slow input three quarters common (issue #179)
                 "coherence-triceps-30-mvc-noise");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
@@ -183,10 +176,9 @@ final class ScenarioGroups {
                 "legacy-ankle-perturbations",
                 "legacy-clonus",
                 "legacy-clonus-healthy-gain",
-                // two clones with the calibrated profile of the ankle (issue #170), measured in issue #188: E18 and
-                // E19. E11 to E17 and E20 were withdrawn (issue #195)
-                "ankle-perturbations",
-                "clonus");
+                // a clone with the calibrated profile of the ankle (issue #170), measured in issue #188. E11 to E17 and
+                // E20 were withdrawn (issue #195), and E19 too (issue #194)
+                "ankle-perturbations");
 
         // a estatística do comando e a resposta do núcleo a ele
         group("command",
@@ -360,7 +352,7 @@ final class ScenarioGroups {
 
     /**
      * The calibrated versions of each public scenario that has them, in the order of their codes:
-     * "Calibrated versions: A14, A15, A23" on the card of A7 (issue #169).
+     * "Calibrated versions: B11, B12, B13, B14" on the card of B1 (issue #169).
      */
     static Map<String, List<String>> calibratedVersions(Map<String, String> calibratedFrom) {
         List<String> declared = List.copyOf(CODE.keySet());

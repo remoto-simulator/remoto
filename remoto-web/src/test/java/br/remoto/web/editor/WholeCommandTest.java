@@ -116,22 +116,21 @@ class WholeCommandTest {
     /** The scenarios of the coherence: the name says the one muscle that each tract reaches, in the indirect ones too. */
     @Test
     void whereEachMuscleHasATractOfItsOwnTheNameSaysTheMuscle() {
-        for (String id : List.of("coherence-triceps-30-mvc", "coherence-triceps-30-mvc-noise")) {
-            LegacyConfig config = oneEach(id);
-            assertThat(poolsOf(config, "CM_ext")).as(id).containsExactly("SOL");
-            assertThat(poolsOf(config, "RBE_ext")).as(id).containsExactly("MG");
-            assertThat(poolsOf(config, "RBI_ext")).as(id).containsExactly("LG");
-            assertThat(WholeCommand.names(config)).as(id).isEqualTo(Map.of("CM_ext", "Descending command of the soleus (CM_ext)",
-                    "RBE_ext", "Descending command of the medial gastrocnemius (ExcINs_ext)",
-                    "RBI_ext", "Descending command of the lateral gastrocnemius (InhINs_ext)"));
-            assertThat(WholeCommand.noted(config)).as(id).isEmpty();
-            assertThat(WholeCommand.oneForEachMuscle(config)).as(id).isTrue();
-            LegacyConfig unmarked = with(config, "tractSizeWeight", Map.of());
-            assertThat(WholeCommand.names(unmarked)).as("%s without the mark of the profile", id).isEmpty();
-            assertThat(WholeCommand.oneForEachMuscle(unmarked)).as("%s without the mark of the profile", id).isFalse();
-        }
+        String id = "coherence-triceps-30-mvc-noise";
+        LegacyConfig config = oneEach(id);
+        assertThat(poolsOf(config, "CM_ext")).as(id).containsExactly("SOL");
+        assertThat(poolsOf(config, "RBE_ext")).as(id).containsExactly("MG");
+        assertThat(poolsOf(config, "RBI_ext")).as(id).containsExactly("LG");
+        assertThat(WholeCommand.names(config)).as(id).isEqualTo(Map.of("CM_ext", "Descending command of the soleus (CM_ext)",
+                "RBE_ext", "Descending command of the medial gastrocnemius (ExcINs_ext)",
+                "RBI_ext", "Descending command of the lateral gastrocnemius (InhINs_ext)"));
+        assertThat(WholeCommand.noted(config)).as(id).isEmpty();
+        assertThat(WholeCommand.oneForEachMuscle(config)).as(id).isTrue();
+        LegacyConfig unmarked = with(config, "tractSizeWeight", Map.of());
+        assertThat(WholeCommand.names(unmarked)).as("%s without the mark of the profile", id).isEmpty();
+        assertThat(WholeCommand.oneForEachMuscle(unmarked)).as("%s without the mark of the profile", id).isFalse();
         // with the two gastrocnemii exchanged the names follow the synapses, and not the codes
-        assertThat(WholeCommand.names(exchanged(oneEach("coherence-triceps-30-mvc"), "RBE_ext", "RBI_ext")))
+        assertThat(WholeCommand.names(exchanged(oneEach("coherence-triceps-30-mvc-noise"), "RBE_ext", "RBI_ext")))
                 .containsEntry("RBE_ext", "Descending command of the lateral gastrocnemius (ExcINs_ext)")
                 .containsEntry("RBI_ext", "Descending command of the medial gastrocnemius (InhINs_ext)");
     }
@@ -139,7 +138,7 @@ class WholeCommandTest {
     /** Neither the group nor one muscle would be right: CM_ext has the note, and an indirect tract the name of the original alone. */
     @Test
     void whereTheMusclesAreSharedInAnotherWayTheNameOfTheOriginalStays() {
-        LegacyConfig noLateral = off(oneEach("coherence-triceps-30-mvc"), "RBI_ext", Set.of("LG"));
+        LegacyConfig noLateral = off(oneEach("coherence-triceps-30-mvc-noise"), "RBI_ext", Set.of("LG"));
         assertThat(WholeCommand.names(noLateral)).as("no tract to the lateral gastrocnemius").isEmpty();
         assertThat(WholeCommand.noted(noLateral)).containsExactly("CM_ext");
         assertThat(WholeCommand.oneForEachMuscle(noLateral)).isFalse();
@@ -152,7 +151,7 @@ class WholeCommandTest {
     /** The name of the soleus is right, and the sentence that each muscle has a tract of its own would not be (issue #276). */
     @Test
     void whereTheGastrocnemiiShareATractNotEachMuscleHasItsOwn() {
-        LegacyConfig shared = shared(oneEach("coherence-triceps-30-mvc"), "RBI_ext", "RBE_ext");
+        LegacyConfig shared = shared(oneEach("coherence-triceps-30-mvc-noise"), "RBI_ext", "RBE_ext");
         assertThat(poolsOf(shared, "RBE_ext")).containsExactly("LG", "MG");
         assertThat(WholeCommand.names(shared)).isEqualTo(Map.of("CM_ext", "Descending command of the soleus (CM_ext)"));
         assertThat(WholeCommand.oneForEachMuscle(shared)).isFalse();
@@ -164,14 +163,13 @@ class WholeCommandTest {
      */
     @Test
     void theTractsOfTheCoherenceExciteTheirMuscles() {
-        for (String id : List.of("coherence-triceps-30-mvc", "coherence-triceps-30-mvc-noise")) {
-            LegacyConfig.Table synapses = config(id).tables().get("CONDUCTANCE_TYPE");
-            List<String> c = synapses.columns();
-            List<List<Object>> ofTheTracts = synapses.rows().stream().filter(row -> String.valueOf(row.get(c.indexOf("CD_CONDUCTANCE_TYPE")))
-                    .matches("TR (CM|RBE|RBI)_ext-MN .*") && ((Number) row.get(c.indexOf("ACTIVE"))).intValue() == 1).toList();
-            assertThat(ofTheTracts).as("%s: three tracts, on three types of motoneuron", id).hasSize(9)
-                    .allSatisfy(row -> assertThat(((Number) row.get(c.indexOf("E"))).doubleValue()).as("%s, mV above the rest", row).isEqualTo(70));
-        }
+        String id = "coherence-triceps-30-mvc-noise";
+        LegacyConfig.Table synapses = config(id).tables().get("CONDUCTANCE_TYPE");
+        List<String> c = synapses.columns();
+        List<List<Object>> ofTheTracts = synapses.rows().stream().filter(row -> String.valueOf(row.get(c.indexOf("CD_CONDUCTANCE_TYPE")))
+                .matches("TR (CM|RBE|RBI)_ext-MN .*") && ((Number) row.get(c.indexOf("ACTIVE"))).intValue() == 1).toList();
+        assertThat(ofTheTracts).as("%s: three tracts, on three types of motoneuron", id).hasSize(9)
+                .allSatisfy(row -> assertThat(((Number) row.get(c.indexOf("E"))).doubleValue()).as("%s, mV above the rest", row).isEqualTo(70));
     }
 
     @Test

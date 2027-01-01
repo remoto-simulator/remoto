@@ -143,7 +143,6 @@ class ScenarioGroupsTest {
         assertThat(ScenarioGroups.codeOf("maximal-contraction-triceps"))
                 .as("A30 to A40 left, and A41 is still A41").isEqualTo("A41");
         assertThat(ScenarioGroups.codeOf("ankle-perturbations")).isEqualTo("E18");
-        assertThat(ScenarioGroups.codeOf("clonus")).isEqualTo("E19");
         assertThat(ScenarioGroups.codeOf("legacy-soleus-contraction")).isEqualTo("A1");
         assertThat(ScenarioGroups.codeOf("legacy-h-reflex-m-wave")).isEqualTo("B1");
         assertThat(ScenarioGroups.codeOf("legacy-command-20-hz-modulated")).isEqualTo("C1");
@@ -206,8 +205,8 @@ class ScenarioGroupsTest {
     /**
      * Inside each theme, the calibrated scenarios are in view and the others in "Legacy", each part
      * in the order of the codes (issue #169); the teaching group keeps the order of the tasks, with
-     * no subdivision. The counts are those after issue #193, on 23/12/2026, which took
-     * B15, B16 and B17, with calibrated parameters, out of "Legacy": a new scenario changes them.
+     * no subdivision. The counts are those after issue #194 withdrew eight, on 01/01/2027: a new
+     * scenario changes them. B15, B16 and B17 have calibrated parameters, and are not in "Legacy" (issue #193).
      */
     @Test
     void inEachThemeTheCalibratedOnesComeFirstAndTheOthersAreLegacy() throws IOException {
@@ -231,31 +230,31 @@ class ScenarioGroupsTest {
             assertThat(legados).as("the legacy ones of %s in the order of the codes", g.key()).isSorted();
         }
         assertThat(partes).as("calibrated/legacy in each group").containsExactly(
-                java.util.Map.entry("contraction", "18/13"), java.util.Map.entry("reflexes", "7/10"),
+                java.util.Map.entry("contraction", "11/13"), java.util.Map.entry("reflexes", "7/10"),
                 java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "0/4"),
-                java.util.Map.entry("proprioception", "2/10"), java.util.Map.entry("posture", "0/3"),
+                java.util.Map.entry("proprioception", "1/10"), java.util.Map.entry("posture", "0/3"),
                 java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),
                 java.util.Map.entry(ScenarioGroups.TEACHING, "12/0"));
-        assertThat(grupos.get(0).scenarios()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A14", "A15");
+        assertThat(grupos.get(0).scenarios()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A16", "A17");
         assertThat(grupos.get(0).legacy()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A1", "A2");
     }
 
-    /** "Calibrated versions: A14, A15, A23" on the card of A7, in the order of the codes. */
+    /** "Calibrated versions: B11, B12, B13, B14" on the card of B1, in the order of the codes. */
     @Test
     void eachOriginalNamesItsCalibratedVersions() {
         java.util.Map<String, List<String>> versions = ScenarioGroups.calibratedVersions(calibratedFrom());
 
-        assertThat(versions.get(idOf("A7"))).extracting(ScenarioGroups::codeOf).containsExactly("A14", "A15", "A23");
+        assertThat(versions.get(idOf("A7"))).extracting(ScenarioGroups::codeOf).containsExactly("A23");
         assertThat(versions).as("its clone left (issue #195)").doesNotContainKey(idOf("A1"));
         assertThat(versions.get(idOf("B1"))).extracting(ScenarioGroups::codeOf).containsExactly("B11", "B12", "B13", "B14");
         assertThat(versions.get(idOf("E8"))).as("a clone with the profile of the ankle (issue #170)")
                 .extracting(ScenarioGroups::codeOf).containsExactly("E18");
         assertThat(versions.get(idOf("G4"))).extracting(ScenarioGroups::codeOf).containsExactly("G13");
         assertThat(versions).as("a scenario with no clone").doesNotContainKey(idOf("C1"));
-        assertThat(PageController.legacy(idOf("A7"), calibratedFrom())).as("the results of a run of A7")
-                .isEqualTo("A14, A15, A23");
+        assertThat(PageController.legacy(idOf("B1"), calibratedFrom())).as("the results of a run of B1")
+                .isEqualTo("B11, B12, B13, B14");
         assertThat(PageController.legacy(idOf("C1"), calibratedFrom())).as("legacy, with no clone").isEmpty();
-        assertThat(PageController.legacy(idOf("A14"), calibratedFrom())).as("calibrated").isNull();
+        assertThat(PageController.legacy(idOf("A16"), calibratedFrom())).as("calibrated").isNull();
         assertThat(PageController.legacy(idOf("B16"), calibratedFrom())).as("calibrated, with no list of changes").isNull();
     }
 

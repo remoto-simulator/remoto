@@ -830,7 +830,7 @@ times its force over its sum (0.7923, 0.4519 and 0.4838), with the 4 places of t
 original database; the sums come within 0.01 N of 3586, 1306 and 606 N. The Hill muscle divides by
 the same sum and does not change.
 
-**The clone** `maximal-contraction-triceps-high-tension` (A21) is A12 with:
+**The clone** `maximal-contraction-triceps-high-tension` (A21; withdrawn after release 4.14.0, issue #194) is A12 with:
 - the tract in a Poisson process at a constant 300 spikes/s for 2.5 s;
 - `tractSizeWeight` 1.75 in the soleus and in both gastrocnemii;
 - the twitch tensions scaled to the forces of Arnold et al.

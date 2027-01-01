@@ -23,9 +23,9 @@ class FormerScenariosTest {
     @Test
     void eachOneSendsToAPublicScenario() {
         assertThat(FormerScenarios.all().values().stream().filter(FormerScenarios.Former::renamed))
-                .as("the scenarios that issue #193 renamed").hasSize(87);
+                .as("the scenarios that issue #193 renamed").hasSize(79);
         assertThat(FormerScenarios.all().values().stream().filter(f -> !f.renamed()))
-                .as("the clones that issue #195 withdrew").hasSize(35);
+                .as("the clones that issues #195 (35) and #194 (8) withdrew").hasSize(43);
         assertThat(FormerScenarios.all()).allSatisfy((id, former) -> {
             assertThat(former.id()).isEqualTo(id);
             assertThat(SCENARIOS.resolve(id + ".json")).as("no public scenario has the id %s", id).doesNotExist();
@@ -35,7 +35,7 @@ class FormerScenariosTest {
             assertThat(former.reason()).as("a reason the messages know").isIn("withdrawn", "renamed");
             assertThat(former.lastRelease()).as("the last release that has %s", id).isEqualTo("4.9.0");
         });
-        assertThat(FormerScenarios.codes()).as("no two had the same code").hasSize(35);
+        assertThat(FormerScenarios.codes()).as("no two had the same code").hasSize(43);
     }
 
     /**
@@ -82,10 +82,10 @@ class FormerScenariosTest {
     }
 
     @Test
-    void theTwoClonesThatAnIssueUsesStay() {
+    void theClonesThatStayKeepTheirCodesAndThoseThatLeftKeepTheirsFromTheOthers() {
         assertThat(FormerScenarios.find("ankle-perturbations")).as("E18, issue #188").isEmpty();
-        assertThat(FormerScenarios.find("clonus")).as("E19, issue #188").isEmpty();
-        assertThat(FormerScenarios.codes()).doesNotContain("E18", "E19", "A41", "A42");
+        assertThat(FormerScenarios.codes()).doesNotContain("E18", "A41", "A42")
+                .as("the eight that issue #194 withdrew").contains("A14", "A15", "A21", "A25", "A26", "A27", "A28", "E19");
     }
 
     /** A copy kept from an earlier release is a file like any other: it runs. */

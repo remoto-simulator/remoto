@@ -155,7 +155,7 @@ class FormerScenarioIntegrationTest {
     void aCopyThatSomeoneHasKeepsRunning() throws Exception {
         MockHttpSession session = new MockHttpSession();
         JsonCodec json = new JsonCodec();
-        Scenario copy = json.read(Path.of("..", "scenarios", "clonus.json"), Scenario.class).withDuration(5);
+        Scenario copy = json.read(Path.of("..", "scenarios", "ankle-perturbations.json"), Scenario.class).withDuration(5);
         String imported = mvc.perform(multipart("/api/scenarios/import")
                         .file(new MockMultipartFile("files", FORMER + ".json", "application/json", json.toBytes(copy)))
                         .session(session).with(csrf()))

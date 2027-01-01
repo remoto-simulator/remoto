@@ -32,26 +32,18 @@ def _text(path: Path) -> str:
 def test_there_are_the_clones_of_the_first_batch():
     assert [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS] == [
         "ankle-perturbations",
-        "clonus",
         "coherence-ta-20-mvc",
         "coherence-triceps-30-mvc-noise",
-        "coherence-triceps-30-mvc",
-        "constant-command-triceps-10-mvc-continuous",
         "constant-command-triceps-10-mvc",
-        "constant-command-triceps-20-mvc-continuous",
         "constant-command-triceps-20-mvc",
-        "constant-command-triceps-5-mvc-continuous",
         "constant-command-triceps-5-mvc",
         "delta-f-ta-ageing",
         "delta-f-ta",
-        "force-variability-10-mvc",
-        "force-variability-30-mvc",
         "force-variability-5-mvc-ageing",
         "h-reflex-depression",
         "h-reflex-m-wave-published-ia",
         "h-reflex-m-wave",
         "maximal-contraction-ta",
-        "maximal-contraction-triceps-high-tension",
         "maximal-contraction-triceps",
         "position-task-ageing",
         "posterior-root-reflexes",
@@ -171,7 +163,7 @@ def test_no_public_scenario_takes_a_later_version_yet():
     # the scenarios of version 1 are as they were published; those of the last version come with issue #194
     named = {d.name: json.loads(d.read_text(encoding="utf-8")).get("profile") for d in DIFFS}
     assert {n: p for n, p in named.items() if p} == {
-        f"{n}.diff.json": "ankle-1" for n in ("ankle-perturbations", "clonus", "maximal-contraction-triceps")}
+        f"{n}.diff.json": "ankle-1" for n in ("ankle-perturbations", "maximal-contraction-triceps")}
 
 
 @pytest.mark.parametrize("profile", PROFILES, ids=lambda p: p.name)
@@ -372,15 +364,14 @@ def again():
 
 
 def test_made_again_only_the_commands_are_left_to_search(again):
-    # these ten are above the limit of an axon. The other commands of a contraction are searched again too, because the
+    # these eight are above the limit of an axon. The other commands of a contraction are searched again too, because the
     # tracts of the profile have more axons, and no value here shows it
     profile = calibrated.profile(ADOPTED)
     left = {name: _problems(name, scenario, profile) for name, scenario in again.items()}
     assert all(len(said) == 1 and said[0].startswith("a command of ") for said in left.values() if said), left
     assert {name for name, said in left.items() if said} == {
-        "coherence-ta-20-mvc", "coherence-triceps-30-mvc", "coherence-triceps-30-mvc-noise", "constant-command-triceps-20-mvc",
-        "delta-f-ta", "delta-f-ta-ageing", "force-variability-30-mvc", "maximal-contraction-ta", "maximal-contraction-triceps",
-        "trapezoid-triceps"}
+        "coherence-ta-20-mvc", "coherence-triceps-30-mvc-noise", "constant-command-triceps-20-mvc", "delta-f-ta",
+        "delta-f-ta-ageing", "maximal-contraction-ta", "maximal-contraction-triceps", "trapezoid-triceps"}
 
 
 def test_made_again_it_is_the_scenario_that_the_gate_tests(again, monkeypatch):
@@ -496,9 +487,9 @@ def test_a_scenario_that_would_lose_something_of_its_own_is_refused(monkeypatch)
     for name in calibrated.SHOWS_ANOTHER_VALUE:
         with pytest.raises(ValueError, match="which the profile replaced"):
             calibrated.remade(name)
-    monkeypatch.setattr(calibrated, "TASK_SETTINGS", ("tractSeries", "tractStd"))
-    with pytest.raises(ValueError, match="cdMotoneuronModel is of this scenario"):
-        calibrated.remade("constant-command-triceps-5-mvc-continuous")
+    monkeypatch.setattr(calibrated, "TASK_SETTINGS", ("tractSeries",))
+    with pytest.raises(ValueError, match="tractStd is of this scenario"):
+        calibrated.remade("force-variability-5-mvc-ageing")
     monkeypatch.setattr(calibrated, "KEPT", {})
     for name, lost in (("delta-f-ta-ageing", "motoneuronLoss"), ("posterior-root-reflexes", "nerveStimulus")):
         with pytest.raises(ValueError, match=lost):

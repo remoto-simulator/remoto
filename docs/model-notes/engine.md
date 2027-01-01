@@ -789,7 +789,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
 **What this leaves.**
 - **A16 to A18 keep their row, and are the public scenarios
   `constant-command-triceps-5-mvc-continuous`, `-10-mvc-continuous` and
-  `-20-mvc-continuous` (A25 to A27).** Each is its clone with `cdMotoneuronModel`
+  `-20-mvc-continuous` (A25 to A27).** Issue #194 withdrew the three after release 4.14.0. Each is its clone with `cdMotoneuronModel`
   "mnModelContinuous" and the command of the table above, and nothing else; the runs above at
   seeds 1 to 5 are theirs.
 - **The other clones that depend on the membrane lose rows with it, and get no continuous copy:**

@@ -218,7 +218,7 @@ the start so that all three fire before the feedback parts the two runs. A first
 R = 0.17 and 0.25, from the peaks of the twitches alone, gave factors of 1.45 to 1.55; its runs were
 converted exactly (below), not repeated.
 
-**The runs.** The triceps of `force-variability-10-mvc` (isometric, the command of
+**The runs.** The triceps of `force-variability-10-mvc` (withdrawn after release 4.14.0, issue #194; isometric, the command of
 Watanabe et al. 2013 in a gamma process of order 7), seed 1 unless said, step 0.05 ms. The runs at
 constant commands, and those of the young model and of the first try at 5% MVC, used the engine
 `remoto-legacy-2b5-…-spm1-xtk1` (master 8a17bfa0); the rest used `…-xtk1-tsw1` (729658ac, issue #159,
@@ -416,9 +416,10 @@ clones of theme A (section 37.4), nine of theme B (section 37.5), ten of theme E
 of theme D (section 37.7) and three of theme F (section 37.8) were made with the profile, and so was A41
 (section 23.10), with forces of its own.
 
-**Of these 37 clones, E18 and E19 stay public.** None of the 37 was compared with people, and the profile
+**Of these 37 clones, E18 stays public.** None of the 37 was compared with people, and the profile
 changes before the ones that are worth it are made again (issue #194), so issue #195 withdrew the other 35
 on 2026-12-23. Release 4.9.0 is the last one that has them, and the sections below keep their measurements.
+E19 stayed to be measured (issue #188), gave no clonus, and issue #194 withdrew it on 2027-01-01: release 4.14.0 is the last one that has it.
 
 ### 37.1 The inventory
 
@@ -732,10 +733,10 @@ where the curve is steep.
   are in `public-scenarios.properties` (40 ms) and `full-duration-scenarios.properties` (their
   whole duration).
 
-### 37.6 The clones of theme E: E11 to E20 (E18 and E19 stay)
+### 37.6 The clones of theme E: E11 to E20 (E18 stays)
 
 **E11 to E17 and E20 were withdrawn on 2026-12-23 (issue #195)**, before being compared with people;
-release 4.9.0 is the last one that has them. E18 and E19 stay, because issue #188 uses them. What follows
+release 4.9.0 is the last one that has them. E19 was withdrawn on 2027-01-01 (issue #194), and release 4.14.0 is the last one that has it. What follows
 is the record of how the ten were made and of what was measured.
 
 Every legacy scenario of theme E gets a clone; the issue leaves none out. Each keeps the seed of its

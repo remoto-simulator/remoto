@@ -210,55 +210,6 @@
             tornozelo parado: força, EMG, disparos e a ordem em que as unidades entram.</p>
         </div>
         <ol class="cat">
-          <li id="force-variability-10-mvc">
-            <b>A14 &middot; Variabilidade da força com o comando de 10% da CVM de 2013 (calibrada)</b>
-            <i>16 s &middot; force-variability-10-mvc &middot; <a href="../../../simulator/pt/?scenario=force-variability-10-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-10-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém uma força estável, cerca de 7% da máxima do núcleo inteiro, com o comando
-              descendente publicado para 10% da contração voluntária máxima. <b>Olhe</b> quanto a força oscila,
-              em Análise, de 6 s em diante: menos que nas pessoas no mesmo nível.</p>
-            <p>O A7 com o comando descendente que Watanabe et al. (2013) deram para 10% da contração voluntária
-              máxima, e nada mais mudado: os 400 axônios do trato disparam a 95 disparos/s num processo gama de
-              ordem 7, em vez de 140 disparos/s de ordem 4 (issue #95). De 6 a 16 s, nas sementes 1 a 4, o
-              torque é 13,6% do torque com o trato a 250 disparos/s, e o desvio-padrão dele, 0,16% (0,14 a 0,19
-              entre as sementes). As 17 pessoas de Hug et al. (2021) a 10% têm mediana de 0,15% (quartis 0,13 e
-              0,17), mas a comparação não é a mesma: o nível é outro, e o 100% também. Com o comando em 10% do
-              núcleo inteiro, o nível das pessoas, o desvio-padrão é 0,10% (0,09 a 0,12), abaixo do primeiro
-              quartil delas (seção 46.4 do <code>MODEL-NOTES.md</code>). Nas corridas deste cenário a coerência
-              de poucas unidades dentro de um músculo, o CV dos intervalos entre disparos e as taxas delas não
-              reproduzem: cerca de 0,1 contra 0,3 a 0,65, 0,05 contra 0,10 a 0,18, e taxas acima das das
-              pessoas.</p>
-            <p><b>Compare</b> com o A15, o comando de 30%, e com o A7. O clone é escrito a partir do A7 e do arquivo
-              <code>scenarios/calibrated/force-variability-10-mvc.diff.json</code>, que dá a fonte
-              de cada mudança (issue #139).</p>
-            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
-              rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m na versão 4.11.0, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 7%.</p>
-          </li>
-          <li id="force-variability-30-mvc">
-            <b>A15 &middot; Variabilidade da força com o comando de 30% da CVM de 2013 (calibrada)</b>
-            <i>16 s &middot; force-variability-30-mvc &middot; <a href="../../../simulator/pt/?scenario=force-variability-30-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-30-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém uma força maior, cerca de 18% da máxima do núcleo inteiro, com o comando
-              descendente publicado para 30% da contração voluntária máxima. <b>Olhe</b> quanto a força oscila,
-              em Análise, de 6 s em diante: mais que no A14, e menos que nas pessoas no mesmo nível.</p>
-            <p>O A7 com o comando descendente que Watanabe et al. (2013) deram para 30% da contração voluntária
-              máxima, e nada mais mudado: os 400 axônios do trato disparam a 125 disparos/s num processo gama
-              de ordem 4, em vez de 140 disparos/s da mesma ordem (issue #95). De 6 a 16 s, nas sementes 1 a 4,
-              o torque é 35,3% do torque com o trato a 250 disparos/s, e o desvio-padrão dele, 0,31% (0,25 a
-              0,43 entre as sementes). As 17 pessoas de Hug et al. (2021) a 30% têm mediana de 0,37% (quartis
-              0,30 e 0,43), mas a comparação não é a mesma: o nível é outro, e o 100% também. Com o comando em
-              30% do núcleo inteiro, o nível das pessoas, o desvio-padrão é 0,19% (0,17 a 0,21), abaixo do
-              primeiro quartil delas (seção 46.4 do <code>MODEL-NOTES.md</code>). Nas corridas deste cenário a
-              coerência de poucas unidades dentro de um músculo, o CV dos intervalos entre disparos e as taxas
-              delas não reproduzem, como no A14.</p>
-            <p><b>Compare</b> com o A14 e com o A7. O clone é escrito a partir do A7 e do arquivo
-              <code>scenarios/calibrated/force-variability-30-mvc.diff.json</code> (issue
-              #139).</p>
-            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
-              rápidas calada. Em % da contração máxima do núcleo inteiro (346,9 N&middot;m na versão 4.11.0, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 18%.</p>
-            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
-              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
-              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
-              <code>MODEL-NOTES.md</code>).</p>
-          </li>
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Tríceps sural a 5% da CVM com comando constante (calibrado)</b>
             <i>12 s &middot; constant-command-triceps-5-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-5-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc.json" target="_blank" rel="noopener">JSON</a></i>
@@ -406,57 +357,22 @@
               inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
               <code>MODEL-NOTES.md</code>).</p>
           </li>
-          <li id="maximal-contraction-triceps-high-tension">
-            <b>A21 &middot; Contração máxima do tríceps sural com os núcleos inteiros (calibrado)</b>
-            <i>2,5 s &middot; maximal-contraction-triceps-high-tension &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-triceps-high-tension">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-triceps-high-tension.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A contração máxima do tríceps sural, com todos os motoneurônios dos três músculos disparando.
-              <b>Olhe</b> as taxas de disparo das unidades, por tipo, ao lado da força de cada músculo: as das
-              unidades S e o torque passam dos das pessoas, e são menores no A41.</p>
-            <p>O tríceps sural do A12 com o sóleo e os dois gastrocnêmios recrutados por inteiro (issue #164). Os
-              400 axônios do trato disparam num processo de Poisson a 300 disparos/s constantes por 2,5 s. As
-              sinapses do trato pesam mais nos motoneurônios maiores de cada um dos três núcleos, por (Rn0 /
-              Rn)^1,75, o expoente do tibial anterior no A19, com Rn a resistência de entrada do motoneurônio, Rn0 a
-              da maior unidade S do núcleo e um piso de 1: as unidades S ficam com a condutância do original. As
-              tensões de abalo de cada músculo são multiplicadas por 0,792 (sóleo), 0,452 (gastrocnêmio medial) e
-              0,484 (gastrocnêmio lateral), para que somem 3586, 1306 e 606 N, as forças máximas do músculo de Hill
-              (Arnold et al., 2010), em vez de 4526, 2890 e 1253 N. Nas sementes 1 a 3 os 1760 motoneurônios
-              disparam, a unidade S mediana a 36 a 37 Hz e as FR e FF medianas a 37 a 43 Hz; no A12 os núcleos
-              inteiros precisam de 1000 disparos/s. A 0&deg;, como está gravado, o torque é de 219,1 a 219,7
-              N&middot;m, e de 173,2 a 173,3 N&middot;m com o músculo de Hill.</p>
-            <p>O expoente e as escalas são escolhas dos autores (seção 23.8 do MODEL-NOTES.md): nenhuma medida dá o
-              peso do trato pelo tamanho do motoneurônio, e as forças do A12 não têm fonte. O que ele não reproduz:
-              o torque fica acima dos 126,7 &plusmn; 29,4 N&middot;m de flexão plantar de 14 homens com o joelho
-              estendido (Stafilidis e Sickinger, 2019), cujo torque inclui os outros flexores plantares, e acima da
-              faixa de 115 a 161 N&middot;m que eles citam; as unidades S disparam a cerca do dobro dos 19,9
-              &plusmn; 7,3 Hz do sóleo das pessoas na contração máxima (Kallio et al., 2013), como as do A12 abaixo
-              do máximo; o A22 as traz para baixo (issue #161). Os níveis do A12 são frações de 180,7 N&middot;m, o máximo dele com o trato
-              do original.</p>
-            <p><b>Mude</b> o expoente (Parâmetros &rarr; Motoneurônios, <i>Expoente do peso dos tratos pelo
-              tamanho</i>) para 0 para ver os núcleos do A12 sob o mesmo comando, ou a taxa do trato (Estrutura
-              &rarr; Comandos descendentes) para ver onde as últimas unidades começam. O clone é escrito a partir do
-              A12 e do arquivo <code>scenarios/calibrated/maximal-contraction-triceps-high-tension.diff.json</code>,
-              que dá a fonte de cada mudança.</p>
-            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
-              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
-              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
-              <code>MODEL-NOTES.md</code>).</p>
-          </li>
           <li id="trapezoid-triceps">
             <b>A22 &middot; Contração em trapézio do tríceps sural com pós-hiperpolarização mais forte (calibrado)</b>
             <i>17 s &middot; trapezoid-triceps &middot; <a href="../../../simulator/pt/?scenario=trapezoid-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O torque do tríceps sural sobe até cerca de 30% do máximo, fica lá e volta, com unidades que disparam
               mais devagar que no A12, mais perto das pessoas. <b>Olhe</b> os disparos do sóleo e do gastrocnêmio
               medial ao lado do torque.</p>
-            <p>O trapézio do A12 com as chaves do A21 e uma condutância lenta de potássio própria do tríceps sural
-              (issue #161). Do A21 vêm o peso do trato pelo tamanho, (Rn0 / Rn)^1,75 nos três núcleos, e as tensões
-              de abalo multiplicadas para as forças máximas de Arnold et al. (2010). Novo aqui: a condutância do
-              canal lento de potássio, o que fixa a pós-hiperpolarização, é 6 vezes a do A12 nas unidades S, FR e
-              FF do sóleo e dos dois gastrocnêmios (o GMAX de gKQ: 102, 225 e 48 em vez de 17, 37,5 e 8); a taxa de
+            <p>O trapézio do A12 com as sinapses do trato pesadas pelo tamanho do motoneurônio, (Rn0 / Rn)^1,75 nos
+              três núcleos, as tensões de abalo multiplicadas para as forças máximas de Arnold et al. (2010) (issue
+              #164) e uma condutância lenta de potássio própria do tríceps sural (issue #161). A condutância do
+              canal lento de potássio, o que fixa a pós-hiperpolarização, é 6 vezes a do A12 nas unidades S, FR e FF
+              do sóleo e dos dois gastrocnêmios (o GMAX de gKQ: 102, 225 e 48 em vez de 17, 37,5 e 8); a taxa de
               fechamento dela não muda. Com o trato num processo de Poisson a 300 disparos/s o clone dá 198,3
-              N&middot;m (sementes 1 a 3), e as unidades S disparam a 19 Hz, dentro dos 19,9 &plusmn;
-              7,3 Hz do sóleo das pessoas na contração máxima (Kallio et al., 2013); com a condutância do A12
-              disparam a 36 a 37 Hz (A21). O trato sobe de 40 disparos/s até 144,0 disparos/s, a taxa que dá 30%
-              de 198,3 N&middot;m com comando constante, em vez de 117,9.</p>
+              N&middot;m (sementes 1 a 3), e as unidades S disparam a 19 Hz, dentro dos 19,9 &plusmn; 7,3 Hz do
+              sóleo das pessoas na contração máxima (Kallio et al., 2013); com a condutância do A12 disparam a 36 a
+              37 Hz (seção 23.8 do MODEL-NOTES.md). O trato sobe de 40 disparos/s até 144,0 disparos/s, a taxa que
+              dá 30% de 198,3 N&middot;m com comando constante, em vez de 117,9.</p>
             <p>Nos limiares das pessoas de Hug et al. (2021), sementes 1 a 5, as unidades do gastrocnêmio medial
               começam a 7,4 Hz, disparam a 11,4 Hz no platô e sobem 0,38 Hz por % da CVM, dentro da faixa das
               pessoas; no A12, 8,4 Hz, 13,9 Hz e 0,59. As do sóleo começam a 7,5 Hz, dentro das pessoas, mas
@@ -479,15 +395,15 @@
             <p>O tríceps sural de um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, mantém 5%
               do seu torque máximo. <b>Olhe</b> quanto a força oscila, em Análise, de 3 s em diante: em relação à
               média, quase três vezes o modelo jovem no mesmo nível.</p>
-            <p>O tríceps sural do A14 num tornozelo que envelhece, por volta dos 70 anos, mantido a 5% do seu
-              próprio torque máximo (issue #114, seção 35 do MODEL-NOTES.md). Quatro mudanças: 40% dos
-              motoneurônios de cada núcleo se perdem, dos maiores para baixo (a perda do tibial anterior de homens
-              aos 65 anos, McNeil et al. 2005); as unidades que ficam adotam as fibras e ficam 1,32 vez mais
-              fortes e maiores, a razão dos MUAPs dos idosos e dos jovens do conjunto aberto OSF 3maut; as
-              correntes persistentes são multiplicadas por 0,54, a razão do ΔF deles ali, o que não muda nada
-              aqui, onde elas estão desligadas; e o comando leva uma entrada comum lenta de profundidade 0,0055. O
-              torque máximo cai de 180,15 para 137,41 N&middot;m, e 5% dele pedem 71,69 disparos/s, contra 77,35 no
-              modelo jovem.</p>
+            <p>O tríceps sural do A7 num tornozelo que envelhece, por volta dos 70 anos, mantido a 5% do seu próprio
+              torque máximo pelos 400 axônios do trato num processo gama de ordem 7 (issue #114, seção 35 do
+              MODEL-NOTES.md). Quatro mudanças: 40% dos motoneurônios de cada núcleo se perdem, dos maiores para
+              baixo (a perda do tibial anterior de homens aos 65 anos, McNeil et al. 2005); as unidades que ficam
+              adotam as fibras e ficam 1,32 vez mais fortes e maiores, a razão dos MUAPs dos idosos e dos jovens do
+              conjunto aberto OSF 3maut; as correntes persistentes são multiplicadas por 0,54, a razão do ΔF deles
+              ali, o que não muda nada aqui, onde elas estão desligadas; e o comando leva uma entrada comum lenta de
+              profundidade 0,0055. O torque máximo cai de 180,15 para 137,41 N&middot;m, e 5% dele pedem 71,69
+              disparos/s, contra 77,35 no modelo jovem.</p>
             <p>De 3 a 7,8 s, nas sementes 1 e 2, o CV do torque é de 2,94 e 3,50%, 1,59 vez os 2,03% do modelo
               jovem a 5%, quando os idosos de Tracy (2007) têm 1,44 vez o dos jovens na flexão plantar. Do aumento
               do quadrado do CV, 55% vêm da perda, só pelo torque menor que 5% de um máximo menor pedem: as
@@ -537,102 +453,6 @@
               inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
               <code>MODEL-NOTES.md</code>).</p>
           </li>
-          <li id="constant-command-triceps-5-mvc-continuous">
-            <b>A25 &middot; Tríceps sural a 5% da CVM com comando constante e a membrana contínua (calibrado)</b>
-            <i>12 s &middot; constant-command-triceps-5-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-5-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 2% do torque máximo do seu núcleo inteiro com um comando
-              constante, com o modelo de membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo
-              ao lado dos do A16: o mesmo torque vem de unidades que disparam mais rápido.</p>
-            <p>O A16 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
-              canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
-              MODEL-NOTES.md): os 400 axônios do trato disparam a 59,766 disparos/s em vez de 74,863, a
-              taxa que dá a essa membrana o torque médio do A16 de 2 a 12 s na semente 1. De 2 a 12 s o
-              torque é 4,5% de 173,3 N&middot;m, o torque máximo do modelo com pulsos e o trato a 250 disparos/s (a média das sementes 1 a 5), como no
-              A16, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
-              11,5 a 13,5 disparos/s entre as sementes, contra 9,8 no A16 (semente 1). A
-              frequência mediana do EMG sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram
-              (issue #97), é 132,5 ± 6,4 Hz no sóleo (sementes 1 a 5), contra 121,4 ± 18,6 Hz nas 20 pessoas
-              deles a 5%, 147,1 ± 12,6 Hz no gastrocnêmio lateral, contra 133,5 ± 23,0 Hz, e
-              141,0 ± 13,0 Hz no gastrocnêmio medial, contra 122,9 ± 20,9 Hz: os três a menos de um desvio-padrão das pessoas, como no A16. Só a
-              frequência mediana foi comparada com pessoas neste clone: as taxas, o recrutamento e a
-              variabilidade das unidades não foram.</p>
-            <p><b>Compare</b> com o A26 e o A27, o mesmo a 10% e a 20%. O clone é escrito a partir do A12 e do
-              arquivo
-              <code>scenarios/calibrated/constant-command-triceps-5-mvc-continuous.diff.json</code>, que
-              dá a fonte de cada mudança.</p>
-            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
-              rápidas calada. Em % da contração máxima do núcleo inteiro (354,6 N&middot;m, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 2%.</p>
-          </li>
-          <li id="constant-command-triceps-10-mvc-continuous">
-            <b>A26 &middot; Tríceps sural a 10% da CVM com comando constante e a membrana contínua (calibrado)</b>
-            <i>12 s &middot; constant-command-triceps-10-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-10-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 5% do torque máximo do seu núcleo inteiro com um comando
-              constante, com o modelo de membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo
-              ao lado dos do A17: o mesmo torque vem de unidades que disparam mais rápido.</p>
-            <p>O A17 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
-              canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
-              MODEL-NOTES.md): os 400 axônios do trato disparam a 66,678 disparos/s em vez de 86,43, a
-              taxa que dá a essa membrana o torque médio do A17 de 2 a 12 s na semente 1. De 2 a 12 s o
-              torque é 10,1% de 173,3 N&middot;m, o torque máximo do modelo com pulsos e o trato a 250 disparos/s (a média das sementes 1 a 5), como no
-              A17, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
-              16,4 a 17,4 disparos/s entre as sementes, contra 12,4 no A17 (semente 1). A
-              frequência mediana do EMG sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram
-              (issue #97), é 128,2 ± 6,9 Hz no sóleo (sementes 1 a 5), contra 120,3 ± 21,2 Hz nas 20 pessoas
-              deles a 10%, 137,8 ± 7,1 Hz no gastrocnêmio lateral, contra 136,1 ± 25,9 Hz, e
-              149,4 ± 8,4 Hz no gastrocnêmio medial, contra 124,9 ± 20,4 Hz: o gastrocnêmio medial a mais de um desvio-padrão das pessoas, o sóleo e o gastrocnêmio lateral a menos, como no A17. Só a
-              frequência mediana foi comparada com pessoas neste clone: as taxas, o recrutamento e a
-              variabilidade das unidades não foram.</p>
-            <p><b>Compare</b> com o A25 e o A27, o mesmo a 5% e a 20%. O clone é escrito a partir do A12 e do
-              arquivo
-              <code>scenarios/calibrated/constant-command-triceps-10-mvc-continuous.diff.json</code>, que
-              dá a fonte de cada mudança.</p>
-            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
-              rápidas calada. Em % da contração máxima do núcleo inteiro (354,6 N&middot;m, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 5%.</p>
-          </li>
-          <li id="constant-command-triceps-20-mvc-continuous">
-            <b>A27 &middot; Tríceps sural a 20% da CVM com comando constante e a membrana contínua (calibrado)</b>
-            <i>12 s &middot; constant-command-triceps-20-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-20-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém cerca de 10% do torque máximo do seu núcleo inteiro com um comando
-              constante, com o modelo de membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo
-              ao lado dos do A18: o mesmo torque vem de unidades que disparam mais rápido.</p>
-            <p>O A18 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
-              canais de pulso do programa, e o comando constante recalibrado para eles (issues #143 e #221, seção 2.1 do
-              MODEL-NOTES.md): os 400 axônios do trato disparam a 76,276 disparos/s em vez de 103,807, a
-              taxa que dá a essa membrana o torque médio do A18 de 2 a 12 s na semente 1. De 2 a 12 s o
-              torque é 20,5% de 173,3 N&middot;m, o torque máximo do modelo com pulsos e o trato a 250 disparos/s (a média das sementes 1 a 5), como no
-              A18, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
-              20,9 a 21,5 disparos/s entre as sementes, contra 15,4 no A18 (semente 1). A
-              frequência mediana do EMG sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram
-              (issue #97), é 125,6 ± 8,6 Hz no sóleo (sementes 1 a 5), contra 130,3 ± 23,0 Hz nas 20 pessoas
-              deles a 20%, 142,5 ± 6,6 Hz no gastrocnêmio lateral, contra 141,1 ± 35,5 Hz, e
-              152,0 ± 6,9 Hz no gastrocnêmio medial, contra 135,7 ± 28,0 Hz: os três a menos de um desvio-padrão das pessoas, como no A18. Só a
-              frequência mediana foi comparada com pessoas neste clone: as taxas, o recrutamento e a
-              variabilidade das unidades não foram.</p>
-            <p><b>Compare</b> com o A25 e o A26, o mesmo a 5% e a 10%. O clone é escrito a partir do A12 e do
-              arquivo
-              <code>scenarios/calibrated/constant-command-triceps-20-mvc-continuous.diff.json</code>, que
-              dá a fonte de cada mudança.</p>
-            <p>O 100% aqui é o torque com o trato a 250 disparos/s, que deixa a maior parte das unidades
-              rápidas calada. Em % da contração máxima do núcleo inteiro (354,6 N&middot;m, <a href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 10%.</p>
-          </li>
-          <li id="coherence-triceps-30-mvc">
-            <b>A28 &middot; Tríceps sural a 30% da CVM com uma entrada lenta comum às suas unidades, um trato por músculo (calibrado)</b>
-            <i>16 s &middot; coherence-triceps-30-mvc &middot; <a href="../../../simulator/pt/?scenario=coherence-triceps-30-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-triceps-30-mvc.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém 30% do seu torque máximo com um comando de flutuações lentas comuns às
-              unidades, que lhes dá uma coerência próxima da das pessoas. <b>Olhe</b> os disparos ao lado do torque,
-              contra os do A22: as unidades aceleram e desaceleram juntas.</p>
-            <p>O tríceps sural do A22 mantido a 30% da CVM com um comando descendente que dá a coerência entre as unidades motoras das pessoas (issue #167, seção 38 do MODEL-NOTES.md). Cada músculo recebe um trato só seu de 400 axônios, o CM_ext o sóleo, o RBE_ext o gastrocnêmio medial e o RBI_ext o lateral, os três com as sinapses do CM_ext. A taxa de cada um, num processo gama de ordem 4, é 144,0 disparos/s, a taxa em que as chaves do A22 dão 30% dos seus 198,3 N&middot;m, vezes 1 + 0,03&middot;s(t): s é um ruído gaussiano de 1 a 5 Hz de desvio-padrão 1, metade da sua variância comum aos três tratos e metade de cada trato. A profundidade de 3% é a escolha dos autores, a coerência antes da força; a metade comum foi escolhida na calibração.</p>
-            <p>De 6 a 16 s, sementes 1 a 3, o torque é 29,9 a 30,8% de 198,3 N&middot;m. A coerência de 1 a 5 Hz entre os trens de disparo somados de dois grupos de unidades de um músculo, nos tamanhos de grupo das pessoas de Hug et al. (2021), é 0,35 a 0,38 no sóleo, 0,47 a 0,56 no gastrocnêmio medial e 0,36 a 0,40 no lateral (as medianas das sementes dentro dos quartis das pessoas, cujas medianas são 0,31, 0,60 e 0,29), e 0,12 a 0,21 entre dois músculos, contra medianas de 0,15 a 0,20; com um comando constante, 0,11 a 0,12 em todas (semente 1). O que não se reproduz: o desvio-padrão do torque, 0,45 a 0,56% do torque máximo, fica acima do terceiro quartil das pessoas (0,42); as unidades disparam a 12,7 a 12,9 disparos/s, mais rápido que as pessoas (medianas de 7,8 a 10,4); e o CV dos seus intervalos, 0,035 a 0,040, fica abaixo do de todas as pessoas (0,08 no mínimo).</p>
-            <p><b>Mude</b> a semente: a série dos tratos é a da semente 1, então outra semente muda os disparos dos
-              tratos, mas não a entrada lenta. A seção 38 do MODEL-NOTES.md tem o mesmo comando a 10 e a 50%. O
-              clone é escrito a partir do A12 e do arquivo
-              <code>scenarios/calibrated/coherence-triceps-30-mvc.diff.json</code>, que dá a
-              fonte de cada mudança.</p>
-            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
-              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
-              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
-              <code>MODEL-NOTES.md</code>).</p>
-          </li>
           <li id="coherence-ta-20-mvc">
             <b>A29 &middot; Tibial anterior a 20% da CVM com uma entrada lenta e uma oscilação beta comuns às suas unidades (calibrado)</b>
             <i>32 s &middot; coherence-ta-20-mvc &middot; <a href="../../../simulator/pt/?scenario=coherence-ta-20-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-ta-20-mvc.json" target="_blank" rel="noopener">JSON</a></i>
@@ -655,21 +475,19 @@
             <b>A41 &middot; Contração máxima do tríceps sural no torque das pessoas (calibrado)</b>
             <i>2,5 s &middot; maximal-contraction-triceps &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 1, em teste</a></i>
             <p>A contração máxima do tríceps sural, com as forças dos músculos calibradas para o torque das pessoas.
-              <b>Olhe</b> o torque ao lado do torque do A21: é cerca de metade, na faixa estimada para o tríceps
-              sural sozinho nas pessoas.</p>
-            <p>A contração máxima do A21 com o perfil calibrado do tornozelo (seção 37 do MODEL-NOTES.md) e as
-              forças do tríceps sural levadas ao torque das pessoas (issue #176). Os 400 axônios do
-              trato disparam num processo de Poisson a 300 disparos/s constantes por 2,5 s. A força
-              máxima de cada músculo usa uma tensão específica de 38 N/cm², no lugar dos 61 N/cm² de
-              Arnold et al. (2010), e as tensões de abalo levam também o cosseno da penação, que o
-              músculo do cenário não tem.</p>
+              <b>Olhe</b> o torque: fica na faixa estimada para o tríceps sural sozinho nas pessoas.</p>
+            <p>O tríceps sural do A12 numa contração máxima, com o perfil calibrado do tornozelo (seção 37 do
+              MODEL-NOTES.md) e as forças do tríceps sural levadas ao torque das pessoas (issue #176). Os 400
+              axônios do trato disparam num processo de Poisson a 300 disparos/s constantes por 2,5 s. A força
+              máxima de cada músculo usa uma tensão específica de 38 N/cm², no lugar dos 61 N/cm² de Arnold et al.
+              (2010), e as tensões de abalo levam também o cosseno da penação, que o músculo do cenário não tem.</p>
             <p>A 0°, como está gravado, o torque é de 112,9 a 113,2 N·m, e de 99,1 a 99,2 N·m com o músculo de Hill
-              (sementes 1 a 3), dentro dos 89 a 114 N·m estimados para o tríceps sural sozinho em 14
-              homens (Stafilidis e Sickinger, 2019); o A21 dá 219 e 173. Os 38 N/cm² foram
-              escolhidos para esse torque: é uma calibração, não uma validação, e uma escolha
-              provisória (seção 23.10 do MODEL-NOTES.md). Os 1760 motoneurônios disparam, a unidade
-              S mediana a 19 Hz, como no sóleo das pessoas na contração máxima (19,9 ± 7,3 Hz,
-              Kallio et al., 2013).</p>
+              (sementes 1 a 3), dentro dos 89 a 114 N·m estimados para o tríceps sural sozinho em 14 homens
+              (Stafilidis e Sickinger, 2019); antes do perfil, com as forças de Arnold et al., eram 219 e 173 (seção
+              23.8). Os 38 N/cm² foram escolhidos para esse torque: é uma calibração, não uma validação, e uma
+              escolha provisória (seção 23.10 do MODEL-NOTES.md). Os 1760 motoneurônios disparam, a unidade S
+              mediana a 19 Hz, como no sóleo das pessoas na contração máxima (19,9 ± 7,3 Hz, Kallio et al.,
+              2013).</p>
             <p><b>Mude</b> o modelo de músculo para Hill e o ângulo do tornozelo para ver o pico do torque em 10° de
               dorsiflexão; com o músculo do cenário, ele segue só os braços de momento. O clone é escrito a partir
               do A12 e do arquivo
@@ -683,9 +501,9 @@
           <li id="coherence-triceps-30-mvc-noise">
             <b>A42 &middot; Tríceps sural a 30% da CVM com um ruído próprio de cada motoneurônio e uma entrada lenta três quartos comum (calibrado)</b>
             <i>16 s &middot; coherence-triceps-30-mvc-noise &middot; <a href="../../../simulator/pt/?scenario=coherence-triceps-30-mvc-noise">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-triceps-30-mvc-noise.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural mantém 30% do seu torque máximo sob flutuações lentas em sua maior parte comuns aos três músculos, com um ruído próprio de cada motoneurônio. <b>Olhe</b> os disparos ao lado dos do A28: as unidades são tão irregulares quanto nas pessoas e ainda se movem juntas.</p>
-            <p>O tríceps sural do A28 com um ruído próprio de cada motoneurônio e uma entrada lenta mais funda e mais comum (issues #178 e #179, seções 40 e 41 do MODEL-NOTES.md), mantido a 30% da CVM. Cada músculo recebe um trato só seu de 400 axônios, como no A28. A taxa de cada um, num processo gama de ordem 4, é 114,0 disparos/s vezes 1 + 0,07&middot;s(t): s é um ruído gaussiano de 1 a 5 Hz de desvio-padrão 1, três quartos da sua variância comuns aos três tratos e um quarto de cada trato. Cada motoneurônio recebe também um trem de Poisson só seu, a 125 entradas/s, por uma sinapse excitatória de GMAX 9000, e a taxa dos tratos desce dos 144,0 disparos/s do A28 para trazer o torque de volta a 30% de 198,3 N&middot;m. O ruído, a profundidade de 7% e os três quartos comuns foram escolhidos por uma regra escrita antes das últimas corridas: todas as medidas de irregularidade, coerência e força dentro do intervalo das pessoas de Hug et al. (2021), o maior número delas dentro dos quartis. É uma calibração, não uma validação.</p>
-            <p>De 6 a 16 s, sementes 1 a 3, o torque é 30,5 a 31,2% de 198,3 N&middot;m. As unidades disparam com um CV dos intervalos de 0,110 a 0,127, tão irregulares quanto as pessoas (medianas de 0,113 a 0,165), onde o A28 dá 0,035 a 0,040. A coerência de 1 a 5 Hz entre os trens de disparo somados de dois grupos de unidades de um músculo, nos tamanhos de grupo das pessoas, é 0,24 a 0,26 no sóleo, 0,41 a 0,47 no gastrocnêmio medial e 0,21 a 0,23 no lateral (medianas das pessoas 0,31, 0,60 e 0,29), e 0,15 a 0,21 entre dois músculos (medianas de 0,15 a 0,20): todas dentro do intervalo das pessoas, no sóleo e no gastrocnêmio medial abaixo do primeiro quartil. O que fica na borda: o desvio-padrão do torque, 0,82 a 0,96% do torque máximo, fica acima do terceiro quartil das pessoas (0,42) e perto da pessoa mais variável (1,00); a coerência entre os dois gastrocnêmios é 0,146 numa semente, perto da pessoa mais baixa (0,138). As unidades do sóleo disparam a 11,6 a 11,7 disparos/s, acima de todas as pessoas (10,3 no máximo).</p>
+            <p>O tríceps sural mantém 30% do seu torque máximo sob flutuações lentas em sua maior parte comuns aos três músculos, com um ruído próprio de cada motoneurônio. <b>Olhe</b> os disparos: as unidades são tão irregulares quanto nas pessoas e ainda se movem juntas.</p>
+            <p>O tríceps sural do A22 com um ruído próprio de cada motoneurônio e uma entrada lenta em sua maior parte comum aos três músculos (issues #167, #178 e #179, seções 38, 40 e 41 do MODEL-NOTES.md), mantido a 30% da CVM. Cada músculo recebe um trato só seu de 400 axônios. A taxa de cada um, num processo gama de ordem 4, é 114,0 disparos/s vezes 1 + 0,07&middot;s(t): s é um ruído gaussiano de 1 a 5 Hz de desvio-padrão 1, três quartos da sua variância comuns aos três tratos e um quarto de cada trato. Cada motoneurônio recebe também um trem de Poisson só seu, a 125 entradas/s, por uma sinapse excitatória de GMAX 9000, e a taxa dos tratos desce de 144,0 disparos/s, a do mesmo torque sem o ruído, para trazer o torque de volta a 30% de 198,3 N&middot;m. O ruído, a profundidade de 7% e os três quartos comuns foram escolhidos por uma regra escrita antes das últimas corridas: todas as medidas de irregularidade, coerência e força dentro do intervalo das pessoas de Hug et al. (2021), o maior número delas dentro dos quartis. É uma calibração, não uma validação.</p>
+            <p>De 6 a 16 s, sementes 1 a 3, o torque é 30,5 a 31,2% de 198,3 N&middot;m. As unidades disparam com um CV dos intervalos de 0,110 a 0,127, tão irregulares quanto as pessoas (medianas de 0,113 a 0,165), onde o comando da seção 38, sem o ruído, dá 0,035 a 0,040. A coerência de 1 a 5 Hz entre os trens de disparo somados de dois grupos de unidades de um músculo, nos tamanhos de grupo das pessoas, é 0,24 a 0,26 no sóleo, 0,41 a 0,47 no gastrocnêmio medial e 0,21 a 0,23 no lateral (medianas das pessoas 0,31, 0,60 e 0,29), e 0,15 a 0,21 entre dois músculos (medianas de 0,15 a 0,20): todas dentro do intervalo das pessoas, no sóleo e no gastrocnêmio medial abaixo do primeiro quartil. O que fica na borda: o desvio-padrão do torque, 0,82 a 0,96% do torque máximo, fica acima do terceiro quartil das pessoas (0,42) e perto da pessoa mais variável (1,00); a coerência entre os dois gastrocnêmios é 0,146 numa semente, perto da pessoa mais baixa (0,138). As unidades do sóleo disparam a 11,6 a 11,7 disparos/s, acima de todas as pessoas (10,3 no máximo).</p>
             <p><b>Mude</b> a semente: a série dos tratos é a da semente 1, então outra semente muda os disparos dos tratos e do ruído, mas não a entrada lenta. A seção 41 do MODEL-NOTES.md tem o mesmo comando a 10 e a 50%, onde ele não reproduz as pessoas. O clone é escrito a partir do A12 e do arquivo <code>scenarios/calibrated/coherence-triceps-30-mvc-noise.diff.json</code>, que dá a fonte de cada mudança.</p>
             <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
               sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
@@ -1461,20 +1279,6 @@
               <code>scenarios/calibrated/ankle-perturbations.diff.json</code>, que dá a fonte de
               cada mudança.</p>
           </li>
-          <li id="clonus">
-            <b>E19 &middot; Clônus do tornozelo (calibrado)</b>
-            <i>6 s &middot; clonus &middot; <a href="../../../simulator/pt/?scenario=clonus">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/clonus.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 1, em teste</a></i>
-            <p>O teste clínico do clônus, um empurrão rápido no pé, com os parâmetros calibrados do tornozelo: as
-              batidas ritmadas do E9 não aparecem. <b>Olhe</b> o ângulo do tornozelo ao lado dos disparos do sóleo:
-              duas salvas, e o pé para.</p>
-            <p>O E9 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
-              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
-              em qualquer tarefa. O empurrão fica como no E9, e a condutância Ia→motoneurônio do tríceps sural continua o dobro da do E10, agora sobre o perfil: 660 nS nas 27 linhas, contra as 330 do perfil. Com o perfil o clônus some: o empurrão dá duas salvas do sóleo, de 469 disparos em 2,03 s e 140 em 2,49 s, e o pé para em 10,4°, seguro pelos 2 N·m, contra dez salvas a cada 0,43 s no E9 (semente 1). O que o tira é a depressão das sinapses Ia do perfil: uma cópia com as sinapses do E9 bate dez vezes, e uma com a condutância lenta de potássio ou as tensões do abalo do E9 não. Com a depressão, um ganho maior só dá um clônus que não se apaga a partir de 935 nS, quando o sóleo já dispara em repouso, antes do empurrão. Comparado com pessoas, ele não as reproduz: o clônus delas se mantém, a 4,5 a 7 Hz, e aqui ele se apaga (seção
-              25.7 do MODEL-NOTES.md). O clônus do tornozelo está fora da validade do ReMoto.</p>
-            <p>O clone é escrito a partir do E9 e do arquivo
-              <code>scenarios/calibrated/clonus.diff.json</code>, que dá a fonte de cada
-              mudança.</p>
-          </li>
         </ol>
         <h3 id="proprioception-legacy">Legados</h3>
         <div class="prose">
@@ -1971,7 +1775,8 @@
             pede um deles, no simulador, na linha de comando ou no pyremoto, recebe como resposta o nome a usar
             agora. Os cenários marcados como <i>retirados</i> saíram (<a
             href="https://github.com/remoto-simulator/remoto/issues/195" target="_blank" rel="noopener">issue
-            #195</a>), e a tabela dá o que se usa no lugar. O B15, o B16 e o B17 mantêm os nomes que tinham.</p>
+            #195</a> e <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank"
+            rel="noopener">issue #194</a>), e a tabela dá o que se usa no lugar. O B15, o B16 e o B17 mantêm os nomes que tinham.</p>
         </div>
         <div class="tbl-wrap mt-16">
           <table>
@@ -1998,21 +1803,21 @@
               <tr id="recruitment-ta-trapezoid"><td>A11</td><td><code>recruitment-ta-trapezoid</code></td><td><a href="#legacy-trapezoid-ta"><code>legacy-trapezoid-ta</code></a></td><td>ReMoto 4, #94</td></tr>
               <tr id="recruitment-triceps-trapezoid"><td>A12</td><td><code>recruitment-triceps-trapezoid</code></td><td><a href="#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a></td><td>ReMoto 4, #94</td></tr>
               <tr id="delta-f-ta-triangle"><td>A13</td><td><code>delta-f-ta-triangle</code></td><td><a href="#legacy-delta-f-ta"><code>legacy-delta-f-ta</code></a></td><td>ReMoto 4, #96</td></tr>
-              <tr id="projectfr-force-variability-10-calibrated"><td>A14</td><td><code>projectfr-force-variability-10-calibrated</code></td><td><a href="#force-variability-10-mvc"><code>force-variability-10-mvc</code></a></td><td>ReMoto 4, escrito a partir do A7</td></tr>
-              <tr id="projectfr-force-variability-30-calibrated"><td>A15</td><td><code>projectfr-force-variability-30-calibrated</code></td><td><a href="#force-variability-30-mvc"><code>force-variability-30-mvc</code></a></td><td>ReMoto 4, escrito a partir do A7</td></tr>
+              <tr id="projectfr-force-variability-10-calibrated"><td>A14</td><td><code>projectfr-force-variability-10-calibrated</code></td><td>retirado; use <a href="#coherence-triceps-30-mvc-noise"><code>coherence-triceps-30-mvc-noise</code></a></td><td>ReMoto 4, escrito a partir do A7</td></tr>
+              <tr id="projectfr-force-variability-30-calibrated"><td>A15</td><td><code>projectfr-force-variability-30-calibrated</code></td><td>retirado; use <a href="#coherence-triceps-30-mvc-noise"><code>coherence-triceps-30-mvc-noise</code></a></td><td>ReMoto 4, escrito a partir do A7</td></tr>
               <tr id="recruitment-triceps-constant-5-calibrated"><td>A16</td><td><code>recruitment-triceps-constant-5-calibrated</code></td><td><a href="#constant-command-triceps-5-mvc"><code>constant-command-triceps-5-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
               <tr id="recruitment-triceps-constant-10-calibrated"><td>A17</td><td><code>recruitment-triceps-constant-10-calibrated</code></td><td><a href="#constant-command-triceps-10-mvc"><code>constant-command-triceps-10-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
               <tr id="recruitment-triceps-constant-20-calibrated"><td>A18</td><td><code>recruitment-triceps-constant-20-calibrated</code></td><td><a href="#constant-command-triceps-20-mvc"><code>constant-command-triceps-20-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
               <tr id="recruitment-ta-maximal-calibrated"><td>A19</td><td><code>recruitment-ta-maximal-calibrated</code></td><td><a href="#maximal-contraction-ta"><code>maximal-contraction-ta</code></a></td><td>ReMoto 4, escrito a partir do A11</td></tr>
               <tr id="delta-f-ta-triangle-calibrated"><td>A20</td><td><code>delta-f-ta-triangle-calibrated</code></td><td><a href="#delta-f-ta"><code>delta-f-ta</code></a></td><td>ReMoto 4, escrito a partir do A13</td></tr>
-              <tr id="recruitment-triceps-maximal-calibrated"><td>A21</td><td><code>recruitment-triceps-maximal-calibrated</code></td><td><a href="#maximal-contraction-triceps-high-tension"><code>maximal-contraction-triceps-high-tension</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-maximal-calibrated"><td>A21</td><td><code>recruitment-triceps-maximal-calibrated</code></td><td>retirado; use <a href="#maximal-contraction-triceps"><code>maximal-contraction-triceps</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
               <tr id="recruitment-triceps-trapezoid-calibrated"><td>A22</td><td><code>recruitment-triceps-trapezoid-calibrated</code></td><td><a href="#trapezoid-triceps"><code>trapezoid-triceps</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
               <tr id="projectfr-force-variability-ageing-calibrated"><td>A23</td><td><code>projectfr-force-variability-ageing-calibrated</code></td><td><a href="#force-variability-5-mvc-ageing"><code>force-variability-5-mvc-ageing</code></a></td><td>ReMoto 4, escrito a partir do A7</td></tr>
               <tr id="delta-f-ta-triangle-ageing-calibrated"><td>A24</td><td><code>delta-f-ta-triangle-ageing-calibrated</code></td><td><a href="#delta-f-ta-ageing"><code>delta-f-ta-ageing</code></a></td><td>ReMoto 4, escrito a partir do A13</td></tr>
-              <tr id="recruitment-triceps-constant-5-continuous-calibrated"><td>A25</td><td><code>recruitment-triceps-constant-5-continuous-calibrated</code></td><td><a href="#constant-command-triceps-5-mvc-continuous"><code>constant-command-triceps-5-mvc-continuous</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
-              <tr id="recruitment-triceps-constant-10-continuous-calibrated"><td>A26</td><td><code>recruitment-triceps-constant-10-continuous-calibrated</code></td><td><a href="#constant-command-triceps-10-mvc-continuous"><code>constant-command-triceps-10-mvc-continuous</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
-              <tr id="recruitment-triceps-constant-20-continuous-calibrated"><td>A27</td><td><code>recruitment-triceps-constant-20-continuous-calibrated</code></td><td><a href="#constant-command-triceps-20-mvc-continuous"><code>constant-command-triceps-20-mvc-continuous</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
-              <tr id="recruitment-triceps-coherence-30-calibrated"><td>A28</td><td><code>recruitment-triceps-coherence-30-calibrated</code></td><td><a href="#coherence-triceps-30-mvc"><code>coherence-triceps-30-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-constant-5-continuous-calibrated"><td>A25</td><td><code>recruitment-triceps-constant-5-continuous-calibrated</code></td><td>retirado; use <a href="#constant-command-triceps-5-mvc"><code>constant-command-triceps-5-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-constant-10-continuous-calibrated"><td>A26</td><td><code>recruitment-triceps-constant-10-continuous-calibrated</code></td><td>retirado; use <a href="#constant-command-triceps-10-mvc"><code>constant-command-triceps-10-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-constant-20-continuous-calibrated"><td>A27</td><td><code>recruitment-triceps-constant-20-continuous-calibrated</code></td><td>retirado; use <a href="#constant-command-triceps-20-mvc"><code>constant-command-triceps-20-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-coherence-30-calibrated"><td>A28</td><td><code>recruitment-triceps-coherence-30-calibrated</code></td><td>retirado; use <a href="#coherence-triceps-30-mvc-noise"><code>coherence-triceps-30-mvc-noise</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
               <tr id="recruitment-ta-coherence-20-calibrated"><td>A29</td><td><code>recruitment-ta-coherence-20-calibrated</code></td><td><a href="#coherence-ta-20-mvc"><code>coherence-ta-20-mvc</code></a></td><td>ReMoto 4, escrito a partir do A11</td></tr>
               <tr id="remoto-17-default-soleus-contraction-calibrated"><td>A30</td><td><code>remoto-17-default-soleus-contraction-calibrated</code></td><td>retirado; use <a href="#legacy-soleus-contraction"><code>legacy-soleus-contraction</code></a></td><td>ReMoto 4</td></tr>
               <tr id="remoto-14-isometric-contraction-calibrated"><td>A31</td><td><code>remoto-14-isometric-contraction-calibrated</code></td><td>retirado; use <a href="#legacy-isometric-contraction"><code>legacy-isometric-contraction</code></a></td><td>ReMoto 4</td></tr>
@@ -2085,7 +1890,7 @@
               <tr id="remoto-28-position-task-ib-calibrated"><td>E16</td><td><code>remoto-28-position-task-ib-calibrated</code></td><td>retirado; use <a href="#legacy-position-task-ia-ib"><code>legacy-position-task-ia-ib</code></a></td><td>ReMoto 4</td></tr>
               <tr id="spindle-passive-stretch-calibrated"><td>E17</td><td><code>spindle-passive-stretch-calibrated</code></td><td>retirado; use <a href="#legacy-spindle-ramp-stretch"><code>legacy-spindle-ramp-stretch</code></a></td><td>ReMoto 4</td></tr>
               <tr id="ankle-position-perturbations-calibrated"><td>E18</td><td><code>ankle-position-perturbations-calibrated</code></td><td><a href="#ankle-perturbations"><code>ankle-perturbations</code></a></td><td>ReMoto 4, escrito a partir do E8</td></tr>
-              <tr id="ankle-clonus-calibrated"><td>E19</td><td><code>ankle-clonus-calibrated</code></td><td><a href="#clonus"><code>clonus</code></a></td><td>ReMoto 4, escrito a partir do E9</td></tr>
+              <tr id="ankle-clonus-calibrated"><td>E19</td><td><code>ankle-clonus-calibrated</code></td><td>retirado; use <a href="#legacy-clonus"><code>legacy-clonus</code></a></td><td>ReMoto 4, escrito a partir do E9</td></tr>
               <tr id="ankle-clonus-healthy-calibrated"><td>E20</td><td><code>ankle-clonus-healthy-calibrated</code></td><td>retirado; use <a href="#legacy-clonus-healthy-gain"><code>legacy-clonus-healthy-gain</code></a></td><td>ReMoto 4</td></tr>
               <tr id="projectfr-postural-control"><td>F1</td><td><code>projectfr-postural-control</code></td><td><a href="#legacy-postural-control"><code>legacy-postural-control</code></a></td><td>projectFR, PosturalControl</td></tr>
               <tr id="projectfr-ankle-impedance"><td>F2</td><td><code>projectfr-ankle-impedance</code></td><td><a href="#legacy-ankle-impedance"><code>legacy-ankle-impedance</code></a></td><td>projectFR, ImpedanceAnkle</td></tr>

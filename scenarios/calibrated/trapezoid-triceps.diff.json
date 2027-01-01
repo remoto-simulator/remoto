@@ -2,7 +2,7 @@
   "from": "legacy-trapezoid-triceps",
   "origin": {"name": "recruitment-triceps-trapezoid-calibrated", "source": "ReMoto 4"},
   "name": "Trapezoidal contraction of the triceps surae with a stronger afterhyperpolarization (calibrated)",
-  "description": "A calibrated clone of legacy-trapezoid-triceps with the keys of maximal-contraction-triceps-high-tension and a slow potassium conductance of its own in the triceps surae (issue #161). From maximal-contraction-triceps-high-tension come the weight of the tract by size (the setting tractSizeWeight, 1.75 in the soleus and both gastrocnemii) and the twitch tensions scaled to the maximal forces of Arnold et al. (2010). New here: the GMAX of gKQ, the slow potassium conductance of the afterhyperpolarisation, is 6 times that of the original in the S, FR and FF units of the three nuclei (102, 225 and 48 instead of 17, 37.5 and 8); its BETA does not change. With the tract in a Poisson process at 300 spikes/s the clone gives 198.3 N·m (seeds 1 to 3), with the median S unit at 19 Hz, within the 19.9 ± 7.3 Hz of the soleus of people at the maximal contraction (Kallio et al., 2013). The trapezoid rises from the base of 40 spikes/s to 144.0 spikes/s, the rate that gives 30% of 198.3 N·m with a constant command, in place of 117.9 spikes/s, 30% of 180.7 N·m. At the thresholds of the people of Hug et al. (2021), seeds 1 to 5, the units of the medial gastrocnemius start at 7.4 Hz, fire at 11.4 Hz on the plateau and rise by 0.38 Hz per % MVC, within the range of the people (6.4 to 9.0 Hz, 9.7 to 11.9 Hz and 0.26 to 0.45); those of the soleus start at 7.5 Hz, within the people (6.7 to 7.9 Hz), but fire at 11.2 Hz on the plateau, 1.6 Hz above every subject, and rise by 0.40 Hz per % MVC, against 0.19 to 0.38. The factor of 6 is a choice of the authors; no measurement of the motoneurons of the triceps surae gives it. Everything else is legacy-trapezoid-triceps.",
+  "description": "A calibrated clone of legacy-trapezoid-triceps with the synapses of the tract weighed by the size of the motoneuron, measured muscle forces and a slow potassium conductance of its own in the triceps surae (issue #161). From issue #164 come the weight of the tract by size (the setting tractSizeWeight, 1.75 in the soleus and both gastrocnemii) and the twitch tensions scaled to the maximal forces of Arnold et al. (2010). New here: the GMAX of gKQ, the slow potassium conductance of the afterhyperpolarisation, is 6 times that of the original in the S, FR and FF units of the three nuclei (102, 225 and 48 instead of 17, 37.5 and 8); its BETA does not change. With the tract in a Poisson process at 300 spikes/s the clone gives 198.3 N·m (seeds 1 to 3), with the median S unit at 19 Hz, within the 19.9 ± 7.3 Hz of the soleus of people at the maximal contraction (Kallio et al., 2013). The trapezoid rises from the base of 40 spikes/s to 144.0 spikes/s, the rate that gives 30% of 198.3 N·m with a constant command, in place of 117.9 spikes/s, 30% of 180.7 N·m. At the thresholds of the people of Hug et al. (2021), seeds 1 to 5, the units of the medial gastrocnemius start at 7.4 Hz, fire at 11.4 Hz on the plateau and rise by 0.38 Hz per % MVC, within the range of the people (6.4 to 9.0 Hz, 9.7 to 11.9 Hz and 0.26 to 0.45); those of the soleus start at 7.5 Hz, within the people (6.7 to 7.9 Hz), but fire at 11.2 Hz on the plateau, 1.6 Hz above every subject, and rise by 0.40 Hz per % MVC, against 0.19 to 0.38. The factor of 6 is a choice of the authors; no measurement of the motoneurons of the triceps surae gives it. Everything else is legacy-trapezoid-triceps.",
   "settings": {
     "tractSizeWeight": {
       "SOL": 1.75,
@@ -11,7 +11,7 @@
     }
   },
   "why": {
-    "tractSizeWeight": "the exponent the authors chose for the tibialis anterior in issue #159 (MODEL-NOTES.md section 23.7), and for the three muscles of the triceps surae in issue #164: the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units of each nucleus, so the three nuclei fire whole with the S units near the rates of the tibialis anterior of issue #159; the same in maximal-contraction-triceps-high-tension"
+    "tractSizeWeight": "the exponent the authors chose for the tibialis anterior in issue #159 (MODEL-NOTES.md section 23.7), and for the three muscles of the triceps surae in issue #164: the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units of each nucleus, so the three nuclei fire whole with the S units near the rates of the tibialis anterior of issue #159"
   },
   "tables": [
     {
@@ -85,7 +85,7 @@
         "TWITCH_TENSION2": 1.5053
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -98,7 +98,7 @@
         "TWITCH_TENSION2": 1.9807
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -111,7 +111,7 @@
         "TWITCH_TENSION2": 2.3768
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 3586/4526.20, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the soleus, the maximal force of the SOCDS muscle, is 3586 N, that of the soleus in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -124,7 +124,7 @@
         "TWITCH_TENSION2": 0.7682
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -137,7 +137,7 @@
         "TWITCH_TENSION2": 0.8585
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -150,7 +150,7 @@
         "TWITCH_TENSION2": 0.9715
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 1306/2890.27, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the medial gastrocnemius, the maximal force of the SOCDS muscle, is 1306 N, that of the medial gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -163,7 +163,7 @@
         "TWITCH_TENSION2": 0.8225
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -176,7 +176,7 @@
         "TWITCH_TENSION2": 0.9192
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     },
     {
       "table": "MOTORUNIT_TYPE",
@@ -189,7 +189,7 @@
         "TWITCH_TENSION2": 1.0402
       },
       "rows": 1,
-      "why": "the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8; the same in maximal-contraction-triceps-high-tension); the Hill muscle divides by the same sum and does not change"
+      "why": "the twitch tensions of configuration 24 times 606/1252.55, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the units of the lateral gastrocnemius, the maximal force of the SOCDS muscle, is 606 N, that of the lateral gastrocnemius in Arnold et al. (2010), the one of the Hill muscle (issue #164, MODEL-NOTES.md section 23.8); the Hill muscle divides by the same sum and does not change"
     }
   ]
 }

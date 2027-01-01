@@ -1080,7 +1080,7 @@ original. Two keys of the diff matter to whoever reads the list:
 - `"profile"` names a file of `scenarios/calibrated/profiles/` with the values that hold for a muscle
   or a nucleus in any task (issue #170). `ankle` is version 3 of the profile of the ankle: version 2, chosen as a whole
   (issue #202) and kept as `ankle-2`, with more axons in the descending tracts (issue #230). Each version has a name with its number, whose values never change:
-  `ankle-3` is the same as `ankle` today, and is the one to write in work that others will repeat. `ankle-4` was tried and not adopted (issue #237). `ankle-1` is version 1, which gathers the calibration of issue #152 and which E18, E19 and A41 use;
+  `ankle-3` is the same as `ankle` today, and is the one to write in work that others will repeat. `ankle-4` was tried and not adopted (issue #237). `ankle-1` is version 1, which gathers the calibration of issue #152 and which E18 and A41 use;
 - `"compared": false` marks a clone not yet compared with people, which the list shows as *updated,
   not compared*.
 
@@ -1597,7 +1597,7 @@ original:
   weight that differs between tracts or among the S units, nor the synapses of the afferents and the
   interneurons, which keep their conductance. No measurement gives the exponent: the clone
   `maximal-contraction-ta` uses 1.75, the choice of the authors among the exponents
-  measured in section 23.7 of `MODEL-NOTES.md`, and `maximal-contraction-triceps-high-tension` the
+  measured in section 23.7 of `MODEL-NOTES.md`, and `trapezoid-triceps` the
   same in the three nuclei of the triceps surae (section 23.8).
 - **Delays of the synapses of a tract drawn one by one** (the *Spread of the delays* field, in the
   part *Delays of the synapses on the motoneurons* of the *Descending Commands* screen;

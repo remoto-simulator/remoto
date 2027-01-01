@@ -1148,7 +1148,7 @@ the coherences move by 0.04 at most and the force CV by 0.10.
 
 ### 38.7 The clones
 
-- **A28, `coherence-triceps-30-mvc`:** A12 with the keys of A22 and the command
+- **A28, `coherence-triceps-30-mvc`** (withdrawn after release 4.14.0, issue #194): A12 with the keys of A22 and the command
   of section 38.5 at 30% for 16 s. One tract per muscle is `QUANTITY` 400 and the synapses of
   `CM_ext` in the rows of `RBE_ext` and `RBI_ext`, the gamma order 4 of the three in `tractStd`, and
   the rates of the three in `tractSeries`.

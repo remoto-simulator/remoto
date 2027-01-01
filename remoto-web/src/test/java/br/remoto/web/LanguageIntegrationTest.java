@@ -144,22 +144,22 @@ class LanguageIntegrationTest {
         String contraction = between(pt, "data-grupo=\"contraction\"", "data-grupo=\"reflexes\"");
         int legados = contraction.indexOf("class=\"parte legados\"");
         assertThat(legados).as("A has its legacy ones").isPositive();
-        assertThat(contraction.indexOf(">A14</span>")).as("A14 above Legados").isBetween(0, legados);
+        assertThat(contraction.indexOf(">A23</span>")).as("A23 above Legados").isBetween(0, legados);
         assertThat(contraction.indexOf(">A1</span>")).as("A1 inside Legados").isGreaterThan(legados);
         assertThat(contraction).contains("Legados (13)", "Para uma pesquisa nova, use os calibrados acima.");
-        String a14 = card(pt, "force-variability-10-mvc");
-        assertThat(a14).contains("class=\"selo-calibrado\"", "a partir de",
+        String a23 = card(pt, "force-variability-5-mvc-ageing");
+        assertThat(a23).contains("class=\"selo-calibrado\"", "a partir de",
                 "data-mostrar-cenario=\"legacy-force-variability\"");
         assertThat(card(pt, "legacy-force-variability")).contains("Versões calibradas:",
-                "data-mostrar-cenario=\"force-variability-10-mvc\"");
+                "data-mostrar-cenario=\"force-variability-5-mvc-ageing\"");
         // the clones with the calibrated profile were compared with people in issue #188: no scenario has the mark
         // "updated, not compared" now (PublicScenarioCatalogTest checks which would have it)
         assertThat(pt).doesNotContain("selo-atualizado");
-        assertThat(card(pt, "clonus"))
-                .contains("class=\"selo-calibrado\"", "a partir de", "data-mostrar-cenario=\"legacy-clonus\"")
+        assertThat(card(pt, "ankle-perturbations"))
+                .contains("class=\"selo-calibrado\"", "a partir de", "data-mostrar-cenario=\"legacy-ankle-perturbations\"")
                 .as("a clone is not the configuration of the old database").doesNotContain("banco-original");
         // where each came from, and the name and the title it had (issue #193)
-        assertThat(a14).contains("Nome até a 4.9.0: projectfr-force-variability-10-calibrated.").doesNotContain("Origem:");
+        assertThat(a23).contains("Nome até a 4.9.0: projectfr-force-variability-ageing-calibrated.").doesNotContain("Origem:");
         assertThat(card(pt, "legacy-force-variability")).contains("Origem: projectFR, ForceVariability.");
         assertThat(card(pt, "legacy-isometric-contraction-noise")).contains("banco original nº 39",
                 "Nome até a 4.9.0: remoto-39-isometrictaskam (IsometricTaskAM).");

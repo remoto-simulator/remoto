@@ -46,9 +46,9 @@ class WholeCommandIntegrationTest {
     /** The same calibrated scenario, with CM_ext turned off. */
     private static final String OFF = "maximal-contraction-triceps-off";
     /** CM_ext to the soleus, and a tract to each gastrocnemius, all with 1200 axons. */
-    private static final String ONE_EACH = "coherence-triceps-30-mvc";
+    private static final String ONE_EACH = "coherence-triceps-30-mvc-noise";
     /** The same, with the tract of the lateral gastrocnemius turned off. */
-    private static final String NOTED = "coherence-triceps-30-mvc-noted";
+    private static final String NOTED = "coherence-triceps-30-mvc-noise-noted";
     private static final Map<String, String> SOURCES = Map.of(CALIBRATED, CALIBRATED, LEGACY, LEGACY, OFF, CALIBRATED,
             ONE_EACH, ONE_EACH, NOTED, ONE_EACH);
     private static final Map<String, String> TURNED_OFF = Map.of(OFF, "CM_ext", NOTED, "RBI_ext");

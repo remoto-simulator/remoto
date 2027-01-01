@@ -41,7 +41,6 @@ legacy-position-task-demyelinated-continuous | forca-negativa
 legacy-position-task-conduction-block | forca-negativa
 legacy-position-task-conduction-block-continuous | forca-negativa
 legacy-clonus | forca-negativa
-clonus | forca-negativa
 legacy-clonus-healthy-gain | evento-fora-da-janela
 legacy-clonus-healthy-gain | forca-negativa
 legacy-ankle-perturbations | evento-fora-da-janela
@@ -55,8 +54,6 @@ legacy-full-model | forca-negativa
 legacy-ankle-impedance | forca-negativa
 legacy-antidromic-stimulation | evento-fora-da-janela
 legacy-force-variability | evento-fora-da-janela
-force-variability-10-mvc | evento-fora-da-janela
-force-variability-30-mvc | evento-fora-da-janela
 force-variability-5-mvc-ageing | evento-fora-da-janela
 legacy-hill-muscle | evento-fora-da-janela
 legacy-recurrent-inhibition | evento-fora-da-janela
@@ -67,16 +64,11 @@ legacy-postural-control | forca-negativa
 legacy-renshaw-current | evento-fora-da-janela
 coherence-ta-20-mvc | evento-fora-da-janela
 maximal-contraction-ta | evento-fora-da-janela
-coherence-triceps-30-mvc | evento-fora-da-janela
 coherence-triceps-30-mvc-noise | evento-fora-da-janela
 constant-command-triceps-10-mvc | evento-fora-da-janela
-constant-command-triceps-10-mvc-continuous | evento-fora-da-janela
 constant-command-triceps-20-mvc | evento-fora-da-janela
-constant-command-triceps-20-mvc-continuous | evento-fora-da-janela
 constant-command-triceps-5-mvc | evento-fora-da-janela
-constant-command-triceps-5-mvc-continuous | evento-fora-da-janela
 maximal-contraction-triceps | evento-fora-da-janela
-maximal-contraction-triceps-high-tension | evento-fora-da-janela
 legacy-isometric-contraction | evento-fora-da-janela
 legacy-soleus-contraction | evento-fora-da-janela
 legacy-ia-stimulation | evento-fora-da-janela

@@ -69,7 +69,7 @@ PROFILE_SUFFIX = ".profile.json"
 CLASSES = ("measured in people", "from another model", "tuned here")
 #: What a diff written again on a profile keeps (:func:`remade`): the settings and the tables of its task.
 #: The rows of the tracts and of the noise, their synapses, and which neurons are on are of the task too.
-TASK_SETTINGS = ("tractSeries", "tractStd", "cdMotoneuronModel")
+TASK_SETTINGS = ("tractSeries", "tractStd")
 TASK_TABLES = ("CONFIGURATION", "DESCENDING_COMMANDS", "NERVE")
 AGEING = {"settings": ("motoneuronLoss", "reinnervation", "persistentModulation"), "columns": ()}
 #: What a scenario has of its own on purpose, beside its task: keys of ``settings``, and columns of the motor axons and
@@ -83,9 +83,7 @@ KEPT = {
 }
 #: The scenarios that exist to show a value that the profile replaced: on the profile they would show nothing.
 SHOWS_ANOTHER_VALUE = {
-    "clonus": "the gain of the Ia synapses that gives a clonus",
     "h-reflex-m-wave-published-ia": "the published thresholds and synapses of the Ia fibres",
-    "maximal-contraction-triceps-high-tension": "the specific tension of before the profile",
 }
 _SUPRAMAXIMAL = {
     "durationMs": 200.0,

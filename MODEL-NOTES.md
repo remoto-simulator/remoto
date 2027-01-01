@@ -54,6 +54,11 @@ meet a measure may still miss it. A row with no comparison has no origin ("—")
 
 "As published" is the public scenario unchanged; a row of a variant names what was changed.
 
+Some rows are of a scenario that is not public any more: its measurements stay, and release 4.14.0 is the last that has it (issue #194). They are
+A14 (`force-variability-10-mvc`), A15 (`force-variability-30-mvc`), A21 (`maximal-contraction-triceps-high-tension`), A25 to A27
+(`constant-command-triceps-5-mvc-continuous`, `-10-mvc-continuous` and `-20-mvc-continuous`), A28 (`coherence-triceps-30-mvc`) and E19 (`clonus`).
+The table of the names, at the end of the guide of the scenarios, says what to use instead.
+
 The results "with the continuous membrane" are of engines before `nap1`, in which that membrane had no persistent sodium (section 2.1),
 unless the row names a later engine.
 
@@ -420,7 +425,7 @@ changes. A new section takes the next number, in the file of its theme.
   - <a name="373-the-values-chosen-with-the-profile"></a>[37.3 The values chosen with the profile](docs/model-notes/calibration-and-person.md#373-the-values-chosen-with-the-profile)
   - <a name="374-the-clones-of-theme-a-with-the-profile-a30-to-a40-withdrawn"></a>[37.4 The clones of theme A with the profile: A30 to A40 (withdrawn)](docs/model-notes/calibration-and-person.md#374-the-clones-of-theme-a-with-the-profile-a30-to-a40-withdrawn)
   - <a name="375-the-clones-of-theme-b-b18-to-b26-withdrawn"></a>[37.5 The clones of theme B: B18 to B26 (withdrawn)](docs/model-notes/calibration-and-person.md#375-the-clones-of-theme-b-b18-to-b26-withdrawn)
-  - <a name="376-the-clones-of-theme-e-e11-to-e20-e18-and-e19-stay"></a>[37.6 The clones of theme E: E11 to E20 (E18 and E19 stay)](docs/model-notes/calibration-and-person.md#376-the-clones-of-theme-e-e11-to-e20-e18-and-e19-stay)
+  - <a name="376-the-clones-of-theme-e-e11-to-e20-e18-stays"></a>[37.6 The clones of theme E: E11 to E20 (E18 stays)](docs/model-notes/calibration-and-person.md#376-the-clones-of-theme-e-e11-to-e20-e18-stays)
   - <a name="377-the-clones-of-theme-d-d5-to-d8-withdrawn"></a>[37.7 The clones of theme D: D5 to D8 (withdrawn)](docs/model-notes/calibration-and-person.md#377-the-clones-of-theme-d-d5-to-d8-withdrawn)
   - <a name="378-the-clones-of-theme-f-f4-to-f6-withdrawn"></a>[37.8 The clones of theme F: F4 to F6 (withdrawn)](docs/model-notes/calibration-and-person.md#378-the-clones-of-theme-f-f4-to-f6-withdrawn)
   - <a name="379-version-2-issue-202"></a>[37.9 Version 2 (issue #202)](docs/model-notes/calibration-and-person.md#379-version-2-issue-202)

@@ -26,7 +26,7 @@ def bundle(monkeypatch, tmp_path):
     folder = tmp_path / "installed" / "bundle"
     (folder / "scenarios").mkdir(parents=True)
     (folder / "remoto-cli.jar").write_bytes(b"the one of the package")
-    for name in ("legacy-soleus-contraction", "clonus"):
+    for name in ("legacy-soleus-contraction", "ankle-perturbations"):
         (folder / "scenarios" / f"{name}.json").write_text(SCENARIO, encoding="utf-8")
     monkeypatch.setattr(bundled, "BUNDLE", folder)
     return folder
@@ -120,17 +120,17 @@ def test_a_java_that_does_not_exist_has_no_version():
 
 
 def test_a_public_scenario_goes_by_its_id(bundle, tmp_path):
-    assert public_scenario_ids() == ["clonus", "legacy-soleus-contraction"]
-    assert Scenario.load("clonus").seed == 7
+    assert public_scenario_ids() == ["ankle-perturbations", "legacy-soleus-contraction"]
+    assert Scenario.load("ankle-perturbations").seed == 7
     (tmp_path / "legacy-soleus-contraction").mkdir()
     assert Scenario.load("legacy-soleus-contraction").seed == 7, "a folder of results with the same name is no file"
-    (tmp_path / "clonus").write_text('{"seed": 8}', encoding="utf-8")
-    assert Scenario.load("clonus").seed == 8, "a file of that name comes first"
+    (tmp_path / "ankle-perturbations").write_text('{"seed": 8}', encoding="utf-8")
+    assert Scenario.load("ankle-perturbations").seed == 8, "a file of that name comes first"
 
 
 def test_what_is_not_there_says_what_to_write(bundle):
-    with pytest.raises(FileNotFoundError, match="give only its id, 'clonus'"):
-        Scenario.load("scenarios/clonus.json")
+    with pytest.raises(FileNotFoundError, match="give only its id, 'ankle-perturbations'"):
+        Scenario.load("scenarios/ankle-perturbations.json")
     with pytest.raises(FileNotFoundError, match="The closest ones: legacy-soleus-contraction"):
         Scenario.load("legacy-soleus-contracton")
     with pytest.raises(FileNotFoundError, match="is now called legacy-soleus-contraction"):
