@@ -293,8 +293,11 @@ class ScenarioTextsTest {
         var catalog = new br.remoto.storage.scenario.PublicScenarioCatalog(
                 new br.remoto.storage.DataLayout(data, SCENARIOS), new br.remoto.storage.JsonCodec());
         assertThat(ScenarioTexts.TITLES_UNTIL_4_14.keySet()).allMatch(t -> t.endsWith(" (calibrated)"));
+        // the three of the teaching tasks never had the word in the title
+        java.util.List<String> lessons = java.util.List.of("m-wave-supramaximal", "m-wave-motoneuron-loss", "h-reflex-spasticity");
+        assertThat(catalog.calibratedFrom()).containsKeys(lessons.toArray(String[]::new));
         assertThat(ScenarioTexts.TITLES_UNTIL_4_14.values()).containsExactlyInAnyOrderElementsOf(catalog.calibratedFrom()
-                .keySet().stream().map(id -> catalog.find(id).orElseThrow().name()).toList());
+                .keySet().stream().filter(id -> !lessons.contains(id)).map(id -> catalog.find(id).orElseThrow().name()).toList());
         assertThat(ScenarioTexts.withPresentTitle("Ankle position perturbations (calibrated) 2026-12-30-10-15"))
                 .isEqualTo("Ankle position perturbations during a light contraction 2026-12-30-10-15");
 

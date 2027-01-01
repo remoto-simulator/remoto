@@ -299,8 +299,8 @@
           <p><b>What to inspect in the results:</b></p>
           <ul>
             <li>On the soleus <i>EMG</i> plot (shown by default, or via <b>Open an example</b> on the welcome screen),
-              measure the latency and peak-to-peak amplitude of the <b>M wave</b> (~13 ms on the plot, ~3.1 mV) and the
-              <b>H reflex</b> (~36 ms, ~7.6 mV). The latency is counted from the pulse, at 5 ms.</li>
+              measure the latency and peak-to-peak amplitude of the <b>M wave</b> (~13 ms on the plot, ~5.2 mV) and the
+              <b>H reflex</b> (~36 ms, ~7.7 mV). The latency is counted from the pulse, at 5 ms.</li>
             <li>Under <i>Neural Elements &rarr; Afferent Fibers</i> and <i>Motoneurons</i>, view <i>Spike Times</i>
               (<i>at terminal</i> vs. <i>at soma</i>) to observe orthodromic spikes, antidromic spikes and axonal
               collision.</li>
@@ -308,17 +308,17 @@
           <p><b>Variations for students to explore:</b></p>
           <ul>
             <li><b>Build the recruitment curve:</b> click <b>Edit</b>, open <i>Stimulation &rarr; Nerve Stimulation</i>
-              (PTN), run the scenario across increasing intensities from <b>4 mA to 25 mA</b> (for example, 4, 5, 6,
-              8, 10, 12, 13, 15, 18, 22 and 25 mA), and tabulate M-wave and H-reflex peak-to-peak amplitudes. Below
-              11 mA the window of the M wave shows up to 0.18 mV, which is not an M wave: no motor axon has fired.</li>
+              (PTN), run the scenario across increasing intensities from <b>4 mA to 30 mA</b> (for example, 4, 5, 6, 8,
+              10, 12, 13, 15, 18, 22, 25 and 30 mA), and tabulate M-wave and H-reflex peak-to-peak amplitudes. Up to 7
+              mA the window of the M wave shows up to 0.2 mV, which is not an M wave: no motor axon has fired.</li>
             <li><b>Explain thresholds and collision:</b> explain why, as the current rises, the H reflex appears
-              first, at about 5 mA, and the M wave only at 11 mA (lower Ia afferent threshold); and why the reflex
-              stays near its maximum, 7.6 mV, up to about 12 mA and then declines as the M wave grows (antidromic
-              collision in motor axons). It does not reach zero in this scenario: at 25 mA all 900 motor axons fire
-              in the M wave, seven motoneurons still discharge by the reflex, and about 0.8 mV is left in its
+              first, at about 5 mA, and the M wave only at about 8.5 mA (lower Ia afferent threshold); and why the
+              reflex stays near its maximum, 9.4 mV, from about 7.5 to 10.5 mA and then declines as the M wave grows
+              (antidromic collision in motor axons). It does not reach zero in this scenario: at 30 mA all 900 motor
+              axons fire in the M wave, one motoneuron still discharges by the reflex, and about 0.8 mV is left in its
               window.</li>
-            <li><b>Command-line sweep (optional):</b> generate all 43 intensities at once:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-m-wave.json --protocol hm --range 4:25:0.5 -o results/hm-curve</code>.
+            <li><b>Command-line sweep (optional):</b> generate all 53 intensities at once:
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-m-wave.json --protocol hm --range 4:30:0.5 -o results/hm-curve</code>.
             </li>
           </ul>
         </div>
@@ -391,7 +391,7 @@
         <div class="prose">
           <p class="lead"><b>Scenarios:</b> <i>Supramaximal M wave, healthy</i> (<code>m-wave-supramaximal</code>)
             and <i>Supramaximal M wave after motoneuron loss</i> (<code>m-wave-motoneuron-loss</code>), 200 ms each.
-            One pulse of 25 mA on the posterior tibial nerve (PTN) at 5 ms excites every motor axon of the soleus:
+            One pulse of 30 mA on the posterior tibial nerve (PTN) at 5 ms excites every motor axon of the soleus:
             the M wave is then the compound muscle action potential (CMAP) of all its motor units, and the twitch
             that follows is the force of all of them. In the second scenario half of the 900 soleus motoneurons are
             lost, counted from the largest down, and the units that stay adopt 0.65 of the muscle fibres the lost
@@ -419,16 +419,16 @@
           <details class="data">
             <summary>Expected answers</summary>
             <ol>
-              <li>In the healthy scenario all 900 units fire, the CMAP is 11.43 mV and the twitch peaks at 1027 N.
-                After the loss 450 units fire, the CMAP is 9.86 mV (0.86 of the healthy one) and the twitch 979 N
-                (0.95): with half the units, almost all of the response is there. With another seed the ratio of
+              <li>In the healthy scenario all 900 units fire, the CMAP is 11.43 mV and the twitch peaks at 446 N. After
+                the loss 450 units fire, the CMAP is 9.83 mV (0.86 of the healthy one) and the twitch 425 N (0.95): with
+                half the units, almost all of the response is there. With another seed the ratio of
                 the CMAPs changes, and that of the twitches does not (note below).</li>
-              <li>Without the reinnervation the CMAP is 2.57 mV and the twitch 256 N, about a quarter of the healthy
+              <li>Without the reinnervation the CMAP is 2.56 mV and the twitch 111 N, about a quarter of the healthy
                 ones. It is less than half because the loss took the largest units, whose MUAPs and twitches are
                 the largest. The reinnervation hid most of the loss: each unit that stays grew by the same factor,
                 in force and in MUAP, with the fibres it adopted.</li>
-              <li>The M wave leaves the baseline 5.21 ms after the pulse in the healthy scenario and 5.56 ms after
-                the loss, with or without the reinnervation. The largest motoneurons have the fastest axons, and the
+              <li>The M wave leaves the baseline 5.14 ms after the pulse in the healthy scenario and 5.47 ms after the
+                loss, with or without the reinnervation. The largest motoneurons have the fastest axons, and the
                 M wave starts with the fastest axon left; the reinnervation makes the units larger without touching
                 their axons. Over a whole range of losses, reinnervations and velocities, the reinnervation moves no
                 latency (section 16 of the model notes).</li>
@@ -444,24 +444,24 @@
               the measures <code>latency</code>, <code>duration</code> and <code>amp</code> of
               <code>emg-bruto-SOL</code> from 5 to 30 ms with the pulse at 5 ms, and the twitch is
               <code>max(forca-SOL)</code>; a reading from the plot gives about the same. The CMAP changes with the
-              seed and the twitch hardly does: at seeds 1, 2 and 3 the healthy CMAP is 11.43, 10.73 and 8.73 mV and
-              the twitch 1027, 1026 and 1037 N, and after the loss with reinnervation 9.86, 9.83 and 9.89 mV and
-              979 N in all three. Why the healthy CMAP varies more was not tested; one hypothesis is that the seed
+              seed and the twitch hardly does: at seeds 1, 2 and 3 the healthy CMAP is 11.43, 10.74 and 8.72 mV and the
+              twitch 446, 446 and 447 N, and after the loss with reinnervation 9.83, 9.91 and 9.87 mV and 425 N in all
+              three. Why the healthy CMAP varies more was not tested; one hypothesis is that the seed
               draws the axon velocities, and with them how much the MUAPs of the largest units, which only the
               healthy muscle has, cancel one another.</p>
           </details>
           <p><b>Variations for students to explore:</b></p>
           <ul>
             <li><b>A larger loss:</b> on the same screen, set the <i>Lost fraction of the pool</i> to 0.8. Only 180
-              units fire; the CMAP is 0.47 mV and the twitch 44 N without reinnervation, and 10.35 mV and 966 N
-              with 0.65. With the reinnervation the CMAP hardly tells a loss of one half from one of four
+              units fire; the CMAP is 0.46 mV and the twitch 19 N without reinnervation, and 10.25 mV and 420 N with
+              0.65. With the reinnervation the CMAP hardly tells a loss of one half from one of four
               fifths.</li>
             <li><b>How much reinnervation makes the CMAP normal?</b> On the command line:
               <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/m-wave-motoneuron-loss.json --param settings.reinnervation.SOL --range 0:1:0.1 --measure "amp(emg-bruto-SOL,5,30,5)" --measure "max(forca-SOL)" -o results/reinnervation</code>.
               At seed 1
-              the CMAP and the twitch grow in a straight line with the reinnervated fraction, by 1.12 mV and 111 N
-              for each 0.1, from 2.57 mV and 256 N at 0 to 13.79 mV and 1369 N at 1. The CMAP reaches the healthy
-              11.43 mV at about 0.79, and the twitch the healthy 1027 N at about 0.69. At 1 both pass the healthy
+              the CMAP and the twitch grow in a straight line with the reinnervated fraction, by 1.12 mV and 48 N for
+              each 0.1, from 2.56 mV and 111 N at 0 to 13.74 mV and 595 N at 1. The CMAP reaches the healthy 11.43 mV at
+              about 0.79, and the twitch the healthy 446 N at about 0.69. At 1 both pass the healthy
               ones, by a fifth and by a third; why was not tested.</li>
             <li><b>Slow axons, the bridge to task 7:</b> in <i>Supramaximal M wave, healthy</i>, under
               <i>Parameters &rarr; Motoneurons</i> (<i>Soleus</i>), set the <i>Axon velocities from a truncated
@@ -529,11 +529,12 @@
                 the slow soleus: over 18 combinations of gain, joint stiffness and viscosity, with twitches that
                 relax as fast as those of people, the cycle stays at 2.4 to 2.8 Hz, while the gastrocnemii alone in
                 the loop, faster, beat at 3.9 to 4.0 Hz (section 28.1 of the model notes).</li>
-              <li>With the healthy gain the H reflex first appears at 4.5 mA, and is 0.96 mV at 5 mA; Hmax is 7.62 mV
-                at 11.5 mA, with 648 motoneurons, and Hmax/Mmax is 0.48, near the medians of 0.47 to 0.54 of the
-                healthy people of Krenn et al. (2026) to whom this scenario was fitted. With the doubled gain it is
-                already 1.10 mV at 4 mA; Hmax is 12.40 mV at 6 mA, with 835 motoneurons, and Hmax/Mmax 0.77. The M
-                wave is the same in both, Mmax 16.05 mV at 30 mA: the change is in the synapse, not in the
+              <li>With the healthy gain the H reflex first appears at 4.5 mA, and is 1.19 mV at 5 mA; Hmax is 9.43 mV at
+                8.5 mA, with 728 motoneurons, and Hmax/Mmax is 0.59, above the medians of 0.47 to 0.54 of the healthy
+                people of Krenn et al. (2026), to whom this scenario was fitted, and within their quartiles. With the
+                doubled gain it is already 1.89 mV at 4 mA; Hmax is 12.34 mV at 6 mA, with 832 motoneurons, and
+                Hmax/Mmax 0.77. The M wave is the same in both, Mmax 16.03 mV at 29.5 mA: the change is in the synapse,
+                not in the
                 nerve.</li>
               <li>The H reflex stimulates the Ia afferents in the nerve: it skips the spindle, its fusimotor drive
                 and the joint, and tests the synapse and the motoneurons. The clonus test goes around the whole
@@ -619,10 +620,10 @@
                 about unit 424; in the lateral, 1 to 169 of 260 and about 173. So almost no unit of the gastrocnemii
                 reaches the muscle, and the torque of S2 is almost all of the soleus. The blocked motoneurons still
                 fire at the soma: the block is in the axon.</li>
-              <li>With the velocities of S1 the M wave leaves the baseline 7.21 ms after the pulse instead of 5.21,
-                its negative phase lasts 6.93 ms instead of 3.82, and its CMAP falls from 11.43 to 2.98 mV; with
-                those of S2, 7.74 ms, 8.99 ms and 1.95 mV. All 900 units fire, and the twitch stays at 1023 and
-                1022 N, against 1027 N. The CMAP falls because the MUAPs arrive spread in time and cancel each other
+              <li>With the velocities of S1 the M wave leaves the baseline 7.15 ms after the pulse instead of 5.14, its
+                negative phase lasts 6.92 ms instead of 3.82, and its CMAP falls from 11.43 to 3.01 mV; with those of
+                S2, 7.66 ms, 8.94 ms and 1.92 mV. All 900 units fire, and the twitch stays at 445 and 444 N, against 446
+                N. The CMAP falls because the MUAPs arrive spread in time and cancel each other
                 in part (temporal dispersion), not because units are lost: a small CMAP alone does not tell
                 dispersion from loss (task 5), and the latency and the duration see a slowing that the steady force
                 does not.</li>

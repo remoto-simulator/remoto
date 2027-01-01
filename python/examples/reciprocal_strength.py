@@ -44,6 +44,9 @@ OUTPUT = (10, 15, 20, 30, 40, 60)  # IN IaIn-MN (nS)
 SYNAPSE = "CONDUCTANCE_TYPE:CD_NUCLEUS=IN_ext,CD_NUCLEUS_PRE=TA,CD_CONDUCTANCE_TYPE=AF Ia-IN IaIn:"
 CELL, FIBRE = "NEURON_TYPE:CD_NUCLEUS=IN_ext,CD_NEURON_TYPE=IaIn:", "NEURON_TYPE:CD_NUCLEUS=TA,CD_NEURON_TYPE=Ia:"
 CURRENT = "INJECTED_CURRENT:CD_NUCLEUS=IN_ext,CD_NEURON_TYPE=IaIn:"
+#: The changes that made B14 as release 4.14.0 had it. The public scenario was made again with version 5 of the profile (issue #194),
+#: and the numbers of the model notes are of the former one.
+ROOTS = Path(__file__).with_name("posterior-root-reflexes.diff.json")
 RESISTANCE_MOHM, TAU_MS = 6280 / 84500e-8 / 1e6, 6.28  # of the interneuron: RM_SOMA1, TOTAL_AREA and CM
 
 
@@ -265,7 +268,7 @@ def roots(args) -> tuple[list[dict], str]:
     spec = importlib.util.spec_from_file_location("calibrated", si.ROOT / "scripts" / "calibrated-scenarios.py")
     calibrated = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(calibrated)
-    diff = json.loads((si.ROOT / "scenarios/calibrated/posterior-root-reflexes.diff.json").read_text(encoding="utf-8"))
+    diff = json.loads(ROOTS.read_text(encoding="utf-8"))
     s = si.Scenario.from_json(calibrated.build_text({**diff, "profile": args.profile}, "posterior-root-reflexes"))
     known = {name(p): p for p in points("together")}
     fibres = list(dict.fromkeys([NOW["F"], *(known[label]["F"] for label in args.sets)]))

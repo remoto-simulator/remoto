@@ -303,8 +303,8 @@
           <p><b>O que observar nos resultados:</b></p>
           <ul>
             <li>No <i>EMG</i> do sóleo (já aberto por padrão, ou via <b>Abrir um exemplo</b> na tela inicial), meça a
-              latência e a amplitude pico a pico da <b>onda M</b> (~13 ms no gráfico, ~3,1 mV) e do <b>reflexo H</b>
-              (~36 ms, ~7,6 mV). A latência se conta a partir do pulso, em 5 ms.</li>
+              latência e a amplitude pico a pico da <b>onda M</b> (~13 ms no gráfico, ~5,2 mV) e do <b>reflexo H</b>
+              (~36 ms, ~7,7 mV). A latência se conta a partir do pulso, em 5 ms.</li>
             <li>Em <i>Elementos neurais &rarr; Fibras aferentes</i> e <i>Motoneurônios</i>, abra <i>Instantes dos
                 disparos</i> (especificação <i>no soma</i> e <i>no terminal</i>) para visualizar os disparos
               ortodrômicos,
@@ -313,18 +313,19 @@
           <p><b>Variações para os alunos explorarem:</b></p>
           <ul>
             <li><b>Levantar a curva de recrutamento:</b> clique em <b>Editar</b> e, em <i>Estimulação &rarr; Estimulação
-                do nervo</i> (PTN), rode o cenário para intensidades crescentes entre <b>4 mA e 25 mA</b> (por exemplo,
-              4, 5, 6, 8, 10, 12, 13, 15, 18, 22 e 25 mA), anotando as amplitudes da onda M e do reflexo H em cada
-              corrida. Abaixo de 11 mA a janela da onda M mostra até 0,18 mV, que não é onda M: nenhum axônio motor
+                do nervo</i> (PTN), rode o cenário para intensidades crescentes entre <b>4 mA e 30 mA</b> (por exemplo,
+                4, 5, 6, 8, 10, 12, 13, 15, 18, 22, 25 e 30 mA), anotando as amplitudes da onda M e do reflexo H em cada
+              corrida. Até 7 mA a janela da onda M mostra até 0,2 mV, que não é onda M: nenhum axônio motor
               disparou.</li>
             <li><b>Identificar os limiares e a colisão:</b> explique por que, conforme a corrente sobe, o reflexo H
-              aparece primeiro, perto de 5 mA, e a onda M só em 11 mA (limiar menor das fibras Ia); e por que o reflexo
-              fica perto do máximo, 7,6 mV, até uns 12 mA e depois cai enquanto a onda M cresce (aniquilamento por
-              colisão antidrômica nos axônios motores). Neste cenário ele não chega a zero: em 25 mA os 900 axônios
-              motores disparam na onda M, sete motoneurônios ainda disparam pelo reflexo, e sobra cerca de 0,8 mV na
+              aparece primeiro, perto de 5 mA, e a onda M só perto de 8,5 mA (limiar menor das fibras Ia); e por que o
+              reflexo fica perto do máximo, 9,4 mV, de uns 7,5 a 10,5 mA e depois cai enquanto a onda M cresce
+              (aniquilamento por colisão antidrômica nos axônios motores). Neste cenário ele não chega a zero: em 30 mA
+              os 900 axônios motores disparam na onda M, um motoneurônio ainda dispara pelo reflexo, e sobra cerca de
+              0,8 mV na
               janela dele.</li>
-            <li><b>Lote pela linha de comando (opcional):</b> reproduza a curva inteira com 43 pontos num único comando:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-m-wave.json --protocol hm --range 4:25:0.5 -o resultados/curva-hm</code>.
+            <li><b>Lote pela linha de comando (opcional):</b> reproduza a curva inteira com 53 pontos num único comando:
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-m-wave.json --protocol hm --range 4:30:0.5 -o resultados/curva-hm</code>.
             </li>
           </ul>
         </div>
@@ -391,7 +392,7 @@
         <div class="prose">
           <p class="lead"><b>Cenários:</b> <i>Onda M supramáxima, saudável</i> (<code>m-wave-supramaximal</code>) e
             <i>Onda M supramáxima após perda de motoneurônios</i> (<code>m-wave-motoneuron-loss</code>), 200 ms cada.
-            Um pulso de 25 mA no nervo tibial posterior (PTN) aos 5 ms excita todos os axônios motores do sóleo: a
+            Um pulso de 30 mA no nervo tibial posterior (PTN) aos 5 ms excita todos os axônios motores do sóleo: a
             onda M é então o potencial de ação muscular composto (CMAP) de todas as unidades motoras dele, e o
             abalo que vem depois é a força de todas elas. No segundo cenário metade dos 900 motoneurônios do sóleo
             se perdeu, contados do maior para baixo, e as unidades que ficam adotam 0,65 das fibras musculares que
@@ -419,16 +420,16 @@
           <details class="data">
             <summary>Respostas esperadas</summary>
             <ol>
-              <li>No cenário saudável disparam as 900 unidades, o CMAP é de 11,43 mV e o abalo chega a 1027 N.
-                Depois da perda disparam 450, o CMAP é de 9,86 mV (0,86 do saudável) e o abalo de 979 N (0,95):
+              <li>No cenário saudável disparam as 900 unidades, o CMAP é de 11,43 mV e o abalo chega a 446 N. Depois da
+                perda disparam 450, o CMAP é de 9,83 mV (0,86 do saudável) e o abalo de 425 N (0,95):
                 com metade das unidades, quase toda a resposta está ali. Com outra semente a razão dos CMAPs muda, e
                 a dos abalos não (nota abaixo).</li>
-              <li>Sem a reinervação o CMAP é de 2,57 mV e o abalo de 256 N, cerca de um quarto dos saudáveis. É
+              <li>Sem a reinervação o CMAP é de 2,56 mV e o abalo de 111 N, cerca de um quarto dos saudáveis. É
                 menos da metade porque a perda levou as maiores unidades, cujos MUAPs e abalos são os maiores. A
                 reinervação escondia a maior parte da perda: cada unidade que fica cresceu pelo mesmo fator, na
                 força e no MUAP, com as fibras que adotou.</li>
-              <li>A onda M sai da linha de base 5,21 ms depois do pulso no cenário saudável e 5,56 ms depois da
-                perda, com ou sem a reinervação. Os maiores motoneurônios têm os axônios mais rápidos, e a onda M
+              <li>A onda M sai da linha de base 5,14 ms depois do pulso no cenário saudável e 5,47 ms depois da perda,
+                com ou sem a reinervação. Os maiores motoneurônios têm os axônios mais rápidos, e a onda M
                 começa com o axônio mais rápido que restou; a reinervação aumenta as unidades sem mexer nos axônios
                 delas. Em toda uma faixa de perdas, reinervações e velocidades, a reinervação não move nenhuma
                 latência (seção 16 das notas do modelo).</li>
@@ -444,22 +445,22 @@
               <code>latency</code>, <code>duration</code> e <code>amp</code> de <code>emg-bruto-SOL</code> de 5 a
               30 ms com o pulso aos 5 ms, e o abalo é <code>max(forca-SOL)</code>; a leitura no gráfico dá quase o
               mesmo. O CMAP muda com a semente, e o abalo quase não: nas sementes 1, 2 e 3 o CMAP do saudável é de
-              11,43, 10,73 e 8,73 mV e o abalo de 1027, 1026 e 1037 N, e depois da perda com reinervação 9,86, 9,83
-              e 9,89 mV e 979 N nas três. Por que o CMAP do saudável varia mais não foi testado; uma hipótese é que
+              11,43, 10,74 e 8,72 mV e o abalo de 446, 446 e 447 N, e depois da perda com reinervação 9,83, 9,91 e 9,87
+              mV e 425 N nas três. Por que o CMAP do saudável varia mais não foi testado; uma hipótese é que
               a semente sorteia as velocidades dos axônios, e com elas o quanto os MUAPs das maiores unidades, que
               só o músculo saudável tem, se cancelam.</p>
           </details>
           <p><b>Variações para os alunos explorarem:</b></p>
           <ul>
             <li><b>Uma perda maior:</b> na mesma tela, ponha a <i>Fração perdida do núcleo</i> em 0,8. Só 180
-              unidades disparam; o CMAP é de 0,47 mV e o abalo de 44 N sem reinervação, e 10,35 mV e 966 N com
-              0,65. Com a reinervação o CMAP mal distingue uma perda de metade de uma de quatro quintos.</li>
+              unidades disparam; o CMAP é de 0,46 mV e o abalo de 19 N sem reinervação, e 10,25 mV e 420 N com 0,65. Com
+              a reinervação o CMAP mal distingue uma perda de metade de uma de quatro quintos.</li>
             <li><b>Quanta reinervação deixa o CMAP normal?</b> Na linha de comando:
               <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/m-wave-motoneuron-loss.json --param settings.reinnervation.SOL --range 0:1:0.1 --measure "amp(emg-bruto-SOL,5,30,5)" --measure "max(forca-SOL)" -o results/reinnervation</code>.
               Na semente 1
-              o CMAP e o abalo crescem em linha reta com a fração reinervada, 1,12 mV e 111 N a cada 0,1, de
-              2,57 mV e 256 N em 0 até 13,79 mV e 1369 N em 1. O CMAP alcança os 11,43 mV do saudável em cerca de
-              0,79, e o abalo os 1027 N do saudável em cerca de 0,69. Em 1 os dois passam dos do saudável, em um
+              o CMAP e o abalo crescem em linha reta com a fração reinervada, 1,12 mV e 48 N a cada 0,1, de 2,56 mV e
+              111 N em 0 até 13,74 mV e 595 N em 1. O CMAP alcança os 11,43 mV do saudável em cerca de 0,79, e o abalo
+              os 446 N do saudável em cerca de 0,69. Em 1 os dois passam dos do saudável, em um
               quinto e em um terço; por quê, não foi testado.</li>
             <li><b>Axônios lentos, a ponte para a tarefa 7:</b> em <i>Onda M supramáxima, saudável</i>, em
               <i>Parâmetros &rarr; Motoneurônios</i> (<i>Sóleo</i>), ponha as <i>Velocidades dos axônios de uma
@@ -529,11 +530,11 @@
                 em 18 combinações de ganho, rigidez e viscosidade da articulação, com abalos que relaxam tão depressa
                 quanto os das pessoas, o ciclo fica em 2,4 a 2,8 Hz, enquanto os gastrocnêmios sozinhos na alça, mais
                 rápidos, batem a 3,9 a 4,0 Hz (seção 28.1 das notas do modelo).</li>
-              <li>Com o ganho saudável o reflexo H aparece primeiro em 4,5 mA, e tem 0,96 mV em 5 mA; o Hmax é de
-                7,62 mV em 11,5 mA, com 648 motoneurônios, e o Hmax/Mmax é 0,48, perto das medianas de 0,47 a 0,54
-                das pessoas saudáveis de Krenn et al. (2026), às quais este cenário foi ajustado. Com o ganho
-                dobrado ele já tem 1,10 mV em 4 mA; o Hmax é de 12,40 mV em 6 mA, com 835 motoneurônios, e o
-                Hmax/Mmax 0,77. A onda M é a mesma nos dois, Mmax de 16,05 mV em 30 mA: a mudança está na sinapse, e
+              <li>Com o ganho saudável o reflexo H aparece primeiro em 4,5 mA, e tem 1,19 mV em 5 mA; o Hmax é de 9,43
+                mV em 8,5 mA, com 728 motoneurônios, e o Hmax/Mmax é 0,59, acima das medianas de 0,47 a 0,54 das pessoas
+                saudáveis de Krenn et al. (2026), às quais este cenário foi ajustado, e dentro dos quartis delas. Com o
+                ganho dobrado ele já tem 1,89 mV em 4 mA; o Hmax é de 12,34 mV em 6 mA, com 832 motoneurônios, e o
+                Hmax/Mmax 0,77. A onda M é a mesma nos dois, Mmax de 16,03 mV em 29,5 mA: a mudança está na sinapse, e
                 não no nervo.</li>
               <li>O reflexo H estimula as aferentes Ia no nervo: pula o fuso, o comando fusimotor dele e a
                 articulação, e testa a sinapse e os motoneurônios. O teste do clônus dá a volta na alça inteira:
@@ -618,10 +619,10 @@
                 cerca da unidade 424; no lateral, 1 a 169 de 260 e cerca de 173. Assim quase nenhuma unidade dos
                 gastrocnêmios chega ao músculo, e o torque de S2 é quase todo do sóleo. Os motoneurônios bloqueados
                 continuam disparando no soma: o bloqueio está no axônio.</li>
-              <li>Com as velocidades de S1 a onda M sai da linha de base 7,21 ms depois do pulso, em vez de 5,21, a
-                fase negativa dela dura 6,93 ms, em vez de 3,82, e o CMAP cai de 11,43 para 2,98 mV; com as de S2,
-                7,74 ms, 8,99 ms e 1,95 mV. As 900 unidades disparam, e o abalo fica em 1023 e 1022 N, contra
-                1027 N. O CMAP cai porque os MUAPs chegam espalhados no tempo e se cancelam em parte (dispersão
+              <li>Com as velocidades de S1 a onda M sai da linha de base 7,15 ms depois do pulso, em vez de 5,14, a fase
+                negativa dela dura 6,92 ms, em vez de 3,82, e o CMAP cai de 11,43 para 3,01 mV; com as de S2, 7,66 ms,
+                8,94 ms e 1,92 mV. As 900 unidades disparam, e o abalo fica em 445 e 444 N, contra 446 N. O CMAP cai
+                porque os MUAPs chegam espalhados no tempo e se cancelam em parte (dispersão
                 temporal), e não porque se perdem unidades: um CMAP pequeno sozinho não separa dispersão de perda
                 (tarefa 5), e a latência e a duração veem uma desaceleração que a força estável não vê.</li>
             </ol>

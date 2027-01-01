@@ -180,21 +180,18 @@ class ScenarioGroupsTest {
     }
 
     /**
-     * A scenario that is not legacy has its list of changes in scenarios/calibrated/ (issue #169), but
-     * for the three of the teaching tasks, which carry the parameters of B11 and B12 (issue #193). Every
-     * list names a public scenario as its clone and a legacy one as its original. A failure names the
-     * scenario out of place.
+     * A scenario that is not legacy has its list of changes in scenarios/calibrated/ (issue #169), and so
+     * have the three of the teaching tasks since issue #194. Every list names a public scenario as its
+     * clone and a legacy one as its original. A failure names the scenario out of place.
      */
     @Test
     void theScenariosThatAreNotLegacyHaveAListOfChanges() throws IOException {
         Set<String> ids = publicIds();
         java.util.Map<String, String> from = calibratedFrom();
 
-        Set<String> notLegacy = new java.util.TreeSet<>(from.keySet());
-        notLegacy.addAll(List.of(idOf("B15"), idOf("B16"), idOf("B17")));
         assertThat(ids.stream().filter(id -> !id.startsWith("legacy-")).sorted().toList())
                 .as("the public scenarios that are not legacy, each with its list of changes")
-                .isEqualTo(List.copyOf(notLegacy));
+                .isEqualTo(from.keySet().stream().sorted().toList());
         assertThat(from).allSatisfy((clone, original) -> {
             assertThat(ids).as("the clone %s", clone).contains(clone);
             assertThat(ids).as("the original of %s", clone).contains(original);
@@ -240,23 +237,24 @@ class ScenarioGroupsTest {
         assertThat(grupos.get(0).legacy()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A1", "A2");
     }
 
-    /** "Calibrated versions: B12, B13, B14" on the card of B1, in the order of the codes. */
+    /** "Calibrated versions: B12, B13, ..." on the card of B1, in the order of the codes. */
     @Test
     void eachOriginalNamesItsCalibratedVersions() {
         java.util.Map<String, List<String>> versions = ScenarioGroups.calibratedVersions(calibratedFrom());
 
         assertThat(versions.get(idOf("A7"))).extracting(ScenarioGroups::codeOf).containsExactly("A23");
         assertThat(versions).as("its clone left (issue #195)").doesNotContainKey(idOf("A1"));
-        assertThat(versions.get(idOf("B1"))).extracting(ScenarioGroups::codeOf).as("B11 is kept to compare (issue #194)").containsExactly("B12", "B13", "B14");
+        assertThat(versions.get(idOf("B1"))).extracting(ScenarioGroups::codeOf).as("B11 is kept to compare (issue #194)")
+                .containsExactly("B12", "B13", "B14", "B15", "B16", "B17");
         assertThat(versions.get(idOf("E8"))).as("a clone with the profile of the ankle (issue #170)")
                 .extracting(ScenarioGroups::codeOf).containsExactly("E18");
         assertThat(versions.get(idOf("G4"))).extracting(ScenarioGroups::codeOf).containsExactly("G13");
         assertThat(versions).as("a scenario with no clone").doesNotContainKey(idOf("C1"));
         assertThat(PageController.legacy(idOf("B1"), calibratedFrom())).as("the results of a run of B1")
-                .isEqualTo("B12, B13, B14");
+                .isEqualTo("B12, B13, B14, B15, B16, B17");
         assertThat(PageController.legacy(idOf("C1"), calibratedFrom())).as("legacy, with no clone").isEmpty();
         assertThat(PageController.legacy(idOf("A16"), calibratedFrom())).as("calibrated").isNull();
-        assertThat(PageController.legacy(idOf("B16"), calibratedFrom())).as("calibrated, with no list of changes").isNull();
+        assertThat(PageController.legacy(idOf("B16"), calibratedFrom())).as("calibrated, of a teaching task").isNull();
     }
 
     private static int number(String id) {

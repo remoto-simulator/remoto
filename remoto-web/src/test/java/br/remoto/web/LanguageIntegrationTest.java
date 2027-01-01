@@ -163,8 +163,8 @@ class LanguageIntegrationTest {
         assertThat(card(pt, "legacy-force-variability")).contains("Origem: projectFR, ForceVariability.");
         assertThat(card(pt, "legacy-isometric-contraction-noise")).contains("banco original nº 39",
                 "Nome até a 4.9.0: remoto-39-isometrictaskam (IsometricTaskAM).");
-        assertThat(card(pt, "m-wave-supramaximal")).as("calibrated, and not written from a legacy one")
-                .contains("class=\"selo-calibrado\"").doesNotContain("a partir de", "Nome até a 4.9.0");
+        assertThat(card(pt, "m-wave-supramaximal")).as("calibrated, of a teaching task, with its list of changes since issue #194")
+                .contains("class=\"selo-calibrado\"", "a partir de").doesNotContain("Nome até a 4.9.0");
         String command = between(pt, "data-grupo=\"command\"", "data-grupo=\"recurrent\"");
         assertThat(command).as("a theme with no calibrated scenario: only Legados")
                 .contains("Legados (9)", "Este grupo ainda não tem cenário calibrado.");

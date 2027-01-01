@@ -33,8 +33,8 @@ notes, so a section cited here and not found here is in the
 **What it changes for who uses the model**
 
 - For the H reflex, start from the clones: B12 for the order of the two waves and Hmax/Mmax, B13 for
-  trains (its depression is about half that of people or less), B14 for the posterior roots, B11 for the F
-  wave.
+  trains (at 1 Hz its reflex falls by 47%, and that of people by 57%), B14 for the posterior roots, B11 for the F
+  wave. B12 to B14 are on version 5 of the profile since issue #194 (section 37.15); the numbers below are of the former ones.
 - In a train, choose a period of whole steps, or the option `pulseSteps` (section 14.3).
 - The values above were chosen to match people: a calibration, not a prediction.
 
@@ -355,11 +355,11 @@ in the 30 `AF Ia-MN *` rows, on the keys of `h-reflex-m-wave`, written again
 from the original. It stores the train of 10 pulses of 5.55 mA at 1 Hz, in 9055 ms. As stored (seed
 1), the reflex goes from 3.64 mV at the first pulse to 2.65 mV at the tenth (459 to 398
 motoneurons), a median of 78.6% of the first over pulses 2 to 10, where the Hill curve leaves 43%. The rows
-of the matrix name it. The clone and the profile of the ankle keep the pair as published, so their
-results stay the same, bit for bit.
+of the matrix name it. The clone and version 1 of the profile of the ankle kept the pair as published. Since issue #194 the clone is on version 5 of the profile, with the
+pair below (section 37.15).
 
 **A pair for the curve read the right way: 2500 ms and 7.5% (issue #188).** It is for version 2 of the profile
-of the ankle; no public scenario has it. The target, the short cut and the rule are those of issue #151: the
+of the ankle and the later ones; the public scenarios on version 5 have it since issue #194. The target, the short cut and the rule are those of issue #151: the
 smallest rms error over the seven rates, with one pair of `TAU` and `VARIATION`. The base is
 `legacy-h-reflex-m-wave` with the profile of the ankle and the candidates for its version 2 (the chain fibre on, the
 sustained persistent calcium with `gammaCa` 0.30 and the triceps surae at 38 N/cm², section 46.5), the Ia

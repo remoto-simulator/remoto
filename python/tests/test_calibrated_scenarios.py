@@ -44,6 +44,9 @@ def test_there_are_the_clones_of_the_first_batch():
         "h-reflex-depression",
         "h-reflex-m-wave-published-ia",
         "h-reflex-m-wave",
+        "h-reflex-spasticity",
+        "m-wave-motoneuron-loss",
+        "m-wave-supramaximal",
         "maximal-contraction-ta",
         "maximal-contraction-triceps",
         "position-task-ageing",
@@ -60,9 +63,7 @@ def test_the_clone_is_its_original_with_its_diff(diff):
 
 
 def test_every_calibrated_scenario_has_its_diff():
-    # the three scenarios of the teaching tasks have the parameters of B11 and B12, and no diff of their own
-    teaching = {"m-wave-supramaximal.json", "m-wave-motoneuron-loss.json", "h-reflex-spasticity.json"}
-    clones = {p.name for p in SCENARIOS.glob("*.json") if not p.name.startswith("legacy-")} - teaching
+    clones = {p.name for p in SCENARIOS.glob("*.json") if not p.name.startswith("legacy-")}
     assert clones == {calibrated.build(d)[0].name for d in DIFFS}
 
 
@@ -289,7 +290,7 @@ def test_a_profile_chooses_only_values_it_has(tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- the calibrated scenarios on the adopted profile (issue #194)
 
-#: The calibrated scenarios with a list of changes, and the three of the teaching tasks, which get theirs when they are made again.
+#: The calibrated scenarios, each one with its list of changes: the three of the teaching tasks have theirs since issue #194.
 WITH_DIFF = [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS]
 NAMES = sorted({*WITH_DIFF, *calibrated.LESSONS})
 ADOPTED = "ankle"  # the shortcut to the current version of the profile
@@ -297,8 +298,7 @@ AXON_LIMIT_HZ = 100.0  # the most that an axon of a tract keeps up (section 26.4
 #: The scenarios kept to compare, with values that the profile replaced: they are never on it.
 TO_COMPARE = set(calibrated.SHOWS_ANOTHER_VALUE)
 #: The scenarios that are not on the adopted profile yet. One that is made again leaves this list, and the test below then holds it.
-WAITING = {"ankle-perturbations", "delta-f-ta-ageing", "force-variability-triceps-5-mvc-ageing", "h-reflex-depression", "h-reflex-m-wave",
-           "h-reflex-spasticity", "m-wave-motoneuron-loss", "m-wave-supramaximal", "position-task-ageing", "posterior-root-reflexes"}
+WAITING = {"ankle-perturbations", "delta-f-ta-ageing", "force-variability-triceps-5-mvc-ageing", "position-task-ageing"}
 #: What a scenario on the profile has with another value than the profile, on purpose. The reason is in the ``why`` of its diff.
 ON_PURPOSE = {
     "posterior-root-reflexes": {"settings.nerveStimulus.PTN.tauSensory"},
@@ -376,6 +376,11 @@ def test_the_description_has_the_axons_and_the_command_of_the_file(name):
     types, commands = (data["legacy"]["tables"][t] for t in ("NEURON_TYPE", "DESCENDING_COMMANDS"))
     on = {r["CD_NEURON_TYPE"]: r["QUANTITY"] for r in (dict(zip(types["columns"], row)) for row in types["rows"])
           if r["CD_NUCLEUS"] == "DT" and r["ACTIVE"] and r["CD_NEURON_TYPE"].endswith(("_ext", "_flex"))}
+    if not on:  # no command: a pulse on a nerve, or on the roots, and the text has its current
+        nerve = data["legacy"]["tables"]["NERVE"]
+        peaks = {r["PEAK"] for r in (dict(zip(nerve["columns"], row)) for row in nerve["rows"]) if r["ACTIVE"]}
+        assert peaks and peaks <= {float(n) for n in re.findall(r"(\d+(?:\.\d+)?) mA", data["description"])}
+        return
     assert {int(n) for n in re.findall(r"(\d+) axons", data["description"])} == set(on.values())
     rates, series = set(), data["legacy"]["settings"].get("tractSeries", {})
     for row in (dict(zip(commands["columns"], row)) for row in commands["rows"]):
@@ -465,7 +470,7 @@ def test_a_scenario_of_a_lesson_made_again_has_what_its_lesson_is_about_and_no_m
     written_from = {"m-wave-supramaximal": "h-reflex-m-wave-published-ia", "m-wave-motoneuron-loss": "m-wave-supramaximal",
                     "h-reflex-spasticity": "h-reflex-m-wave"}
     assert written_from.keys() == calibrated.LESSONS.keys()
-    exam = {"CONFIGURATION[guest].TFIN": (50.0, 200.0), "NERVE[PTN/ankle/none].PEAK": (12.0, 25.0)}
+    exam = {"CONFIGURATION[guest].TFIN": (50.0, 200.0), "NERVE[PTN/ankle/none].PEAK": (12.0, 30.0)}
     loss = {"settings.motoneuronLoss.SOL": (None, 0.5), "settings.reinnervation.SOL": (None, 0.65)}
     base = again["h-reflex-m-wave"]
     assert _differences(base, again["m-wave-supramaximal"]) == exam

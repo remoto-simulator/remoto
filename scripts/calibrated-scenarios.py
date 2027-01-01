@@ -90,8 +90,9 @@ _SUPRAMAXIMAL = {
     "tables": [
         {"table": "CONFIGURATION", "where": {}, "set": {"TFIN": 200.0}, "rows": 1,
          "why": "the task: the twitch is seen whole (issue #113)"},
-        {"table": "NERVE", "where": {"CD_NERVE": "PTN"}, "set": {"PEAK": 25.0}, "rows": 1,
-         "why": "the task: a pulse that fires every motor axon of the soleus (issue #113)"},
+        {"table": "NERVE", "where": {"CD_NERVE": "PTN"}, "set": {"PEAK": 30.0}, "rows": 1,
+         "why": "the task: a pulse that fires every motor axon of the soleus (issue #113). 30 mA and not 25: with the spread of"
+                " the thresholds of version 5, the last axon fires at 24 to 25.5 mA in seeds 1 to 5 (issue #194)"},
     ],
 }
 #: The scenarios of the teaching tasks of issue #113. Each one is ``h-reflex-m-wave`` with what its lesson is about, and

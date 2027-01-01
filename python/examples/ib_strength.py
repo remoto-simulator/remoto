@@ -184,7 +184,7 @@ def keep(args) -> tuple[list[dict], str]:
     spec = importlib.util.spec_from_file_location("calibrated", si.ROOT / "scripts" / "calibrated-scenarios.py")
     calibrated = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(calibrated)
-    diff = json.loads((si.ROOT / "scenarios/calibrated/posterior-root-reflexes.diff.json").read_text(encoding="utf-8"))
+    diff = json.loads(rs.ROOTS.read_text(encoding="utf-8"))
     roots = si.Scenario.from_json(calibrated.build_text({**diff, "profile": args.profile}, "posterior-root-reflexes"))
     rows = []
     for s in (test, roots):

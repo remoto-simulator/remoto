@@ -129,10 +129,10 @@ class ResearchLoopIntegrationTest {
                 .contains("data-scenario=\"legacy-h-reflex-m-wave\"").contains("data-origem=\"public\"")
                 .contains("data-codigo=\"B1\"").contains("data-tema=\"B. Reflexos e estimulação do nervo\"")
                 .doesNotContain("data-copia=");
-        // B1 is legacy, with three calibrated versions: its results say so (issue #169). B11 is kept to
+        // B1 is legacy, with six calibrated versions: its results say so (issue #169). B11 is kept to
         // compare, and is not one of them (issue #194)
         assertThat(ptList.getContentAsString()).as("a run of a legacy scenario, and its calibrated versions")
-                .contains("data-legado=\"true\"").contains("data-calibradas=\"B12, B13, B14\"");
+                .contains("data-legado=\"true\"").contains("data-calibradas=\"B12, B13, B14, B15, B16, B17\"");
         String enList = mvc.perform(get("/ui/runs").session(session)).andReturn().getResponse().getContentAsString();
         assertThat(enList).as("in English too").contains("<span class=\"meta duracao-simulada\">50 ms simulated</span>");
         // an eye opens the run, and says what a click gives by its state (04/12/2026: nothing showed it)

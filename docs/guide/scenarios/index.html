@@ -761,141 +761,157 @@
         <ol class="cat">
           <li id="h-reflex-m-wave">
             <b>B12 &middot; H reflex and M wave of the soleus</b>
-            <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../simulator/en/?scenario=h-reflex-m-wave">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../simulator/en/?scenario=h-reflex-m-wave">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>A pulse on the nerve evokes the H reflex of the soleus at intensities below those of the M wave, as
-              in people. <b>Look at</b> the H reflex in the EMG: it is about six times that of B11, with the same M
-              wave.</p>
-            <p>B11 with the set of section 14.2 of MODEL-NOTES.md for the H reflex (issue #148): the thresholds of the
-              Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (6.3 to 3.15 mA at 1
-              ms), the time constant of the sensory axons at 1.0 ms in place of 0.65, and the Ia synapses on the
-              motoneurons of the triceps surae at 0.55 times their conductance. Over eight widths from 50 to 2000
-              &micro;s, in seeds 1 to 3, the H reflex comes before the M wave at every width, as in people: its
-              threshold is 0.69 to 0.72 times that of the M wave at 50 &micro;s and 0.37 to 0.38 at 2000 &micro;s,
-              against medians of 0.80 and 0.39 in the 12 people of Krenn et al. (2026); Hmax/Mmax is 0.48 to 0.58 and
-              changes by at most 0.03 with the width, against medians of 0.47 to 0.54; the chronaxies are 512 to 518
-              &micro;s for the M wave and 1023 to 1029 &micro;s for the H reflex, against medians of 575 and 1116
-              &micro;s with the same processing; and the maximal M wave is 11.8 to 16.0 mV. All of these are inside
-              the quartiles of those people.</p>
-            <p>What it does not reproduce: the M wave at Hmax at 11 of the 24 widths and seeds. The H reflex is flat
-              from the last Ia afferent to the first motor axon, so its maximum comes either before the M wave or
-              where it starts (0 to 24% of Mmax, against medians of 7 to 22%). The chronaxie of the H reflex is above
-              the interval of the article, 874 &micro;s (759 to 990), which comes from another processing. The F wave
-              was not measured in this clone, and the set is fitted to the people of one study, at a step of 0.05 ms.</p>
-            <p>At the stored 12 mA the H reflex of the soleus has 8.13 mV from peak to peak, against 1.37 mV in B11,
-              with the same M wave of 3.31 mV. <b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) to
-              8 mA: the reflex comes alone, 8.15 mV with no M wave. It is the example of the home screen and the scenario
-              of task 3 of the <a href="../teaching/#task-3">teaching guide</a>. The clone is written from B1 and the file
-              <code>scenarios/calibrated/h-reflex-m-wave.diff.json</code>, which gives the
-              source of each change (issues #139 and #148).</p>
+              in people. <b>Look at</b> the EMG of the soleus: the M wave comes first, and the H reflex, about 23 ms
+              later, is larger.</p>
+            <p>The experiment of B1 on the ankle model: one pulse of 1 ms and 12 mA on the posterior tibial nerve,
+              at 5 ms, at rest. At seed 1 the M wave has 5.17 mV from peak to peak and the H reflex 7.70 mV.</p>
+            <p>It was compared with the 12 people of Krenn et al. (2026) over eight widths of the pulse, from 50 to
+              2000 µs (medians of seeds 6 to 10). The H reflex comes before the M wave at every width: its threshold
+              is 0.70 of that of the M wave at 50 µs and 0.38 at 2000 µs (people 0.80 and 0.39). Hmax/Mmax is 0.55 to
+              0.61, above the medians of the people (0.47 to 0.54) and within their quartiles. The chronaxies are 512
+              µs for the M wave and 1013 µs for the H reflex (people 575 and 1116), and the maximal M wave is 16.0 mV
+              (quartiles of the people 7.6 to 16.9).</p>
+            <p>What it does not reproduce: the M wave at Hmax, 1.9% of Mmax with pulses of 1 ms, where the people
+              have 5.8 to 9.8% (quartiles); it is below them at three of the eight widths. And when the M wave is at
+              half of its maximum the H reflex is still 0.70 of its own, against 0.45 to 0.65 in the people.</p>
+            <p><b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) to 7 mA: at seed 1 the reflex
+              comes alone, with 8.65 mV and no motor axon firing. This is the example of the home screen and the
+              scenario of task 3 of the <a href="../teaching/#task-3">teaching guide</a>.</p>
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 14.2, 14.8 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
+              The file <code>scenarios/calibrated/h-reflex-m-wave.diff.json</code> gives the source of each
+              change.</p>
           </li>
           <li id="h-reflex-depression">
             <b>B13 &middot; H-reflex depression at 1 Hz</b>
-            <i>9.1 s &middot; h-reflex-depression &middot; <a href="../../simulator/en/?scenario=h-reflex-depression">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Ten pulses on the nerve, one per second, evoke an H reflex that weakens along the train, less
-              than in people. <b>Look at</b> the EMG of the soleus: the reflex falls from 3.64 mV at the first pulse to 2.65
-              mV at the tenth.</p>
-            <p>B12 with the depression of the Ia synapses on the motoneurons switched on (issue #151): &quot;D&quot; in
-              the 30 Ia&rarr;motoneuron rows in place of &quot;N&quot;, with a time constant of 4500 ms and a fall of
-              1.7% per spike, a pair fitted to the 21 people of Ce&ntilde;al Cisneros et al. (2026) with their result
-              read the wrong way round (issue #188). It stores a
-              train of 10 pulses of 5.55 mA at 1 Hz on the posterior tibial nerve, an H reflex of about half of Hmax
-              with no M wave. In trains of 10 pulses from 0.1 to 5 Hz, seeds 1 to 3, the depression of the H reflex
-              (100 minus the median of the reflexes of pulses 2 to 10 over the first) is 20.5% at 1 Hz, 27.8% at 2 Hz
-              and 31.8% at 5 Hz, against 57.0, 68.3 and 70.2% in the curve rebuilt from the summary of the article.</p>
-            <p>What it does not reproduce: the depression of the people from 0.5 Hz and its levelling from 1 Hz, and
-              the trains of Floeter and Kohn (1997) at 1 Hz, whose plateau is 74% and 56% below the
-              first pulse, against 17.7% and 12.4% here. The rows of the table store 1500 ms and 11%, which give 40%
-              at 1 Hz on this base. The F wave was not measured in this clone.</p>
-            <p>From the first pulse to the tenth, the motoneurons that fire in the reflex fall from 459 to 398.
-              <b>Change</b> the frequency (Stimulation &rarr; Nerve Stimulation), with the end of the train and the
-              duration of the run, to see the depression at another rate. A period that is not a multiple of the
-              step, such as that of 0.3 Hz, shortens every pulse after the first by one step. The clone is written
-              from B1 and the file
-              <code>scenarios/calibrated/h-reflex-depression.diff.json</code>, which
-              gives the source of each change (issues #139, #148 and #151).</p>
+            <i>9.1 s &middot; h-reflex-depression &middot; <a href="../../simulator/en/?scenario=h-reflex-depression">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <p>Ten pulses on the nerve, one per second, evoke an H reflex that weakens along the train, somewhat
+              less than in people. <b>Look at</b> the EMG of the soleus: the reflex falls from 4.33 mV at the first
+              pulse to 2.32 mV at the tenth.</p>
+            <p>B12 with a train of 10 pulses of 5.75 mA at 1 Hz in place of its one pulse (issue #151). The first H
+              reflex is 0.46 to 0.58 of Hmax in seeds 1 to 5, with no M wave. What weakens is the synapse of the Ia
+              afferents on the motoneurons: in the whole ankle model it loses 7.5% at each spike and recovers with a
+              time constant of 2500 ms, a pair fitted to the 21 people of Ceñal Cisneros et al. (2026) (issue
+              #188).</p>
+            <p>The median reflex of pulses 2 to 10 is 38 to 46% below the first in seeds 1 to 5, where the people
+              have 57%. At the other rates (medians of seeds 6 to 8) the fall is 1, 7, 15 and 24% at 0.1, 0.2, 0.3125
+              and 0.5 Hz, against 0, 2, 8 and 24% in the people, and 63 and 80% at 2 and 5 Hz, against 68 and 70%.</p>
+            <p>What it does not reproduce: the levelling of the depression of people from 1 Hz on, since here it
+              still grows from 1 to 5 Hz, and the depression by trains at 1 Hz in Floeter and Kohn (1997), 56% with a
+              large first reflex, against 30% with the same values of the nerve here (section 14.8 of
+              <code>MODEL-NOTES.md</code>). Nor do pairs of pulses 1 to 5 s apart follow people with these two values
+              (section 14.7).</p>
+            <p>From the first pulse to the tenth the motoneurons that fire in the reflex fall from 499 to 365 at
+              seed 1. <b>Change</b> the frequency (Stimulation &rarr; Nerve Stimulation), with the end of the train
+              and the duration of the run, to see the depression at another rate.</p>
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 14.1, 14.7 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
+              The file <code>scenarios/calibrated/h-reflex-depression.diff.json</code> gives the source of each
+              change.</p>
           </li>
           <li id="posterior-root-reflexes">
             <b>B14 &middot; Posterior root reflexes</b>
-            <i>105 ms &middot; posterior-root-reflexes &middot; <a href="../../simulator/en/?scenario=posterior-root-reflexes">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/posterior-root-reflexes.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>105 ms &middot; posterior-root-reflexes &middot; <a href="../../simulator/en/?scenario=posterior-root-reflexes">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/posterior-root-reflexes.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>Two pulses on the posterior roots of the spinal cord, 50 ms apart, evoke reflexes in the muscles of
-              the leg. <b>Look at</b> the EMG of the soleus: the second reflex is smaller than the first, but in
-              people it almost disappears.</p>
-            <p>B13 with a stimulus of the posterior roots in place of the nerve (issue #110): the Ia afferents of the
-              soleus, of the two gastrocnemii and of the tibialis anterior together, 2 cm from their entry into the
-              cord, with a sensory time constant of 0.3 ms, that of the 12 people of Krenn et al. (2026) with
-              transcutaneous spinal stimulation, and the motor axons out of reach. It stores a pair of pulses of 5.8
-              mA,
-              50 ms apart, on the posterior tibial and common peroneal nerves: a posterior root reflex of the soleus
-              of 0.52 to 0.68 of its maximum, with no M wave. Against those 12 people, in seeds 1 to 3, the onset of
-              the reflex is 19.0 to 19.2 ms (theirs 20.3, quartiles 18.4 to 21.5), its maximum 0.52 to 0.54 of Mmax
-              (0.64, 0.52 to 0.74), the chronaxie 344 to 345 &micro;s (320, 279 to 354) and the threshold at 50
-              &micro;s over that at 1000 &micro;s 6.3 (6.2, 5.5 to 6.8).</p>
-            <p>What it does not reproduce: the depression of the second reflex of a pair. In the people the second
-              reflex is 0.01 of the first at 25 ms, 0.02 at 50 ms and 0.14 at 100 ms; here it is 0.24, 0.43 and 0.89,
-              and 0.93 from 200 ms on, where theirs is 0.64 at 200 ms and 0.52 at 400 ms. Here the second reflex is
-              smaller only through the motoneurons that fired at the first pulse: the Ia synapses, fitted to trains
-              at 1 Hz, fall by 1.7% per spike, and the interneurons are off. The recruitment curve is also steeper:
-              from 10 to 90% of the maximum in 1.23 to 1.26 times the intensity at 1000 &micro;s, against 1.41 (1.30
-              to 1.66). What the roots carry besides the Ia afferents (the Ib and group II afferents, and the motor
-              axons of the ventral roots) is not in this clone.</p>
-            <p>The reflex of the soleus has 4.20 mV at the first pulse and 1.74 mV at the second, from 494 to 323
-              motoneurons, and that of the tibialis anterior 2.13 and 1.64 mV. <b>Change</b> the frequency of the
-              two nerves (Stimulation &rarr; Nerve Stimulation), with the end of the pair and the duration of the
-              run, to see the second reflex at another interval; a period that is not a multiple of the step
-              shortens the second pulse by one step. The clone is written from B1 and the file
-              <code>scenarios/calibrated/posterior-root-reflexes.diff.json</code>, which gives the
-              source of each change (issues #139, #148, #151 and #110).</p>
+              the leg. <b>Look at</b> the EMG of the soleus: the second reflex almost disappears, as in people.</p>
+            <p>B12 with a stimulus of the posterior roots in place of the nerve (issue #110): the Ia afferents of
+              the soleus, of the two gastrocnemii and of the tibialis anterior together, 2 cm from their entry into
+              the cord, with a sensory time constant of 0.3 ms and the motor axons out of reach. It stores a pair of
+              pulses of 6 mA on the posterior tibial and common peroneal nerves.</p>
+            <p>At seed 1 the reflex of the soleus has 5.70 mV at the first pulse, from 572 motoneurons, and 0.06 mV
+              at the second, from none; that of the tibialis anterior has 1.91 and 1.31 mV.</p>
+            <p>It was compared with the 12 people of Krenn et al. (2026), who had transcutaneous spinal stimulation
+              (medians of seeds 6 to 8; quartiles of the people in parentheses). The maximum of the reflex over Mmax
+              is 0.62 (people 0.64, 0.52 to 0.74), the chronaxie 343 µs (320, 279 to 354) and the threshold at 50 µs
+              over that at 1000 µs 6.25 (6.19, 5.48 to 6.76). The second reflex of the soleus is 0.01 of the first at
+              50 ms (0.02, 0.01 to 0.13) and 0.84 at 200 ms (0.64, 0.47 to 0.84).</p>
+            <p>What it does not reproduce: the second reflex of the soleus at 25 ms, 0.13 of the first, where the
+              people have 0.01 (up to 0.06), and at 400 ms, 0.84 against 0.52. In the tibialis anterior it is 0.55 at
+              50 ms, against 0.18 in the people, and 0.90 and 0.91 at 200 and 400 ms, against 0.60 and 0.45. What the
+              roots carry besides the Ia afferents (the Ib and group II afferents, and the motor axons of the ventral
+              roots) is not in this scenario, and the interneurons are off.</p>
+            <p><b>Change</b> the frequency of the two nerves (Stimulation &rarr; Nerve Stimulation), with the end of
+              the pair and the duration of the run, to see the second reflex at another interval.</p>
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 14.4, 14.5 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
+              The file <code>scenarios/calibrated/posterior-root-reflexes.diff.json</code> gives the source of each
+              change.</p>
           </li>
           <li id="m-wave-supramaximal">
             <b>B15 &middot; Supramaximal M wave, healthy</b>
-            <i>200 ms &middot; m-wave-supramaximal &middot; <a href="../../simulator/en/?scenario=m-wave-supramaximal">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>200 ms &middot; m-wave-supramaximal &middot; <a href="../../simulator/en/?scenario=m-wave-supramaximal">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>A pulse that fires every motor axon gives the largest M wave of a healthy soleus and its twitch.
               <b>Look at</b> the EMG and the force: the amplitude of the M wave is close to that of healthy
               people.</p>
-            <p>B11 with one pulse of 25 mA on the posterior tibial nerve at 5 ms, above the threshold of every
-              motor axon of the soleus, and 200 ms, so the twitch is seen whole (issue #113). The M wave is the
-              compound muscle action potential (CMAP) of all 900 units of the soleus, and the twitch is their force.
-              Its pair is B16, the same exam after the loss of motoneurons, in task 5 of the
-              <a href="../teaching/#task-5">teaching guide</a>.</p>
-            <p>At seed 1 the M wave leaves the baseline 5.21 ms after the pulse, its CMAP from the baseline to the
-              negative peak is 11.43 mV, against 11.3 &plusmn; 0.7 mV in the 22 controls of Simon et al. (2015), and
-              the twitch peaks at 1027 N, 135 ms after the pulse. The CMAP changes with the seed: 10.73 mV at seed 2
-              and 8.73 mV at seed 3, with the twitch at 1026 and 1037 N.</p>
+            <p>B12 with a pulse of 30 mA instead of 12, and 200 ms, so the twitch is seen whole (issue #113). The
+              pulse is above the threshold of every motor axon of the soleus: the last one fires at 24 to 25.5 mA in
+              seeds 1 to 5. The M wave is the compound muscle action potential (CMAP) of all 900 units of the soleus,
+              and the twitch is their force. Its pair is B16, the same exam after the loss of motoneurons, in task 5
+              of the <a href="../teaching/#task-5">teaching guide</a>.</p>
+            <p>At seed 1 the M wave leaves the baseline 5.14 ms after the pulse. Its CMAP from the baseline to the
+              negative peak is 11.43 mV, against 11.3 ± 0.7 mV in the 22 controls of Simon et al. (2015), and the
+              twitch peaks at 446 N, 135 ms after the pulse. The CMAP changes with the seed: 10.74 mV at seed 2 and
+              8.72 mV at seed 3, with the twitch at 446 and 447 N. The twitch was not compared with people here.</p>
+            <p><b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) to 15 mA: at seed 1 only 502 of
+              the 900 axons fire.</p>
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (section 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
+              The file <code>scenarios/calibrated/m-wave-supramaximal.diff.json</code> gives the source of each
+              change.</p>
           </li>
           <li id="m-wave-motoneuron-loss">
             <b>B16 &middot; Supramaximal M wave after motoneuron loss</b>
-            <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../simulator/en/?scenario=m-wave-motoneuron-loss">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../simulator/en/?scenario=m-wave-motoneuron-loss">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>The largest M wave of the soleus and its twitch after the loss of half of its motoneurons, with part
-              of the muscle fibres they left adopted by the others. <b>Look at</b> the EMG and the force beside
-              those of B15: 86% of the M wave is left.</p>
-            <p>B15 after the loss of half the motoneurons of the soleus, counted from the largest down
-              (issue #80), with 0.65 of the muscle fibres they leave adopted by the units that stay: collateral
-              reinnervation (issue #91), where 0.65 is the middle of the plausible efficacy in the model of Sleutjes
-              et al. (2023). The lost motoneurons never fire, and each unit that stays grows by the same factor, in
-              force and in MUAP. The loss of one half was chosen for teaching, not fitted to patients.</p>
-            <p>At seed 1, 450 units fire; the CMAP is 9.86 mV, 0.86 of that of B15, and the twitch peaks at 979 N
-              160 ms after the pulse, against 135 ms: the units lost are the largest and fastest. The latency rises
-              from 5.21 to 5.56 ms, because the largest motoneurons have the fastest axons. Set the reinnervated
-              fraction to 0 (Parameters &rarr; Motoneurons, Loss of motoneurons): the CMAP falls to 2.57 mV and the
-              twitch to 256 N, a quarter of B15 with half its units, and the latency stays at 5.56 ms.</p>
+              of the muscle fibres they left adopted by the others. <b>Look at</b> the EMG and the force beside those
+              of B15: 86% of the M wave is left.</p>
+            <p>B15, with the same pulse of 30 mA, after the loss of half the motoneurons of the soleus, counted from
+              the largest down (issue #80), with 0.65 of the muscle fibres they leave adopted by the units that stay:
+              collateral reinnervation (issue #91), where 0.65 is the middle of the plausible efficacy in the model of
+              Sleutjes et al. (2023). The lost motoneurons never fire, and each unit that stays grows by the same
+              factor, in force and in MUAP. The loss of one half was chosen for teaching, not fitted to patients. It
+              is the second scenario of task 5 of the <a href="../teaching/#task-5">teaching guide</a>.</p>
+            <p>At seed 1, 450 units fire. The CMAP is 9.83 mV, 0.86 of that of B15, and the twitch peaks at 425 N,
+              160 ms after the pulse, against 446 N at 135 ms: the units lost are the largest and fastest. The latency
+              rises from 5.14 to 5.47 ms, because the largest motoneurons have the fastest axons.</p>
+            <p><b>Change</b> the reinnervated fraction to 0 (Parameters &rarr; Motoneurons, Loss of motoneurons):
+              the CMAP falls to 2.56 mV and the twitch to 111 N, about a quarter of B15 with half its units, and the
+              latency stays at 5.47 ms.</p>
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (section 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
+              The file <code>scenarios/calibrated/m-wave-motoneuron-loss.diff.json</code> gives the source of each
+              change.</p>
           </li>
           <li id="h-reflex-spasticity">
             <b>B17 &middot; H-reflex and M-wave curve, doubled Ia gain (spasticity model)</b>
-            <i>50 ms &middot; h-reflex-spasticity &middot; <a href="../../simulator/en/?scenario=h-reflex-spasticity">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>50 ms &middot; h-reflex-spasticity &middot; <a href="../../simulator/en/?scenario=h-reflex-spasticity">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>The H reflex of the soleus with Ia synapses twice as strong, a model of the hyperreflexia of
               spasticity. <b>Look at</b> the H reflex beside that of B12: over the recruitment curve it starts at
               lower intensities and grows larger, with the same M wave.</p>
             <p>B12 with the Ia synapses on the motoneurons of the triceps surae at twice their conductance (the 27
-              rows AF Ia-MN between the soleus and the two gastrocnemii, 330 to 660 nS), as a model of the
-              hyperreflexia of spasticity for task 6 of the <a href="../teaching/#task-6">teaching guide</a>
-              (issue #113). That spasticity raises the H reflex through this synapse alone is a choice of the
-              scenario and a hypothesis, not a fit to patients: in spasticity the excitability of the motoneurons,
-              their persistent inward currents and the presynaptic inhibition of the Ia afferents change too.</p>
-            <p>In the recruitment curve of the hm protocol (2 to 30 mA in steps of 0.5 mA, seed 1) the H reflex is
-              already 1.10 mV at 4 mA, where B12 has none; Hmax is 12.40 mV at 6 mA with 835 motoneurons, against
-              7.62 mV at 11.5 mA with 648; and Hmax/Mmax is 0.77, against 0.48 in B12 and medians of 0.47 to 0.54 in
-              the healthy people of Krenn et al. (2026), to whom B12 was fitted. The M wave is that of B12: Mmax
-              16.05 mV.</p>
+              rows AF Ia-MN between the soleus and the two gastrocnemii, 360 to 720 nS), for task 6 of the <a
+              href="../teaching/#task-6">teaching guide</a> (issue #113).</p>
+            <p>That spasticity raises the H reflex through this synapse alone is a choice of the scenario and a
+              hypothesis, not a fit to patients: in spasticity the excitability of the motoneurons, their persistent
+              inward currents and the presynaptic inhibition of the Ia afferents change too.</p>
+            <p>In the recruitment curve of the hm protocol (2 to 30 mA in steps of 0.5 mA, seed 1) the H reflex
+              already has 1.89 mV at 4 mA, where B12 has none. At the stored 12 mA it has 9.03 mV, against 7.70 in
+              B12. Hmax is 12.34 mV at 6 mA with 832 motoneurons, against 9.43 mV at 8.5 mA with 728, and Hmax/Mmax is
+              0.77, against 0.59 in B12. The M wave is that of B12: Mmax is 16.03 mV in both.</p>
+            <p><b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) to 4 mA, here and in B12, to see
+              the reflex only in this one.</p>
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (section 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
+              The file <code>scenarios/calibrated/h-reflex-spasticity.diff.json</code> gives the source of each
+              change.</p>
           </li>
         </ol>
         <h3 id="reflexes-legacy">Legacy</h3>

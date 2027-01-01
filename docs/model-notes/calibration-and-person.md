@@ -1691,7 +1691,7 @@ Runs of 2027-01-01. **Version 5 of the profile is version 3 with the exact durat
 by five conditions written before its runs, two of which were corrected before any run that they judge (below). The five hold, and the maintainer adopted the set on 2027-01-01, with the maximal torque above people.
 
 It is the file `ankle-5.profile.json`, `"profile": "ankle-5"` in a diff, and from now on `"ankle"` is this version. Its status is *under test*, which means **adopted, and not yet through the gate**: the gate tested version 3 (section 42.5). Version 3 is as it was, value for value, in `ankle-3.profile.json`, and the gate and the examples of these notes name it by its number.
-No public scenario changed with it. Nine were then made again on it, and they are at the end of this section.
+No public scenario changed with it. Fifteen were then made again on it, and they are at the end of this section.
 
 **What changes from version 3**
 
@@ -1848,7 +1848,25 @@ The highest rate is that of the command, and the level is what was measured with
 - **Every command starts from 0,** because of the persistent currents of the profile (section 37.9).
 - **In A29 the slow part of the command is 1.25 times as deep** as in release 4.14.0, chosen with version 3 (section 37.10).
 - **The gate does not change.** It keeps the changes that made its scenarios as release 4.14.0 had them, in `python/gate/tasks/`, and builds them with version 3.
-- A scenario that is on another version of the profile, or on none, is still to be made again. Release 4.14.0 has the nine with their former values, and a copy of one keeps the values it was made with.
+- **Release 4.14.0 has the nine with their former values,** and a copy of one keeps the values it was made with.
+
+**Six more, of the nerve and of the roots.** They are at rest, with the Ia fibres on and no descending command, so there was no command to find: only the current of the pulse was set again, in four of them. Everything else is that of `ankle-5`, with the depression of the Ia synapses on in the six.
+
+| scenario | pulse (mA): 4.14.0, now | what it gives now | seeds |
+|---|---:|---|---|
+| B12 `h-reflex-m-wave` | 12, kept | Hmax/Mmax from 0.59 to 0.67, with the M wave at 2.0 to 4.0% of Mmax there. At 12 mA and seed 1, 5.17 mV of M wave and 7.70 of H reflex | 1 to 5 |
+| B13 `h-reflex-depression` | 5.55, 5.75 | a first reflex of 0.46 to 0.58 of Hmax, with no M wave, and a fall of 38 to 46% at 1 Hz (median of pulses 2 to 10) | 1 to 5 |
+| B14 `posterior-root-reflexes` | 5.8, 6 | a reflex of the soleus of 5.52 to 6.10 mV and, 50 ms later, one of 0.06 to 0.07 mV with no motoneuron firing. The second one of the TA is 0.53 to 0.69 of the first | 1 to 5 |
+| B15 `m-wave-supramaximal` | 25, 30 | a CMAP of 11.43, 10.74 and 8.72 mV and a twitch of 446 to 447 N | 1 to 3 |
+| B16 `m-wave-motoneuron-loss` | 25, 30 | a CMAP of 9.83 to 9.91 mV and a twitch of 425 N, with half the motoneurons | 1 to 3 |
+| B17 `h-reflex-spasticity` | 12, kept | Hmax/Mmax 0.77, against 0.59 in B12, with the Ia synapses at 720 nS | 1 |
+
+- **The supramaximal pulse needs 30 mA.** With the wider thresholds of version 5 the last motor axon of the soleus fires at 24 to 25.5 mA in seeds 1 to 5. At 25 mA one axon of seed 1 does not fire.
+- **The second root reflex of the soleus at 50 ms is now that of people** and the one of the TA is not, as in the table above. The former B14 had the slow potassium current of the original program in the soleus, and the stronger one of the profile is what deepens the second reflex at this interval (section 37.2).
+- **The twitch of B15 is 446 N and was 1027,** because the six take the twitch tensions of the profile. It was not compared with people.
+- **B15 and B16 came from B11 and now come from B12,** as B17, each with what its lesson is about and nothing else.
+- **The examples `ib_strength.py` and `reciprocal_strength.py` keep the former B14,** with which the numbers of sections 45.4 to 45.6 were made.
+- A scenario that is on another version of the profile, or on none, is still to be made again. B11 stays as it is, to compare.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 

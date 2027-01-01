@@ -20,7 +20,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class FastDepressionOptionTest {
 
-    /** The pair of pulses of 5.8 mA over the posterior roots, 50 ms apart, with "D" on the Ia synapses. */
+    /**
+     * The pair of pulses over the posterior roots, 50 ms apart, with "D" on the Ia synapses. The tibialis anterior has a
+     * second reflex at that interval; the soleus has none since the scenario is on version 5 of the ankle model (issue #194).
+     */
     private static final Path PAIR = Path.of("..", "scenarios", "posterior-root-reflexes.json");
     private static final double SECOND_PULSE_MS = 55;
     /** Long enough for the second reflex, whose motoneurons fire by 80 ms. */
@@ -56,14 +59,14 @@ class FastDepressionOptionTest {
         Recorder stored = run(base());
         long without = secondReflex(stored);
         long fast = secondReflex(run(with(base(), 300.0, 15.0)));
-        assertThat(without).as("motoneurons of the soleus at the second pulse, as stored").isPositive();
+        assertThat(without).as("motoneurons of the tibialis anterior at the second pulse, as stored").isPositive();
         assertThat(fast).isLessThan(without);
         // a fraction of zero is no fast component, whatever the time constant: bit for bit
         assertThat(run(with(base(), 300.0, 0.0)).outputs).isEqualTo(stored.outputs);
     }
 
     private static long secondReflex(Recorder r) {
-        String csv = r.outputs.get("disparos-soma-SOL");
+        String csv = r.outputs.get("disparos-soma-TA");
         assertThat(csv).isNotNull();
         return csv.lines().skip(1).mapToDouble(l -> Double.parseDouble(l.split(",")[0]))
                 .filter(t -> t >= SECOND_PULSE_MS).count();
