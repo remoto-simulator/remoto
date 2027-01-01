@@ -317,15 +317,15 @@
             <i>22 s &middot; delta-f-ta &middot; <a href="../../simulator/en/?scenario=delta-f-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>The torque of the tibialis anterior rises to 20% of its maximum and comes back in a triangle, the
               contraction used to estimate persistent inward currents in people (ΔF). <b>Look at</b> the spikes beside
-              the torque: units start one after another as it rises, and ΔF is the rate of an early unit when a later
-              one starts, minus its rate when that one stops.</p>
+              the torque: units start one after another as it rises.</p>
             <p>The triangle of A13 on the ankle model. The rate of the 1800 axons of the tract goes from 0 to 27.95
               spikes/s in 10 s and back in 10 s, with the shape that makes the torque rise by 2% of the maximum per
               second (issue #160). The torque peaks at 5.5 N&middot;m, 20% of the 27.1 N&middot;m of the maximal
               contraction (A19).</p>
-            <p>In seeds 1 to 10 the median ΔF is 2.77 spikes/s (2.68 to 2.81), over 131 to 144 units that have one.
-              That is below the 4.2 of the young adults of the open dataset OSF 3maut, and below the 3.36 to 4.98 of
-              their quartiles. In A13, without the persistent current of the dendrites, ΔF stays near zero.</p>
+            <p>ΔF is the rate of an early unit when a later one starts, minus its rate when that one stops. In seeds
+              1 to 10 its median is 2.77 spikes/s (2.68 to 2.81), over 131 to 144 units that have one. That is below
+              the 4.2 of the young adults of the open dataset OSF 3maut, and below the 3.36 to 4.98 of their
+              quartiles. In A13, without the persistent current of the dendrites, ΔF stays near zero.</p>
             <p><b>Change</b> the seed, and measure each unit with the function <code>delta_f</code> of
               <code>pyremoto</code>.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses

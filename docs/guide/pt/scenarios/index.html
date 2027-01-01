@@ -313,13 +313,13 @@
             <i>22 s &middot; delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O torque do tibial anterior sobe até 20% do máximo e volta num triângulo, a contração usada para
               estimar as correntes persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao lado do
-              torque: as unidades começam uma depois da outra enquanto ele sobe, e o ΔF é a taxa de uma unidade que
-              começou cedo quando outra começa, menos a taxa dela quando essa outra para.</p>
+              torque: as unidades começam uma depois da outra enquanto ele sobe.</p>
             <p>O triângulo do A13 no modelo de tornozelo. A taxa dos 1800 axônios do trato vai de 0 a 27,95
               disparos/s em 10 s e volta em 10 s, com a forma que faz o torque subir 2% do máximo por segundo (issue
               #160). O pico do torque é 5,5 N&middot;m, 20% dos 27,1 N&middot;m da contração máxima (A19).</p>
-            <p>Nas sementes 1 a 10 o ΔF mediano é 2,77 disparos/s (2,68 a 2,81), em 131 a 144 unidades que têm um.
-              Fica abaixo dos 4,2 dos adultos jovens do conjunto aberto OSF 3maut, e abaixo dos 3,36 a 4,98 dos
+            <p>O ΔF é a taxa de uma unidade que começou cedo quando outra começa, menos a taxa dela quando essa
+              outra para. Nas sementes 1 a 10 a mediana é 2,77 disparos/s (2,68 a 2,81), em 131 a 144 unidades que têm
+              um. Fica abaixo dos 4,2 dos adultos jovens do conjunto aberto OSF 3maut, e abaixo dos 3,36 a 4,98 dos
               quartis deles. No A13, sem a corrente persistente dos dendritos, o ΔF fica perto de zero.</p>
             <p><b>Mude</b> a semente, e meça cada unidade com a função <code>delta_f</code> do
               <code>pyremoto</code>.</p>
