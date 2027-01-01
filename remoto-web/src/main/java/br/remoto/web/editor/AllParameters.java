@@ -88,7 +88,7 @@ public record AllParameters(List<Topic> topics, List<String> reasons, CalciumNot
      * @param chosen the choice of the selectors of the screen, for the link that opens it there
      * @param fixed  no screen edits it ({@link LegacyScreens#onlyInTheFile}): shown, and not changed
      * @param note   what the asterisk of a column says at the foot of its screen, or which tracts stand for the whole
-     *               descending command ({@link WholeCommand}); {@code null} without one
+     *               descending command without a name that says it ({@link WholeCommand#noted}); {@code null} without one
      */
     public record Group(String title, ScreenView.Section section, String screen, String screenTitle,
                         Map<String, String> chosen, boolean fixed, String note) {

@@ -29,6 +29,21 @@ public final class LegacyEditor {
     private LegacyEditor(LegacyConfig original) {
         this.original = original;
         this.conf = LegacyConfigurations.load(original);
+        nameTracts(original);
+    }
+
+    private void nameTracts(LegacyConfig config) {
+        Map<String, String> names = WholeCommand.names(config);
+        LegacyScreens.tracts(conf).forEach(n -> n.setTractName(names.get(n.getType())));
+    }
+
+    /**
+     * This editor, with the names that the tracts have in another configuration. A save can change the name of a tract, by its
+     * number of axons ({@link WholeCommand}), and a field is found again by its label.
+     */
+    public LegacyEditor withTractNamesOf(LegacyConfig other) {
+        nameTracts(other);
+        return this;
     }
 
     /**
@@ -160,9 +175,17 @@ public final class LegacyEditor {
                 .toList();
     }
 
-    /** The codes of the tracts whose axons stand for the whole descending command, for the note beside their names (issue #239). */
+    /**
+     * The codes of the tracts whose axons stand for the whole descending command and whose name does not say it, for the note
+     * beside the name (issues #239 and #274).
+     */
     public java.util.Set<String> wholeCommand() {
-        return WholeCommand.tracts(original);
+        return WholeCommand.noted(original);
+    }
+
+    /** Each muscle of the triceps surae has a tract of its own, with its name (issue #276). */
+    public boolean oneTractForEachMuscle() {
+        return WholeCommand.oneForEachMuscle(original);
     }
 
     /** The tracts whose axons are asked for more than a descending neuron sustains, for the screen Descending Commands (issue #230). */
@@ -226,6 +249,23 @@ public final class LegacyEditor {
         n.setQuantity(trains.length);
         conf.setChangedConfiguration(true);
         return before;
+    }
+
+    /**
+     * Takes the imported spike trains out of a tract, which goes back to the spikes of its point process (issue #275). Its number
+     * of axons stays the number of trains it had.
+     *
+     * @return the number of trains taken out, 0 when it had none
+     * @throws NoSuchElementException when the scenario has no such tract
+     */
+    public int removeTrains(String tract) {
+        NeuronVO n = tract(tract);
+        int trains = n.getSpikeTrainCount();
+        if (trains > 0) {
+            n.setSpikeTrains(null);
+            conf.setChangedConfiguration(true);
+        }
+        return trains;
     }
 
     private NeuronVO tract(String key) {

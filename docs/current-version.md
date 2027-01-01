@@ -1444,10 +1444,14 @@ original:
   given back as trains, give the same run: every output of the motoneurons, the muscles and the
   joint is the same, character by character (`TractSpikeTrainsTest`). In Python,
   `Scenario.set_tract_trains` reads the trains from a CSV file of lines `axon,time_ms` and sets the
-  quantity of the tract to their number. On the *Descending Commands* screen, the section *Imported
-  spike trains* lists each tract that has them, with the number of trains and of spikes, and removes
-  them; the number of axons of such a tract is refused unless it is that of its trains, since the
-  engine would refuse the scenario (`TractSpikeTrainsEditorTest`). Below that screen, *Spike trains
+  quantity of the tract to their number. On the *Descending Commands* screen, the card of each tract
+  says where its spikes come from: made by ReMoto, or imported from a file (issue #275). With imported
+  trains it says how many, dims the fields that no longer drive the spikes, which keep their values
+  when the screen is saved, and has a button that takes the trains out, after pointing to their
+  download (`TractCardsHtmlTest`); in *All parameters*, the section *Imported spike trains* lists each
+  tract that has them, with the number of trains and of spikes, and removes them. The number of axons
+  of such a tract is refused unless it is that of its trains, since the
+  engine would refuse the scenario (`TractSpikeTrainsEditorTest`). Below the cards, after *Save*, *Spike trains
   from a CSV file* reads the same file by the same rules (`TractTrainsCsv`, issue #138), gives the
   trains to the tract chosen and saves the scenario, and downloads the trains of each tract as such
   a file. The files of `python/tests/data/tract_trains`, read by the tests of both

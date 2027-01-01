@@ -39,6 +39,9 @@ public class NeuronVO extends NeuronProperties implements Comparable
 
 	private static final long serialVersionUID = 1L;
 
+	/** Null: the name of the original program. Only the screens read it, and no table keeps it. */
+	private String tractName;
+
 	// Variable properties
 	private double threshold1;
 	private double threshold2;
@@ -251,9 +254,15 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		return category + " " + convertName( type, false );
 	}
 
+	/** The name of a tract on the screens: that of the original program, unless the scenario calls for another (issue #274). */
 	public String getTractName()
 	{
-		return convertName( type, true );
+		return tractName != null ? tractName : convertName( type, true );
+	}
+
+	public void setTractName(String tractName)
+	{
+		this.tractName = tractName;
 	}
 
 	public static String convertName(String name, boolean completeName)

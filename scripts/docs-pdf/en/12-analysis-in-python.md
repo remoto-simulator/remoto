@@ -105,7 +105,7 @@ fig.savefig("soleus.png", dpi=150)
 
 <figure>
 <img src="../img/python-soleus-en.png" alt="Spikes, EMG and force of the soleus">
-<figcaption><b>Figure 5.</b> What the program above draws for the soleus contraction: each dot of the top
+<figcaption><b>Figure 6.</b> What the program above draws for the soleus contraction: each dot of the top
 chart is the spike of one motoneuron, with those of lowest threshold at the bottom.</figcaption>
 </figure>
 
@@ -398,7 +398,7 @@ Hmax/Mmax = 0.41
 
 <figure>
 <img src="../img/python-hm-curve-en.png" alt="The recruitment curve of the M wave and the H reflex">
-<figcaption><b>Figure 6.</b> The recruitment curve the program above draws: five intensities, three seeds
+<figcaption><b>Figure 7.</b> The recruitment curve the program above draws: five intensities, three seeds
 each, with the standard deviation across the seeds.</figcaption>
 </figure>
 

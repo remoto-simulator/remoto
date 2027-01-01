@@ -146,7 +146,7 @@ class TractCardsTest {
     void aFieldIsInSightWhenTheGeneratorReadsIt(Command command) {
         for (String property : List.of("modType", "ini", "fin", "amp", "freq", "delay", "width", "modFreq", "modFactor", "rateSeries")) {
             boolean read = !java.util.Arrays.equals(command.rates(), command.changed(property).rates());
-            assertThat(TractCards.rule(property).shows(command.signal(), command.mean(), "P", false))
+            assertThat(TractCards.rule(property).shows(command.signal(), command.mean(), "P"))
                     .as("%s with %s, target %s and a mean ISI of %s", property, command.signal(), command.target(), command.mean()).isEqualTo(read);
         }
     }
@@ -171,14 +171,39 @@ class TractCardsTest {
     }
 
     @Test
-    void theDistributionAndTheTrainsDecideTheOrder() {
+    void theDistributionDecidesTheOrder() {
         TractCards.Rule std = TractCards.rule("std");
-        assertThat(std.shows("none", 20, "Gm", false)).isTrue();
-        assertThat(std.shows("none", 20, "G", false)).isTrue();
-        assertThat(std.shows("none", 20, "P", false)).isFalse();
-        assertThat(TractCards.rule("orderSeries").shows("none", 20, "G", false)).isFalse();
-        assertThat(std.shows("none", 20, "Gm", true)).as("imported trains in place of the process").isFalse();
-        assertThat(TractCards.rule("quantity").shows("none", 20, "Gm", true)).isTrue();
-        assertThat(TractCards.rule("width").shows(Field.KEEP, 20, "P", false)).as("a signal the screen does not know hides nothing").isTrue();
+        assertThat(std.shows("none", 20, "Gm")).isTrue();
+        assertThat(std.shows("none", 20, "G")).isTrue();
+        assertThat(std.shows("none", 20, "P")).isFalse();
+        assertThat(TractCards.rule("orderSeries").shows("none", 20, "G")).isFalse();
+        assertThat(TractCards.rule("width").shows(Field.KEEP, 20, "P")).as("a signal the screen does not know hides nothing").isTrue();
+    }
+
+    /**
+     * C9, whose CM_ext fires 400 imported trains (issue #275): the fields its generator reads stay in sight and are dimmed, the
+     * number of axons and the spread of the delays, which still count, are not, and no other tract is dimmed.
+     */
+    @Test
+    void theFieldsOfTheGeneratorAreDimmedWhenTheTrainsAreImported() {
+        Scenario s = new JsonCodec().read(Path.of("..", "scenarios", "legacy-imported-spike-trains.json"), Scenario.class);
+        LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(s.legacy()), s.durationMs(), s.stepMs());
+        TractCards cards = TractCards.of(editor.view("input", Map.of()), editor.tracts(), editor.tractCommands(), editor.wholeCommand());
+        TractCards.Card tract = cards.on().stream().filter(TractCards.Card::imported).findFirst().orElseThrow();
+        assertThat(tract.key()).isEqualTo("DT:CM_ext");
+        assertThat(tract.count()).isEqualTo(400);
+        assertThat(tract.trains().selected()).isEqualTo("kept");
+        assertThat(java.util.stream.Stream.of(tract.process(), tract.signal(), tract.advanced()).flatMap(List::stream))
+                .allSatisfy(i -> assertThat(i.cell().idle() != null).as(i.property())
+                        .isEqualTo(!List.of("quantity", "synapticDelaySpread").contains(i.property())));
+        assertThat(tract.process()).as("dimmed, and in sight").filteredOn(i -> i.property().equals("mean"))
+                .singleElement().matches(TractCards.Item::shown);
+
+        assertThat(java.util.stream.Stream.concat(cards.on().stream(), cards.off().stream()).filter(c -> !c.imported()))
+                .hasSize(5).allSatisfy(c -> {
+                    assertThat(c.trains()).isNull();
+                    assertThat(java.util.stream.Stream.of(c.process(), c.signal(), c.advanced()).flatMap(List::stream))
+                            .allMatch(i -> i.cell().idle() == null);
+                });
     }
 }

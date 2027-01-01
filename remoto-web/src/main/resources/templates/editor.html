@@ -148,7 +148,7 @@
     <th:block th:if="${view != null}">
       <h2 th:text="${view.title}">Tela</h2>
       <!-- o que a tela configura, em duas frases; o detalhe de cada campo fica nas notas, logo
-           acima do Salvar, para onde o "saiba mais" leva -->
+           acima do Salvar (no fim da tela, nos Comandos descendentes), para onde o "saiba mais" leva -->
       <p class="intro-tela" th:if="${view.intro != null}">
         <th:block th:text="${view.intro}">explicação</th:block>
         <a th:unless="${#lists.isEmpty(view.notes)}" href="#notas-tela"
@@ -387,11 +387,15 @@
             <a href="#aviso-calcio" th:text="#{editor.calcium.level.see}">Ver o aviso</a></p>
         </section>
 
-        <ul th:if="${!#lists.isEmpty(view.notes)}" class="notas" id="notas-tela"
-            th:aria-label="#{editor.notes.aria}">
-          <li th:each="n : ${view.notes}" th:text="${n}">nota</li>
-        </ul>
+        <!-- the notes come before Save, except in Descending Commands: there they are long, and come last, after the
+             import of trains (issue #275) -->
+        <th:block th:if="${!#lists.isEmpty(view.notes) and screen != 'input'}"><ul th:replace="~{editor-lista :: notas(${view.notes})}"></ul></th:block>
         <button type="submit" th:text="#{editor.save}">Salvar</button>
+      </form>
+      <!-- the form of the buttons that take the trains out of a tract, one in the card of each (editor-tratos.html) -->
+      <form th:if="${screen == 'input' and tratos != null and !#lists.isEmpty(tratos.?[trains > 0])}" id="tirar-trens"
+            th:action="@{/editor/{id}/trains/remove(id=${scenario.id})}" method="post">
+        <input type="hidden" name="etag" th:value="${etag}">
       </form>
 
       <!-- Descending Commands: the spike trains of a CSV file given to a tract and saved at once,
@@ -409,7 +413,8 @@
         <ul th:if="${trainErrors != null and !#lists.isEmpty(trainErrors)}" class="erro" role="alert">
           <li th:each="e : ${trainErrors}" th:text="${e}">erro</li>
         </ul>
-        <p class="intro-tela" th:text="#{editor.tractTrains.intro(${maxEixos}, ${maxDisparos})}">One spike per line.</p>
+        <p class="intro-tela"><strong th:text="#{editor.tractTrains.replaces}">The trains replace the spikes made in the tract.</strong>
+          <th:block th:text="#{editor.tractTrains.intro(${maxEixos}, ${maxDisparos})}">One spike per line.</th:block></p>
         <form th:action="@{/editor/{id}/trains(id=${scenario.id})}" method="post" enctype="multipart/form-data"
               class="form-trens">
           <input type="hidden" name="etag" th:value="${etag}">
@@ -435,6 +440,7 @@
             <small th:text="#{editor.tractTrains.count(${t.trains}, ${t.spikes})}">400 trens</small></li>
         </ul>
       </section>
+      <th:block th:if="${!#lists.isEmpty(view.notes) and screen == 'input'}"><ul th:replace="~{editor-lista :: notas(${view.notes})}"></ul></th:block>
     </th:block>
   </main>
   <!-- what each parameter of the page is, once each: the balloon of its name (dicas.js) and the

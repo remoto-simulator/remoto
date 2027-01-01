@@ -18,6 +18,10 @@ import java.util.Map;
  * in the form with its value and is posted like any other, so a save writes exactly what the lists wrote. The page with every
  * parameter ({@link AllParameters}) keeps the tracts side by side.
  *
+ * <p>Each card says where the spikes of its tract come from (issue #275): ReMoto makes them, or they are the trains imported
+ * from a file, which take their place. With imported trains the fields of the generator stay in sight, dimmed, with their
+ * values, and a button takes the trains out.
+ *
  * @param on  the tracts that are on, in the order of the lists
  * @param off the others, one line each
  */
@@ -38,21 +42,21 @@ public record TractCards(List<Card> on, List<Card> off) {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /**
-     * When a field of a tract is in sight: {@code TractSpikeGenerator} and {@code Modulation} use it, or may use it. It is not
-     * the mark "without effect" of the other screens ({@link Field#onlyWith}), which the engine proves output by output: the
-     * Std of a Poisson tract, for one, still changes the numbers drawn, and so the realization.
+     * When a field of a tract is in sight: {@code TractSpikeGenerator} and {@code Modulation} use it, or may use it. Neither
+     * this nor the dimming of a tract with imported trains is the mark "without effect" of the other screens
+     * ({@link Field#onlyWith}), which the engine proves output by output: the Std of a Poisson tract, for one, still changes the
+     * numbers drawn, and so the realization, and the generator of a tract with imported trains goes on drawing them.
      *
      * @param signals       the modulations that use it; {@code null} for any
      * @param withoutMean   it also counts with no modulation and no mean ISI: the tract then fires only from its start to its
      *                      end, and the target decides at what rate
      * @param distributions the distributions that use it; {@code null} for any
-     * @param ofTheProcess  the point process uses it, and not a tract that fires imported trains
+     * @param ofTheProcess  the point process uses it, and not a tract that fires imported trains, where it is dimmed
      */
     record Rule(List<String> signals, boolean withoutMean, List<String> distributions, boolean ofTheProcess) {
 
-        boolean shows(String signal, double mean, String distribution, boolean trains) {
-            return !(ofTheProcess && trains)
-                    && (distributions == null || distributions.contains(distribution) || Field.KEEP.equals(distribution))
+        boolean shows(String signal, double mean, String distribution) {
+            return (distributions == null || distributions.contains(distribution) || Field.KEEP.equals(distribution))
                     && (signals == null || signals.contains(signal) || Field.KEEP.equals(signal)
                     || withoutMean && "none".equals(signal) && mean <= Modulation.T_TOLERANCE);
         }
@@ -63,14 +67,13 @@ public record TractCards(List<Card> on, List<Card> off) {
             r.put("s", signals);
             r.put("z", withoutMean);
             r.put("d", distributions);
-            r.put("t", ofTheProcess);
             return JSON.writeValueAsString(r);
         }
     }
 
     static Rule rule(String property) {
         return switch (property) {
-            case "quantity", "trains", "synapticDelaySpread" -> new Rule(null, false, null, false);
+            case "quantity", "synapticDelaySpread" -> new Rule(null, false, null, false);
             case "std" -> new Rule(null, false, List.of("Gm", "G"), true);
             case "orderSeries" -> new Rule(null, false, List.of("Gm"), true);
             case "modType" -> new Rule(List.of("constant", "ramp", "random", "sine", "square", "trapezoid", "triangle", "AM", "series"),
@@ -105,11 +108,20 @@ public record TractCards(List<Card> on, List<Card> off) {
 
     /**
      * @param index    the place of the tract on the lists, which is that of its rate in {@link LegacyEditor#tractCommands}
-     * @param whole    its axons stand for the whole descending command ({@link WholeCommand}), which a note beside the name says
+     * @param whole    its axons stand for the whole descending command and its name does not say it ({@link WholeCommand#noted}),
+     *                 so that a note beside the name does
      * @param advanced the fields few scenarios use; {@code open} when one of them has a value that counts
+     * @param trains   what the save does with the imported trains, posted with the form; {@code null} in a tract without them
+     * @param count    the number of imported trains
      */
     public record Card(int index, String key, String label, boolean whole, ScreenView.Cell active, List<Item> process,
-                       List<Item> signal, List<Item> advanced, boolean open, LegacyEditor.TractCommand command) {
+                       List<Item> signal, List<Item> advanced, boolean open, LegacyEditor.TractCommand command,
+                       ScreenView.Cell trains, int count) {
+
+        /** The spikes of the tract are those of a file, and not those that ReMoto makes. */
+        public boolean imported() {
+            return trains != null && ConfAdapters.TractTrains.KEPT.equals(trains.selected());
+        }
 
         /** Whether a save refused a value of this card, which then has to be in sight even with the tract off. */
         public boolean refused(java.util.Collection<String> names) {
@@ -156,10 +168,12 @@ public record TractCards(List<Card> on, List<Card> off) {
 
             String signal = cells.get("cdSignal").selected();
             String distribution = cells.get("distribution").selected();
-            boolean trains = cells.containsKey("trains") && ConfAdapters.TractTrains.KEPT.equals(cells.get("trains").selected());
+            ScreenView.Cell trains = cells.remove("trains");
+            boolean imported = trains != null && ConfAdapters.TractTrains.KEPT.equals(trains.selected());
             double mean = number(cells.get("mean").value());
             cells.forEach((property, cell) -> {
                 Rule rule = rule(property);
+                String idle = imported && rule.ofTheProcess() ? Messages.msg("editor.tracts.dimmed") : cell.idle();
                 Map<String, String> titles = titles(property);
                 String title = headers.get(property);
                 String all = null;
@@ -169,25 +183,23 @@ public record TractCards(List<Card> on, List<Card> off) {
                     json.put("k", "std".equals(property) ? "distribution" : "modType");
                     json.put("v", titles);
                     json.put("tract", tract.label());
+                    json.put("idle", idle);
                     all = JSON.writeValueAsString(json);
-                    cell = cell.elsewhere(cell.name(), tract.label() + " — " + title, cell.idle());
+                    cell = cell.elsewhere(cell.name(), tract.label() + " — " + title, idle);
+                } else if (!java.util.Objects.equals(idle, cell.idle())) {
+                    cell = cell.elsewhere(cell.name(), cell.label(), idle);
                 }
-                items.put(property, new Item(cell, title, all, cell.equation(), rule.json(), rule.shows(signal, mean, distribution, trains)));
+                items.put(property, new Item(cell, title, all, cell.equation(), rule.json(), rule.shows(signal, mean, distribution)));
             });
-            List<Item> advanced = new ArrayList<>();
-            for (String property : List.of("orderSeries", "synapticDelaySpread", "trains")) {
-                if (items.containsKey(property)) {
-                    advanced.add(items.get(property));
-                }
-            }
+            List<Item> advanced = List.of(items.get("orderSeries"), items.get("synapticDelaySpread"));
             List<Item> command = new ArrayList<>(SIGNAL.stream().map(items::get).toList());
             command.add(2, items.get("rateSeries"));   // the points of a series come with the choice of it
-            boolean open = tract.trains() > 0 || items.get("orderSeries").shown() && !cells.get("orderSeries").value().isBlank()
+            boolean open = items.get("orderSeries").shown() && !cells.get("orderSeries").value().isBlank()
                     || number(cells.get("synapticDelaySpread").value()) != 0;
             ScreenView.Cell active = cells.get("active");
             (active.checked() ? on : off).add(new Card(i, tract.key(), tract.label(),
                     whole.contains(tract.key().substring(tract.key().indexOf(':') + 1)), active,
-                    PROCESS.stream().map(items::get).toList(), command, advanced, open, commands.get(i)));
+                    PROCESS.stream().map(items::get).toList(), command, advanced, open, commands.get(i), trains, tract.trains()));
         }
         return new TractCards(List.copyOf(on), List.copyOf(off));
     }
@@ -197,6 +209,9 @@ public record TractCards(List<Card> on, List<Card> off) {
         List<ScreenView.Cell> all = new ArrayList<>();
         java.util.stream.Stream.concat(on.stream(), off.stream()).forEach(c -> {
             all.add(c.active());
+            if (c.trains() != null) {
+                all.add(c.trains());
+            }
             java.util.stream.Stream.of(c.process(), c.signal(), c.advanced()).flatMap(List::stream).map(Item::cell).forEach(all::add);
         });
         return all;

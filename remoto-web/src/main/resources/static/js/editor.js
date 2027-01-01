@@ -339,8 +339,8 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[href]') : null;
     // a link to a place of this page (the notice of the calcium, the notes, a part of this screen found
-    // by the search, which has the whole address) leaves nothing behind
-    if (a && !(a.hash && a.href.split('#')[0] === location.href.split('#')[0]) && !podeSair()) {
+    // by the search, which has the whole address) leaves nothing behind, and neither does a download
+    if (a && !a.hasAttribute('download') && !(a.hash && a.href.split('#')[0] === location.href.split('#')[0]) && !podeSair()) {
       e.preventDefault();
     }
   });
@@ -363,11 +363,9 @@
         var sinal = doTrato(cartao, 'cdSignal');
         var distribuicao = doTrato(cartao, 'distribution');
         var semMedia = numero(doTrato(cartao, 'mean')) <= 0.001;
-        var trens = doTrato(cartao, 'trains') === 'kept';
         cartao.querySelectorAll('.campo-trato').forEach(function (campo) {
           var r = JSON.parse(campo.dataset.regra);
-          var vale = !(r.t && trens)
-            && (!r.d || r.d.indexOf(distribuicao) >= 0 || distribuicao === MANTER)
+          var vale = (!r.d || r.d.indexOf(distribuicao) >= 0 || distribuicao === MANTER)
             && (!r.s || r.s.indexOf(sinal) >= 0 || sinal === MANTER || (r.z && semMedia && sinal === 'none'));
           campo.hidden = !vale && comRecusa.indexOf(campo) < 0;
           if (campo.dataset.nomes) {
@@ -375,7 +373,7 @@
             var nome = nomes.v[doTrato(cartao, nomes.k)];
             if (nome) {
               campo.querySelector('.nome-campo').textContent = nome;
-              campo.querySelector('input').setAttribute('aria-label', nomes.tract + ' — ' + nome);
+              campo.querySelector('input').setAttribute('aria-label', nomes.tract + ' — ' + nome + (nomes.idle ? ' (' + nomes.idle + ')' : ''));
             }
           }
         });

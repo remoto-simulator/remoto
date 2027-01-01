@@ -32,6 +32,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("dev")
 class TractCardsHtmlTest {
 
+    /** Public scenario C9: CM_ext fires 400 imported trains. */
+    private static final String WITH_TRAINS = "legacy-imported-spike-trains";
+
     @org.junit.jupiter.api.io.TempDir
     static Path data;
 
@@ -50,11 +53,105 @@ class TractCardsHtmlTest {
         String id = copy(session);
         String en = screen(session, id, "en-US");
         assertThat(en).containsSubsequence("(CM_ext)</h3>", "up to 140 spikes/s in each axon", "Order of the gamma process",
-                "0: only the modulation counts", "Peak [spikes/s]", "Tracts that are off (5)", "(CM_flex)</h3>", "Synaptic noise", "id=\"trens\"");
+                "0: only the modulation counts", "Peak [spikes/s]", "Tracts that are off (5)", "(CM_flex)</h3>", "Synaptic noise", ">Save</button>",
+                "id=\"trens\"", "id=\"notas-tela\"");
         String pt = screen(session, id, "pt-BR");
         assertThat(pt).containsSubsequence("até 140 disparos/s em cada axônio", "Ordem do processo gama", "Pico [disparos/s]", "Tratos desligados (5)");
         assertThat(en + pt).as("a message without its text").doesNotContain("??editor.");
         assertThat(count(en, "<section[^>]*cartao-trato")).isEqualTo(6);
+    }
+
+    /** The notes come last only in Descending Commands (issue #275): in the other screens they stay above Save. */
+    @Test
+    void theNotesComeAfterTheImportHereAndBeforeSaveElsewhere() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = copy(session);
+        String html = screen(session, id, "en-US");
+        assertThat(count(html, "id=\"notas-tela\"")).isEqualTo(1);
+        assertThat(html).as("the link at the top").contains("href=\"#notas-tela\"");
+        assertThat(html.indexOf("id=\"notas-tela\"")).isGreaterThan(html.indexOf(">Import and save</button>"));
+        String other = body(get("/editor/" + id).param("screen", "stimulation").session(session).header("Accept-Language", "en-US"));
+        assertThat(other).containsSubsequence("id=\"notas-tela\"", ">Save</button>");
+    }
+
+    /** Where the spikes of each tract come from, and the fields that no longer drive them (issue #275). */
+    @Test
+    void eachCardSaysWhereItsSpikesComeFrom() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String made = screen(session, copy(session), "en-US");
+        assertThat(count(made, ">Spikes made by ReMoto<")).isEqualTo(6);
+        assertThat(made).doesNotContain("Spikes imported from a file", "id=\"tirar-trens\"", "sem-efeito")
+                .contains("The imported trains replace the spikes that ReMoto makes in the tract chosen");
+
+        MockHttpSession other = new MockHttpSession();
+        String id = copy(other, WITH_TRAINS);
+        String en = screen(other, id, "en-US");
+        assertThat(count(en, ">Spikes made by ReMoto<")).isEqualTo(5);
+        assertThat(count(en, ">Spikes imported from a file<")).isEqualTo(1);
+        assertThat(en).containsSubsequence("id=\"trato-0\"", "Spikes imported from a file",
+                "This tract fires the 400 imported trains, one per axon, and the values below no longer drive its spikes.",
+                "Take the imported trains out", "leave the scenario", "trains.csv?tract=DT:CM_ext", "Take out and save");
+        assertThat(field(en, "mean")).contains("sem-efeito", "(does not drive the spikes: the tract fires its imported trains)")
+                .doesNotContain("hidden=");
+        assertThat(field(en, "quantity")).doesNotContain("sem-efeito");
+        String pt = screen(other, id, "pt-BR");
+        assertThat(pt).containsSubsequence("Disparos importados de um arquivo", "Este trato dispara os 400 trens importados",
+                "Retirar os trens importados", "Retirar e salvar", "Os trens importados substituem os disparos que o ReMoto gera");
+        assertThat(en + pt).as("a message without its text").doesNotContain("??editor.");
+    }
+
+    /** A save keeps the trains and the values of the dimmed fields, and one of these can still be changed. */
+    @Test
+    void savingATractWithImportedTrainsKeepsTheTrainsAndTheValues() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = copy(session, WITH_TRAINS);
+        String trains = trains(session, id);
+        Map<String, String> form = form(screen(session, id, "en-US"));
+        assertThat(form).containsEntry("p3.i0.trains", "kept").containsEntry("p0.i0.quantity", "400");
+        save(session, id, form);
+        assertThat(form(screen(session, id, "en-US"))).as("a save with nothing typed").isEqualTo(form);
+        assertThat(trains(session, id)).isEqualTo(trains);
+
+        form.put("p0.i0.std", "3");
+        save(session, id, form);
+        assertThat(field(screen(session, id, "en-US"), "std")).contains("sem-efeito").contains("value=\"3");
+        assertThat(trains(session, id)).isEqualTo(trains);
+    }
+
+    /** The button of the card: the trains leave, and the tract is back to its generator, with its values. */
+    @Test
+    void theTrainsLeaveByTheButtonOfTheCard() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = copy(session, WITH_TRAINS);
+        Map<String, String> form = form(screen(session, id, "en-US"));
+
+        // a page that is no longer the scenario: nothing leaves, and the card says why
+        var refused = mvc.perform(remove(session, id).param("etag", "0")).andExpect(status().is3xxRedirection()).andReturn();
+        assertThat(refused.getFlashMap().get("removeErrors")).asString().contains("were not taken out");
+        assertThat(trains(session, id)).startsWith("axon,time_ms");
+
+        var removed = mvc.perform(remove(session, id)).andExpect(status().is3xxRedirection()).andReturn();
+        assertThat(removed.getResponse().getRedirectedUrl()).contains("screen=input").endsWith("#trato-0");
+        String html = body(get("/editor/" + id).param("screen", "input").session(session).header("Accept-Language", "en-US")
+                .flashAttrs(new LinkedHashMap<>(removed.getFlashMap())));
+        assertThat(html).contains("The 400 imported trains were taken out, and the scenario was saved.")
+                .doesNotContain("Spikes imported from a file", "id=\"tirar-trens\"");
+        form.remove("p3.i0.trains");
+        assertThat(form(html)).isEqualTo(form);
+        mvc.perform(get("/editor/" + id + "/trains.csv").param("tract", "DT:CM_ext").session(session)).andExpect(status().isNotFound());
+        // asked again, from a page left open: there is nothing to take out
+        assertThat(mvc.perform(remove(session, id)).andReturn().getFlashMap().get("removeErrors")).isNotNull();
+
+        mvc.perform(remove(new MockHttpSession(), id)).andExpect(status().isNotFound());
+    }
+
+    private static MockHttpServletRequestBuilder remove(MockHttpSession session, String id) {
+        return post("/editor/" + id + "/trains/remove").session(session).with(csrf()).param("tract", "DT:CM_ext")
+                .header("Accept-Language", "en-US");
+    }
+
+    private String trains(MockHttpSession session, String id) throws Exception {
+        return body(get("/editor/" + id + "/trains.csv").param("tract", "DT:CM_ext").session(session));
     }
 
     /** The width is out of sight with a constant command: the page still posts it, and the save keeps it. */
@@ -150,7 +247,11 @@ class TractCardsHtmlTest {
     }
 
     private String copy(MockHttpSession session) throws Exception {
-        mvc.perform(post("/api/scenarios/public/legacy-force-variability/copy").session(session).with(csrf()));
+        return copy(session, "legacy-force-variability");
+    }
+
+    private String copy(MockHttpSession session, String scenario) throws Exception {
+        mvc.perform(post("/api/scenarios/public/" + scenario + "/copy").session(session).with(csrf()));
         List<String> ids = JsonPath.read(body(get("/api/scenarios").session(session)), "$[*].id");
         assertThat(ids).hasSize(1);
         return ids.get(0);

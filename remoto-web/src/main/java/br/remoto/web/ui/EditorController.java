@@ -173,7 +173,7 @@ class EditorController {
     static List<String> adjustedValues(Scenario before, String screen, Map<String, String> selection,
                                        Map<String, String> form, LegacyEditor.Saved saved) {
         ScreenView posted = LegacyEditor.open(LegacyJson.toConfig(before.legacy()), before.durationMs(),
-                before.stepMs()).view(screen, selection);
+                before.stepMs()).withTractNamesOf(saved.config()).view(screen, selection);
         ScreenView stored = LegacyEditor.open(saved.config(), saved.durationMs(), saved.stepMs())
                 .view(screen, selection);
         Map<String, ScreenView.Cell> byLabel = new LinkedHashMap<>();
@@ -299,26 +299,16 @@ class EditorController {
             }
         }
         List<String> errors = new ArrayList<>();
-        Scenario updated = null;
         int before = 0;
         if (refused != null) {
             errors.add(refused);
         } else {
             before = editor.importTrains(tract, trains);
             LegacyEditor.Saved saved = editor.save();
-            updated = new Scenario(scenario.id(), scenario.name(), scenario.description(), scenario.schemaVersion(),
-                    scenario.seed(), saved.durationMs(), saved.stepMs(), scenario.engine(),
-                    LegacyJson.toMap(saved.config()));
-            errors.addAll(inEditorTerms(ScenarioValidator.validate(updated), scenario, updated, INPUT));
-        }
-        if (errors.isEmpty()) {
-            try {
-                scenarios.update(caller.id(), updated, etag);
-            } catch (StaleWriteException e) {
-                errors.add(Messages.msg("editor.tractTrains.conflict"));
-            } catch (QuotaExceededException e) {
-                errors.add(e.getMessage());
-            }
+            // the name of a tract goes by its number of axons, now that of its trains: the messages say the one the screen will show
+            chosen = editor.withTractNamesOf(saved.config()).tracts().stream().filter(t -> t.key().equals(tract)).findFirst()
+                    .orElseThrow();
+            errors.addAll(store(caller, scenario, saved, etag, "editor.tractTrains.conflict"));
         }
         redirect.addAttribute("screen", INPUT);
         redirect.addAttribute("lang", org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage());
@@ -342,6 +332,55 @@ class EditorController {
                 trains.length, spikes, file.getOriginalFilename()));
         redirect.addFlashAttribute("trainNotes", notes);
         return "redirect:/editor/" + id + "#trens";
+    }
+
+    /** Saves a tract with its trains changed; what kept it from being saved, or nothing. */
+    private List<String> store(Caller caller, Scenario scenario, LegacyEditor.Saved saved, String etag, String conflict)
+            throws IOException {
+        Scenario updated = new Scenario(scenario.id(), scenario.name(), scenario.description(), scenario.schemaVersion(),
+                scenario.seed(), saved.durationMs(), saved.stepMs(), scenario.engine(),
+                LegacyJson.toMap(saved.config()));
+        List<String> errors = new ArrayList<>(inEditorTerms(ScenarioValidator.validate(updated), scenario, updated, INPUT));
+        if (errors.isEmpty()) {
+            try {
+                scenarios.update(caller.id(), updated, etag);
+            } catch (StaleWriteException e) {
+                errors.add(Messages.msg(conflict));
+            } catch (QuotaExceededException e) {
+                errors.add(e.getMessage());
+            }
+        }
+        return errors;
+    }
+
+    /**
+     * Takes the imported spike trains out of a tract and saves the scenario (issue #275). The card of the tract asks for it, says
+     * first that the trains leave the scenario and links their download; the answer goes back to that card.
+     */
+    @PostMapping("/trains/remove")
+    String removeTrains(Caller caller, @PathVariable String id, @RequestParam String tract,
+                        @RequestParam(required = false) String etag, RedirectAttributes redirect) throws IOException {
+        Scenario scenario = find(caller, id).value();
+        requireLegacy(scenario);
+        LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(),
+                scenario.stepMs());
+        int trains = editor.removeTrains(tract);
+        List<LegacyEditor.Tract> tracts = editor.tracts();
+        int index = 0;
+        while (!tracts.get(index).key().equals(tract)) {
+            index++;
+        }
+        List<String> errors = trains == 0 ? List.of(Messages.msg("editor.tractTrains.none", tracts.get(index).label()))
+                : store(caller, scenario, editor.save(), etag, "editor.tracts.remove.conflict");
+        redirect.addAttribute("screen", INPUT);
+        redirect.addAttribute("lang", org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage());
+        redirect.addFlashAttribute("removedFrom", tract);
+        if (errors.isEmpty()) {
+            redirect.addFlashAttribute("removedTrains", Messages.msg("editor.tracts.removed", tracts.get(index).label(), trains));
+        } else {
+            redirect.addFlashAttribute("removeErrors", errors);
+        }
+        return "redirect:/editor/" + id + "#trato-" + index;
     }
 
     /**
@@ -501,6 +540,7 @@ class EditorController {
                 model.addAttribute("cartoesTratos",
                         br.remoto.web.editor.TractCards.of(view, editor.tracts(), editor.tractCommands(),
                                 editor.wholeCommand()));
+                model.addAttribute("umTratoPorMusculo", editor.oneTractForEachMuscle());
                 model.addAttribute("avisosTaxa", editor.tractRateNotices());
                 model.addAttribute("taxaLimite", br.remoto.web.editor.TractRateNotice.LIMIT);
                 model.addAttribute("maxEixos", TractTrainsCsv.MAX_AXONS);

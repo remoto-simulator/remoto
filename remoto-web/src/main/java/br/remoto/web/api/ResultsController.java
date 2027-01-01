@@ -1,5 +1,6 @@
 package br.remoto.web.api;
 
+import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.model.emg.LayeredEmgNoise;
 import br.remoto.core.model.emg.WhiteEmgNoise;
@@ -63,8 +64,9 @@ class ResultsController {
         if (!original) {
             return ResultMenu.none();
         }
+        LegacyConfig config = LegacyJson.toConfig(scenario.get().legacy());
         ResultMenu.Menu menu = ResultMenu.build(catalog(caller, id, dir), dir)
-                .withWholeCommand(WholeCommand.tracts(LegacyJson.toConfig(scenario.get().legacy())));
+                .withWholeCommand(WholeCommand.names(config), WholeCommand.noted(config));
         // labels in the language of the page; the values the page sends back stay as codes
         return ResultLabels.localize(menu.withInitial(InitialGraphic.choose(menu, scenario.get().legacy(), dir)));
     }

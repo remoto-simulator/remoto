@@ -55,15 +55,19 @@ public final class ResultMenu {
         }
 
         /**
-         * This menu, with a note beside the names of the tracts whose axons stand for the whole descending command
-         * ({@link br.remoto.web.editor.WholeCommand}, issue #239). What the page sends back is still the code of the tract.
+         * This menu, with the name of the tracts whose axons stand for the whole descending command
+         * ({@link br.remoto.web.editor.WholeCommand}, issues #239 and #274). What the page sends back is still the code of the tract.
+         *
+         * @param tracts the name by the code of the tract
+         * @param noted  the tracts whose name does not say it, and gets a note beside it
          */
-        public Menu withWholeCommand(Set<String> tracts) {
+        public Menu withWholeCommand(Map<String, String> tracts, Set<String> noted) {
             List<Element> marked = new ArrayList<>();
             for (Element e : neural) {
                 Map<String, List<Option>> names = new LinkedHashMap<>();
                 e.neurons().forEach((nucleus, list) -> names.put(nucleus, list.stream()
-                        .map(o -> tracts.contains(o.value()) ? new Option(o.value(), o.label() + WHOLE_COMMAND) : o).toList()));
+                        .map(o -> tracts.containsKey(o.value()) ? new Option(o.value(), tracts.get(o.value()))
+                                : noted.contains(o.value()) ? new Option(o.value(), o.label() + WHOLE_COMMAND) : o).toList()));
                 marked.add(new Element(e.value(), e.label(), e.nuclei(), names, e.graphics()));
             }
             return new Menu(types, muscles, biomechanical, motorUnits, marked, properties, presets, complete, initial);

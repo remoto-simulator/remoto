@@ -1,6 +1,7 @@
 package br.remoto.web.editor;
 
 import br.remoto.core.engine.legacy.LegacyConfig;
+import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
 import br.remoto.web.editor.ScenarioParameters.Block;
@@ -206,6 +207,33 @@ class ScenarioParametersTest {
                 .isEqualTo("S 110 – 100, FR 73.5 – 55.5, FF 82.3 – 56.9");
         assertThat(ParameterSummary.range(types, List.of("1", "1", "1"), List.of("1", "1", "1"))).isEqualTo("1");
         assertThat(ParameterSummary.gaussian("48.5 3.3 44 53")).isEqualTo("44 – 53 (48.5 ± 3.3)");
+    }
+
+    /** The name of a tract follows its number of axons (issue #274): with the name in the key, two scenarios would not be lined up. */
+    @Test
+    void aTractHasOneKeyWhicheverItsName() {
+        Scenario scenario = scenario("maximal-contraction-triceps");
+        LegacyEditor editor = editor(scenario);
+        Map<String, String> form = new LinkedHashMap<>();
+        editor.view("input", Map.of()).sections().forEach(s -> s.rows().forEach(r -> r.cells().forEach(c -> {
+            if (c.kind() != Field.Kind.BOOLEAN || c.checked()) {
+                form.put(c.name(), c.label().equals("Direct corticomotor (CM_ext) — Axons") ? "1200"
+                        : c.selected() == null ? c.value() : c.selected());
+            }
+        })));
+        assertThat(editor.apply("input", Map.of(), form)).isEmpty();
+        LegacyEditor.Saved saved = editor.save();
+        Scenario whole = new Scenario(scenario.id(), scenario.name(), scenario.description(), scenario.schemaVersion(), scenario.seed(),
+                saved.durationMs(), saved.stepMs(), scenario.engine(), LegacyJson.toMap(saved.config()));
+        assertThat(items(scenario)).contains("Direct corticomotor (CM_ext)");
+        assertThat(items(whole)).contains("Descending command of the triceps surae (CM_ext)").doesNotContain("Direct corticomotor (CM_ext)");
+        assertThat(differences(values(scenario), values(whole))).filteredOn(k -> k.startsWith("input/"))
+                .containsExactly("input//p0/CM_ext/quantity");
+    }
+
+    private List<String> items(Scenario scenario) {
+        return ScenarioParameters.of(scenario, json).screens().stream().filter(s -> s.id().equals("input"))
+                .flatMap(s -> s.blocks().stream()).flatMap(b -> b.parameters().stream()).map(Parameter::item).distinct().toList();
     }
 
     /** The types without the Gaussian keep their own velocities, whichever type has it. */

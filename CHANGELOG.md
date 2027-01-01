@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **Descending Commands says in each card whether the spikes of the tract are made by ReMoto or imported from a file** (issue #275). The imported trains replace the spikes made in that tract, and the screen only said so in the notes, with the fields as if they still drove the tract.
+  The card now says how many trains the tract fires and dims the fields that no longer drive its spikes, which keep their values when the scenario is saved, and a button takes the trains out, after pointing to their download. The import of trains opens with what it replaces.
+  *Save* comes right after the cards, then the import, and the notes at the end; the other screens keep the notes above *Save*. No value, no scenario and no result of the simulator changes.
 - **`scripts/calibrated-scenarios.py` can write a calibrated scenario again on the current version of the profile** (issue #194, preparation). `remade` keeps the task of the scenario and what it has of its own on purpose, as the loss of motoneurons with age and the
   thresholds of the roots, takes the rest from the profile, and refuses a scenario that would lose something else. The three scenarios of the teaching tasks (issue #113) are
   made from `h-reflex-m-wave` with what their lessons are about: the strong pulse, the loss of motoneurons and the doubled Ia gain. A test lists the 25 calibrated scenarios and these three as waiting, and holds each one that leaves the list to the profile, to a reason for each value of its own and to
@@ -74,15 +77,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The search finds phrases between quotes and the parts of the editor screens** (issue #259). `"F wave"` gives only what has the phrase whole, without accents or case; the rest of what is typed is searched as before. Each part of a screen
   of the editor that has a name, as *F wave*, *Fasciculations* and *Conduction block*, is a result of its own and opens the screen at that part. The button *+ N more* shows the rest of the group, where it used to close the list. No result of the simulator changes.
 - **The simulator holds about 85 MB less memory** (issue #257). The home page and the lists of runs kept every public scenario read whole, when they only use the names; now they keep the names. What the pages show does not change, and neither does any result.
-- **A note says when the axons of `CM_ext` and `CM_flex` stand for the whole descending command** (issue #239). The name is still *Direct corticomotor*, as in the original. The note is beside it in the editor and in the results, where the tract gives each
-  motoneuron more than the 140 axons that the direct connections from the cortex can explain and has the weight by size of the calibrated scenarios: that is version 3 of the profile of the ankle, with about 360. No public scenario has it yet, since they use version 1 or
-  no profile, and the legacy scenarios keep the name alone. No scenario and no result changes.
+- **Where each muscle of the triceps surae has a tract of its own, a sentence above the cards of *Descending Commands* says what the code after the name is** (issue #276): the name of the tract in ReMoto, which does not say whether it excites or inhibits. *Descending command of the
+  lateral gastrocnemius (InhINs_ext)*, for one, excites its muscle. No public scenario shows it yet, since none has these names. No value, no scenario and no result changes.
+- **The tracts of the calibrated scenarios have the names of their muscles** (issues #239 and #274). `CM_ext` and `CM_flex` read *Direct corticomotor*, as in the original. Where the tract gives each motoneuron more than the 140 axons that the direct connections from the
+  cortex can explain and has the weight by size of the calibrated scenarios, that is, from version 3 of the profile of the ankle, with about 360, they now read *Descending command of the triceps surae (CM_ext)* and *Descending command of the tibialis anterior (CM_flex)*, in
+  the editor, in the import of spike trains and in the results. Where each muscle of the triceps surae has a tract of its own, the name is that of the muscle, in the indirect tracts too. Where no such name would be right, a note beside *Direct corticomotor* says that the
+  axons stand for the whole descending command. No public scenario has these names yet, since they use version 1 or no profile, and the legacy scenarios keep those of the original. No scenario and no result changes.
 - **Every row of the validity matrix says what its data had already served for** (issue #187). The new column *Origin* tells a fit from a prediction: *chosen* (a value was chosen with this measure), *source already used* (its source chose another value,
   or guides a choice) or *only compared* (no value was chosen with the source). The page of the matrix shows it in each row and has a filter for it beside the one of the status. Of the 61 rows that reproduce something, 31 have a chosen part and 12 are of a source
   only compared, at least in part. The check of the rows corrected the first version of section 47 of the model notes and the class of four sources in section 42.1. No row changes its result or its status, and no scenario and no result of the simulator changes.
 
 ### Fixed
 
+- **The user manual says that a tract takes at most 5,000 axons from a CSV file of spike trains**, the limit since 4.13.0 (issue #230). It still said 1,000. A test now holds the manual to the limits of the code.
 - **The knee angle of the gastrocnemii is said as the program has it** (issue #271). The page of the equations, the help of the parameter in the editor and the comment of the code said that the geometry exists with the knee at 0° only. MG and LG have it at 0° in the four joint models,
   and at 90° in the position task and the inverted pendulum, as the guide and the figure of the editor already said; SOL and TA do not depend on the knee. A test pins it through the joint models. No result of the simulator changes.
 - **The model notes give the velocities that the fibres of the Hill type muscle reach in the public scenarios** (issue #271; section 7 of the model notes). They said that these stay within ±1 L0/s, from one scenario. Read at every step of the 26 with this muscle, an active fibre
