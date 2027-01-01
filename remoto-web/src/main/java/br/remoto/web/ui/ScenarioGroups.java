@@ -324,7 +324,7 @@ final class ScenarioGroups {
     /**
      * The groups in the order of {@link #ORDER}, each label preceded by its letter; a group with no
      * scenario does not appear. Each scenario is in exactly one theme. Inside a theme, the
-     * calibrated scenarios are in view and the legacy ones ({@link PublicScenarioCatalog#isLegacy}) in
+     * calibrated scenarios ({@link PublicScenarioCatalog#isCalibrated}) are in view and the others in
      * {@link Group#legacy()}, each part in the order of the codes (A1, A2...), the same in
      * every language. The teaching group keeps the order of the tasks ({@link #tasks}). A scenario not classified goes to the last group, in alphabetical order of
      * the title the page shows ({@code title}, in its language).
@@ -341,8 +341,8 @@ final class ScenarioGroups {
             } else if (!TEACHING.equals(g.key())) {
                 list.sort(Comparator.comparingInt(s -> declared.indexOf(s.id())));
                 sorted.add(new Group(g.key(), g.label(), g.purpose(),
-                        list.stream().filter(s -> !PublicScenarioCatalog.isLegacy(s.id())).toList(),
-                        list.stream().filter(s -> PublicScenarioCatalog.isLegacy(s.id())).toList()));
+                        list.stream().filter(s -> PublicScenarioCatalog.isCalibrated(s.id())).toList(),
+                        list.stream().filter(s -> !PublicScenarioCatalog.isCalibrated(s.id())).toList()));
                 continue;
             }
             sorted.add(new Group(g.key(), g.label(), g.purpose(), List.copyOf(list)));
@@ -352,12 +352,16 @@ final class ScenarioGroups {
 
     /**
      * The calibrated versions of each public scenario that has them, in the order of their codes:
-     * "Calibrated versions: B11, B12, B13, B14" on the card of B1 (issue #169).
+     * "Calibrated versions: B12, B13, B14" on the card of B1 (issue #169).
      */
     static Map<String, List<String>> calibratedVersions(Map<String, String> calibratedFrom) {
         List<String> declared = List.copyOf(CODE.keySet());
         Map<String, List<String>> versions = new java.util.HashMap<>();
-        calibratedFrom.forEach((clone, original) -> versions.computeIfAbsent(original, k -> new ArrayList<>()).add(clone));
+        calibratedFrom.forEach((clone, original) -> {
+            if (PublicScenarioCatalog.isCalibrated(clone)) {
+                versions.computeIfAbsent(original, k -> new ArrayList<>()).add(clone);
+            }
+        });
         versions.values().forEach(list -> list.sort(Comparator.comparingInt(declared::indexOf)));
         return java.util.Collections.unmodifiableMap(versions);
     }

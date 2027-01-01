@@ -155,7 +155,8 @@
           <p class="mt-14"><b>Uma pesquisa nova parte dos cenários calibrados.</b> Eles vêm primeiro em cada tema, e os
             parâmetros deles são os mais corretos que se sabe fazer hoje. A marca <i>atualizado, não comparado</i> quer
             dizer que nenhuma linha da <a href="../validity/">matriz de validade</a> compara aquele cenário com pessoas
-            ainda. Os temas C, D, F e H ainda não têm calibrados
+            ainda. A marca <i>para comparar</i> é de um cenário que mantém de propósito valores publicados: ele vem com
+            os legados, e uma pesquisa nova não parte dele. Os temas C, D, F e H ainda não têm calibrados
             (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).</p>
           <p><b>Os legados servem para validar as pesquisas já publicadas com eles.</b> Têm o id começado por
             <code>legacy-</code> e mantêm os valores do modelo como foram publicados. Em várias linhas da matriz de
@@ -750,38 +751,6 @@
             inibição recíproca e o reflexo de estiramento.</p>
         </div>
         <ol class="cat">
-          <li id="h-reflex-m-wave-published-ia">
-            <b>B11 &middot; Curva do reflexo H e da onda M (calibrada)</b>
-            <i>50 ms &middot; h-reflex-m-wave-published-ia &middot; <a href="../../../simulator/pt/?scenario=h-reflex-m-wave-published-ia">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave-published-ia.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Um pulso no nervo provoca a onda M e o reflexo H do sóleo, com a onda M calibrada contra medidas em
-              pessoas. <b>Olhe</b> as duas respostas no EMG: elas têm cerca do dobro das do B1.</p>
-            <p>O B1 com o que a calibração reproduziu nele, junto: os núcleos do tibial anterior e dos dois
-              gastrocnêmios ligados, o MUAP dos cenários do ReMoto_AIDP nos quatro músculos (os fatores de amplitude e
-              de duração do sóleo deles, uma espessura de 18,4 mm, as curvas de MUAP do ReMoto em Fortran e
-              velocidades de condução sorteadas de uma gaussiana, issue #82), o limiar por carga no nervo tibial
-              posterior (issue #98) e a descarga recorrente do sóleo com probabilidade 0,023 (issue #125).
-              Com um pulso de 1 ms o CMAP supramáximo, da linha de base ao pico negativo, é de 11,30 a 11,52 mV no
-              sóleo (20 a 40 mA no nervo tibial posterior) e 4,89 mV no tibial anterior (no nervo fibular comum),
-              contra 11,3 &plusmn; 0,7 e 4,8 &plusmn; 0,3 mV nos 22 controles de Simon et al. (2015), uma razão de
-              0,43 contra 0,43. A cronaxia da onda M em oito larguras de 50 a 2000 &micro;s é 511
-              &micro;s, contra 545 &micro;s (488 a 601) em Krenn et al. (2026), e a onda M máxima de pico a pico é de
-              15,4 a 16,1 mV, dentro dos quartis das pessoas deles (7,6 a 16,9 mV) e acima das medianas (10,3 a
-              12,6 mV). Em 180 estímulos supramáximos a 60 mA
-              a persistência da onda F do sóleo a partir de 20 &micro;V é 0,84, contra 0,86 e 0,83 em
-              Fisher (1978), e a latência mínima dela 28,40 ms, contra 30,2 &plusmn; 2,7 e 30,5 &plusmn;
-              2,3 ms.</p>
-            <p>O que ele não reproduz: a amplitude da onda F do sóleo, 224 &micro;V contra 370 &plusmn;
-              169 e 350 &plusmn; 120 &micro;V, e o reflexo H de Krenn et al., como o B1 com o limiar por carga: uma
-              cronaxia de 709 &micro;s contra 874 &micro;s (759 a 990), um limiar de 0,97 a 1,32 vez o da onda M
-              contra medianas de 0,39 a 0,80 (nas pessoas o reflexo vem primeiro) e um Hmax/Mmax de 0,11 em 50
-              &micro;s a 0,50 em 2000 &micro;s contra 0,47 a 0,54 em todas as larguras. O tibial anterior não tem descarga recorrente:
-              neste clone Fisher (1978) pede a probabilidade 0,002 e Liu et al. (2020), 0,0085, e o editor
-              oferece as duas (Parâmetros &rarr; Motoneurônios, <i>Referência da probabilidade</i>).</p>
-            <p>Nos 12 mA gravados, a onda M e o reflexo H do sóleo têm 3,31 e 1,37 mV de pico a pico. <b>Compare</b>
-              com o B1. O clone é escrito a partir do B1 e do arquivo
-              <code>scenarios/calibrated/h-reflex-m-wave-published-ia.diff.json</code>, que dá a fonte de
-              cada mudança (issue #139).</p>
-          </li>
           <li id="h-reflex-m-wave">
             <b>B12 &middot; Curva do reflexo H e da onda M, aferentes Ia (calibrada)</b>
             <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../../simulator/pt/?scenario=h-reflex-m-wave">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a></i>
@@ -1071,6 +1040,40 @@
               quase toda. Ponha a fadigabilidade em 0 (Parâmetros &rarr; Músculos e EMG, <i>Fadiga</i>) e os trens
               se repetem iguais. Os 2 min do índice passam dos 2 milhões de passos que uma simulação pode ter; os
               testes do modelo os rodam.</p>
+          </li>
+          <li id="h-reflex-m-wave-published-ia">
+            <b>B11 &middot; Curva do reflexo H e da onda M (calibrada)</b>
+            <i>50 ms &middot; h-reflex-m-wave-published-ia &middot; <a href="../../../simulator/pt/?scenario=h-reflex-m-wave-published-ia">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave-published-ia.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Um pulso no nervo provoca a onda M e o reflexo H do sóleo, com a onda M calibrada contra medidas em
+              pessoas. <b>Olhe</b> as duas respostas no EMG: elas têm cerca do dobro das do B1.</p>
+            <p>Fica para comparar, e não para uma pesquisa nova: os limiares e as sinapses das fibras Ia são os
+              publicados, que a calibração trocou no <a href="#h-reflex-m-wave">B12</a>.</p>
+            <p>O B1 com o que a calibração reproduziu nele, junto: os núcleos do tibial anterior e dos dois
+              gastrocnêmios ligados, o MUAP dos cenários do ReMoto_AIDP nos quatro músculos (os fatores de amplitude e
+              de duração do sóleo deles, uma espessura de 18,4 mm, as curvas de MUAP do ReMoto em Fortran e
+              velocidades de condução sorteadas de uma gaussiana, issue #82), o limiar por carga no nervo tibial
+              posterior (issue #98) e a descarga recorrente do sóleo com probabilidade 0,023 (issue #125).
+              Com um pulso de 1 ms o CMAP supramáximo, da linha de base ao pico negativo, é de 11,30 a 11,52 mV no
+              sóleo (20 a 40 mA no nervo tibial posterior) e 4,89 mV no tibial anterior (no nervo fibular comum),
+              contra 11,3 &plusmn; 0,7 e 4,8 &plusmn; 0,3 mV nos 22 controles de Simon et al. (2015), uma razão de
+              0,43 contra 0,43. A cronaxia da onda M em oito larguras de 50 a 2000 &micro;s é 511
+              &micro;s, contra 545 &micro;s (488 a 601) em Krenn et al. (2026), e a onda M máxima de pico a pico é de
+              15,4 a 16,1 mV, dentro dos quartis das pessoas deles (7,6 a 16,9 mV) e acima das medianas (10,3 a
+              12,6 mV). Em 180 estímulos supramáximos a 60 mA
+              a persistência da onda F do sóleo a partir de 20 &micro;V é 0,84, contra 0,86 e 0,83 em
+              Fisher (1978), e a latência mínima dela 28,40 ms, contra 30,2 &plusmn; 2,7 e 30,5 &plusmn;
+              2,3 ms.</p>
+            <p>O que ele não reproduz: a amplitude da onda F do sóleo, 224 &micro;V contra 370 &plusmn;
+              169 e 350 &plusmn; 120 &micro;V, e o reflexo H de Krenn et al., como o B1 com o limiar por carga: uma
+              cronaxia de 709 &micro;s contra 874 &micro;s (759 a 990), um limiar de 0,97 a 1,32 vez o da onda M
+              contra medianas de 0,39 a 0,80 (nas pessoas o reflexo vem primeiro) e um Hmax/Mmax de 0,11 em 50
+              &micro;s a 0,50 em 2000 &micro;s contra 0,47 a 0,54 em todas as larguras. O tibial anterior não tem descarga recorrente:
+              neste clone Fisher (1978) pede a probabilidade 0,002 e Liu et al. (2020), 0,0085, e o editor
+              oferece as duas (Parâmetros &rarr; Motoneurônios, <i>Referência da probabilidade</i>).</p>
+            <p>Nos 12 mA gravados, a onda M e o reflexo H do sóleo têm 3,31 e 1,37 mV de pico a pico. <b>Compare</b>
+              com o B1. O clone é escrito a partir do B1 e do arquivo
+              <code>scenarios/calibrated/h-reflex-m-wave-published-ia.diff.json</code>, que dá a fonte de
+              cada mudança (issue #139).</p>
           </li>
         </ol>
       </div>

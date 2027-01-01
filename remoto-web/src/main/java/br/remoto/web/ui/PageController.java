@@ -226,6 +226,7 @@ class PageController {
         // original database (issue #193)
         model.addAttribute("origins", publicRead().origins());
         model.addAttribute("notCompared", catalog.notCompared());
+        model.addAttribute("toCompare", PublicScenarioCatalog.TO_COMPARE); // neither legacy nor calibrated (issue #194)
         model.addAttribute("calibratedVersions", ScenarioGroups.calibratedVersions(calibratedFrom));
         // the fixed short code of each public scenario (A1, B3...), shown before its name
         model.addAttribute("scenarioCodes", ScenarioGroups.codes());

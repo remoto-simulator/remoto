@@ -28,6 +28,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **`h-reflex-m-wave-published-ia` (B11) is no longer called calibrated** (issue #194). It keeps, on purpose, the published thresholds and synapses of the Ia fibres, which the calibration replaced, so that the comparisons made with it can be repeated.
+  The list shows it with the legacy scenarios, under the mark *kept to compare*, and a new study starts from `h-reflex-m-wave` (B12). The scenario and its results do not change.
 - **Descending Commands says in each card whether the spikes of the tract are made by ReMoto or imported from a file** (issue #275). The imported trains replace the spikes made in that tract, and the screen only said so in the notes, with the fields as if they still drove the tract.
   The card now says how many trains the tract fires and dims the fields that no longer drive its spikes, which keep their values when the scenario is saved, and a button takes the trains out, after pointing to their download. The import of trains opens with what it replaces.
   *Save* comes right after the cards, then the import, and the notes at the end; the other screens keep the notes above *Save*. No value, no scenario and no result of the simulator changes.

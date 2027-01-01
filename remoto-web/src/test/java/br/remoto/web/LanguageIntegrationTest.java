@@ -176,6 +176,8 @@ class LanguageIntegrationTest {
         assertThat(card(teaching, "legacy-soleus-contraction")).contains("class=\"selo-legado\"");
         assertThat(card(teaching, "h-reflex-m-wave")).doesNotContain("selo-legado");
         assertThat(card(pt, "h-reflex-m-wave")).contains("class=\"selo-calibrado\"").doesNotContain("selo-legado");
+        assertThat(card(pt, "h-reflex-m-wave-published-ia")).as("neither calibrated nor legacy (issue #194)")
+                .contains("para comparar", "a partir de", "data-mostrar-cenario=\"legacy-h-reflex-m-wave\"").doesNotContain("selo-calibrado");
 
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
                 .andReturn().getResponse().getContentAsString();

@@ -154,8 +154,9 @@
         <div class="prose">
           <p class="mt-14"><b>A new study starts from the calibrated scenarios.</b> They come first in each theme, and
             their parameters are as correct as they can be made today. The mark <i>updated, not compared</i> means that
-            no row of the <a href="../validity/">validity matrix</a> compares that scenario with people yet. The themes
-            C, D, F and H have no calibrated scenario yet
+            no row of the <a href="../validity/">validity matrix</a> compares that scenario with people yet. The mark
+            <i>kept to compare</i> is of a scenario that keeps published values on purpose: it comes with the legacy
+            ones, and a new study does not start from it. The themes C, D, F and H have no calibrated scenario yet
             (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).</p>
           <p><b>The legacy ones are there to validate the work already published with them.</b> Their id starts with
             <code>legacy-</code>, and they keep the values of the model as published. In several rows of the validity
@@ -756,38 +757,6 @@
             inhibition and the stretch reflex.</p>
         </div>
         <ol class="cat">
-          <li id="h-reflex-m-wave-published-ia">
-            <b>B11 &middot; H-reflex and M-wave curve (calibrated)</b>
-            <i>50 ms &middot; h-reflex-m-wave-published-ia &middot; <a href="../../simulator/en/?scenario=h-reflex-m-wave-published-ia">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave-published-ia.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A pulse on the nerve evokes the M wave and the H reflex of the soleus, with the M wave calibrated
-              against people. <b>Look at</b> the two responses in the EMG: they are about twice those of B1.</p>
-            <p>B1 with what the calibration has reproduced in it, put together: the pools of the tibialis anterior
-              and of the two gastrocnemii switched on, the MUAP of the ReMoto_AIDP scenarios in the four muscles (the
-              amplitude and duration factors of their soleus, a thickness of 18.4 mm, the MUAP curves of the Fortran
-              ReMoto and conduction velocities drawn from a Gaussian, issue #82), the threshold by charge on the
-              posterior tibial nerve (issue #98) and the recurrent discharge of the soleus with a probability of
-              0.023 (issue #125). With a pulse of 1 ms the supramaximal CMAP, from the baseline to the negative
-              peak, is 11.30 to 11.52 mV in the soleus (20 to 40 mA on the posterior tibial nerve) and 4.89 mV in the
-              tibialis anterior (on the common peroneal nerve), against 11.3 &plusmn; 0.7 and 4.8 &plusmn; 0.3 mV in
-              the 22 controls of Simon et al. (2015), a ratio of 0.43 against 0.43. The chronaxie of the M wave over
-              eight widths from 50 to 2000 &micro;s is 511 &micro;s, against 545 &micro;s (488 to 601) in
-              Krenn et al. (2026), and the maximal M wave from peak to peak is 15.4 to 16.1 mV, inside the quartiles
-              of their people (7.6 to 16.9 mV) and above their medians (10.3 to 12.6 mV). In 180 supramaximal stimuli at 60 mA the persistence of the F wave of the soleus
-              from 20 &micro;V is 0.84, against 0.86 and 0.83 in Fisher (1978), and its minimum latency
-              28.40 ms, against 30.2 &plusmn; 2.7 and 30.5 &plusmn; 2.3 ms.</p>
-            <p>What it does not reproduce: the amplitude of the F wave of the soleus, 224 &micro;V against
-              370 &plusmn; 169 and 350 &plusmn; 120 &micro;V, and the H reflex of Krenn et al., as B1 with the
-              threshold by charge: a chronaxie of 709 &micro;s against 874 &micro;s (759 to 990), a threshold 0.97
-              to 1.32 times that of the M wave against medians of 0.39 to 0.80 (in people the reflex comes first),
-              and Hmax/Mmax from 0.11 at 50 &micro;s to 0.50 at 2000 &micro;s against 0.47 to 0.54 at every width. The
-              tibialis anterior has no recurrent discharge: in this clone Fisher (1978) asks for a probability of
-              0.002 and Liu et al. (2020) for 0.0085, and the editor offers both (Parameters &rarr; Motoneurons,
-              <i>Reference of the probability</i>).</p>
-            <p>At the stored 12 mA the M wave and the H reflex of the soleus have 3.31 and 1.37 mV from peak to
-              peak. <b>Compare</b> with B1. The clone is written from B1 and the file
-              <code>scenarios/calibrated/h-reflex-m-wave-published-ia.diff.json</code>, which gives the
-              source of each change (issue #139).</p>
-          </li>
           <li id="h-reflex-m-wave">
             <b>B12 &middot; H-reflex and M-wave curve, Ia afferents (calibrated)</b>
             <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../simulator/en/?scenario=h-reflex-m-wave">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a></i>
@@ -1086,6 +1055,40 @@
               nearly all. Set the fatigability to 0 (Parameters &rarr; Muscles and EMG, <i>Fatigue</i>) and the
               trains repeat unchanged. The 2 min of the index exceed the 2 million steps a run may take; the tests
               of the model run them.</p>
+          </li>
+          <li id="h-reflex-m-wave-published-ia">
+            <b>B11 &middot; H-reflex and M-wave curve (calibrated)</b>
+            <i>50 ms &middot; h-reflex-m-wave-published-ia &middot; <a href="../../simulator/en/?scenario=h-reflex-m-wave-published-ia">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave-published-ia.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A pulse on the nerve evokes the M wave and the H reflex of the soleus, with the M wave calibrated
+              against people. <b>Look at</b> the two responses in the EMG: they are about twice those of B1.</p>
+            <p>Kept to compare, and not for a new study: the thresholds and the synapses of the Ia fibres are the
+              published ones, which the calibration replaced in <a href="#h-reflex-m-wave">B12</a>.</p>
+            <p>B1 with what the calibration has reproduced in it, put together: the pools of the tibialis anterior
+              and of the two gastrocnemii switched on, the MUAP of the ReMoto_AIDP scenarios in the four muscles (the
+              amplitude and duration factors of their soleus, a thickness of 18.4 mm, the MUAP curves of the Fortran
+              ReMoto and conduction velocities drawn from a Gaussian, issue #82), the threshold by charge on the
+              posterior tibial nerve (issue #98) and the recurrent discharge of the soleus with a probability of
+              0.023 (issue #125). With a pulse of 1 ms the supramaximal CMAP, from the baseline to the negative
+              peak, is 11.30 to 11.52 mV in the soleus (20 to 40 mA on the posterior tibial nerve) and 4.89 mV in the
+              tibialis anterior (on the common peroneal nerve), against 11.3 &plusmn; 0.7 and 4.8 &plusmn; 0.3 mV in
+              the 22 controls of Simon et al. (2015), a ratio of 0.43 against 0.43. The chronaxie of the M wave over
+              eight widths from 50 to 2000 &micro;s is 511 &micro;s, against 545 &micro;s (488 to 601) in
+              Krenn et al. (2026), and the maximal M wave from peak to peak is 15.4 to 16.1 mV, inside the quartiles
+              of their people (7.6 to 16.9 mV) and above their medians (10.3 to 12.6 mV). In 180 supramaximal stimuli at 60 mA the persistence of the F wave of the soleus
+              from 20 &micro;V is 0.84, against 0.86 and 0.83 in Fisher (1978), and its minimum latency
+              28.40 ms, against 30.2 &plusmn; 2.7 and 30.5 &plusmn; 2.3 ms.</p>
+            <p>What it does not reproduce: the amplitude of the F wave of the soleus, 224 &micro;V against
+              370 &plusmn; 169 and 350 &plusmn; 120 &micro;V, and the H reflex of Krenn et al., as B1 with the
+              threshold by charge: a chronaxie of 709 &micro;s against 874 &micro;s (759 to 990), a threshold 0.97
+              to 1.32 times that of the M wave against medians of 0.39 to 0.80 (in people the reflex comes first),
+              and Hmax/Mmax from 0.11 at 50 &micro;s to 0.50 at 2000 &micro;s against 0.47 to 0.54 at every width. The
+              tibialis anterior has no recurrent discharge: in this clone Fisher (1978) asks for a probability of
+              0.002 and Liu et al. (2020) for 0.0085, and the editor offers both (Parameters &rarr; Motoneurons,
+              <i>Reference of the probability</i>).</p>
+            <p>At the stored 12 mA the M wave and the H reflex of the soleus have 3.31 and 1.37 mV from peak to
+              peak. <b>Compare</b> with B1. The clone is written from B1 and the file
+              <code>scenarios/calibrated/h-reflex-m-wave-published-ia.diff.json</code>, which gives the
+              source of each change (issue #139).</p>
           </li>
         </ol>
       </div>

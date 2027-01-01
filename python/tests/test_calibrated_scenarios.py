@@ -7,6 +7,7 @@ in ``scenarios/``, so a clone edited by hand, or an original fixed without runni
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -481,6 +482,12 @@ def test_a_new_setting_of_the_nerve_reaches_the_two_nerves_of_the_roots(monkeypa
     built = json.loads(calibrated.build_text(calibrated.remade("posterior-root-reflexes"), "x"))
     assert built["legacy"]["settings"]["nerveStimulus"] == {
         nerve: {"thresholdModel": "charge", "tauSensory": 0.3, "pulseSteps": "width"} for nerve in ("PTN", "CPN")}
+
+
+def test_the_scenarios_kept_to_compare_are_those_that_the_page_does_not_call_calibrated():
+    java = _text(REPO / "remoto-storage/src/main/java/br/remoto/storage/scenario/PublicScenarioCatalog.java")
+    listed = re.search(r"TO_COMPARE = java\.util\.Set\.of\(([^)]*)\)", java).group(1)
+    assert set(re.findall(r'"([a-z0-9-]+)"', listed)) == set(calibrated.SHOWS_ANOTHER_VALUE)
 
 
 def test_a_scenario_that_would_lose_something_of_its_own_is_refused(monkeypatch):

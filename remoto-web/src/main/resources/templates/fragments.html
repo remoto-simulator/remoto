@@ -207,7 +207,7 @@
      teaching group, which has both kinds, the legacy ones say so -->
 <li th:fragment="linhaCenario(s, marca)" class="cenario" th:data-scenario-id="${s.id}"
     th:with="code=${scenarioCodes[s.id]}, legado=${#strings.startsWith(s.id, 'legacy-')}"
-    th:data-tipo="${legado} ? 'legado' : 'calibrado'"
+    th:data-tipo="${legado or toCompare.contains(s.id)} ? 'legado' : 'calibrado'"
     th:data-busca="${code != null ? #strings.toLowerCase(code) + ' ' + texts.get(s.id).search : texts.get(s.id).search}">
   <a class="linha-cenario" th:href="@{/(scenario=${s.id})}" data-escolher>
     <span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span>
@@ -223,13 +223,15 @@
   <button type="button" class="secundario voltar-lista" data-voltar-lista th:text="#{scenario.back}">Voltar à lista</button>
   <!--/* calibrated or legacy (issue #169): a calibrated scenario written from a public one, with the
        source of each change, names it; a legacy one, by its id (issue #193), names its calibrated
-       versions; a clone with the calibrated profile not yet compared with people says so (issue #170) */-->
+       versions; a clone with the calibrated profile not yet compared with people says so (issue #170), and
+       one that keeps published values to compare is not called calibrated (issue #194) */-->
   <p class="linha-ficha"><span th:if="${themes[s.id] != null}" th:text="${themes[s.id]}">B. Reflexos</span>
     <span><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
-    <span th:if="${calibratedFrom[s.id] != null}" th:with="original=${calibratedFrom[s.id]}, novo=${notCompared.contains(s.id)}"
-          th:class="${novo} ? 'selo-calibrado selo-atualizado' : 'selo-calibrado'"
-          th:title="${novo} ? #{scenario.updated.title} : #{scenario.calibrated.title}"><th:block
-          th:text="${novo} ? #{scenario.updated} : #{scenario.calibrated}">calibrado</th:block><th:block
+    <span th:if="${calibratedFrom[s.id] != null}" th:with="original=${calibratedFrom[s.id]}, novo=${notCompared.contains(s.id)},
+              comparar=${toCompare.contains(s.id)}"
+          th:class="${comparar} ? 'selo-legado' : (${novo} ? 'selo-calibrado selo-atualizado' : 'selo-calibrado')"
+          th:title="${comparar} ? #{scenario.compare.title} : (${novo} ? #{scenario.updated.title} : #{scenario.calibrated.title})"><th:block
+          th:text="${comparar} ? #{scenario.compare} : (${novo} ? #{scenario.updated} : #{scenario.calibrated})">calibrado</th:block><th:block
           th:if="${scenarioCodes.get(original) != null}"> &middot; <th:block th:text="#{scenario.calibrated.from}">a partir de</th:block>
         <button type="button" class="link-codigo" th:data-mostrar-cenario="${original}" th:text="${scenarioCodes.get(original)}"
                 th:title="#{scenario.show.title}">A7</button></th:block></span>

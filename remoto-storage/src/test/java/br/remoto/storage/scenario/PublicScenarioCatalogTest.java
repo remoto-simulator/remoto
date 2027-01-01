@@ -95,6 +95,18 @@ class PublicScenarioCatalogTest {
         assertThat(PublicScenarioCatalog.isLegacy("a")).isFalse();
     }
 
+    /** Each scenario of the short list exists, and is neither legacy nor calibrated (issue #194). */
+    @Test
+    void aScenarioKeptToCompareIsNeitherLegacyNorCalibrated() {
+        assertThat(PublicScenarioCatalog.isCalibrated("a")).isTrue();
+        assertThat(PublicScenarioCatalog.isCalibrated("legacy-b")).isFalse();
+        assertThat(PublicScenarioCatalog.TO_COMPARE).isNotEmpty().allSatisfy(id -> {
+            assertThat(Path.of("..", "scenarios", id + ".json")).as("the public scenario %s", id).exists();
+            assertThat(PublicScenarioCatalog.isLegacy(id)).as("%s, legacy", id).isFalse();
+            assertThat(PublicScenarioCatalog.isCalibrated(id)).as("%s, calibrated", id).isFalse();
+        });
+    }
+
     @Test
     void withoutTheFolderNoScenarioIsCalibrated() throws Exception {
         Path folder = Files.createDirectories(data.resolve("public"));

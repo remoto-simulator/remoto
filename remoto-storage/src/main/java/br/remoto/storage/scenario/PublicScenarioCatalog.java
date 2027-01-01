@@ -26,9 +26,16 @@ public final class PublicScenarioCatalog {
 
     /**
      * What the id of a legacy scenario starts with (issue #193): one with the parameters of the model as
-     * published. The others have calibrated parameters.
+     * published. The others have calibrated parameters, but for those of {@link #TO_COMPARE}.
      */
     public static final String LEGACY = "legacy-";
+
+    /**
+     * The scenarios that are neither legacy nor calibrated (issue #194): each keeps, on purpose, published values
+     * that the calibration replaced, so that the comparisons made with it can be repeated. The list shows them
+     * with the legacy ones and without the mark of a calibrated scenario, because a new study does not start from them.
+     */
+    public static final java.util.Set<String> TO_COMPARE = java.util.Set.of("h-reflex-m-wave-published-ia");
 
     /** The ending of a list of changes: {@code calibrated/<id of the clone>.diff.json}. */
     public static final String DIFF = ".diff.json";
@@ -113,6 +120,11 @@ public final class PublicScenarioCatalog {
     /** Whether a public scenario is a legacy one, by its id: {@link #LEGACY}. */
     public static boolean isLegacy(String id) {
         return id.startsWith(LEGACY);
+    }
+
+    /** Whether a new study may start from a public scenario: neither a legacy one nor one of {@link #TO_COMPARE}. */
+    public static boolean isCalibrated(String id) {
+        return !isLegacy(id) && !TO_COMPARE.contains(id);
     }
 
     /** The origin of each public scenario, by its id; one whose file has none is not in the map. */
