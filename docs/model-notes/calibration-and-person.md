@@ -1623,6 +1623,67 @@ Each letter is the median of seeds 1 to 5 of that line in a set: B the base, SG 
 *What had a result at that hour,* about 10:30 of 2026-12-31. Only the base was complete, and was judged: 94 of the 129 lines inside. Of G there were the lines of section 41.11, run in issue #260: the trapezoids and the 36 lines of section 41.7. Of N, its nerve in section 14.8, the 36 lines in seed 1 and a few contractions. Of S, only the maximal torque.
 There was nothing of S with G, nor of the three together. No set but the base had been judged.
 
+### 37.14 The six sets of version 5, and the candidate that was not confirmed (issue #269)
+
+Runs of 2026-12-31 and 2027-01-01, by the rule of section 37.13. **Each of the five changed sets loses something, so the rule chooses none, and the one candidate of point 8 is not confirmed.** By points 4 and 5 what stays is the base: version 3 with the exact duration of the pulse. The rule leaves to the maintainer to accept a set with its losses.
+On 2027-01-01 that word had not been given, and no value had entered the profile.
+
+**How they ran.** The engine is `exp1`, that of release 4.14.0, at 0.05 ms, with seeds 1 to 5 and `recurrentDischarge` 0.009 in every set. For the stretch reflex the base had only seed 1: seeds 2 to 5 entered on 2027-01-01, at 1:26, before the set of the three together was complete. No line is missing in any set.
+
+**The six sets.** A *step* is that of point 3 of section 37.11. *Beyond the seeds* counts the lines that pass the limit by more than the larger range of the five seeds, of the base or of the set.
+
+| | base | N | S | G | S and G | the three |
+|---|---:|---:|---:|---:|---:|---:|
+| lines inside, of 129 | 94 | 97 | 94 | 95 | 98 | 101 |
+| those with the range from the lowest to the highest person, of 30 | 21 | 21 | 26 | 22 | 27 | 27 |
+| the others, of 99 | 73 | 76 | 68 | 73 | 71 | 74 |
+| sum of the distances outside | 16.96 | 16.34 | 16.29 | 16.40 | 17.25 | 16.61 |
+| won (beyond the seeds) | | 6 (2) | 5 (2) | 6 (3) | 8 (5) | 14 (7) |
+| lost (beyond the seeds) | | 3 (0) | 5 (2) | 5 (2) | 4 (1) | 7 (1) |
+| lines that break the guard | | 2 | 1 | 0 | 2 | 4 |
+| persistence of the F wave of the SOL (people 0.83 to 0.86) | 0.85 | 0.71 | 0.85 | 0.85 | 0.85 | 0.71 |
+| maximal torque at 0°, at 100 spikes/s (89–114 N·m) | 111.1 | 111.1 | 115.0 | 116.4 | 119.7 | 119.7 |
+| latency of the stretch reflex, mean of the seeds (ms) | 50.2 | 49.6 | 48.5 | 49.5 | 49.0 | 49.6 |
+
+**Each loss.** Medians of seeds 1 to 5. The limit is the end of the range of people that is passed.
+
+| line | set | base | the set | limit | beyond the seeds |
+|---|---|---:|---:|---:|---|
+| maximal torque at 0° (N·m) | S; G; S and G, and the three | 111.1 | 115.0; 116.4; 119.7 | 114 | yes |
+| plateau rate of the SOL at 50% (spikes/s) | G | 8.70 | 10.34 | 10.0 | yes |
+| variation of the intervals of the GM at 50%, section 41.7 | S | 0.106 | 0.089 | 0.102 | yes |
+| the same | S and G, and the three | 0.106 | 0.099 | 0.102 | no |
+| SD of the force at 10%, tract with a gamma process of order 1 (% MVC) | S; S and G, and the three | 0.169 | 0.122; 0.087 | 0.14 | no |
+| variation of the intervals, command of A42: GM | S | 0.115 | 0.101 | 0.11 | no |
+| the same, GL | S; S and G, and the three | 0.117 | 0.101; 0.108 | 0.11 | no |
+| SD of the force, command of A28 (% MVC) | G | 0.221 | 0.201 | 0.21 | no |
+| coherence from 1 to 5 Hz, command of A42: GL | G | 0.157 | 0.139 | 0.15 | no |
+| the same, between SOL and GL | G | 0.119 | 0.113 | 0.115 | no |
+| M wave at Hmax, 700 µs (% of Mmax) | N, and the three | 5.29 | 4.09 | 4.81 | no |
+| the same, 1000 µs | N, and the three | 9.81 | 4.06 | 5.83 | no |
+| second posterior root reflex over the first at 200 ms, TA | N, and the three | 0.806 | 0.909 | 0.81 | no |
+
+- **The guard** breaks where a line that was already outside goes a quarter of its range farther: the second posterior root reflex of the TA at 50 and 400 ms with N; the SD of the force at 10% with a constant command with S; that one and the slope of the GM at 50% with S and G; the four with the three.
+- **What is won, beyond the seeds.** N: the maximum of the posterior root reflex over Mmax, and the M wave at Hmax at 300 µs. S: the slopes of the GM at 30 and 50%. G: the rates at recruitment of the SOL and the GM at 30%, and of the GM at 50%. S and G: those three, and the slopes of the GM at 10 and 30%. The three: all of these but the slope of the GM at 50%.
+- **S and G do not pay for each other in the torque,** as point 2 of the rule feared. S needs 1800 axons for the soleus to fire whole, and they give back more torque than its smaller synapses take. In the plateau rate of the SOL at 50% S does pay for G: 9.54 spikes/s together, against 10.34.
+- **The maximal torque is the only loss that depends on the size of the person.** The others are ratios, percentages or rates. Its range, 89 to 114 N·m, is the mean of 14 men, 126.7 ± 29.4, times 70 to 90%, and not the spread between people: with one SD more it would be 109 to 140. The rule was written with the first range, and the verdict is by it.
+- *Told, and not used:* in seed 1 no set fires the pool whole at 75 spikes/s. At 125, 150 and 200 the torque is 116.9, 119.9 and 123.1 N·m in the base and with N, 119.3, 121.7 and 124.3 with S, 121.3, 123.7 and 126.1 with G, and 123.2, 125.0 and 126.9 with S and G, and with the three.
+
+**A correction to point 3 of the rule: N was not tested in a contraction with the Ia afferents on.** The rule says that the Ia synapse acts in a contraction because the spindles fire. In the scenarios of these lines the Ia, Ib and II afferents are off, so neither value of N can act there.
+The 15 lines of the trapezoids and all the others of a voluntary contraction came out with N as in the base, but for differences in the last digits. What moves is where the Ia afferents are on: the nerve, the stretch reflex, G and K. So that N loses no line of a contraction says nothing of a contraction with the spindles working.
+
+**What was looked at by hand.** The contraction of the tibialis anterior is the same in every set. The pools are whole at 100 spikes/s in each of the five seeds. The threshold of the H reflex is below that of the M wave at the eight widths. The stretch reflex is not later in four of the five seeds in any set.
+**Not looked at:** whether a motoneuron fires on its own at rest in the changed sets. It can take a set out and not bring one in, so it does not change the verdict, and it has to be looked at before a changed set is adopted.
+
+**The forecast of point 8.** The sum of the effects gives the three together the right side in 125 of the 129 lines, with 101 inside, as measured. For S with G it is right in 83 of the 87 lines that they can move, with a median error of 2.6% of the width of the range and 38% at most, in the slope of the GM at 50%.
+
+**The candidate.** The formula ran once, on 2027-01-01 at 5:39, with the base as reference. Three of the 119 points that were not measured lose no line in the forecast and pass the guard. The first is **no N, a quarter of S and a quarter of G**, with 97 lines inside in the forecast: the synapse of the tract on the SOL at 547.5 nS, and `BETA` at 0.0234 in the S rows and 0.0580 in the FR rows.
+
+**It is not confirmed.** With seeds 6 to 10 and 1200 axons, one FF motoneuron of the SOL stays silent at 100 spikes/s in seed 9. By point 2 the tract goes to 1400 axons, which fire the three pools whole in the five seeds, and the maximal torque is then **115.8 N·m** (115.6 to 116.0), above the 114 of people.
+In the base it is 110.6 to 111.3 with the same seeds. That line has no exception. The forecast cannot see it: it is a straight line, and the number of axons moves in steps of 200. There is no second candidate.
+
+**What this leaves.** Each entry still does what its own section says, and the three together have seven lines more inside than the base. What holds them back first is the maximal torque, which the rule does not let pass: G makes the later S units fire faster, and S needs more axons in the tract of the three muscles so that the last FF units of the soleus fire.
+
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
 On a date still to be set, after the release of 4.14.0 (the notes of 2026-12-27 in section 42.5), one frozen model of the ankle
