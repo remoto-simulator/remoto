@@ -177,8 +177,9 @@ function rowsOf(lang) {
     return scenario.includes(`version ${model.version} of the profile of the ankle`)
       || scenario.includes(`&quot;profile&quot;: &quot;${PROFILE_NAME}&quot;`);
   });
-  // the page of the matrix is built at a release, so the rows of a new version are first only in the matrix
-  if (!mine.length && !read('MODEL-NOTES.md').includes(`"profile": "${PROFILE_NAME}"`)) fail('the matrix has no row about the model');
+  // the page of the matrix is built at a release, so the rows of a new version are first only in the matrix; at the release
+  // itself that page is already the new one, and has them
+  if (!mine.length && (version || !read('MODEL-NOTES.md').includes(`"profile": "${PROFILE_NAME}"`))) fail('the matrix has no row about the model');
   return mine;
 }
 
