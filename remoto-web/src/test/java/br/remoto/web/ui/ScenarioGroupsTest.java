@@ -305,7 +305,7 @@ class ScenarioGroupsTest {
                     .as("the teaching ones in the order of the tasks")
                     .containsExactly("Ativação em rampa do gastrocnêmio medial",
                             "Contração do sóleo",
-                            "Curva do reflexo H e da onda M, aferentes Ia (calibrada)",
+                            "Reflexo H e onda M do sóleo",
                             "Reflexo H condicionado (inibição recíproca)",
                             "Onda M supramáxima, saudável",
                             "Onda M supramáxima após perda de motoneurônios",

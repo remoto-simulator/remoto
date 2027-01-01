@@ -1,7 +1,7 @@
 {
   "from": "legacy-delta-f-ta",
   "origin": {"name": "delta-f-ta-triangle-ageing-calibrated", "source": "ReMoto 4"},
-  "name": "Triangular contraction of the tibialis anterior of the ageing ankle (calibrated)",
+  "name": "Triangular contraction of the tibialis anterior of the ageing ankle",
   "description": "A calibrated clone of legacy-delta-f-ta (issue #114) with the pool of delta-f-ta (A20: tractSizeWeight 1.75 and the twitch tensions scaled to a sum of 674 N) and the four changes of the ageing ankle (MODEL-NOTES.md section 35): 40% of the motoneurons lost from the largest down, the units that stay 1.32 times stronger and larger, persistentModulation 0.54 and the slow input of depth 0.0055 on the tract. The maximal torque falls from 26.49 to 10.60 N·m, as the largest 40% of the units hold 72% of the twitches; McNeil et al. (2005) found the strength of the TA of men kept at 65. The triangle rises to 20% of that maximum in 10 s and comes back down in 10 s (19.8% at 11.2 s at seed 1). At seed 1, 103 motoneurons fire against 179 in A20, and the median rate at recruitment is 4.8 spikes/s and at the peak 13.3, against 7.7 and 19.2 in A20: they fall with age as in OSF 3maut (8.6 and 15.3 in the young, 7.2 and 13.4 in the old adults), twice as much. ΔF stays at zero (0.14 spikes/s): the model has no persistent current to lose.",
   "tables": [
     {

@@ -124,7 +124,7 @@ final class ScenarioGroups {
                 "maximal-contraction-ta",
                 "delta-f-ta",
                 "trapezoid-triceps",
-                "force-variability-5-mvc-ageing",
+                "force-variability-triceps-5-mvc-ageing",
                 "delta-f-ta-ageing",
                 // the descending command that gives the coherence of people (issue #167)
                 "coherence-ta-20-mvc",

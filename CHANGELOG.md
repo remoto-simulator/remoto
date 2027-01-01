@@ -28,6 +28,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **`force-variability-5-mvc-ageing` (A23) is now `force-variability-triceps-5-mvc-ageing`** (issue #194): it was the only contraction without its muscle in the name. Asking for the old name answers with the new one.
+- **The titles of the calibrated scenarios no longer say *(calibrated)*** (issue #194), which the mark beside them says, and eight of them are shorter or say the task. A copy or a run made under an old title is still shown as that of its scenario. The configurations and the results do not change.
 - **`h-reflex-m-wave-published-ia` (B11) is no longer called calibrated** (issue #194). It keeps, on purpose, the published thresholds and synapses of the Ia fibres, which the calibration replaced, so that the comparisons made with it can be repeated.
   The list shows it with the legacy scenarios, under the mark *kept to compare*, and a new study starts from `h-reflex-m-wave` (B12). The scenario and its results do not change.
 - **Descending Commands says in each card whether the spikes of the tract are made by ReMoto or imported from a file** (issue #275). The imported trains replace the spikes made in that tract, and the screen only said so in the notes, with the fields as if they still drove the tract.

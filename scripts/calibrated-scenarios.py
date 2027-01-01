@@ -76,7 +76,7 @@ AGEING = {"settings": ("motoneuronLoss", "reinnervation", "persistentModulation"
 #: of the fibres in NEURON_TYPE. The reason of each one is in the ``why`` of its diff.
 KEPT = {
     "delta-f-ta-ageing": AGEING,
-    "force-variability-5-mvc-ageing": AGEING,
+    "force-variability-triceps-5-mvc-ageing": AGEING,
     "position-task-ageing": AGEING,
     # stimulated at the roots, and not at the nerve
     "posterior-root-reflexes": {"settings": ("nerveStimulus",), "columns": ("AXON_THRESHOLD1", "AXON_THRESHOLD2")},

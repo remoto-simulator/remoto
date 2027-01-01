@@ -23,9 +23,9 @@ class FormerScenariosTest {
     @Test
     void eachOneSendsToAPublicScenario() {
         assertThat(FormerScenarios.all().values().stream().filter(FormerScenarios.Former::renamed))
-                .as("the scenarios that issue #193 renamed").hasSize(79);
+                .as("the scenarios that issues #193 (79) and #194 (1) renamed").hasSize(80);
         assertThat(FormerScenarios.all().values().stream().filter(f -> !f.renamed()))
-                .as("the clones that issues #195 (35) and #194 (8) withdrew").hasSize(43);
+                .as("the clones that issues #195 (35) and #194 (8, each with its name until 4.9.0 and that until 4.14.0) withdrew").hasSize(51);
         assertThat(FormerScenarios.all()).allSatisfy((id, former) -> {
             assertThat(former.id()).isEqualTo(id);
             assertThat(SCENARIOS.resolve(id + ".json")).as("no public scenario has the id %s", id).doesNotExist();
@@ -33,9 +33,9 @@ class FormerScenariosTest {
             assertThat(SCENARIOS.resolve(former.use() + ".json")).as("what to use instead of %s", id).exists();
             assertThat(former.code()).as("the code of %s", id).matches("[A-H][1-9][0-9]*");
             assertThat(former.reason()).as("a reason the messages know").isIn("withdrawn", "renamed");
-            assertThat(former.lastRelease()).as("the last release that has %s", id).isEqualTo("4.9.0");
+            assertThat(former.lastRelease()).as("the last release that has %s", id).isIn("4.9.0", "4.14.0");
         });
-        assertThat(FormerScenarios.codes()).as("no two had the same code").hasSize(43);
+        assertThat(FormerScenarios.codes()).as("no two scenarios had the same code").hasSize(43);
     }
 
     /**
@@ -67,7 +67,7 @@ class FormerScenariosTest {
                     .doesNotContainPattern("projectfr|remoto|aidp|ia880|demo|calibrated");
         }
         assertThat(renamed).as("the former names in the files and those in the table").isEqualTo(FormerScenarios.all()
-                .values().stream().filter(FormerScenarios.Former::renamed).map(FormerScenarios.Former::id)
+                .values().stream().filter(f -> f.renamed() && f.lastRelease().equals("4.9.0")).map(FormerScenarios.Former::id)
                 .collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new)));
     }
 
@@ -79,6 +79,17 @@ class FormerScenariosTest {
         assertThat(FormerScenarios.current("aidp-force-task-s1-calibrated")).as("withdrawn")
                 .isEqualTo("aidp-force-task-s1-calibrated");
         assertThat(FormerScenarios.current(null)).isNull();
+    }
+
+    /** The names of releases 4.10.0 to 4.14.0 that are not in use (issue #194): a link or a script with one is told what to use. */
+    @Test
+    void theNamesThatOnlyTheReleasesUntil414HadAreInTheTable() {
+        assertThat(FormerScenarios.current("force-variability-5-mvc-ageing")).isEqualTo("force-variability-triceps-5-mvc-ageing");
+        assertThat(FormerScenarios.all().values().stream().filter(f -> f.lastRelease().equals("4.14.0") && !f.renamed())
+                .map(FormerScenarios.Former::id)).containsExactlyInAnyOrder("force-variability-10-mvc", "force-variability-30-mvc",
+                "maximal-contraction-triceps-high-tension", "constant-command-triceps-5-mvc-continuous",
+                "constant-command-triceps-10-mvc-continuous", "constant-command-triceps-20-mvc-continuous",
+                "coherence-triceps-30-mvc", "clonus");
     }
 
     @Test

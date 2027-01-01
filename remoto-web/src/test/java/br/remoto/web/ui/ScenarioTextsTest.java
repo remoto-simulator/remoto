@@ -283,6 +283,34 @@ class ScenarioTextsTest {
         }
     }
 
+    /**
+     * The titles of the calibrated scenarios until release 4.14.0 lead to those of now (issue #194), and no two
+     * public scenarios have one title in a language: a copy is known by its title, and with two alike that of a
+     * calibrated one would be shown as a copy of the legacy one.
+     */
+    @Test
+    void theTitlesUntil414LeadToTheScenarioAndNoTwoAreAlike(@org.junit.jupiter.api.io.TempDir Path data) {
+        var catalog = new br.remoto.storage.scenario.PublicScenarioCatalog(
+                new br.remoto.storage.DataLayout(data, SCENARIOS), new br.remoto.storage.JsonCodec());
+        assertThat(ScenarioTexts.TITLES_UNTIL_4_14.keySet()).allMatch(t -> t.endsWith(" (calibrated)"));
+        assertThat(ScenarioTexts.TITLES_UNTIL_4_14.values()).containsExactlyInAnyOrderElementsOf(catalog.calibratedFrom()
+                .keySet().stream().map(id -> catalog.find(id).orElseThrow().name()).toList());
+        assertThat(ScenarioTexts.withPresentTitle("Ankle position perturbations (calibrated) 2026-12-30-10-15"))
+                .isEqualTo("Ankle position perturbations during a light contraction 2026-12-30-10-15");
+
+        ScenarioTexts texts = new ScenarioTexts(catalog);
+        java.util.Locale before = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        try {
+            for (String language : java.util.List.of("en", "pt-BR")) {
+                org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.forLanguageTag(language));
+                assertThat(catalog.list().stream().map(texts::name)).as("the titles in %s", language).doesNotHaveDuplicates()
+                        .noneMatch(t -> t.contains("(calibrat") || t.contains("(calibrad"));
+            }
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(before);
+        }
+    }
+
     /** The names of the public scenarios are kept between the pages: a file that changes has to be read again. */
     @Test
     void aPublicScenarioThatChangesIsReadAgain(@org.junit.jupiter.api.io.TempDir Path data) throws IOException {

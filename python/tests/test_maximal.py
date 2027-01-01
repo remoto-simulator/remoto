@@ -152,7 +152,7 @@ def test_wrong_arguments_are_refused():
 
 
 def test_the_constant_command_replaces_the_one_of_the_scenario():
-    scenario = Scenario.load("force-variability-5-mvc-ageing")  # a gamma tract at 72 spikes/s for 8 s
+    scenario = Scenario.load("force-variability-triceps-5-mvc-ageing")  # a gamma tract at 72 spikes/s for 8 s
     set_constant_command(scenario, "CM_ext", 300, 2500)
     where = {"CD_NUCLEUS": "DT", "CD_NEURON_TYPE": "CM_ext"}
     row = scenario.table("DESCENDING_COMMANDS").rows(**where)[0]

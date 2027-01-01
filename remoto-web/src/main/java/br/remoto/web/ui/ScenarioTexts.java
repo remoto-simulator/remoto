@@ -118,6 +118,29 @@ public class ScenarioTexts {
             Map.entry("AMmodRenshaw", "20 Hz command"),
             Map.entry("identSOLRenshaw", "Identification: soleus with Renshaw cells"));
 
+    /**
+     * The titles that the calibrated scenarios had until release 4.14.0, when each said so, and those of now
+     * (issue #194). None of now may be that of a legacy scenario: a copy is known by its title alone.
+     */
+    static final Map<String, String> TITLES_UNTIL_4_14 = Map.ofEntries(
+            Map.entry("Ankle position perturbations (calibrated)", "Ankle position perturbations during a light contraction"),
+            Map.entry("Tibialis anterior at 20% MVC with a slow input and a beta oscillation common to its units (calibrated)", "Tibialis anterior at 20% MVC with a slow input and a beta oscillation common to its units"),
+            Map.entry("Triceps surae at 30% MVC with a noise of each motoneuron of its own and a slow input three quarters common (calibrated)", "Triceps surae at 30% MVC with a common slow input and a noise of each motoneuron"),
+            Map.entry("Triceps surae at 10% MVC with a constant command (calibrated)", "Triceps surae at 10% MVC with a constant command"),
+            Map.entry("Triceps surae at 20% MVC with a constant command (calibrated)", "Triceps surae at 20% MVC with a constant command"),
+            Map.entry("Triceps surae at 5% MVC with a constant command (calibrated)", "Triceps surae at 5% MVC with a constant command"),
+            Map.entry("Triangular contraction of the tibialis anterior of the ageing ankle (calibrated)", "Triangular contraction of the tibialis anterior of the ageing ankle"),
+            Map.entry("Triangular contraction of the tibialis anterior with the whole pool (calibrated)", "Triangular contraction of the tibialis anterior up to 20% MVC"),
+            Map.entry("Force variability at 5% MVC of the ageing ankle (calibrated)", "Force variability at 5% MVC of the ageing ankle"),
+            Map.entry("H-reflex depression at 1 Hz (calibrated)", "H-reflex depression at 1 Hz"),
+            Map.entry("H-reflex and M-wave curve (calibrated)", "H reflex and M wave with the published Ia values"),
+            Map.entry("H-reflex and M-wave curve, Ia afferents (calibrated)", "H reflex and M wave of the soleus"),
+            Map.entry("Maximal contraction of the tibialis anterior with the whole pool (calibrated)", "Maximal contraction of the tibialis anterior"),
+            Map.entry("Maximal contraction of the triceps surae at the torque of people (calibrated)", "Maximal contraction of the triceps surae"),
+            Map.entry("Position task of the ageing ankle (calibrated)", "Position task of the ageing ankle"),
+            Map.entry("Posterior root reflexes (calibrated)", "Posterior root reflexes"),
+            Map.entry("Trapezoidal contraction of the triceps surae with a stronger afterhyperpolarization (calibrated)", "Trapezoidal contraction of the triceps surae at 30% MVC"));
+
     /** What follows the title in the name of a later copy: the date and the time, a number, or both. */
     private static final java.util.regex.Pattern COPY = java.util.regex.Pattern.compile(
             "(\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2} )?[(][0-9]+[)]|\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}");
@@ -142,9 +165,11 @@ public class ScenarioTexts {
                 return name.substring(prefix.length());
             }
         }
-        for (Map.Entry<String, String> title : FORMER_TITLES.entrySet()) {
-            if (isNameOrCopy(title.getKey(), name)) {
-                return title.getValue() + name.substring(title.getKey().length());
+        for (Map<String, String> titles : java.util.List.of(FORMER_TITLES, TITLES_UNTIL_4_14)) {
+            for (Map.Entry<String, String> title : titles.entrySet()) {
+                if (isNameOrCopy(title.getKey(), name)) {
+                    return title.getValue() + name.substring(title.getKey().length());
+                }
             }
         }
         return name;

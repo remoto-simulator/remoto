@@ -147,11 +147,11 @@ class LanguageIntegrationTest {
         assertThat(contraction.indexOf(">A23</span>")).as("A23 above Legados").isBetween(0, legados);
         assertThat(contraction.indexOf(">A1</span>")).as("A1 inside Legados").isGreaterThan(legados);
         assertThat(contraction).contains("Legados (13)", "Para uma pesquisa nova, use os calibrados acima.");
-        String a23 = card(pt, "force-variability-5-mvc-ageing");
+        String a23 = card(pt, "force-variability-triceps-5-mvc-ageing");
         assertThat(a23).contains("class=\"selo-calibrado\"", "a partir de",
                 "data-mostrar-cenario=\"legacy-force-variability\"");
         assertThat(card(pt, "legacy-force-variability")).contains("Versões calibradas:",
-                "data-mostrar-cenario=\"force-variability-5-mvc-ageing\"");
+                "data-mostrar-cenario=\"force-variability-triceps-5-mvc-ageing\"");
         // the clones with the calibrated profile were compared with people in issue #188: no scenario has the mark
         // "updated, not compared" now (PublicScenarioCatalogTest checks which would have it)
         assertThat(pt).doesNotContain("selo-atualizado");

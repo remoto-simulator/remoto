@@ -1,5 +1,5 @@
 {
-  "about": "Names that public scenarios had and do not have any more. Asking for one answers with what to use now and the last release that has the old name. reason: withdrawn (the scenario left, issues #195 and #194; its code is not given to another) or renamed (the same scenario under a new name, issue #193). The file python/src/pyremoto/former_scenarios.json is a copy of this one, and a test compares the two.",
+  "about": "Names that public scenarios had and do not have any more. Asking for one answers with what to use now and the last release that has the old name. reason: withdrawn (the scenario left, issues #195 and #194; its code is not given to another) or renamed (the same scenario under a new name, issues #193 and #194). The file python/src/pyremoto/former_scenarios.json is a copy of this one, and a test compares the two.",
   "scenarios": [
     {"id": "remoto-17-default-soleus-contraction-calibrated", "code": "A30", "reason": "withdrawn", "use": "legacy-soleus-contraction", "lastRelease": "4.9.0"},
     {"id": "remoto-14-isometric-contraction-calibrated", "code": "A31", "reason": "withdrawn", "use": "legacy-isometric-contraction", "lastRelease": "4.9.0"},
@@ -44,6 +44,14 @@
     {"id": "recruitment-triceps-constant-20-continuous-calibrated", "code": "A27", "reason": "withdrawn", "use": "constant-command-triceps-20-mvc", "lastRelease": "4.9.0"},
     {"id": "recruitment-triceps-coherence-30-calibrated", "code": "A28", "reason": "withdrawn", "use": "coherence-triceps-30-mvc-noise", "lastRelease": "4.9.0"},
     {"id": "ankle-clonus-calibrated", "code": "E19", "reason": "withdrawn", "use": "legacy-clonus", "lastRelease": "4.9.0"},
+    {"id": "force-variability-10-mvc", "code": "A14", "reason": "withdrawn", "use": "coherence-triceps-30-mvc-noise", "lastRelease": "4.14.0"},
+    {"id": "force-variability-30-mvc", "code": "A15", "reason": "withdrawn", "use": "coherence-triceps-30-mvc-noise", "lastRelease": "4.14.0"},
+    {"id": "maximal-contraction-triceps-high-tension", "code": "A21", "reason": "withdrawn", "use": "maximal-contraction-triceps", "lastRelease": "4.14.0"},
+    {"id": "constant-command-triceps-5-mvc-continuous", "code": "A25", "reason": "withdrawn", "use": "constant-command-triceps-5-mvc", "lastRelease": "4.14.0"},
+    {"id": "constant-command-triceps-10-mvc-continuous", "code": "A26", "reason": "withdrawn", "use": "constant-command-triceps-10-mvc", "lastRelease": "4.14.0"},
+    {"id": "constant-command-triceps-20-mvc-continuous", "code": "A27", "reason": "withdrawn", "use": "constant-command-triceps-20-mvc", "lastRelease": "4.14.0"},
+    {"id": "coherence-triceps-30-mvc", "code": "A28", "reason": "withdrawn", "use": "coherence-triceps-30-mvc-noise", "lastRelease": "4.14.0"},
+    {"id": "clonus", "code": "E19", "reason": "withdrawn", "use": "legacy-clonus", "lastRelease": "4.14.0"},
     {"id": "remoto-17-default-soleus-contraction", "code": "A1", "reason": "renamed", "use": "legacy-soleus-contraction", "lastRelease": "4.9.0"},
     {"id": "remoto-14-isometric-contraction", "code": "A2", "reason": "renamed", "use": "legacy-isometric-contraction", "lastRelease": "4.9.0"},
     {"id": "remoto-16-recruitment", "code": "A3", "reason": "renamed", "use": "legacy-recruitment-ramp", "lastRelease": "4.9.0"},
@@ -63,7 +71,7 @@
     {"id": "recruitment-ta-maximal-calibrated", "code": "A19", "reason": "renamed", "use": "maximal-contraction-ta", "lastRelease": "4.9.0"},
     {"id": "delta-f-ta-triangle-calibrated", "code": "A20", "reason": "renamed", "use": "delta-f-ta", "lastRelease": "4.9.0"},
     {"id": "recruitment-triceps-trapezoid-calibrated", "code": "A22", "reason": "renamed", "use": "trapezoid-triceps", "lastRelease": "4.9.0"},
-    {"id": "projectfr-force-variability-ageing-calibrated", "code": "A23", "reason": "renamed", "use": "force-variability-5-mvc-ageing", "lastRelease": "4.9.0"},
+    {"id": "projectfr-force-variability-ageing-calibrated", "code": "A23", "reason": "renamed", "use": "force-variability-triceps-5-mvc-ageing", "lastRelease": "4.9.0"},
     {"id": "delta-f-ta-triangle-ageing-calibrated", "code": "A24", "reason": "renamed", "use": "delta-f-ta-ageing", "lastRelease": "4.9.0"},
     {"id": "recruitment-ta-coherence-20-calibrated", "code": "A29", "reason": "renamed", "use": "coherence-ta-20-mvc", "lastRelease": "4.9.0"},
     {"id": "recruitment-triceps-maximal-torque-calibrated", "code": "A41", "reason": "renamed", "use": "maximal-contraction-triceps", "lastRelease": "4.9.0"},
@@ -122,6 +130,7 @@
     {"id": "aidp-force-task-s1-continuous", "code": "G11", "reason": "renamed", "use": "legacy-force-task-demyelinated-continuous", "lastRelease": "4.9.0"},
     {"id": "aidp-force-task-s2-continuous", "code": "G12", "reason": "renamed", "use": "legacy-force-task-conduction-block-continuous", "lastRelease": "4.9.0"},
     {"id": "aidp-position-task-s0-ageing-calibrated", "code": "G13", "reason": "renamed", "use": "position-task-ageing", "lastRelease": "4.9.0"},
-    {"id": "modelo-completo", "code": "H1", "reason": "renamed", "use": "legacy-full-model", "lastRelease": "4.9.0"}
+    {"id": "modelo-completo", "code": "H1", "reason": "renamed", "use": "legacy-full-model", "lastRelease": "4.9.0"},
+    {"id": "force-variability-5-mvc-ageing", "code": "A23", "reason": "renamed", "use": "force-variability-triceps-5-mvc-ageing", "lastRelease": "4.14.0"}
   ]
 }

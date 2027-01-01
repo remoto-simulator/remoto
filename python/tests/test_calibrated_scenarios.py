@@ -40,7 +40,7 @@ def test_there_are_the_clones_of_the_first_batch():
         "constant-command-triceps-5-mvc",
         "delta-f-ta-ageing",
         "delta-f-ta",
-        "force-variability-5-mvc-ageing",
+        "force-variability-triceps-5-mvc-ageing",
         "h-reflex-depression",
         "h-reflex-m-wave-published-ia",
         "h-reflex-m-wave",
@@ -496,7 +496,7 @@ def test_a_scenario_that_would_lose_something_of_its_own_is_refused(monkeypatch)
             calibrated.remade(name)
     monkeypatch.setattr(calibrated, "TASK_SETTINGS", ("tractSeries",))
     with pytest.raises(ValueError, match="tractStd is of this scenario"):
-        calibrated.remade("force-variability-5-mvc-ageing")
+        calibrated.remade("force-variability-triceps-5-mvc-ageing")
     monkeypatch.setattr(calibrated, "KEPT", {})
     for name, lost in (("delta-f-ta-ageing", "motoneuronLoss"), ("posterior-root-reflexes", "nerveStimulus")):
         with pytest.raises(ValueError, match=lost):
