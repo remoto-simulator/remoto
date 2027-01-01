@@ -313,7 +313,8 @@
             <i>22 s &middot; delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O torque do tibial anterior sobe até 20% do máximo e volta num triângulo, a contração usada para
               estimar as correntes persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao lado do
-              torque: a maioria das unidades para com um comando mais fraco que aquele em que começou.</p>
+              torque: as unidades começam uma depois da outra enquanto ele sobe, e o ΔF é a taxa de uma unidade que
+              começou cedo quando outra começa, menos a taxa dela quando essa outra para.</p>
             <p>O triângulo do A13 no modelo de tornozelo. A taxa dos 1800 axônios do trato vai de 0 a 27,95
               disparos/s em 10 s e volta em 10 s, com a forma que faz o torque subir 2% do máximo por segundo (issue
               #160). O pico do torque é 5,5 N&middot;m, 20% dos 27,1 N&middot;m da contração máxima (A19).</p>
