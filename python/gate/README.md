@@ -1,5 +1,7 @@
 # The programs of the gate of the ankle model
 
+This folder has the two gates: the first one, which ran on 2026-12-30, and [the second one](#the-second-gate), which has not run.
+
 The gate compares one frozen model of the ankle with twelve measures of people that took no part in its tuning.
 Its protocol, with the values of the people, the rules and the dated notes, is section 42 of
 [`docs/model-notes/calibration-and-person.md`](../../docs/model-notes/calibration-and-person.md). This folder has the
@@ -103,3 +105,38 @@ comparator: it was chosen after seeing the rates that its whole pool needs.
 | 12 | the EMG | without the noise of the recording and with no filter, every 0.5 ms, as the recordings of the source |
 | 12 | the ankle at 79° | 11° of dorsiflexion from the 90° between leg and foot |
 | 12 | the torque of 10% | that of the ankle, with the passive one, from 4 to 6 s of a run with no turn |
+
+## The second gate
+
+It tests version 5 of the profile, as release 4.15.0 has it, with twelve other measures of people (13 to 24). Its list and its rules are
+section 42.6 of the same notes, accepted on 2027-01-02. **Nobody runs these measures before its tag.** The tests
+(`python/tests/test_second_gate.py`) use made-up data and a made-up engine.
+
+| File | What it has |
+|---|---|
+| `second_conditions.py` | the scenario of each measure and what the experiment sets on it |
+| `second_measures.py` | the calculations that the first gate did not have, and the potential of each unit on the skin |
+| `second_experiment.py` | the order of each measure, on the searches of `experiment.py`, and the lab that keeps the potentials |
+| `second_predict.py` | the program that runs the models and writes the predictions. It has no value of people |
+| `second_compare.py` | the program that compares the deposited predictions with people: hit, near or far, and the verdicts |
+
+The commands are those of the first gate, with these two programs, and with the runner of release 4.15.0 and not one built from the tag:
+
+```sh
+python python/gate/second_predict.py plan
+python python/gate/second_predict.py check --jar ../remoto-cli-4.15.0.jar
+python python/gate/second_predict.py prove --jar ../remoto-cli-4.15.0.jar
+python python/gate/second_predict.py run --out ../second-gate-runs --jobs 5 --jar ../remoto-cli-4.15.0.jar
+python python/gate/second_predict.py write --out ../second-gate-runs --jar ../remoto-cli-4.15.0.jar
+python python/gate/second_compare.py ../second-gate-runs/predictions.json --deposited https://doi.org/... --sha256 ...
+```
+
+- It refuses another runner, and scenarios or a profile whose values are not those of the tag `v4.15.0`. So the clone needs that tag.
+- A third model, `fibres-on`, is the calibrated one with the sensory fibres on. It runs 13 to 18 only, and does not count.
+- Several machines can share the work with `--measures` and `--models`, and `join` makes one file of the parts. Measures 13 and 14 read the
+  same runs, and so do 15 and 16: they go together.
+- `plan` gives the hours of each measure and model: some 12 in all, with five runs together at the pace of the first gate. Two halves that do
+  not read each other's runs are `--measures 13 14 15 16 17 18` and `--measures 19 20 21 22 23 24`.
+- Before they share the work, run `prove` on each machine, from the same tag. It makes short runs of two scenarios outside the list and
+  prints one number for all that they give. The number has to be the same.
+- What the list left open, and what the code does, is in the part *What the code had to settle* of section 42.6.
