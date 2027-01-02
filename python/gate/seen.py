@@ -127,14 +127,14 @@ class Reader(Lab):
 
 @contextmanager
 def as_labelled(model: dict[str, Any]) -> Iterator[None]:
-    """The calibrated scenarios with the label of the profile that the runs of a folder have. Its status was "under test" in the gate and
-    is another after it. The engine does not read the label, but a run is found by the hash of all the scenario."""
+    """The calibrated scenarios with the label of the profile that the runs of a folder have. Its name and its status are
+    others after the gate. The engine does not read the label, but a run is found by the hash of all the scenario."""
     built, name = c.builder(), "model"
     before = built.model
 
     def then(profile: dict[str, Any]) -> dict[str, Any]:
         now = before(profile)
-        if {**now, "status": None} != {**model, "status": None}:
+        if now["version"] != model["version"]:
             raise predict.NotReady(f"the folder has the runs of {model}, and {c.PROFILE} is {now}")
         return dict(model)
 

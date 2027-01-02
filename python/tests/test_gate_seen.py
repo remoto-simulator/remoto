@@ -163,7 +163,7 @@ def test_the_jar_is_that_of_the_tag(monkeypatch):
 
 
 def test_the_runs_of_the_gate_again(coarse, tmp_path):  # noqa: F811
-    first, label = tmp_path / "first", {**predict.one_model(), "status": "under test"}
+    first, label = tmp_path / "first", {**predict.one_model(), "name": "ReMoto ankle model", "status": "under test"}
     with seen.as_labelled(label):
         assert predict.one_model() == label
         experiment.run(MadeUp(first, jobs=4))
