@@ -458,12 +458,39 @@ def test_the_latency_of_a_stretch():
 # ---------------------------------------------------------------------------- the whole way, on a made-up engine
 
 
+def _as_asked(scenario, *more):
+    """What the gate writes on the scenario of a run, with no number that a search found, and the sum of these numbers."""
+    settings, nerve = scenario.settings, scenario.data["legacy"]["tables"]["NERVE"]
+    peak = nerve["columns"].index("PEAK")
+    found = [v for points in settings.get("tractSeries", {}).values() for p in points for v in p]
+    found += [row[peak] for row in nerve["rows"]]
+    told = [scenario.seed, scenario.step_ms, scenario.duration_ms,
+            [settings.get(k) for k in ("jointAngle", "jointAngleSignal", "nerveStimulus", "cdMuscleModel")],
+            [[v for k, v in enumerate(row) if k != peak] for row in nerve["rows"]],
+            sorted([r["CD_NUCLEUS"], r["CD_NEURON_TYPE"]] for r in scenario.table("NEURON_TYPE").rows(ACTIVE=1)), *more]
+    return hashlib.sha256(json.dumps(told, sort_keys=True).encode("utf-8")).hexdigest(), float(sum(found))
+
+
 class MadeUp(Lab):
     """A model with simple rules in the place of the engine. The torque is a tenth of the mean rate of the
     command, in % of the maximum; the unit ``k`` fires while it is 0.25% times ``k`` above that of the base; the waves
     follow the current."""
 
     calls = 0
+    #: what was asked of it, by the name of each run: see :func:`_as_asked`
+    asked: dict = {}
+
+    def run(self, scenario, label, *, series=(), muscles=()):
+        MadeUp.asked[label] = _as_asked(scenario, sorted(series), sorted(muscles))
+        return super().run(scenario, label, series=series, muscles=muscles)
+
+    def sweep(self, scenario, label, column, values, measures):
+        MadeUp.asked[label] = _as_asked(scenario, column, list(values), measures)
+        return super().sweep(scenario, label, column, values, measures)
+
+    def maximal(self, scenario, label, muscles, tracts, seeds, at_hz=None):
+        MadeUp.asked[label] = _as_asked(scenario, list(muscles), list(tracts), list(seeds), at_hz)
+        return super().maximal(scenario, label, muscles, tracts, seeds, at_hz)
 
     def _maximal(self, scenario, muscles, *_):
         MadeUp.calls += 1
@@ -541,12 +568,18 @@ def coarse(monkeypatch):
     _coarse(monkeypatch)
 
 
+#: What the first gate asked of the made-up engine, filled by :func:`made`.
+ASKED: dict = {}
+
+
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
     out = tmp_path_factory.mktemp("gate")
     with pytest.MonkeyPatch.context() as patch:
         _coarse(patch)
+        MadeUp.asked = {}
         assert experiment.run(MadeUp(out, jobs=4)) == []
+        ASKED.update(MadeUp.asked)
         values = experiment.predictions(MadeUp(out, offline=True))
     return out, {(v.model, v.measure, v.step_factor, v.seed): v for v in values}
 
@@ -586,6 +619,24 @@ def test_the_whole_way_gives_every_value(filled):
     assert values[c.COMPARATOR, 5, 1.0, 1].value == pytest.approx(4, abs=0.05)
     assert values[c.COMPARATOR, 4, 1.0, 1].value < 0.1 < one(4).value
     assert values[c.COMPARATOR, 6, 1.0, 1].value < 0.1 < one(6).value
+
+
+#: The sums over steps and seeds of the values of each measure on the made-up engine, with the code of the first gate.
+AS_IT_WAS = {
+    c.CALIBRATED: [-1.434415, 35.426599, 15.806293, 8.134298, 23.993157, 21.891707, 356.25, 660.0, 75.0, 1.8, 180.48541, 256.5],
+    c.COMPARATOR: [-0.921854, 34.554441, 53.396678, 0.0, 24.011988, 0.0, 356.25, 660.0, 75.0, 1.8, 180.48541, 256.5]}
+
+
+def test_the_second_gate_left_the_way_of_the_first_one_as_it_was(filled):
+    """The second gate (section 42.6) runs on the same lab and the same searches. What the first one asks of the engine,
+    and what it makes of the answers, were written down before the code was opened to it (issue #280)."""
+    _, values = filled
+    asked = "\n".join(f"{label} {ASKED[label][0]}" for label in sorted(ASKED))
+    assert len(ASKED) == 266 and hashlib.sha256(asked.encode("utf-8")).hexdigest()[:16] == "75d56c36a8923264"
+    assert math.fsum(total for _, total in ASKED.values()) == pytest.approx(1811157252.8701, rel=1e-9)
+    for model, sums in AS_IT_WAS.items():
+        assert [math.fsum(v.value for v in values.values() if (v.model, v.measure) == (model, k)) for k in c.MEASURES] \
+            == pytest.approx(sums, abs=1e-5)
 
 
 def test_a_command_is_found_by_the_torque_and_kept_at_half_the_step(filled):

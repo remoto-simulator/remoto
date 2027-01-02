@@ -64,7 +64,22 @@ Calculation = Callable[[], tuple[float, float, dict[str, Any]]]
 
 
 class Experiment:
-    """One model, ``calibrated`` or ``comparator``, in one folder of runs."""
+    """One model, ``calibrated`` or ``comparator``, in one folder of runs. The second gate has its own measures, and takes
+    from here the maximal contraction, the search of the command and the curve of currents."""
+
+    #: When the torque of a constant command is read, and when its run ends.
+    map_window, map_end = MAP_WINDOW, MAP_END
+    no_number = NO_NUMBER
+
+    @property
+    def seeds(self) -> Sequence[int]:
+        return c.SEEDS
+
+    def _condition(self, measure: int) -> c.Contraction:
+        return c.CONTRACTIONS[measure]
+
+    def _base(self, measure: int, step_factor: float, seed: int) -> Scenario:
+        return c.base(self.model, measure, step_factor, seed)
 
     def __init__(self, lab: Lab, model: str):
         self.lab, self.model = lab, model
@@ -93,14 +108,14 @@ class Experiment:
             return Value(self.model, measure, step_factor, seed, None, why=str(why))
         if not math.isfinite(value):
             return Value(self.model, measure, step_factor, seed, None, _finite(everyone),
-                         NO_NUMBER.get(measure, "the calculation gives no number"), detail)
+                         self.no_number.get(measure, "the calculation gives no number"), detail)
         return Value(self.model, measure, step_factor, seed, value, _finite(everyone), None, detail)
 
     # ------------------------------------------------------------------------ a contraction: maximum and command
 
-    def _posture(self, measure: int, step_factor: float = 1.0, seed: int = 1) -> tuple[c.Contraction, Scenario]:
-        contraction = c.CONTRACTIONS[measure]
-        return contraction, c.in_posture(c.base(self.model, measure, step_factor, seed), contraction)
+    def _posture(self, measure: int, step_factor: float = 1.0, seed: int | None = None) -> tuple[c.Contraction, Scenario]:
+        contraction = self._condition(measure)
+        return contraction, c.in_posture(self._base(measure, step_factor, self.seeds[0] if seed is None else seed), contraction)
 
     def _name(self, measure: int, what: str) -> str:
         return f"{self.model}-{_shared(measure):02d}-{what}"
@@ -109,7 +124,7 @@ class Experiment:
         """The maximal contraction of the configuration, one for the five seeds. Its torque has its sign (N·m)."""
         contraction, scenario = self._posture(measure)
         found = self.lab.maximal(scenario, self._name(measure, "maximum"), contraction.muscles,
-                                 c.tracts(scenario, contraction.muscles), c.SEEDS,
+                                 c.tracts(scenario, contraction.muscles), self.seeds,
                                  c.COMPARATOR_MAXIMUM_HZ if self.model == c.COMPARATOR else None)
         if not found["torque"]:
             raise NoValue("the maximal contraction has no torque")
@@ -145,8 +160,8 @@ class Experiment:
                 found = _together(lambda s: self._level(measure, maximum, points, size, s), seeds)
                 return float(np.mean(found))
 
-            size, tried = _search(lambda x: level(x, (1,)), goal, LEVEL_TOLERANCE * abs(maximum), start)
-            size, more = _search(lambda x: level(x, c.SEEDS), goal, LEVEL_TOLERANCE * abs(maximum), size)
+            size, tried = _search(lambda x: level(x, self.seeds[:1]), goal, LEVEL_TOLERANCE * abs(maximum), start)
+            size, more = _search(lambda x: level(x, self.seeds), goal, LEVEL_TOLERANCE * abs(maximum), size)
             return {"kind": contraction.kind, "points": points, "size": size, "maximum": maximum,
                     "maximum_at_hz": maximal["command_hz"], "whole_pool": maximal["whole_pool"],
                     "level_percent": 100.0 * more[-1][1] / abs(maximum), "seed_1": tried, "seeds_1_to_5": more}
@@ -168,10 +183,10 @@ class Experiment:
             if rate > 1000.0:
                 raise NoValue(f"no constant command up to 1000 spikes/s holds {goal:.3g} N·m")
             _, ready = self._posture(measure)
-            record = self.lab.run(c.constant(ready, contraction.muscles, rate, MAP_END),
+            record = self.lab.run(c.constant(ready, contraction.muscles, rate, self.map_end),
                                   self._name(measure, f"map-{rate:g}"), series=["torque"])
             rates.append(rate)
-            torques.append(math.copysign(1.0, maximum) * _mean(record, *MAP_WINDOW))
+            torques.append(math.copysign(1.0, maximum) * _mean(record, *self.map_window))
         if contraction.kind == "triangle" and torques[0] >= goal:
             raise NoValue(f"the base of the command, {first:g} spikes/s, already holds the {goal:.3g} N·m of the peak")
         return rates, torques
@@ -194,13 +209,16 @@ class Experiment:
     def _level(self, measure: int, maximum: float, points: Any, size: float, seed: int) -> float:
         """The torque of a contraction, N·m, positive in the direction of the maximal one. It reads nothing else."""
         record = self._contraction(measure, points, size, 1.0, seed)
-        return math.copysign(1.0, maximum) * _reached(record, c.CONTRACTIONS[measure])[0]
+        return math.copysign(1.0, maximum) * self._reached(record, measure)[0]
+
+    def _reached(self, record: Record, measure: int) -> tuple[float, float]:
+        return _reached(record, self._condition(measure))
 
     def _measured(self, measure: int, step_factor: float, seed: int) -> tuple[Record, dict[str, Any]]:
         """The run that a measure reads, at the command found, and what was found."""
         found = self.command(measure)
         record = self._contraction(measure, found["points"], found["size"], step_factor, seed)
-        reached, at = _reached(record, c.CONTRACTIONS[measure])
+        reached, at = self._reached(record, measure)
         return record, {**_maximum_of(found), "command": found["size"], "at_ms": at,
                         "level_percent": 100.0 * reached / found["maximum"]}
 
@@ -276,15 +294,16 @@ class Experiment:
                 "reflex": f"units(spikes-SOL,{window((DIRECT_MS, c.H_WINDOW[1]))})"}
 
     def _until_all_fire(self, scenario: Scenario, label: str, muscles: Sequence[str],
-                        measures: dict[str, str]) -> list[dict[str, float]]:
-        """The currents in steps of 0.25 mA, up to the first that fires every motor axon of the muscles."""
+                        measures: dict[str, str], column: str | None = None) -> list[dict[str, float]]:
+        """The currents in steps of 0.25 mA, up to the first that fires every motor axon of the muscles. ``column`` is that
+        of the nerve, if it is not the tibial one."""
         window = f"{c.PULSE_START:g},{c.PULSE_START + DIRECT_MS:g}"
         asked = {**measures, **{f"direct-{x}": f"units(spikes-{x},{window})" for x in muscles}}
         total = {x: c.motor_axons(scenario, x) for x in muscles}
         rows: list[dict[str, float]] = []
         for first in range(1, round(CURRENT_LIMIT / CURRENT_STEP) + 1, CURRENT_BLOCK):
             currents = [k * CURRENT_STEP for k in range(first, first + CURRENT_BLOCK)]
-            rows += self.lab.sweep(scenario, f"{label}-{first:03d}", CURRENT, currents, asked)
+            rows += self.lab.sweep(scenario, f"{label}-{first:03d}", column or CURRENT, currents, asked)
             whole = next((k for k, r in enumerate(rows) if all(r[f"direct-{x}"] >= total[x] for x in muscles)), None)
             if whole is not None:
                 return rows[:whole + 1]
@@ -365,8 +384,11 @@ def run(lab: Lab, measures: Sequence[int] = c.MEASURES, models: Sequence[str] = 
     when the folder is only read.
 
     A run that fails for a reason that is not of the model does not stop the others; its error is raised at the end."""
-    experiments = {model: Experiment(lab, model) for model in models}
+    return make({model: Experiment(lab, model) for model in models}, _asked(measures, models))
 
+
+def make(experiments: dict[str, Experiment], every: Sequence[tuple[str, int, float, int]]) -> list[str]:
+    """:func:`run`, for these models and these values: model, measure, step and seed."""
     def one(asked: tuple[str, int, float, int]) -> str | Exception | None:
         model, measure, step_factor, seed = asked
         try:
@@ -380,7 +402,7 @@ def run(lab: Lab, measures: Sequence[int] = c.MEASURES, models: Sequence[str] = 
             return error
         return None
 
-    found = _together(one, _asked(measures, models))
+    found = _together(one, every)
     errors = [f for f in found if isinstance(f, Exception)]
     if errors:
         raise RuntimeError(f"{len(errors)} of {len(found)} values failed; the first: {errors[0]}") from errors[0]
@@ -432,8 +454,9 @@ def every_condition() -> Iterator[tuple[str, Scenario]]:
 
 
 def _shared(measure: int) -> int:
-    """The measure whose runs this one reads: 5 reads those of 4, and 9 and 11 the curve of 7."""
-    return {5: 4, 9: 7, 11: 7}.get(measure, measure)
+    """The measure whose runs this one reads: 5 reads those of 4, and 9 and 11 the curve of 7. In the second gate 14 reads
+    those of 13, and 16 those of 15."""
+    return {5: 4, 9: 7, 11: 7, 14: 13, 16: 15}.get(measure, measure)
 
 
 def _reflex(row: dict[str, float]) -> float:
@@ -466,7 +489,7 @@ def _reached(record: Record, contraction: c.Contraction) -> tuple[float, float]:
 
 
 def _search(level: Callable[[float], float], goal: float, tolerance: float, start: float,
-            limit: int = 12) -> tuple[float, list[list[float]]]:
+            limit: int = 12, unit: str = "N·m") -> tuple[float, list[list[float]]]:
     """The size of a command whose torque is ``goal``: false position once the goal is between two of them, and
     limited steps before that. The torque grows with the size. It gives the size and what was tried."""
     tried: list[list[float]] = []
@@ -485,7 +508,7 @@ def _search(level: Callable[[float], float], goal: float, tolerance: float, star
         else:
             size, reached = above or below
             x = size * (min(max(goal / reached, 0.6), 1.6) if reached > 0 else 1.6)
-    raise NoValue(f"no command holds {goal:.4g} N·m to {tolerance:.2g} N·m in {limit} trials: {tried}")
+    raise NoValue(f"no command holds {goal:.4g} {unit} to {tolerance:.2g} {unit} in {limit} trials: {tried}")
 
 
 def _together(function: Callable[[Any], Any], values: Sequence[Any]) -> list[Any]:

@@ -78,6 +78,7 @@ def record_of(run: Run, series: Iterable[str], muscles: Iterable[str]) -> Record
         except KeyError:
             # a muscle in which no motoneuron fires has no output of spikes
             index, trains = list(twitch), [np.empty(0)] * len(twitch)
+        arrays[f"number:{muscle}"] = np.array(index, dtype=int)
         arrays[f"twitch:{muscle}"] = np.array([twitch[i] for i in index])
         arrays[f"counts:{muscle}"] = np.array([len(t) for t in trains], dtype=int)
         arrays[f"spikes:{muscle}"] = np.concatenate([*trains, np.empty(0)])
@@ -169,7 +170,11 @@ class Lab:
     def _simulate(self, scenario: Scenario, series: Sequence[str], muscles: Sequence[str]) -> Record:
         with self._folder() as folder, _stopped_by_the_model():
             with run_local(scenario, folder / "run", threads=1, jar=self.jar, java=self.java) as run:
-                return record_of(run, series, muscles)
+                return self._record(run, series, muscles)
+
+    def _record(self, run: Run, series: Sequence[str], muscles: Sequence[str]) -> Record:
+        """What is kept of a run. The lab of the second gate keeps more."""
+        return record_of(run, series, muscles)
 
     def _sweep(self, scenario: Scenario, column: str, values: Sequence[float],
                measures: dict[str, str]) -> list[dict[str, float]]:
