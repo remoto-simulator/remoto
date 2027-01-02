@@ -161,6 +161,22 @@ def test_the_intervals_of_the_second_gate_are_the_mean_and_two_thirds_of_the_sd(
     assert computed == 10
 
 
+def test_the_near_band_of_the_second_gate_is_one_sd_and_holds_the_quartiles():
+    listed = {m["#"]: m for m in _second_gate()}
+    band = {r["#"]: r for r in _tables("42.6")["# / Mean ± SD between people"]}
+    assert list(band) == list(listed)
+    for number, row in band.items():
+        given = re.match(r"([\d.]+) ± ([\d.]+)", row["Mean ± SD between people"])
+        mean, sd = float(given[1]), float(given[2])
+        if "±" in listed[number]["Mean ± SD"]:
+            assert given[0] == listed[number]["Mean ± SD"], f"measure {number}: the two tables differ"
+        for column, value in (("Near from", mean - sd), ("Near to", mean + sd)):
+            digits = len((re.match(r"[\d.]+", row[column])[0].split(".") + [""])[1])
+            assert abs(_number(row[column]) - value) <= 0.5 * 10 ** -digits + 1e-9, f"measure {number}: {column}"
+        assert _number(row["Near from"]) < _number(listed[number]["First quartile"]), f"measure {number}"
+        assert _number(listed[number]["Third quartile"]) < _number(row["Near to"]), f"measure {number}"
+
+
 def test_the_hits_of_the_second_gate_are_at_least_half_and_their_chances_are_right():
     table = _tables("42.6")["Group / Measures"]
     chances = {"Chance of a person taken at random (1 in 2 each)": 0.5, "Chance of a model with 1 in 4 each": 0.25}

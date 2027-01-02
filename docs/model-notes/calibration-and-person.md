@@ -3203,6 +3203,7 @@ The rules of section 42.3 and the decisions of section 42.4 hold, but for these.
 | **The seeds** | 1 to 5 | 11 to 15, for the maximal torque too | seeds 1 to 5 chose version 5, and seeds 6 to 10 checked it |
 | **The value of one person** | the median over the units | the statistic of the source, which is the mean over the units in 13 to 17 | so that both sides are the same calculation |
 | **The background of measure 24** | by the torque | by the EMG | the study gives the EMG, and not the torque |
+| **What is said of each measure** | hit or miss, and the distance to the median of people | hit, near or far, and the same distance | a miss by little is not a miss by much. The verdict counts only the hits (decided by the maintainer on this day) |
 | **The nerve** | a verdict with two measures | with two measures, the hits and no verdict | a model with a chance of one in four in each measure would pass 44% of the time, and 19 and 20 test only the twitch (decided by the maintainer on this day) |
 
 **How many units, K.** It is the number that the study gives for one person: the mean, in 13 to 17. If fewer than K units fire, all of them enter.
@@ -3256,6 +3257,36 @@ The same as in the first gate: at least half in each group, each group with its 
 - **Beside the count:** the count without the measures that are not blind (13, 14, 18 and 20), with no verdict.
 - **The twelve measures of the first gate** are published beside the second one, marked as seen, and count in nothing.
 
+#### Hit, near or far
+
+Decided by the maintainer on 2027-01-02, before any run. A miss by little is not the same as a miss by much, so each measure is published with one of three words. **The verdict counts only the hits, as before.**
+
+- **Hit:** the median of the five seeds is between the quartiles of people, at the two steps. Nothing changes here.
+- **Near:** it is not a hit, and at the two steps the median is not more than one SD between people away from their mean.
+- **Far:** all the rest, and also a measure with no value.
+
+If the values of people are normal, half of them are a hit, 18% are near and 32% are far.
+
+| # | Mean ± SD between people | Near from | Near to |
+|---|---|---|---|
+| 13 | 18.55 ± 3.54 | 15.0 | 22.1% |
+| 14 | 10.56 ± 1.52 | 9.0 | 12.1 spikes/s |
+| 15 | 9.87 ± 1.63 ᵈ | 8.2 | 11.5 spikes/s |
+| 16 | 43.57 ± 10.18 ᵈ | 33.4 | 53.8% |
+| 17 | 30.8 ± 6.9 | 23.9 | 37.7% of the maximum |
+| 18 | 1.42 ± 0.86 | 0.56 | 2.28% |
+| 19 | 74.9 ± 9.4 | 65.5 | 84.3 ms |
+| 20 | 99 ± 13 | 86 | 112 ms |
+| 21 | 0.46 ± 0.174 | 0.29 | 0.63 of the M wave |
+| 22 | 13.2 ± 4.4 | 8.8 | 17.6% of Mmax |
+| 23 | 37.6 ± 15.8 | 21.8 | 53.4% of Mmax |
+| 24 | 2.3 ± 0.9 | 1.4 | 3.2% of Mmax |
+
+ᵈ Of the values of each person, which also gave the quartiles of the list.
+
+- **The comparator** has the same three words.
+- **The first gate does not get them.** Its results are known, and a band made now would be made after them.
+
 #### The rates of the tibialis anterior that were read
 
 On 2027-01-01 the peak rate and the rates at recruitment and derecruitment of this muscle, in version 5, were read by the same session that writes this list. So no rate of the tibialis anterior is on the list. The rate on the plateau at 50% is only a reserve. The recruitment threshold of measure 17 was not read.
@@ -3269,7 +3300,7 @@ On 2027-01-01 the peak rate and the rates at recruitment and derecruitment of th
 
 #### The choices of this section
 
-They are recommendations, for the maintainer to accept or to change. The last three were decided on 2027-01-02.
+They are recommendations, for the maintainer to accept or to change. The last four were decided on 2027-01-02.
 
 | Choice | Recommended | The other way |
 |---|---|---|
@@ -3281,6 +3312,7 @@ They are recommendations, for the maintainer to accept or to change. The last th
 | the sensory fibres in 13 to 18 | **decided:** off, said in the verdict, and the count with them on beside it | on, as in people |
 | the nerve with two measures | **decided:** the hits, and no verdict | at least one of two |
 | a third measure of the nerve | **decided:** the data of Arora et al. (2026) were opened, after the whole rule was written here. The rule refused them | two measures, and nothing on which axons a current reaches: this is what the list has |
+| a measure that misses by little | **decided:** it is published as *near*, and does not count in the verdict | hits and misses only; or a wider interval for a hit, which a worse model would pass more easily too, and which the first gate did not have |
 
 ## 47. The validity matrix by cause, and what was chosen or predicted
 
