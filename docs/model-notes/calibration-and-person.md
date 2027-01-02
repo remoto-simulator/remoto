@@ -30,8 +30,7 @@ notes, so a section cited here and not found here is in the
 - For several trials of one person, keep `subjectSeed` and change `seed`; for several people, change
   `subjectSeed`.
 - A new study of the ankle can start from the profile (`"profile": "ankle"` in a diff of
-  `scenarios/calibrated/`) or from a public clone that has it: E18, E19 (section 37.6) or A41
-  (section 23.10).
+  `scenarios/calibrated/`) or from a public scenario that has it: those at the end of section 37.15.
 - `"ankle"` is a shortcut to the current version, which is 5. In work that others will repeat, write
   `"ankle-5"`: a name with a number never changes its values. Sections 37.9, 37.10, 37.12 and 37.15 say what changed.
 - The gains of version 5 were measured with the afferents off. With them on, 9 of 16 lines are inside people, against 10 in version 3 (section 37.15).
@@ -187,6 +186,9 @@ force and of the angle comes from each of four changes the model already has —
 units from the largest down (`motoneuronLoss`, issue #80), the reinnervation of their fibres by the
 units that stay (`reinnervation`, issue #91), less neuromodulation (`persistentModulation`, issue
 #96) and the descending command (a slow common input, section 26.3).
+
+**The three scenarios of this section, A23, A24 and G13, are now on version 5 of the profile and give other numbers** (issue #194, section 37.15). The numbers below are
+of the runs of this section, with the parameters that the scenarios had until release 4.14.0.
 
 **The two models of this section are not at the same level (issue #200).** The 5% of the young one is 2.6%
 of what its whole pool gives, and that of the old one 4.9% of what the units that are left give. At 5% of
@@ -918,7 +920,7 @@ in the same gamma process, as in D5 and D8.
 Version 1 gathered values found one at a time. Version 2 is chosen as a whole, after the corrections of the engine
 of releases 4.11.0 and 4.12.0. It is the file `ankle-2.profile.json`, `"profile": "ankle-2"` in a diff, and was `"ankle"` until version 3 (section 37.10). Version 1 is as it
 was, value for value, in `ankle-1.profile.json`, `"profile": "ankle-1"`: it is the one to repeat a result of sections 37.1 to 37.8, 23 or 45.
-Three public scenarios were made with it, E18, E19 and A41, and named it. Issue #194 withdrew E19 and is making the others again on version 5 (section 37.15).
+Three public scenarios were made with it, E18, E19 and A41, and named it. Issue #194 withdrew E19 and made the other two again on version 5 (section 37.15).
 
 **What changed from version 1:**
 
@@ -1691,7 +1693,7 @@ Runs of 2027-01-01. **Version 5 of the profile is version 3 with the exact durat
 by five conditions written before its runs, two of which were corrected before any run that they judge (below). The five hold, and the maintainer adopted the set on 2027-01-01, with the maximal torque above people.
 
 It is the file `ankle-5.profile.json`, `"profile": "ankle-5"` in a diff, and from now on `"ankle"` is this version. Its status is *under test*, which means **adopted, and not yet through the gate**: the gate tested version 3 (section 42.5). Version 3 is as it was, value for value, in `ankle-3.profile.json`, and the gate and the examples of these notes name it by its number.
-No public scenario changed with it. Seventeen were then made again on it, and they are at the end of this section.
+No public scenario changed with it. Nineteen were then made again on it, and they are at the end of this section.
 
 **What changes from version 3**
 
@@ -1891,7 +1893,19 @@ The highest rate is that of the command, and the level is what was measured with
 - **E18 is farther from people than before.** Version 1 gave 25.2 and 4.0, and the people have 66.2 to 96.4 and 4.9 to 17.1, with the mean of the torque taken out (section 25.6). The stiffness and the reflex gain stay outside the validity of the model (section 25.7).
 - **In G13 the increase with age stays, and the angle fluctuates less than in release 4.14.0.** The same task without the changes of age, searched in the same way, has an SD of 0.012° (0.007 to 0.016) at 15.8 spikes/s, so the old ankle has 2.2 times that of the young one. In section 35 it was 0.092 against 0.056°, with the published parameters. Why both fell was not looked into.
 - **The slow input of G13 adds nothing to its SD,** which is 0.028° without it. The loss, the reinnervation and the persistent currents at 0.54 were not taken apart.
-- A scenario that is on another version of the profile, or on none, is still to be made again. B11 stays as it is, to compare.
+
+**The last two, the ageing of the triceps surae and of the tibialis anterior.** They keep the changes of age of section 35. Each command was found for the maximal torque of the old ankle, searched again with every unit that is left firing, and the sensory fibres are off.
+
+| scenario | axons of the tract | highest rate of an axon (spikes/s): 4.14.0, now | what it gives now | seeds |
+|---|---:|---:|---|---|
+| A23 `force-variability-triceps-5-mvc-ageing` | 1800 | 72.8, 13.0 | 4.9 to 5.0% of 49.7 N·m; the CV of the torque from 3 to 7.8 s, 2.12% (1.92 to 2.21) | 1 to 5 |
+| A24 `delta-f-ta-ageing` | 1800 | 132.5, 19.5 | a peak of 19.0 to 20.5% of 10.6 N·m; ΔF 2.24 (2.11 to 2.29) spikes/s over 81 to 97 units | 1 to 5 |
+
+- **The maximal torque of the old ankle** is 42% of that of the young one in the triceps surae (49.7 of 119.6 N·m) and 39% in the tibialis anterior (10.6 of 27.1 N·m). The units lost are the largest, and so the strongest.
+- **In A23 the torque fluctuates 4.6 times as much as in the young model, and in people 1.44 times.** The same task without the changes of age, at 5% of its own maximum and 15.2 spikes/s, has a CV of 0.46% (0.43 to 0.53). The people of Tracy (2007, the abstract) have 1.78% in the older adults and 1.24% in the young. So the old model is a little above its people, and the young one is well below. With the former parameters, each at 5% of its own maximum, the CVs were 3.28 and 1.18%, a ratio of 2.78 (section 46.4). The 1.59 of section 35 is of two models at different levels.
+- **Most of that increase is not of the slow input.** Without it the CV is 1.94% (1.84 to 2.00), 4.3 times that of the young. Its depth, 0.0055, was fitted in section 35 to the ratio of Tracy and was not fitted again: no depth brings the ratio down to that of people. The loss, the reinnervation and the persistent currents at 0.54 were not taken apart.
+- **In A24 ΔF falls with age, as in people, and by less.** It is 2.77 spikes/s in A20 and 2.24 here, 19% lower, where the medians of the participants of OSF 3maut are 4.24 and 2.29, 46% lower. In release 4.14.0 it was zero in both, because the calibration of then left the persistent current of the dendrite off.
+- **Every calibrated public scenario is now on version 5 of the profile, but B11,** `h-reflex-m-wave-published-ia`, which stays as it was, to compare.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
 
@@ -2939,6 +2953,8 @@ People have 40.4 to 43.3 ms, the calibrated model 50.0 and the original 43.5, ju
 - **What was read.** The description of the repository, the list of its files and its licence; and the title, the authors and the journal of the article, in Crossref. No file was opened, and the abstract was not read.
 - **What does not change.** The gate that ran on 2026-12-30, its list and its reserves. This counts for the next test (the last point of the note of 2026-12-30 on the diagnosis).
 - **Until when.** The maintainer reviews it when an issue needs these scans, by a dated note here.
+
+**2027-01-01, a peak rate of the model that was read** (issue #194). While `delta-f-ta-ageing` was made again on version 5 of the profile, the summary of `delta_f` of pyremoto wrote the peak rate and the rates at recruitment and derecruitment of the tibialis anterior of seeds 1 to 4, and the values were read. They were not compared with people. The entry of the scenario, read again a few minutes before, has rates of the older adults of the open dataset OSF 3maut, a source already used and not one of the list or of the reserves. The command had been found before, by the torque alone, and nothing was changed after. The fields were then taken out of the files of the measure, which keep the ΔF and the counts of units. Measure 2 of the list, the peak rate of this muscle in young men, is one of the twelve of the first gate, whose results are known.
 
 ## 47. The validity matrix by cause, and what was chosen or predicted
 

@@ -297,8 +297,9 @@ ADOPTED = "ankle"  # the shortcut to the current version of the profile
 AXON_LIMIT_HZ = 100.0  # the most that an axon of a tract keeps up (section 26.4 of the model notes)
 #: The scenarios kept to compare, with values that the profile replaced: they are never on it.
 TO_COMPARE = set(calibrated.SHOWS_ANOTHER_VALUE)
-#: The scenarios that are not on the adopted profile yet. One that is made again leaves this list, and the test below then holds it.
-WAITING = {"delta-f-ta-ageing", "force-variability-triceps-5-mvc-ageing"}
+#: The scenarios that are not on the adopted profile yet: none since issue #194. A new version of the profile may put some here, and one
+#: that is made again leaves this list, and the test below then holds it.
+WAITING: set[str] = set()
 #: What a scenario on the profile has with another value than the profile, on purpose. The reason is in the ``why`` of its diff.
 ON_PURPOSE = {
     "posterior-root-reflexes": {"settings.nerveStimulus.PTN.tauSensory"},
@@ -400,12 +401,12 @@ def again():
 
 
 def test_made_again_only_the_commands_are_left_to_search(again):
-    # this one is above the limit of an axon. The other commands of a contraction are searched again too, because the
-    # tracts of the profile have more axons, and no value here shows it
+    # none is above the limit of an axon since issue #194. The commands of a contraction are searched again with each new
+    # profile all the same, and no value here shows it
     profile = calibrated.profile(ADOPTED)
     left = {name: _problems(name, scenario, profile) for name, scenario in again.items()}
     assert all(len(said) == 1 and said[0].startswith("a command of ") for said in left.values() if said), left
-    assert {name for name, said in left.items() if said} == {"delta-f-ta-ageing"}
+    assert {name for name, said in left.items() if said} == set()
 
 
 def test_made_again_it_is_the_scenario_that_the_gate_tests(monkeypatch):
