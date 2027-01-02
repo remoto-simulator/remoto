@@ -1163,7 +1163,7 @@ For the set chosen, the other lines of the profile with a pulse in a nerve (the 
 
 Measured on 2026-12-30 by the rule above, which did not change. **A spread of 15% with Ia synapses at 360 nS has the five lines of people inside, where version 3 has two, and loses none of the lines of point 5.** One of the five, the H reflex at *I*₅₀, is at the edge.
 **It does not mend the gate:** the M wave and the H reflex at 1.5 times the motor threshold (measures 7 and 9), which choose nothing here, go from one side of people to the other.
-The profile did not change: the set is a candidate, and the maintainer decides.
+The profile did not change with this search. The set is in version 5 of the profile, which the maintainer adopted on 2027-01-01 (section 37.15).
 
 **Stage 1, the 48 sets, seed 1.** The values are in the order 300, 330 and 360 nS; *inside* counts the five lines, and the distance is the sum to the medians of people, in halves of the distance between the quartiles.
 
@@ -1263,7 +1263,7 @@ It widens the two ends and leaves the middle.
   below the current of half of the M wave. *I*₁₀, *I*₅₀ and *I*₉₀ do not see those axons. So the growth from 10 to 90% is that of people, and the first axons come too early.
 - It also changes too much from one seed to another, from 14.8 to 62.3% in measure 7, because it hangs on a few axons. The spread is drawn from a normal distribution, whose tail has no source here; a tail that is shorter was not tried, and is not a value of the profile.
 
-**What this does not say.** The synapses of the Ia fibres also act in the voluntary contractions, and the rule above has no line of them. Before the set enters a version of the profile, the lines of section 37.12 with a contraction have to be measured again. No value of the profile, no scenario and no result of the simulator changes here; the set is a candidate, and the maintainer decides.
+**What this does not say.** The synapses of the Ia fibres also act in the voluntary contractions, and the rule above has no line of them. Before the set enters a version of the profile, the lines of section 37.12 with a contraction have to be measured again. No value of the profile, no scenario and no result of the simulator changes here. They were measured again in section 37.15, and the set entered version 5 of the profile.
 
 ### 14.9 What spreads the recruitment of the pool by the Ia fibres: the sources, the model as it is and the rule, written before the runs (issue #249)
 
