@@ -71,10 +71,10 @@ function sectionUrl(number) {
 /** The result of the gate, always on master: the notes of release 4.14.0 are from before it. */
 const gateUrl = () => sectionUrl('42.5').replace(`/blob/${REF}/`, '/blob/master/');
 
-/** A source as the profile writes it, with the sections and the issues it names linked. */
+/** A source as the profile writes it, or a note of the words in either language, with the sections and the issues it names linked. */
 function source(text) {
   return esc(text)
-    .replace(/\b(sections? )(\d+(?:\.\d+)*(?:(?:, | and )\d+(?:\.\d+)*)*)/g,
+    .replace(/\b(sections? |seção |seções )(\d+(?:\.\d+)*(?:(?:, | and | e )\d+(?:\.\d+)*)*)/g,
       (all, word, list) => word + list.replace(/\d+(?:\.\d+)*/g, (n) => out(sectionUrl(n), n)))
     .replace(/\b(issues? )#(\d+)/g, (all, word, n) => word + out(`${REPO}/issues/${n}`, '#' + n));
 }
@@ -150,7 +150,7 @@ for (const { row } of WORDS.results.flatMap((group) => group.rows)) if (!against
 const cell = (text, lang) => {
   const plain = text.replace(/[†*]/g, '');
   return esc(lang === 'en' ? plain : plain.replace(/(\d)\.(\d)/g, '$1,$2').replace(/inside at (\d+) of (\d+)/g, 'dentro em $1 de $2')
-    .replace(/of the first/g, 'das primeiras').replace(/estimated/g, 'estimado').replace(/\(to /g, '(até ').replace(/ to /g, ' a ').replace(/, /g, '; '));
+    .replace(/of the first/g, 'das primeiras').replace(/near /g, 'perto de ').replace(/ or more/g, ' ou mais').replace(/estimated/g, 'estimado').replace(/\(to /g, '(até ').replace(/ to /g, ' a ').replace(/, /g, '; '));
 };
 
 // ---------------------------------------------------------------- the scenarios and the rows
@@ -342,7 +342,10 @@ ${group.rows.map(({ row, mark, [lang]: [what, verdict] }) => {
     return `              <tr><td>${esc(what)}</td><td>${cell(people, lang)}</td><td>${cell(gives, lang)}</td><td><span class="vm-st vm-st-${mark}">${esc(verdict)}</span></td></tr>`;
   }).join('\n')}
             </tbody>
-        </table></div>`).join('\n');
+        </table></div>${group.note ? `
+        <div class="prose">
+          <p>${source(group.note[lang])}</p>
+        </div>` : ''}`).join('\n');
 
   const results = rows.map((row) => `          <li class="am-row">
             <p class="vm-measure"${inEnglish}>${row.measure}</p>
