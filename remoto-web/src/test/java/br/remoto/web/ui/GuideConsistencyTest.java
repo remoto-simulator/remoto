@@ -1,5 +1,6 @@
 package br.remoto.web.ui;
 
+import br.remoto.core.engine.legacy.LegacyEngine;
 import br.remoto.storage.DataLayout;
 import br.remoto.storage.JsonCodec;
 import br.remoto.storage.scenario.PublicScenarioCatalog;
@@ -224,6 +225,36 @@ class GuideConsistencyTest {
         for (Path page : pages) {
             assertThat(Files.readString(page, StandardCharsets.UTF_8).contains("remoto.leb.usp.br"))
                     .as("%s links to remoto.leb.usp.br, which no longer answers", page).isFalse();
+        }
+    }
+
+    /**
+     * What goes out of date with each release is written by {@code scripts/docs-pdf.py}, and not by hand in a chapter
+     * (issue #279): the version of the engine, that of the program and the address of the site.
+     */
+    @Test
+    void theChaptersOfTheManualLeaveTheVersionsAndTheAddressToTheGenerator() throws IOException {
+        String generator = Files.readString(Path.of("..", "scripts", "docs-pdf.py"), StandardCharsets.UTF_8);
+        assertThat(generator).contains("marks = {'site': lambda: ADDRESS, 'engine': engine, 'version': version}")
+                .contains("r'String VERSION = \"(remoto-legacy-[^\"]+)\"'");
+        assertThat(Files.readString(Path.of("..", "remoto-core/src/main/java/br/remoto/core/engine/legacy/LegacyEngine.java"),
+                StandardCharsets.UTF_8)).as("what the generator looks for").contains("String VERSION = \"" + LegacyEngine.VERSION + "\"");
+        Matcher site = Pattern.compile("SITE = 'https://([^/']+)/'").matcher(generator);
+        assertThat(site.find()).as("the host of today in the generator").isTrue();
+        for (String chapter : List.of("en/13-reproducibility.md", "pt/13-reprodutibilidade.md")) {
+            assertThat(Files.readString(Path.of("..", "scripts", "docs-pdf").resolve(chapter), StandardCharsets.UTF_8))
+                    .as("the example of an engine in %s", chapter).contains("`{{engine}}`").contains("({{version}},");
+        }
+        for (String lang : List.of("en", "pt")) {
+            try (Stream<Path> chapters = Files.list(Path.of("..", "scripts", "docs-pdf", lang))) {
+                for (Path chapter : chapters.sorted().toList()) {
+                    String text = Files.readString(chapter, StandardCharsets.UTF_8);
+                    assertThat(text).as("%s: write {{site}}, the address that outlives a move", chapter)
+                            .doesNotContain(site.group(1));
+                    assertThat(Pattern.compile("\\{\\{(\\w+)}}").matcher(text).results().map(m -> m.group(1)))
+                            .as("the marks of %s", chapter).isSubsetOf("site", "engine", "version");
+                }
+            }
         }
     }
 

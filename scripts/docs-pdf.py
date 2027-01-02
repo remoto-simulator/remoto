@@ -44,12 +44,13 @@ from pypdf import PdfReader
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, 'docs')
 SRC = os.path.join(ROOT, 'scripts', 'docs-pdf')
-SITE = 'https://remoto.psigama.com/'
-# the address on the cover: it redirects to where the simulator is, so the PDF outlives a move
+SITE = 'https://remoto.psigama.com/'  # only to resolve the links between the pages: no link of the PDF has it
+# the address on the cover and in the links: it redirects to where the simulator is, so the PDF outlives a move
 ADDRESS = 'https://remoto-simulator.github.io/remoto/'
 # the concept DOI on Zenodo (CITATION.cff), which resolves to the latest archived version
 DOI = 'https://doi.org/10.5281/zenodo.24488862'
 GITHUB = 'https://github.com/remoto-simulator/remoto/blob/master/'
+ENGINE = 'remoto-core/src/main/java/br/remoto/core/engine/legacy/LegacyEngine.java'
 
 OUT = {'pt': 'ReMoto-manual-pt.pdf', 'en': 'ReMoto-manual-en.pdf'}
 
@@ -208,6 +209,23 @@ def git(*args):
 VERSION = None
 
 
+def engine():
+    """The version of the engine of this code: the example of the chapter on reproducibility."""
+    code = open(os.path.join(ROOT, *ENGINE.split('/')), encoding='utf-8').read()
+    found = re.search(r'String VERSION = "(remoto-legacy-[^"]+)"', code)
+    if not found:
+        sys.exit('%s: the version of the engine was not found' % ENGINE)
+    return found.group(1)
+
+
+def mark(name):
+    """What the generator writes in the place of {{name}} in a chapter, so that no chapter goes out of date."""
+    marks = {'site': lambda: ADDRESS, 'engine': engine, 'version': version}
+    if name not in marks:
+        sys.exit('a chapter has {{%s}}, and the marks are %s' % (name, ', '.join(marks)))
+    return marks[name]()
+
+
 def version():
     """The version the manual describes: the one given with --version; else the one in the pom or,
     when nothing a user runs changed since the last release, that release (the pom is already at the
@@ -265,7 +283,7 @@ class Book:
                 return '#' + pid + ('--' + u.fragment if u.fragment else '')
             if candidate == QUICK_GUIDE[self.lang]:
                 return '#' + QUICK_GUIDE_IN_MANUAL
-        return url
+        return ADDRESS + url.split(u.netloc + '/', 1)[1]
 
     def localize(self, root, page_file, pid, base_dir):
         for tag in root.find_all(id=True):
@@ -321,7 +339,7 @@ class Book:
     def markdown_chapter(self, name, pid):
         """A chapter written for the manual: scripts/docs-pdf/<lang>/<name>.md."""
         path = os.path.join(SRC, self.lang, name + '.md')
-        text = open(path, encoding='utf-8').read().replace('{{site}}', SITE)
+        text = re.sub(r'{{(\w+)}}', lambda m: mark(m.group(1)), open(path, encoding='utf-8').read())
         body = markdown.markdown(text, extensions=['tables', 'fenced_code', 'toc', 'sane_lists'])
         soup = BeautifulSoup(body, 'html.parser')
         for tag in soup.find_all(id=True):
