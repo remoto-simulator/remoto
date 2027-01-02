@@ -133,11 +133,15 @@ def conditioned(s: Scenario, seed: int, args, intervals, extra: dict, strengths=
     level = run([pulses(seed, args, ptn=c) for c in (SUPRAMAXIMAL_MA, *CURVE_MA)], REFLEX)
     m_max = level[0]["m"]
     test = min(zip(CURVE_MA, level[1:]), key=lambda x: abs(x[1]["h"] / m_max - TEST_SHARE))[0]
-    currents = [round(10 * 1.02 ** i, 2) for i in range(9)]
-    found = run([pulses(seed, args, cpn=c) for c in currents], {"wave": "p2p(emg-TA,42,60)"})
-    threshold = motor_threshold(currents, [r["wave"] for r in found])
-    if math.isnan(threshold):
-        raise SystemExit(f"seed {seed}: no M wave of {THRESHOLD_MV} mV up to {currents[-1]} mA")
+    def threshold_in(steps):
+        currents = [round(10 * 1.02 ** i, 2) for i in steps]
+        found = run([pulses(seed, args, cpn=c) for c in currents], {"wave": "p2p(emg-TA,42,60)"})
+        return motor_threshold(currents, [r["wave"] for r in found])
+    threshold = threshold_in(range(9))
+    if threshold == 10:  # the lowest of these: in version 5 of the profile the threshold is below it
+        threshold = threshold_in(range(-35, 1))
+    if math.isnan(threshold) or threshold == round(10 * 1.02 ** -35, 2):
+        raise SystemExit(f"seed {seed}: the motor threshold, an M wave of {THRESHOLD_MV} mV, is not between 5 and 11.7 mA")
     points = [(math.nan, 0)] + [(i, x) for x in strengths for i in intervals]
     curve = run([pulses(seed, args, ptn=test, cpn=threshold * x, interval=0 if math.isnan(i) else i) for i, x in points],
                 {**REFLEX, **extra})
