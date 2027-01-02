@@ -3359,23 +3359,25 @@ Written on 2027-01-02, with the code of the analysis (`python/gate/second_*.py`)
 |---|---|---|
 | all | the release that is tested | the program takes only the runner of `v4.15.0`, by its SHA-256, and only if the scenarios and the profile have the values that they have in that tag. Their texts may differ |
 | 13 to 17 | when a unit fires | four spikes or more in the 10 s of the hold in 13 and 14, as in measure 4, and ten or more in the contraction in 15 to 17, as in measures 1 to 3 |
+| 13, 14, 17 and 18 | the shape of the ramp | the command rises in a straight line, as in the first gate, and not the torque, which rises slower at the start and faster at the end than that of the people. The level of the hold is that of the list, and a threshold is read in the torque that the model has at that instant. In 15 and 16 it is the torque that goes up and down in straight lines |
 | 13, 14 and 17 | the threshold of a unit that starts during the hold | the torque at its first spike, as for the others |
 | 13 and 14 | a pair at the limit of 10% | the unit that counts is above 10%, and the unit of the other muscle within 1% of it may be at 10% or below |
 | 14 | the mean rate | the mean of 1 over each interval, without the intervals above 250 ms |
 | 17 | the decomposition, which is only published | the noise 30 dB below the signal. A unit is found if the rate of agreement is 0.3 or more (section 36) |
 | 18 | when the 12 s start | with the ramp: the window is from 7 to 11 s after its start |
-| 13 to 18, with the fibres on | the discharge with which the run starts | all of the contraction comes 2 s later, and the spikes and the torque of the first 2 s count in nothing |
+| 13 to 18, with the fibres on | the discharge with which the run starts | all of the contraction comes 2 s later, and the spikes and the torque of the first 2 s count in nothing. The maximal contraction has the times that it has with the fibres off: it starts at once and its torque is read from 1.5 to 2.5 s. In a scenario outside the list (`maximal-contraction-ta`, at 100 spikes/s, one seed) the discharge ended by 0.11 s, and the torque was 0.6% above that with the command 2 s later |
 | 19 | the width of the pulse, which the article does not give | 1 ms, that of the scenario. The pulse that the scenario has on the tibial nerve is off |
 | 19 and 20 | a pulse above every threshold | 1.1 times the lowest current that fires every motor axon of the muscles, tried in steps of 0.25 mA |
 | 21 | the current of the largest M wave | the lowest one that fires every motor axon of the soleus at rest, in the same steps. The pulse is 1.5 times it |
 | 22 | the currents of the curve | those that reach every motor axon of the muscle at rest, in the same steps, each in a run of its own. The pulse comes at 2 s of a constant command. The EMG of the contraction itself is in the window of the reflex, as in people, and its size before the pulse is published |
 | 23 | a current with no reflex | its size is zero if no motoneuron fires from 15 to 50 ms after the pulse, as in measure 9 |
-| 24 | how the background is found | a constant command is looked for whose rectified EMG, from 4 to 6 s, is 1.4% of that of the M wave of a pulse at 6 s, to within 0.1, in the mean of the five seeds. The background before the nine turns is published |
+| 24 | how the background is found | a constant command is looked for whose rectified EMG, from 4 s to 2 ms before a pulse at 6 s, is 1.4% of that of the M wave of that pulse, to within 0.1, in the mean of the five seeds. The background before the nine turns is published |
 | 24 | the SD of the background | that of the mean rectified trace of the nine turns, over the same 50 ms |
 | 24 | the latency, which the verdict of the group needs too | that of the same nine turns, by the calculation of measure 12, against the people of measure 12. Their turn was another one. Measure 12 itself is published with the other eleven of the first gate |
 | near | the limits | the mean ± SD, without the rounding of the table |
 
-- **The comparator** has some motoneurons off in its scenario, and they are on here: those of the gastrocnemii in 20, as in measure 8, and in 23.
+- **The comparator** has some motoneurons off in its scenario, and they are on here: those of the gastrocnemii in 20, as in measure 8, and in 23, and those of the tibialis anterior in 19.
+- **Beside the comparison,** as in the first gate: in how many measures the profile is closer to the people than the comparator, with those decided by a missing value named, and the measures in which a maximal contraction does not fire the whole pool.
 - **The time.** By the count of the program, some 12 hours with five runs together, in two halves that do not read each other's runs: 13 to 18, and 19 to 24. Before two machines share the work, a command of the program makes short runs outside the list on both, which have to give the same. No pulse, current or seed is left out to save time.
 - **The curve of 22 keeps every current.** Those that reach no axon give one and the same run, and one of them could stand for all. That changes no value, but it saves only some ten minutes of the 12 hours, so the code does not do it. No other current can go without a change of some value: each reaches other axons, or reaches them at another instant.
 

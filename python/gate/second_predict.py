@@ -38,7 +38,7 @@ import experiment
 import second_conditions as s
 import second_experiment as e
 from lab import Lab, _write
-from predict import FORMAT, PACE, NotReady, _git, _json, _same_folder, engine_of, frozen
+from predict import FORMAT, PACE, NotReady, _git, _json, _same_folder, code_sha256, engine_of, frozen
 from pyremoto import Scenario
 
 MODELS = tuple(s.ASKED)
@@ -81,11 +81,17 @@ def one_model() -> dict[str, Any]:
     return found
 
 
-def version_of(jar: Path, java: str) -> dict[str, Any]:
-    """Everything that decides the values. It raises when one part is not that of the protocol."""
+def runner_of_the_release(jar: Path) -> str:
+    """The SHA-256 of the runner. It raises when it is not that of the release."""
     digest = hashlib.sha256(jar.read_bytes()).hexdigest()
     if digest != s.JAR_SHA256:
         raise NotReady(f"{jar} is not the runner of {s.RELEASE}: its SHA-256 is {digest}, and that of the release {s.JAR_SHA256}")
+    return digest
+
+
+def version_of(jar: Path, java: str) -> dict[str, Any]:
+    """Everything that decides the values. It raises when one part is not that of the protocol."""
+    digest = runner_of_the_release(jar)
     version = {**frozen(), "model": one_model(), "release": s.RELEASE, "engine": engine_of(jar, java), "jar_sha256": digest}
     as_released()
     return version
@@ -265,10 +271,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.what == "check":
             return 1 if check(args.jar, args.java) else 0
         if args.what == "prove":
-            version = version_of(args.jar, args.java)
+            # it needs no tag: the two machines can compare the code by its SHA-256
+            runner_of_the_release(args.jar)
             found = prove(args.jar, args.java)
             print("\n".join(f"{digest[:16]}  {name}" for name, digest in found))
-            print(f"\ncode {version['code_sha256']}\nproof {hashlib.sha256(_json(found)).hexdigest()}")
+            print(f"\ncode {code_sha256()}\nproof {hashlib.sha256(_json(found)).hexdigest()}")
             return 0
         if args.out is None:
             parser.error("--out is the folder of the runs")

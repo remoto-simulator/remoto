@@ -137,6 +137,6 @@ python python/gate/second_compare.py ../second-gate-runs/predictions.json --depo
   same runs, and so do 15 and 16: they go together.
 - `plan` gives the hours of each measure and model: some 12 in all, with five runs together at the pace of the first gate. Two halves that do
   not read each other's runs are `--measures 13 14 15 16 17 18` and `--measures 19 20 21 22 23 24`.
-- Before they share the work, run `prove` on each machine, from the same tag. It makes short runs of two scenarios outside the list and
-  prints one number for all that they give. The number has to be the same.
+- Before they share the work, run `prove` on each machine. It makes short runs of two scenarios outside the list, and prints the SHA-256 of
+  the code and one for all that the runs give. The two have to be the same. It needs no tag.
 - What the list left open, and what the code does, is in the part *What the code had to settle* of section 42.6.

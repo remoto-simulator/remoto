@@ -110,6 +110,9 @@ def compare(data: dict[str, Any]) -> dict[str, Any]:
                           "distance_iqr": None if None in found else abs(found[0] - people.median) / (people.q3 - people.q1),
                           "all_units": medians(lambda value: value["all_units"]),
                           "seeds": [values[model, k, 1.0, seed]["value"] for seed in s.SEEDS],
+                          # only where the whole pool does not fire in the maximal contraction
+                          "maximum_at_hz": next((d["maximum_at_hz"] for f in c.STEP_FACTORS for seed in s.SEEDS
+                                                 if (d := values[model, k, f, seed].get("detail")) and d.get("whole_pool") is False), None),
                           "why": sorted({values[model, k, f, seed]["why"] for f in c.STEP_FACTORS for seed in s.SEEDS} - {None})}
             if k in OTHER_RECORDING:
                 low, _, high = OTHER_RECORDING[k]
@@ -122,7 +125,11 @@ def compare(data: dict[str, Any]) -> dict[str, Any]:
         row["closer"] = first._closer(row)
         measures.append(row)
 
-    return {"measures": measures, "groups": {name: _group(name, [r for r in measures if r["group"] == name]) for name in ENOUGH}}
+    return {"measures": measures, "groups": {name: _group(name, [r for r in measures if r["group"] == name]) for name in ENOUGH},
+            "calibrated_closer": [r["measure"] for r in measures if r["closer"] == s.CALIBRATED],
+            "comparator_closer": [r["measure"] for r in measures if r["closer"] == s.COMPARATOR],
+            "decided_by_a_missing_value": [r["measure"] for r in measures if r["closer"] is not None
+                                           and None in (r[s.CALIBRATED]["distance_iqr"], r[s.COMPARATOR]["distance_iqr"])]}
 
 
 def _group(name: str, own: list[dict[str, Any]]) -> dict[str, Any]:
@@ -181,7 +188,7 @@ def text(found: dict[str, Any], head: dict[str, Any]) -> str:
             verdict += ": it needs the latency too"
         lines.append(f"| {name} | {g['hits']} of {g['of']} | {g['near']} | {'–' if g['enough'] is None else g['enough']} | {verdict} | "
                      f"{g['hits_of_the_comparator']} |")
-    pool, latency = [r for r in rows if r["group"] == POOL], rows[-1]
+    pool, latency, missing = [r for r in rows if r["group"] == POOL], rows[-1], found["decided_by_a_missing_value"]
     lines += ["", "**What is published beside the count and gives no verdict:**", "",
               "- Without the measures that are not blind: " + "; ".join(
                   f"{name}, {g['blind']['hits']} of {g['blind']['of']}" for name, g in groups.items() if "blind" in g) + ".",
@@ -199,6 +206,17 @@ def text(found: dict[str, Any], head: dict[str, Any]) -> str:
               f"- The latency of the response of 24: {_pair(latency[s.CALIBRATED]['latency_ms'])} ms, "
               f"{'inside' if latency[s.CALIBRATED]['latency_hit'] else 'outside'} the {LATENCY[0]:g} to {LATENCY[1]:g} ms of the people of "
               f"measure 12; before the calibration, {_pair(latency[s.COMPARATOR]['latency_ms'])} ms."]
+    lines.append(f"- The ankle profile is closer to the people in {len(found['calibrated_closer'])} of {len(rows)} measures"
+                 + (f"; in {', '.join(map(str, missing))} one of the models gives no value and the other counts as the closer one."
+                    if missing else "."))
+    for model in s.ASKED:
+        partial = {r["measure"]: r[model]["maximum_at_hz"] for r in rows if model in r and r[model]["maximum_at_hz"] is not None}
+        if partial:
+            why = (", the rate of its publications, above the limit of 100 of section 26.4" if model == s.COMPARATOR
+                   else ", the last command of the grid")
+            lines.append(f"- In {', '.join(map(str, partial))} the maximal contraction of the {model} model is that at "
+                         f"{max(partial.values()):g} spikes/s{why}. The whole pool does not fire there, so a level in % of its torque is a "
+                         "smaller part of the pool.")
     whys = [(r["measure"], model, why) for r in rows for model in s.ASKED if model in r for why in r[model]["why"]]
     if whys:
         lines += ["", "Values that a model does not give:", ""]

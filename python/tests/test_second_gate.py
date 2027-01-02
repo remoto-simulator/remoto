@@ -752,6 +752,8 @@ def test_only_the_release_is_tested(tmp_path, monkeypatch):
     other.write_bytes(b"another runner")
     with pytest.raises(first_predict.NotReady, match="is not the runner of v4.15.0"):
         predict.version_of(other, "java")
+    monkeypatch.setattr(predict, "prove", lambda *_: pytest.fail("the proof is of the release too"))
+    assert predict.main(["prove", "--jar", str(other)]) == 2
     # the texts of a scenario may change after the release, and its values may not
     now = lambda path: json.loads((REPO / path).read_text(encoding="utf-8"))
 
@@ -841,6 +843,7 @@ def test_the_words_and_the_verdicts():
     assert groups["motor pool"]["hits_with_the_fibres_on"] == 0 and {r[s.COMPARATOR]["word"] for r in found["measures"]} == {"far"}
     page = compare.text(found, HEAD)
     assert "| nerve | 2 of 2 | 0 | – | none: the hits only | 0 |" in page
+    assert "closer to the people in 12 of 12 measures." in page and "maximal contraction of the" not in page
     assert "| motor pool | 6 of 6 | 0 | 3 | passes, with the sensory fibres off | 0 |" in page
 
     def change(rows):
@@ -856,6 +859,11 @@ def test_the_words_and_the_verdicts():
             rows[s.CALIBRATED, 22, 1.0, seed] |= {"value": None, "why": "no wave"}  # two seeds do not take the median away
         for seed in s.SEEDS[:3]:
             rows[s.CALIBRATED, 23, 1.0, seed] |= {"value": None, "why": "no wave"}
+        for k in (18, 21):
+            for f in c.STEP_FACTORS:
+                for seed in s.SEEDS:
+                    rows[s.COMPARATOR, k, f, seed]["detail"] = {"whole_pool": False, "maximum_at_hz": 250.0}
+        rows[s.CALIBRATED, 17, 1.0, 11]["detail"] |= {"whole_pool": True, "maximum_at_hz": 300.0}
 
     found = compare.compare(_made(change))
     words = {r["measure"]: r[s.CALIBRATED]["word"] for r in found["measures"]}
@@ -865,7 +873,12 @@ def test_the_words_and_the_verdicts():
     assert groups["H reflex"]["hits"] == 2 and groups["H reflex"]["passes"]
     # the size alone is not a pass of the stretch reflex
     assert groups["stretch reflex"]["hits"] == 1 and groups["stretch reflex"]["passes"] is False
+    # the comparator has the value of 23, and it is the closer one there for that reason alone
+    assert found["decided_by_a_missing_value"] == [23] == found["comparator_closer"] and len(found["calibrated_closer"]) == 11
     page = compare.text(found, HEAD)
+    assert "closer to the people in 11 of 12 measures; in 23 one of the models gives no value" in page
+    assert "In 18, 21 the maximal contraction of the comparator model is that at 250 spikes/s, the rate of its publications" in page
+    assert "of the calibrated model is that at" not in page
     assert "| stretch reflex | 1 of 1 | 0 | 1 | does not pass: it needs the latency too | 0 |" in page
     assert "49 / 49 ms, outside the 40.4 to 43.3 ms of the people of measure 12" in page
     assert "15, 9.5 to 11.2, outside; 16, 38.9 to 50.5, outside" in page
