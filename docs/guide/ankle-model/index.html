@@ -486,23 +486,28 @@
         <div class="prose">
           <p>In people the reciprocal inhibition begins near 0.6 of the motor threshold of the tibialis anterior and grows with the pulse (Crone et al., 1987; Schieppati et al., 1990). In version 5 it begins at 0.40, and from 0.45 on it is always the same, because nearly all the interneurons of the pathway already fire (sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/afferents-and-reflexes.md#454-the-reciprocal-inhibition-by-the-strength-of-the-pulse-the-model-as-it-is-and-the-rule-of-the-search-issue-211" target="_blank" rel="noopener">45.4</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/afferents-and-reflexes.md#457-the-reciprocal-inhibition-a-second-source-in-people-and-the-roots-of-the-tibialis-anterior-issue-270-part-1" target="_blank" rel="noopener">45.7</a>; issue <a href="https://github.com/remoto-simulator/remoto/issues/270" target="_blank" rel="noopener">#270</a>).</p>
         </div>
-        <h3>In the validity matrix</h3>
+        <h3>What changed from version 3 to version 5</h3>
         <div class="prose">
-          <p>The 2 rows of the <a href="../validity/">validity matrix</a> that name this version.</p>
+          <p>The tables above say how version 5 is. This is what it won and lost against version 3, with the exact duration of the nerve pulse in both and, unless it says otherwise, with the afferents off. Each part leads to its row in the <a href="../validity/">validity matrix</a>, which has every number.</p>
         </div>
         <ul class="vm-rows am-rows">
           <li class="am-row">
-            <p class="vm-measure">What version 5 of the profile of the ankle brings into the range of people</p>
-            <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (with the afferents off); does not reproduce (the rate at recruitment of the SOL and the GM and the slope of the GM at 30%, with the afferents on)</span></p>
-            <p class="vm-origin"><b>Origin</b> <span class="vm-or vm-or-chosen">chosen</span> <span class="vm-or-text">the rates and the slopes, by the <code>gKQ</code> and the share of the soleus</span> <span class="vm-or vm-or-source-already-used">source already used</span> <span class="vm-or-text">the median frequency, the amplitude of the F wave and the coherence</span></p>
-            <p>rate at recruitment of the SOL at 30% MVC 7.03 spikes/s (6.32 in version 3 with the exact pulse), against 7.2 (6.7 to 7.9); of the GM at 30 and 50% 7.75 and 7.91 (6.35 and 6.73), against 7.7 (6.4 to 9.0) and 9.3 (7.0 to 10.0); slope of the GM 0.62 and 0.37 Hz per % MVC at 10 and 30% (0.42 and 0.24), against 0.59 (0.45 to 0.88) and 0.35 (0.26 to 0.45). By less than the seeds vary: median frequency of the EMG of the GM 143.4 and 142.3 Hz at 5 and 10%, against 122.9 ± 20.9 and 124.9 ± 20.4; amplitude of the F wave of the SOL 203 µV, against 370 ± 169; coherence from 1 to 5 Hz of the GM 0.355, against 0.24 to 0.80</p>
+            <p class="vm-measure">What came into the range of people</p>
+            <ul>
+              <li>Rate at recruitment: in the soleus at 30% of the maximal contraction, from 6.32 to 7.03 spikes/s (people, 6.7 to 7.9); in the gastrocnemius medialis at 30 and 50%, from 6.35 to 7.75 and from 6.73 to 7.91 (people, 6.4 to 9.0 and 7.0 to 10.0).</li>
+              <li>Slope of the rate against the force in the gastrocnemius medialis, at 10 and 30%: from 0.42 to 0.62 and from 0.24 to 0.37 Hz per % (people, 0.45 to 0.88 and 0.26 to 0.45).</li>
+              <li>By less than the seeds vary: the median frequency of the EMG of the gastrocnemius medialis at 5 and 10%, the amplitude of the F wave of the soleus and the coherence from 1 to 5 Hz of the gastrocnemius medialis.</li>
+              <li>With the afferents on, the rates at recruitment of the two muscles and the slope of the gastrocnemius medialis, all at 30%, are outside.</li>
+            </ul>
             <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-brings-into-the-range-of-people">the whole row</a></p>
           </li>
           <li class="am-row">
-            <p class="vm-measure">What version 5 of the profile of the ankle takes out of the range of people</p>
-            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">does not reproduce: the maintainer accepted the torque as the price of the rates at recruitment</span></p>
-            <p class="vm-origin"><b>Origin</b> <span class="vm-or vm-or-chosen">chosen</span> <span class="vm-or-text">the rates, by the <code>gKQ</code> and the share of the soleus; the M wave, among the measures of the search of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a></span> <span class="vm-or vm-or-source-already-used">source already used</span> <span class="vm-or-text">the median frequency</span></p>
-            <p>maximal torque of the triceps surae at 0° 119.5 N·m (111.1 in version 3 with the exact pulse), against 89 to 114, estimated; slope of the GM at 50% 0.41 Hz per % MVC (0.19, already outside), against 0.33 (0.22 to 0.34). By less than the seeds vary: median frequency of the EMG of the SOL at 5% 142.9 Hz (133.6), against 121.4 ± 18.6; M wave at Hmax 3.1, 1.9 and 1.9% of Mmax at 700, 1000 and 2000 µs (8.6, 9.8 and 4.2), below the first quartile of people</p>
+            <p class="vm-measure">What went out of the range of people, or farther from it</p>
+            <ul>
+              <li>Maximal torque of the triceps surae at 0°: from 111.1 to 119.5 N·m (people, 89 to 114, estimated). It was accepted as the price of the rates at recruitment. With the afferents on it is 100.5 N·m, inside.</li>
+              <li>Slope of the rate against the force in the gastrocnemius medialis at 50%: it was already outside, below, and is now above, from 0.19 to 0.41 Hz per % (people, 0.22 to 0.34).</li>
+              <li>By less than the seeds vary: the median frequency of the EMG of the soleus at 5%, and the M wave at the current of the largest H reflex with pulses of 700, 1000 and 2000 µs.</li>
+            </ul>
             <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-takes-out-of-the-range-of-people">the whole row</a></p>
           </li>
         </ul>

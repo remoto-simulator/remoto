@@ -10,8 +10,9 @@
 // this version; the verdict of the gate is that of the version it tested; and the rows that name this version are read
 // from the page of the validity matrix, so scripts/validity-page.mjs runs first at a release. The names of the values in the two
 // languages are in scripts/model-page-words.json, with the short history of the versions: a value
-// without a name, or a file of a version without its line in the history, stops this script. The
-// sources and the rows are in English in both pages.
+// without a name, or a file of a version without its line in the history, stops this script. So do the
+// words of what each of those rows says, in the language of the page: a row without them, or a number in
+// them that the row does not have, stops it too. The sources are in English in both pages.
 //
 //   --version  the release the page is built for: its links go to the tag vX.Y.Z, and to master
 //              without it, as in the page of the matrix.
@@ -185,6 +186,18 @@ function rowsOf(lang) {
   return mine;
 }
 
+/** What a row says, in the words of the page, with no number that is not in the row. */
+function told(row, lang) {
+  const plain = (html) => html.replace(/<[^>]+>/g, '');
+  const words = WORDS.rows.find((w) => w.row === plain(row.measure)) ?? fail(`scripts/model-page-words.json has no words for the row "${plain(row.measure)}"`);
+  const has = new Set(plain([row.measure, row.said, ...row.fields.map(([, value]) => value)].join(' ')).match(/\d+(?:\.\d+)?/g));
+  for (const line of words[lang][1]) {
+    const numbers = (lang === 'en' ? line : line.replace(/(\d),(\d)/g, '$1.$2')).match(/\d+(?:\.\d+)?/g) ?? [];
+    for (const number of numbers) if (!has.has(number)) fail(`the row "${words.row}" has no ${number}, which its words in scripts/model-page-words.json say`);
+  }
+  return words[lang];
+}
+
 // ---------------------------------------------------------------- the words of the page
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -220,9 +233,9 @@ const TEXT = {
       + `${out(sectionUrl(RESULTS), `section ${RESULTS}`)} of the model notes says which, and has every line, the seeds and the condition of each. `
       + 'What people give is a range, a mean ± standard deviation or a median, as in the source.</p>',
     resultsHead: ['Measure', 'People', `Version ${model.version}`, 'Result'],
-    rowsTitle: 'In the validity matrix',
+    rowsTitle: `What changed from version ${tested.version} to version ${model.version}`,
     rowsLead: (n) => n === 0 ? `The <a href="../validity/">validity matrix</a> gets the rows of version ${model.version} with the next release. Until then they are in ${out(`${BLOB}MODEL-NOTES.md`, 'the model notes')}.`
-      : `The ${count(n, 'row', 'rows')} of the <a href="../validity/">validity matrix</a> that ${n === 1 ? 'names' : 'name'} this version.`,
+      : `The tables above say how version ${model.version} is. This is what it won and lost against version ${tested.version}, with the exact duration of the nerve pulse in both and, unless it says otherwise, with the afferents off. Each part leads to its row in the <a href="../validity/">validity matrix</a>, which has every number.`,
     row: 'the whole row',
     scenariosLead: (n) => `${count(n, 'public scenario uses', 'public scenarios use')} version ${model.version}, each with the changes that its task asks for.`
       + (waiting ? ` The other calibrated scenarios are still to be made again with it (issue ${out(`${REPO}/issues/194`, '#194')}).` : ''),
@@ -271,10 +284,10 @@ const TEXT = {
       + `a ${out(sectionUrl(RESULTS), `seção ${RESULTS}`)} das notas do modelo diz quais, e tem todas as linhas, as sementes e a condição de cada uma. `
       + 'O que as pessoas dão é uma faixa, uma média ± desvio-padrão ou uma mediana, como na fonte.</p>',
     resultsHead: ['Medida', 'Pessoas', `Versão ${model.version}`, 'Resultado'],
-    rowsTitle: 'Na matriz de validade',
+    rowsTitle: `O que mudou da versão ${tested.version} para a ${model.version}`,
     rowsLead: (n) => n === 0 ? `A <a href="../validity/">matriz de validade</a> recebe as linhas da versão ${model.version} no próximo lançamento. Até lá, elas estão ${out(`${BLOB}MODEL-NOTES.md`, 'nas notas do modelo')}, em inglês.`
-      : `${n === 1 ? 'A linha' : `As ${n} linhas`} da <a href="../validity/">matriz de validade</a> que ${n === 1 ? 'cita' : 'citam'} esta versão, em inglês.`,
-    row: 'a linha inteira',
+      : `As tabelas acima dizem como a versão ${model.version} está. Aqui está o que ela ganhou e perdeu em relação à versão ${tested.version}, com a duração exata do pulso do nervo nas duas e, salvo onde se diz o contrário, com os aferentes desligados. Cada parte leva à sua linha na <a href="../validity/">matriz de validade</a>, que tem todos os números e está em inglês.`,
+    row: 'a linha na matriz de validade, em inglês',
     scenariosLead: (n) => `${count(n, 'cenário público usa', 'cenários públicos usam')} a versão ${model.version}, cada um com as mudanças que a sua tarefa pede.`
       + (waiting ? ` Os outros cenários calibrados ainda serão refeitos com ela (issue ${out(`${REPO}/issues/194`, '#194')}).` : ''),
     compared: 'tem linha na matriz', notCompared: 'ainda não comparado com pessoas',
@@ -284,7 +297,7 @@ const TEXT = {
       + 'o mesmo comando dá outro torque.</p>\n          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do modelo e '
       + `a do ReMoto: <q lang="en">${esc(model.name)}, version ${model.version} (${esc(model.status)}), ReMoto ${version || 'X.Y.Z'}</q>.</p>`,
     file: 'O arquivo do modelo', scenariosButton: 'Os cenários', matrix: 'Matriz de validade',
-    english: '<p>As fontes dos valores e as linhas da matriz estão em inglês, como nos arquivos de onde vêm.</p>',
+    english: '<p>As fontes dos valores estão em inglês, como nos arquivos de onde vêm.</p>',
   },
 };
 
@@ -349,13 +362,16 @@ ${group.rows.map(({ row, mark, [lang]: [what, verdict] }) => {
           <p>${source(group.note[lang])}</p>
         </div>` : ''}`).join('\n');
 
-  const results = rows.map((row) => `          <li class="am-row">
-            <p class="vm-measure"${inEnglish}>${row.measure}</p>
-            <p class="vm-status">${statusOf(row)}${row.said ? ` <span class="vm-st-text"${inEnglish}>${row.said}</span>` : ''}</p>${row.origin ? `
-            <p class="vm-origin">${row.origin}</p>` : ''}
-            <p${inEnglish}>${row.fields[2][1]}</p>
+  const results = rows.map((row) => {
+    const [head, lines] = told(row, lang);
+    return `          <li class="am-row">
+            <p class="vm-measure">${esc(head)}</p>
+            <ul>
+${lines.map((line) => `              <li>${esc(line)}</li>`).join('\n')}
+            </ul>
             <p><a href="../validity/#${row.id}">${esc(t.row)}</a></p>
-          </li>`).join('\n');
+          </li>`;
+  }).join('\n');
 
   // false, or the id of the scenario with which the row was made; a test of pyremoto holds the two to the matrix
   const comparison = (s) => typeof s.compared === 'string'
@@ -495,13 +511,6 @@ ${body[id]}
 
 </html>
 `;
-}
-
-/** The marks of the statuses of a row, as the page of the matrix writes them; the keys come from its English page. */
-function statusOf(row) {
-  const english = matrixRows(read('docs/guide/validity/index.html')).find((r) => r.id === row.id)
-    ?? fail(`the page of the matrix in English has no ${row.id}`);
-  return row.marks.map((mark, i) => `<span class="vm-st vm-st-${english.marks[i].replace(/ /g, '-')}">${mark}</span>`).join('');
 }
 
 for (const lang of ['en', 'pt']) {

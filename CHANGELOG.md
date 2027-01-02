@@ -22,6 +22,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 - **The examples of the page on the command line are those of 4.15.0.** They showed the outputs of earlier releases, and the version as 4.3.0-SNAPSHOT. Their simulations were run again: the first spikes of the soleus contraction, the M wave and the H reflex at three intensities and the report
   of `remoto converge` have other numbers, and the tables of the force and of the design have the same ones. In the Portuguese page, the folders of the example of `--parallel` are those of the commands before it. No result of the simulator changes.
+- **The page of the ankle model ends its results in the language of the page.** The Portuguese page showed two rows of the validity matrix in English, long and with the marks of other tables. The two pages now say in short what version 5 won and lost against version 3, and each part leads to
+  its row. The script that builds the page stops if a row has no such words, or if a number in them is not in the row. No value, no scenario and no result of the simulator changes.
 
 ## 4.15.0 (2027-01-02, 9:03 AM UTC-03:00)
 

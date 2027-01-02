@@ -170,5 +170,27 @@
       "note": {
         "en": "In people the reciprocal inhibition begins near 0.6 of the motor threshold of the tibialis anterior and grows with the pulse (Crone et al., 1987; Schieppati et al., 1990). In version 5 it begins at 0.40, and from 0.45 on it is always the same, because nearly all the interneurons of the pathway already fire (sections 45.4 and 45.7; issue #270).",
         "pt": "Nas pessoas, a inibição recíproca começa perto de 0,6 do limiar motor do tibial anterior e cresce com o choque (Crone et al., 1987; Schieppati et al., 1990). Na versão 5 ela começa em 0,40, e de 0,45 em diante é sempre a mesma, porque quase todos os interneurônios da via já disparam (seções 45.4 e 45.7; issue #270)." } }
+  ],
+  "rows": [
+    { "row": "What version 5 of the profile of the ankle brings into the range of people",
+      "en": ["What came into the range of people", [
+        "Rate at recruitment: in the soleus at 30% of the maximal contraction, from 6.32 to 7.03 spikes/s (people, 6.7 to 7.9); in the gastrocnemius medialis at 30 and 50%, from 6.35 to 7.75 and from 6.73 to 7.91 (people, 6.4 to 9.0 and 7.0 to 10.0).",
+        "Slope of the rate against the force in the gastrocnemius medialis, at 10 and 30%: from 0.42 to 0.62 and from 0.24 to 0.37 Hz per % (people, 0.45 to 0.88 and 0.26 to 0.45).",
+        "By less than the seeds vary: the median frequency of the EMG of the gastrocnemius medialis at 5 and 10%, the amplitude of the F wave of the soleus and the coherence from 1 to 5 Hz of the gastrocnemius medialis.",
+        "With the afferents on, the rates at recruitment of the two muscles and the slope of the gastrocnemius medialis, all at 30%, are outside." ]],
+      "pt": ["O que entrou na faixa das pessoas", [
+        "Taxa no recrutamento: no sóleo a 30% da contração máxima, de 6,32 para 7,03 disparos/s (pessoas, 6,7 a 7,9); no gastrocnêmio medial a 30 e 50%, de 6,35 para 7,75 e de 6,73 para 7,91 (pessoas, 6,4 a 9,0 e 7,0 a 10,0).",
+        "Inclinação da taxa pela força no gastrocnêmio medial, a 10 e 30%: de 0,42 para 0,62 e de 0,24 para 0,37 Hz por % (pessoas, 0,45 a 0,88 e 0,26 a 0,45).",
+        "Por menos do que as sementes variam: a frequência mediana do EMG do gastrocnêmio medial a 5 e 10%, a amplitude da onda F do sóleo e a coerência de 1 a 5 Hz do gastrocnêmio medial.",
+        "Com os aferentes ligados, as taxas no recrutamento dos dois músculos e a inclinação do gastrocnêmio medial, todas a 30%, ficam fora." ]] },
+    { "row": "What version 5 of the profile of the ankle takes out of the range of people",
+      "en": ["What went out of the range of people, or farther from it", [
+        "Maximal torque of the triceps surae at 0°: from 111.1 to 119.5 N·m (people, 89 to 114, estimated). It was accepted as the price of the rates at recruitment. With the afferents on it is 100.5 N·m, inside.",
+        "Slope of the rate against the force in the gastrocnemius medialis at 50%: it was already outside, below, and is now above, from 0.19 to 0.41 Hz per % (people, 0.22 to 0.34).",
+        "By less than the seeds vary: the median frequency of the EMG of the soleus at 5%, and the M wave at the current of the largest H reflex with pulses of 700, 1000 and 2000 µs." ]],
+      "pt": ["O que saiu da faixa das pessoas, ou se afastou mais dela", [
+        "Torque máximo do tríceps sural a 0°: de 111,1 para 119,5 N·m (pessoas, 89 a 114, estimado). Foi aceito como o preço das taxas no recrutamento. Com os aferentes ligados, é de 100,5 N·m, dentro.",
+        "Inclinação da taxa pela força no gastrocnêmio medial a 50%: já estava fora, abaixo, e agora está acima, de 0,19 para 0,41 Hz por % (pessoas, 0,22 a 0,34).",
+        "Por menos do que as sementes variam: a frequência mediana do EMG do sóleo a 5% e a onda M na corrente do maior reflexo H, com pulsos de 700, 1000 e 2000 µs." ]] }
   ]
 }

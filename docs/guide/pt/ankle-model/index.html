@@ -139,7 +139,7 @@
         <h2>Os valores, cada um com a sua fonte</h2>
         <div class="prose">
           <p>O modelo é uma lista de mudanças sobre um cenário: o que não está aqui fica como o cenário tem. Os nomes em <code>código</code> são os do arquivo. Como os valores foram escolhidos está nas seções <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">37.9</a>, <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a> e <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a> das notas do modelo.</p>
-          <p>As fontes dos valores e as linhas da matriz estão em inglês, como nos arquivos de onde vêm.</p>
+          <p>As fontes dos valores estão em inglês, como nos arquivos de onde vêm.</p>
         </div>
         <h3>Músculos e EMG</h3>
         <div class="am-value">
@@ -487,24 +487,29 @@
         <div class="prose">
           <p>Nas pessoas, a inibição recíproca começa perto de 0,6 do limiar motor do tibial anterior e cresce com o choque (Crone et al., 1987; Schieppati et al., 1990). Na versão 5 ela começa em 0,40, e de 0,45 em diante é sempre a mesma, porque quase todos os interneurônios da via já disparam (seções <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/afferents-and-reflexes.md#454-the-reciprocal-inhibition-by-the-strength-of-the-pulse-the-model-as-it-is-and-the-rule-of-the-search-issue-211" target="_blank" rel="noopener">45.4</a> e <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/afferents-and-reflexes.md#457-the-reciprocal-inhibition-a-second-source-in-people-and-the-roots-of-the-tibialis-anterior-issue-270-part-1" target="_blank" rel="noopener">45.7</a>; issue <a href="https://github.com/remoto-simulator/remoto/issues/270" target="_blank" rel="noopener">#270</a>).</p>
         </div>
-        <h3>Na matriz de validade</h3>
+        <h3>O que mudou da versão 3 para a 5</h3>
         <div class="prose">
-          <p>As 2 linhas da <a href="../validity/">matriz de validade</a> que citam esta versão, em inglês.</p>
+          <p>As tabelas acima dizem como a versão 5 está. Aqui está o que ela ganhou e perdeu em relação à versão 3, com a duração exata do pulso do nervo nas duas e, salvo onde se diz o contrário, com os aferentes desligados. Cada parte leva à sua linha na <a href="../validity/">matriz de validade</a>, que tem todos os números e está em inglês.</p>
         </div>
         <ul class="vm-rows am-rows">
           <li class="am-row">
-            <p class="vm-measure" lang="en">What version 5 of the profile of the ankle brings into the range of people</p>
-            <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduz</span><span class="vm-st vm-st-does-not-reproduce">não reproduz</span> <span class="vm-st-text" lang="en">reproduces (with the afferents off); does not reproduce (the rate at recruitment of the SOL and the GM and the slope of the GM at 30%, with the afferents on)</span></p>
-            <p class="vm-origin"><b>Origem</b> <span class="vm-or vm-or-chosen">escolhida</span> <span class="vm-or-text" lang="en">the rates and the slopes, by the <code>gKQ</code> and the share of the soleus</span> <span class="vm-or vm-or-source-already-used">fonte já usada</span> <span class="vm-or-text" lang="en">the median frequency, the amplitude of the F wave and the coherence</span></p>
-            <p lang="en">rate at recruitment of the SOL at 30% MVC 7.03 spikes/s (6.32 in version 3 with the exact pulse), against 7.2 (6.7 to 7.9); of the GM at 30 and 50% 7.75 and 7.91 (6.35 and 6.73), against 7.7 (6.4 to 9.0) and 9.3 (7.0 to 10.0); slope of the GM 0.62 and 0.37 Hz per % MVC at 10 and 30% (0.42 and 0.24), against 0.59 (0.45 to 0.88) and 0.35 (0.26 to 0.45). By less than the seeds vary: median frequency of the EMG of the GM 143.4 and 142.3 Hz at 5 and 10%, against 122.9 ± 20.9 and 124.9 ± 20.4; amplitude of the F wave of the SOL 203 µV, against 370 ± 169; coherence from 1 to 5 Hz of the GM 0.355, against 0.24 to 0.80</p>
-            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-brings-into-the-range-of-people">a linha inteira</a></p>
+            <p class="vm-measure">O que entrou na faixa das pessoas</p>
+            <ul>
+              <li>Taxa no recrutamento: no sóleo a 30% da contração máxima, de 6,32 para 7,03 disparos/s (pessoas, 6,7 a 7,9); no gastrocnêmio medial a 30 e 50%, de 6,35 para 7,75 e de 6,73 para 7,91 (pessoas, 6,4 a 9,0 e 7,0 a 10,0).</li>
+              <li>Inclinação da taxa pela força no gastrocnêmio medial, a 10 e 30%: de 0,42 para 0,62 e de 0,24 para 0,37 Hz por % (pessoas, 0,45 a 0,88 e 0,26 a 0,45).</li>
+              <li>Por menos do que as sementes variam: a frequência mediana do EMG do gastrocnêmio medial a 5 e 10%, a amplitude da onda F do sóleo e a coerência de 1 a 5 Hz do gastrocnêmio medial.</li>
+              <li>Com os aferentes ligados, as taxas no recrutamento dos dois músculos e a inclinação do gastrocnêmio medial, todas a 30%, ficam fora.</li>
+            </ul>
+            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-brings-into-the-range-of-people">a linha na matriz de validade, em inglês</a></p>
           </li>
           <li class="am-row">
-            <p class="vm-measure" lang="en">What version 5 of the profile of the ankle takes out of the range of people</p>
-            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">não reproduz</span> <span class="vm-st-text" lang="en">does not reproduce: the maintainer accepted the torque as the price of the rates at recruitment</span></p>
-            <p class="vm-origin"><b>Origem</b> <span class="vm-or vm-or-chosen">escolhida</span> <span class="vm-or-text" lang="en">the rates, by the <code>gKQ</code> and the share of the soleus; the M wave, among the measures of the search of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a></span> <span class="vm-or vm-or-source-already-used">fonte já usada</span> <span class="vm-or-text" lang="en">the median frequency</span></p>
-            <p lang="en">maximal torque of the triceps surae at 0° 119.5 N·m (111.1 in version 3 with the exact pulse), against 89 to 114, estimated; slope of the GM at 50% 0.41 Hz per % MVC (0.19, already outside), against 0.33 (0.22 to 0.34). By less than the seeds vary: median frequency of the EMG of the SOL at 5% 142.9 Hz (133.6), against 121.4 ± 18.6; M wave at Hmax 3.1, 1.9 and 1.9% of Mmax at 700, 1000 and 2000 µs (8.6, 9.8 and 4.2), below the first quartile of people</p>
-            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-takes-out-of-the-range-of-people">a linha inteira</a></p>
+            <p class="vm-measure">O que saiu da faixa das pessoas, ou se afastou mais dela</p>
+            <ul>
+              <li>Torque máximo do tríceps sural a 0°: de 111,1 para 119,5 N·m (pessoas, 89 a 114, estimado). Foi aceito como o preço das taxas no recrutamento. Com os aferentes ligados, é de 100,5 N·m, dentro.</li>
+              <li>Inclinação da taxa pela força no gastrocnêmio medial a 50%: já estava fora, abaixo, e agora está acima, de 0,19 para 0,41 Hz por % (pessoas, 0,22 a 0,34).</li>
+              <li>Por menos do que as sementes variam: a frequência mediana do EMG do sóleo a 5% e a onda M na corrente do maior reflexo H, com pulsos de 700, 1000 e 2000 µs.</li>
+            </ul>
+            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-takes-out-of-the-range-of-people">a linha na matriz de validade, em inglês</a></p>
           </li>
         </ul>
       </div>

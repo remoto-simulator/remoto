@@ -1,5 +1,5 @@
 /* The page of the ankle model (guide/ankle-model/), written by scripts/model-page.mjs: the values,
-   each with its source, and the rows of the matrix about it. The marks are those of validity.css. */
+   each with its source, its results, and what it won and lost. The marks are those of validity.css. */
 .am-gate { max-width: 34rem; }
 .am-versions { max-width: 58rem; }
 .am-versions td:first-child, .am-versions td:last-child { white-space: nowrap; }
@@ -16,3 +16,5 @@
 .am-value details p { margin: .6rem 0 0; font-size: .95rem; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
 .am-row { padding: 1.4rem 0 1.5rem; border-top: 1px solid var(--ink-3); }
 .am-row > p:not([class]) { margin: 0 0 .5rem; font-size: .96rem; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
+.am-row ul { margin: 0 0 .7rem; padding-left: 1.2rem; }
+.am-row ul li { margin: 0 0 .45rem; font-size: .96rem; line-height: 1.55; color: var(--ink-2); }
