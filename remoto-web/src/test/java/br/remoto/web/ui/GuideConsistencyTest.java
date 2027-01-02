@@ -271,6 +271,48 @@ class GuideConsistencyTest {
         assertThat(plainText(DOCS.resolve("pt/index.html"))).contains("e não faz diagnóstico.");
     }
 
+    /**
+     * The run times are in the quick guide, in the manual and in the note of the field Duration, in two languages: one
+     * measurement, and the same numbers in the six places (issue #279). The longest and the shortest scenario come from the files.
+     */
+    @Test
+    void theRunTimesAndTheDurationsAreTheSameWhereverTheyAre() throws IOException {
+        List<Double> durations = new ArrayList<>();
+        try (Stream<Path> files = Files.list(Path.of("..", "scenarios"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".json")).toList()) {
+                Matcher ms = Pattern.compile("\"durationMs\"\\s*:\\s*([0-9.]+)").matcher(Files.readString(file, StandardCharsets.UTF_8));
+                if (ms.find()) durations.add(Double.parseDouble(ms.group(1)));
+            }
+        }
+        double shortest = durations.stream().mapToDouble(d -> d).min().orElseThrow();
+        double longest = durations.stream().mapToDouble(d -> d).max().orElseThrow();
+        String from = "%.0f ms".formatted(shortest), to = "%.0f s".formatted(longest / 1000);
+
+        Map<String, String> manual = Map.of("en", "en/03-home-screen.md", "pt", "pt/03-tela-inicial.md");
+        for (String lang : List.of("en", "pt")) {
+            String guide = Files.readString(DOCS.resolve(lang.equals("en") ? "guide/index.html" : "guide/pt/index.html"), StandardCharsets.UTF_8);
+            String chapter = Files.readString(Path.of("..", "scripts", "docs-pdf").resolve(manual.get(lang)), StandardCharsets.UTF_8);
+            List<String> inGuide = runTimes(guide, "<td class=\"num\">(\\d+) s</td>\\s*<td class=\"num\">(\\d+) s</td>");
+            assertThat(inGuide).as("the table of the quick guide, %s", lang).hasSize(3);
+            assertThat(runTimes(chapter, "\\| (\\d+) s \\| (\\d+) s \\|")).as("the table of the manual, %s", lang).isEqualTo(inGuide);
+
+            List<Integer> fourThreads = inGuide.stream().map(t -> Integer.parseInt(t.split("/")[1])).sorted().toList();
+            String word = lang.equals("en") ? " to " : " a ";
+            String range = fourThreads.getFirst() + word + fourThreads.getLast();
+            String prose = plainText(DOCS.resolve(lang.equals("en") ? "guide/index.html" : "guide/pt/index.html"));
+            assertThat(prose).as("the range in the quick guide, %s", lang).contains(range + (lang.equals("en") ? " seconds" : " segundos"));
+            String note = lang.equals("en") ? Files.readString(Path.of("src/main/java/br/remoto/web/editor/LegacyScreens.java"), StandardCharsets.UTF_8)
+                    : Files.readString(Path.of("src/main/resources/editor-pt.properties"), StandardCharsets.UTF_8);
+            assertThat(note).as("the range in the note of the field Duration, %s", lang).contains(range + (lang.equals("en") ? " seconds" : " segundos"));
+            assertThat(prose).as("the durations in the quick guide, %s", lang).contains(from + word + to);
+            assertThat(chapter).as("the durations in the manual, %s", lang).contains(from + word + to);
+        }
+    }
+
+    private static List<String> runTimes(String text, String row) {
+        return Pattern.compile(row).matcher(text).results().map(m -> m.group(1) + "/" + m.group(2)).toList();
+    }
+
     private static String plainText(Path file) throws IOException {
         String html = Files.readString(file, StandardCharsets.UTF_8);
         String noTags = html.replaceAll("<[^>]+>", " ");

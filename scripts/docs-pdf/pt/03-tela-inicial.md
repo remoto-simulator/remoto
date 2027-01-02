@@ -82,17 +82,17 @@ você voltar.
 ### Quanto tempo leva
 
 Os modelos são detalhados e, por isso, lentos. O tempo de execução cresce com a duração simulada e com o
-número de neurônios; a duração de cada cenário está na lista, e vai de 50 ms a 30 s simulados.
+número de neurônios; a duração de cada cenário está na lista, e vai de 50 ms a 60 s simulados.
 
 | Cenário | 1 thread | 4 threads |
 |---|---|---|
-| Contração do sóleo | 29 s | 19 s |
-| Contração isométrica com os quatro músculos do tornozelo | 71 s | 42 s |
-| Comando de 20 Hz modulado a 1 Hz | 30 s | 20 s |
+| Contração do sóleo | 14 s | 12 s |
+| Contração isométrica com os quatro músculos do tornozelo | 35 s | 27 s |
+| Comando de 20 Hz modulado a 1 Hz | 16 s | 12 s |
 
 *Tempo de relógio para um segundo simulado, pela linha de comando, contando a partida do Java e a gravação
-dos resultados: mediana de três medidas num notebook com Intel Core i5-10210U (4 núcleos, 8 threads). Num
-servidor compartilhado leva mais.*
+dos resultados: mediana de três medidas num notebook com Intel Core i3-8130U (2 núcleos, 4 threads), com o
+motor da versão 4.15.0. Num servidor compartilhado leva mais.*
 
 Comece com durações curtas. Para experimentar um parâmetro, reduza a duração em *Simulação → Duração e
 passo* no editor; para a simulação definitiva, volte à duração inteira.

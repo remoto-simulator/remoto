@@ -220,8 +220,8 @@
             vivo, com estimativa do tempo restante assim que a execução engrena. Ela também aparece em <i>Minhas
               simulações</i>, com estado, tempo de execução e ícones para abrir, <b>Guardar</b> (alfinete), baixar em
             <code>.zip</code> ou cancelar/apagar (<b>&times;</b>).</p>
-          <p>Os modelos são detalhados e, por isso, lentos: um segundo simulado dos cenários públicos leva de 19 a 42
-            segundos com quatro threads num notebook comum (Tabela 2), e os cenários vão de 50 ms a 30 s simulados
+          <p>Os modelos são detalhados e, por isso, lentos: um segundo simulado dos cenários da Tabela 2 leva de 12 a 27
+            segundos com quatro threads num notebook comum, e os cenários vão de 50 ms a 60 s simulados
             &mdash; a duração de cada um aparece na lista. Num servidor público compartilhado, as simulações entram numa fila em
             rodízio e o painel informa sua posição na espera; <a href="#local">na sua máquina</a>, não há fila.</p>
           <p>Em servidores com limite de memória, um protetor interrompe simulações que estourariam a RAM e informa o
@@ -234,9 +234,9 @@
         <div class="tbl-wrap mw-50">
           <table>
             <caption><b>Tabela 2</b>Tempo de relógio para um segundo simulado, pela linha de comando, contando a partida
-              da JVM e a gravação dos resultados: mediana de três medidas, num notebook com Intel Core i5-10210U (4
-              núcleos físicos, 8 threads), com o motor <code>remoto-legacy-2b5-rng1-syn2-int1-strict1</code>. As saídas
-              das duas colunas são idênticas byte a byte.</caption>
+              da JVM e a gravação dos resultados: mediana de três medidas, num notebook com Intel Core i3-8130U (2
+              núcleos físicos, 4 threads), com o motor da versão 4.15.0. As saídas das duas colunas são idênticas byte a
+              byte.</caption>
             <thead>
               <tr>
                 <th scope="col">Cenário</th>
@@ -247,18 +247,18 @@
             <tbody>
               <tr>
                 <th scope="row">Contração do sóleo</th>
-                <td class="num">29 s</td>
-                <td class="num">19 s</td>
+                <td class="num">14 s</td>
+                <td class="num">12 s</td>
               </tr>
               <tr>
                 <th scope="row">Contração isométrica com os quatro músculos do tornozelo</th>
-                <td class="num">71 s</td>
-                <td class="num">42 s</td>
+                <td class="num">35 s</td>
+                <td class="num">27 s</td>
               </tr>
               <tr>
                 <th scope="row">Comando de 20 Hz modulado a 1 Hz</th>
-                <td class="num">30 s</td>
-                <td class="num">20 s</td>
+                <td class="num">16 s</td>
+                <td class="num">12 s</td>
               </tr>
             </tbody>
           </table>

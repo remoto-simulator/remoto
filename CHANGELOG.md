@@ -110,6 +110,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **The run times of the quick guide, of the manual and of the editor are of this engine** (issue #279). They were of an engine of long ago: 19 to 42 seconds of clock for one simulated second, with four threads. They are now 12 to 27, on a laptop with fewer cores,
+  so the two sets do not compare one to one. The quick guide and the manual also say that the longest scenario has 60 s, and not 30. A test keeps the numbers the same in the six texts.
 - **The links of the PDF manual use the permanent address of the project, and its example of an engine version is the one of the release** (issue #279). 152 links of each manual led to the host of today, where the cover already had the address
   that redirects to wherever the simulator is. And the chapter on reproducibility showed the name of an engine written by hand, two suffixes behind. The generator now takes the version of the engine and that of the program from the code, and a test
   keeps the chapters from writing them. No result of the simulator changes.

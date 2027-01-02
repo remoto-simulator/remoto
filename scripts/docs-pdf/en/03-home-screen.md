@@ -83,18 +83,18 @@ you come back.
 ### How long it takes
 
 The models are detailed and, therefore, slow. The run time grows with the simulated duration and with the
-number of neurons; the duration of each scenario is in the list, and goes from 50 ms to 30 s of simulated
+number of neurons; the duration of each scenario is in the list, and goes from 50 ms to 60 s of simulated
 time.
 
 | Scenario | 1 thread | 4 threads |
 |---|---|---|
-| Soleus contraction | 29 s | 19 s |
-| Isometric contraction with the four ankle muscles | 71 s | 42 s |
-| 20 Hz command modulated at 1 Hz | 30 s | 20 s |
+| Soleus contraction | 14 s | 12 s |
+| Isometric contraction with the four ankle muscles | 35 s | 27 s |
+| 20 Hz command modulated at 1 Hz | 16 s | 12 s |
 
 *Wall-clock time for one simulated second, from the command line, including the start of Java and the
-writing of the results: median of three measurements on a laptop with an Intel Core i5-10210U (4 cores, 8
-threads). On a shared server it takes longer.*
+writing of the results: median of three measurements on a laptop with an Intel Core i3-8130U (2 cores, 4
+threads), with the engine of release 4.15.0. On a shared server it takes longer.*
 
 Start with short durations. To try out a parameter, shorten the duration under *Simulation → Duration and
 Time Step* in the editor; for the final simulation, go back to the whole duration.

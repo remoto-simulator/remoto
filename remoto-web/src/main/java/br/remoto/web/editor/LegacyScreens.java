@@ -167,7 +167,7 @@ public final class LegacyScreens {
                                 + " greater than zero, and the duration divided by the time step cannot exceed"
                                 + " 2,000,000 steps: with the default step of 0.05 ms that is 100,000 ms, and a"
                                 + " smaller step lowers it in proportion. The models are detailed, and therefore"
-                                + " slow: one simulated second of the public scenarios takes 19 to 42 seconds with"
+                                + " slow: one simulated second of three public scenarios took 12 to 27 seconds with"
                                 + " four threads on a laptop CPU, measured from the command line, and longer on a"
                                 + " shared server."));
     }
