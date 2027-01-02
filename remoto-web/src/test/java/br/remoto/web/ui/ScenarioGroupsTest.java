@@ -149,11 +149,13 @@ class ScenarioGroupsTest {
         assertThat(ScenarioGroups.codeOf("legacy-full-model")).isEqualTo("H1");
     }
 
+    private static final br.remoto.storage.scenario.PublicScenarioCatalog CATALOG =
+            new br.remoto.storage.scenario.PublicScenarioCatalog(
+                    new br.remoto.storage.DataLayout(Path.of("target"), SCENARIOS), new br.remoto.storage.JsonCodec());
+
     /** The calibrated clones of the folder, by the id of each, with the scenario each is written from. */
     private static java.util.Map<String, String> calibratedFrom() {
-        return new br.remoto.storage.scenario.PublicScenarioCatalog(
-                new br.remoto.storage.DataLayout(Path.of("target"), SCENARIOS), new br.remoto.storage.JsonCodec())
-                .calibratedFrom();
+        return CATALOG.calibratedFrom();
     }
 
     /**
@@ -200,8 +202,8 @@ class ScenarioGroupsTest {
     }
 
     /**
-     * Inside each theme, the calibrated scenarios are in view and the others in "Legacy", each part
-     * in the order of the codes (issue #169); the teaching group keeps the order of the tasks, with
+     * Inside each theme come the main scenarios, the variants and the other experiments on the model (issue
+     * #189) and the rest in "Legacy", each part in the order of the codes (issue #169); the teaching group keeps the order of the tasks, with
      * no subdivision. The counts are those after issue #194 withdrew eight, on 01/01/2027: a new
      * scenario changes them. B15, B16 and B17 have calibrated parameters, and are not in "Legacy" (issue #193);
      * B11 keeps published values to compare, and is there (issue #194).
@@ -210,29 +212,38 @@ class ScenarioGroupsTest {
     void inEachThemeTheCalibratedOnesComeFirstAndTheOthersAreLegacy() throws IOException {
         List<Scenario> todos = publicIds().stream().sorted().map(ScenarioGroupsTest::cenario).toList();
 
-        List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, Scenario::id);
+        var layers = CATALOG.layers();
+        List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, Scenario::id, layers);
 
         java.util.Map<String, String> partes = new java.util.LinkedHashMap<>();
         for (ScenarioGroups.Group g : grupos) {
-            partes.put(g.key(), g.scenarios().size() + "/" + g.legacy().size());
+            partes.put(g.key(), g.scenarios().size() + "/" + g.variants().size() + "/" + g.others().size() + "/" + g.legacy().size());
             if (g.key().equals(ScenarioGroups.TEACHING)) {
                 continue;
             }
-            assertThat(g.scenarios()).as("in view in %s", g.key())
-                    .allSatisfy(s -> assertThat(br.remoto.storage.scenario.PublicScenarioCatalog.isCalibrated(s.id())).as(s.id()).isTrue());
+            assertThat(g.scenarios()).as("main in %s", g.key()).extracting(Scenario::id).isSubsetOf(layers.main());
+            assertThat(g.variants()).as("variants in %s", g.key()).extracting(Scenario::id).isSubsetOf(layers.variants().keySet());
+            assertThat(g.others()).as("others in %s", g.key()).extracting(Scenario::id).isSubsetOf(layers.others().keySet());
+            assertThat(g.onlyLegacy()).as("only legacy ones in %s", g.key()).isEqualTo(g.all().size() == g.legacy().size());
             assertThat(g.legacy()).as("legacy in %s", g.key())
                     .allSatisfy(s -> assertThat(br.remoto.storage.scenario.PublicScenarioCatalog.isCalibrated(s.id())).as(s.id()).isFalse());
             List<Integer> cima = g.scenarios().stream().map(s -> number(s.id())).toList();
+            List<Integer> variantes = g.variants().stream().map(s -> number(s.id())).toList();
+            List<Integer> outros = g.others().stream().map(s -> number(s.id())).toList();
             List<Integer> legados = g.legacy().stream().map(s -> number(s.id())).toList();
-            assertThat(cima).as("the calibrated ones of %s in the order of the codes", g.key()).isSorted();
+            assertThat(cima).as("the main ones of %s in the order of the codes", g.key()).isSorted();
+            assertThat(variantes).as("the variants of %s in the order of the codes", g.key()).isSorted();
+            assertThat(outros).as("the others of %s in the order of the codes", g.key()).isSorted();
             assertThat(legados).as("the legacy ones of %s in the order of the codes", g.key()).isSorted();
         }
-        assertThat(partes).as("calibrated/legacy in each group").containsExactly(
-                java.util.Map.entry("contraction", "11/13"), java.util.Map.entry("reflexes", "6/11"),
-                java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "0/4"),
-                java.util.Map.entry("proprioception", "1/10"), java.util.Map.entry("posture", "0/3"),
-                java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),
-                java.util.Map.entry(ScenarioGroups.TEACHING, "12/0"));
+        assertThat(partes).as("main/variants/others/legacy in each group").containsExactly(
+                java.util.Map.entry("contraction", "8/2/1/13"), java.util.Map.entry("reflexes", "4/2/0/11"),
+                java.util.Map.entry("command", "0/0/0/9"), java.util.Map.entry("recurrent", "0/0/0/4"),
+                java.util.Map.entry("proprioception", "0/0/1/10"), java.util.Map.entry("posture", "0/0/0/3"),
+                java.util.Map.entry("demyelination", "0/1/0/12"), java.util.Map.entry("complete", "0/0/0/1"),
+                java.util.Map.entry(ScenarioGroups.TEACHING, "12/0/0/0"));
+        assertThat(ScenarioGroups.main(todos, layers)).as("the group before the themes, in the order of its list")
+                .extracting(Scenario::id).containsExactlyElementsOf(layers.main());
         assertThat(grupos.get(0).scenarios()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A16", "A17");
         assertThat(grupos.get(0).legacy()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A1", "A2");
     }
@@ -277,7 +288,7 @@ class ScenarioGroupsTest {
                     s -> ScenarioTexts.capitalized(textos.getProperty(s.id() + ".name", s.id()));
             List<Scenario> todos = publicIds().stream().map(ScenarioGroupsTest::cenario).toList();
 
-            List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, titulo);
+            List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, titulo, CATALOG.layers());
 
             assertThat(grupos).isNotEmpty().filteredOn(g -> !g.key().equals(ScenarioGroups.TEACHING))
                     .allSatisfy(g -> {

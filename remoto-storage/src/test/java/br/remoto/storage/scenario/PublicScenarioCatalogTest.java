@@ -125,4 +125,24 @@ class PublicScenarioCatalogTest {
         assertThat(catalog.exists("missing")).isFalse();
         assertThat(catalog.exists("../public/broken")).as("an unsafe id").isFalse();
     }
+
+    /** The layers are read from their file, which is in the signature, and with no file nothing is in them (issue #189). */
+    @Test
+    void theLayersComeFromTheirFile() throws Exception {
+        Path folder = Files.createDirectories(data.resolve("public"));
+        Path file = Files.createDirectories(folder.resolve(PublicScenarioCatalog.CALIBRATED)).resolve(PublicScenarioCatalog.LAYERS);
+        PublicScenarioCatalog catalog = new PublicScenarioCatalog(new DataLayout(data, folder), new JsonCodec());
+        long before = catalog.signature();
+        assertThat(catalog.layers()).isEqualTo(new PublicScenarioCatalog.Layers(null, null, null));
+
+        Files.writeString(file, """
+                {"main": ["b", "a"], "own": {"a": {"x": "why"}},
+                 "variants": {"c": {"y": "twice", "x": "half"}}, "others": {"d": "far from people"}}""");
+
+        assertThat(catalog.signature()).as("the file of the layers").isNotEqualTo(before);
+        PublicScenarioCatalog.Layers layers = catalog.layers();
+        assertThat(layers.main()).containsExactly("b", "a");
+        assertThat(layers.variants().get("c").values()).as("in the order of the file").containsExactly("twice", "half");
+        assertThat(layers.others()).containsExactly(java.util.Map.entry("d", "far from people"));
+    }
 }

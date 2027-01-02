@@ -78,29 +78,28 @@ Motoneurons*.
 
 ## H reflex and M wave: the recruitment curve
 
-**Start from** B12 · H-reflex and M-wave curve, Ia afferents (calibrated) (one 1 ms pulse on the posterior
-tibial nerve, 50 ms).
+**Start from** B12 · H reflex and M wave of the soleus (one 1 ms pulse on the posterior tibial nerve, 50 ms).
 
 **Change** the **Intensity [mA]** of the PTN in *Stimulation → Nerve Stimulation*. One simulation for each
-intensity. In this scenario the H reflex appears first, at about 5 mA, because the Ia sensory fibers need less
-current than the motor axons, and is near its maximum from 7 to 12 mA. The M wave appears at 11 mA and grows
-until it saturates, when every motor axon fires. As it grows the H reflex decreases, until almost nothing is
-left: the spikes that go up the motor axons toward the spinal cord collide with those of the reflex, which
-come down.
+intensity. In this scenario the H reflex appears first, at about 4.5 mA, because the Ia sensory fibers need less
+current than the motor axons, and is near its maximum from 7 to 11 mA. The first motor axons fire at 6.5 to
+8 mA, and the M wave grows until it saturates, at about 25 mA, when every motor axon fires. As it grows the
+H reflex decreases, until almost nothing is left: the spikes that go up the motor axons toward the spinal
+cord collide with those of the reflex, which come down.
 
 | Intensity | M wave, peak to peak | H reflex, peak to peak | MNs in the M wave | MNs in the H reflex |
 |---|---|---|---|---|
 | 4 mA | 0 | 0 | 0 | 0 |
-| 6 mA | 0.16 mV | 6.02 mV | 0 | 588 |
-| 10 mA | 0.18 mV | 7.19 mV | 0 | 649 |
-| 12 mA | 3.23 mV | 7.39 mV | 70 | 651 |
-| 14 mA | 9.75 mV | 5.05 mV | 364 | 535 |
-| 16 mA | 12.90 mV | 1.61 mV | 652 | 254 |
-| 20 mA | 14.13 mV | 0.80 mV | 900 | 7 |
+| 6 mA | 0.14 mV | 5.68 mV | 0 | 562 |
+| 10 mA | 1.27 mV | 8.69 mV | 32 | 719 |
+| 12 mA | 4.62 mV | 7.56 mV | 143 | 659 |
+| 14 mA | 8.40 mV | 5.08 mV | 374 | 497 |
+| 16 mA | 11.58 mV | 2.56 mV | 605 | 293 |
+| 20 mA | 13.90 mV | 0.79 mV | 861 | 40 |
 
-*At 6 and 10 mA no motor axon fires: what the window of the M wave shows there is not an M wave. Scenario B12
+*At 6 mA no motor axon fires: what the window of the M wave shows there is not an M wave. Scenario B12
 as it is, mean of three seeds (1 to 3), windows from 2 to 20 ms (M) and from 20 to 50 ms (H)
-after the pulse; engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1. The soleus has 900
+after the pulse; engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1. The soleus has 900
 motoneurons.*
 
 **Look at** the EMG of the soleus. The latency of each response depends on the distances from the electrode

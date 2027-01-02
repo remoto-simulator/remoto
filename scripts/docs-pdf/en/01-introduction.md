@@ -47,6 +47,10 @@ reproduce, or was not checked, is not one. The matrix is not printed in this man
 comparison changes it. The one of the version online is at {{site}}guide/validity/, where it can be
 filtered by status, by origin and by text.
 
+ReMoto helps to reason about the mechanism behind a clinical sign or a nerve test, in research and in
+teaching. It does not make a diagnosis, and it must not guide the care of a patient. What has been compared
+with data from people so far, and with what result, is in the matrix above.
+
 ## What you can do
 
 The table sums up the kinds of experiment ReMoto runs and where to start for each one. The codes (A1,

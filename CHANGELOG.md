@@ -15,11 +15,16 @@ identifiers below are those of `master`.
 
 ## Unreleased
 
-To be released as 4.15.0. Software version on `master`: `4.15.0-SNAPSHOT`.
+Nothing yet.
+
+## 4.15.0 (2027-01-02, 9:03 AM UTC-03:00)
+
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1`.
 
 ### Added
 
+- **The site and the manual say that ReMoto does not make a diagnosis** (issue #279). In the manual and at the opening of the group of the demyelinating diseases: it helps to reason about the mechanism behind a clinical sign or a nerve test, in research and in
+  teaching, and it must not guide the care of a patient. The home page has the same in one line.
 - **The editor says what each parameter is** (issue #265). One or two short sentences open on the name of the parameter, with the mouse, a click or a touch, and with the keyboard on the ƒ beside it, on every screen and on
   *All parameters*, in English and in Portuguese. So do the names that are codes, as `gKQ`, `FR` and `RC`. The names of the conductances stay on one line. No value, no scenario and no result of the simulator changes.
 - **A run can save less: `--without force,emg,membrane`** (issue #255, first step). It leaves out of the results the forces with the rest of the muscle, the receptors and the joint; the EMG; or the signals of the stored neurons, in `remoto run`,
@@ -28,6 +33,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The public scenarios are in four layers, and the list opens with those to start from** (issue #189). The twelve of *Start here* are experiments in a healthy person on version 5 of the ankle model, and a new study starts from them. The *variants* change something in the person, and the page says what:
+  the loss of motoneurons, spasticity and ageing. The *other experiments on the current model* do not reproduce the measure that they are for, and the page says which. The *legacy* ones have the values of the model as published. The model is under test. The lists are in `scenarios/calibrated/layers.json`.
+  A test holds each of the twelve to the values of the model, but for those of its experiment, and each variant to the changes that it declares. The codes, the scenarios and the results do not change.
 - **`force-variability-5-mvc-ageing` (A23) is now `force-variability-triceps-5-mvc-ageing`** (issue #194): it was the only contraction without its muscle in the name. Asking for the old name answers with the new one.
 - **The titles of the calibrated scenarios no longer say *(calibrated)*** (issue #194), which the mark beside them says, and eight of them are shorter or say the task. A copy or a run made under an old title is still shown as that of its scenario. The configurations and the results do not change.
 - **`h-reflex-m-wave-published-ia` (B11) is no longer called calibrated** (issue #194). It keeps, on purpose, the published thresholds and synapses of the Ia fibres, which the calibration replaced, so that the comparisons made with it can be repeated.
@@ -105,6 +113,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **Three calibrated scenarios say that no row of the validity matrix compares them with people** (issue #194): `m-wave-motoneuron-loss` (B16), `h-reflex-spasticity` (B17) and `position-task-ageing` (G13) have the mark *updated, not compared* in the list. The page of the ankle model said that they
+  have a row, and said it of `m-wave-supramaximal` (B15) too, whose M wave has the row that was made with B11. A test holds the marks to the matrix. The guide of the scenarios also says why the themes C, D, F and H have no calibrated scenario. No scenario and no result changes.
+- **The run times of the quick guide, of the manual and of the editor are of this engine** (issue #279). They were of an engine of long ago: 19 to 42 seconds of clock for one simulated second, with four threads. They are now 12 to 27, on a laptop with fewer cores,
+  so the two sets do not compare one to one. The quick guide and the manual also say that the longest scenario has 60 s, and not 30. A test keeps the numbers the same in the six texts.
+- **The links of the PDF manual use the permanent address of the project, and its example of an engine version is the one of the release** (issue #279). 152 links of each manual led to the host of today, where the cover already had the address
+  that redirects to wherever the simulator is. And the chapter on reproducibility showed the name of an engine written by hand, two suffixes behind. The generator now takes the version of the engine and that of the program from the code, and a test
+  keeps the chapters from writing them. No result of the simulator changes.
+- **`python/examples/spinal_inhibition.py` finds a motor threshold below 10 mA** (issue #270). It looked from 10 mA up, and in version 5 of the ankle profile the M wave of the tibialis anterior is already there at 10 mA, so the strengths were counted from a threshold that was too high. The results with version 3 are the same.
+- **The manual has the recruitment curve of the H reflex as `h-reflex-m-wave` (B12) gives it now** (issue #194). Its table, its text and the title of the scenario were those from before version 5 of the ankle model. The M wave begins at 6.5 to 8 mA, and not at 11, and ends its growth at about 25 mA.
 - **The range of people of the reflex gain of the ankle in three tables of the model notes** (issue #194; sections 37.10, 37.12 and 37.15). It is 4.9 to 17.1 N·m·s/rad, with a median of 7.5, and not 8.2 to 19.6, with a median of 10.9. Both come from the
   data of van 't Veld et al. (2021a); the old one was measured without taking the mean of the torque out first, as section 25.6 asks for and as the gain of the model was. With either range the model is below every person, and none of the 129 lines compared
   with a range of people changes side, in version 3 with the exact pulse or in version 5. No value, no scenario and no result of the simulator changes.
@@ -129,7 +146,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   Tasks 3, 5 and 6 of the teaching guide have the new numbers, and the values to choose in the class are others. The engine does not change, and release 4.14.0 has the six as they were.
 - **`ankle-perturbations` (E18) and `position-task-ageing` (G13) were made again on version 5 of the ankle model, and their results are others** (issue #194; section 37.15 of the model notes). Each one keeps its task and its name, with the Ia fibres on, and its command was searched again. In release 4.14.0 and now:
   E18, 69.0 and 14.3 spikes/s for the same mean torque of −7.0 N·m, a stiffness of 25.2 and 21.4 N·m/rad and a reflex gain of 4.0 and −1.5 N·m·s/rad, both below the 10 people and farther from them than before; G13, 68.1 and 16.6 spikes/s, an SD of the angle of 0.092 and 0.027°, 1.65 and 2.2 times that of the young ankle with the same parameters.
-  The engine does not change, and release 4.14.0 has the two as they were. The ageing scenarios `delta-f-ta-ageing` (A24) and `force-variability-triceps-5-mvc-ageing` (A23) are still to be made again.
+  The engine does not change, and release 4.14.0 has the two as they were.
+- **`force-variability-triceps-5-mvc-ageing` (A23) and `delta-f-ta-ageing` (A24) were made again on version 5 of the ankle model, and their results are others** (issue #194; section 37.15 of the model notes). Each one keeps its task, its name and the changes of age, and its command was found for the maximal torque of the old ankle. In release 4.14.0 and now:
+  A23, 72.8 and 13.0 spikes/s in the fastest axon, and a CV of the torque of 3.28 and 2.12% (seeds 1 to 5), 2.78 and 4.6 times that of the young ankle with the same parameters, each at 5% of its own maximum, where people have 1.44; A24, 132.5 and 19.5 spikes/s, and a ΔF of 0.14 and 2.24 spikes/s, where the older adults have 2.29.
+  With these, no calibrated scenario drives an axon above 100 spikes/s, and all of them are on version 5 but `h-reflex-m-wave-published-ia` (B11), kept to compare. The engine does not change, and release 4.14.0 has the two as they were.
 - **A value of a table with more than 4 decimals is no longer rounded to 4** (engine suffix `num1`, issue #264). The columns of the original database had 4 decimals, and reading a scenario or saving it in the editor went on rounding to them without notice: one pulse
   every 15 s, written as 0.06667 Hz, ran at 0.0667 Hz, one every 14 992.5 ms, and 0.00005 was 0. Now 10 decimals are kept, enough for what somebody writes and few enough for the remainder of an account not to come in: 0.30000000000000004, as a sweep may write it,
   still gives the result of 0.3.

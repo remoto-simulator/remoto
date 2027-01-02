@@ -297,8 +297,9 @@ ADOPTED = "ankle"  # the shortcut to the current version of the profile
 AXON_LIMIT_HZ = 100.0  # the most that an axon of a tract keeps up (section 26.4 of the model notes)
 #: The scenarios kept to compare, with values that the profile replaced: they are never on it.
 TO_COMPARE = set(calibrated.SHOWS_ANOTHER_VALUE)
-#: The scenarios that are not on the adopted profile yet. One that is made again leaves this list, and the test below then holds it.
-WAITING = {"delta-f-ta-ageing", "force-variability-triceps-5-mvc-ageing"}
+#: The scenarios that are not on the adopted profile yet: none since issue #194. A new version of the profile may put some here, and one
+#: that is made again leaves this list, and the test below then holds it.
+WAITING: set[str] = set()
 #: What a scenario on the profile has with another value than the profile, on purpose. The reason is in the ``why`` of its diff.
 ON_PURPOSE = {
     "posterior-root-reflexes": {"settings.nerveStimulus.PTN.tauSensory"},
@@ -400,12 +401,12 @@ def again():
 
 
 def test_made_again_only_the_commands_are_left_to_search(again):
-    # this one is above the limit of an axon. The other commands of a contraction are searched again too, because the
-    # tracts of the profile have more axons, and no value here shows it
+    # none is above the limit of an axon since issue #194. The commands of a contraction are searched again with each new
+    # profile all the same, and no value here shows it
     profile = calibrated.profile(ADOPTED)
     left = {name: _problems(name, scenario, profile) for name, scenario in again.items()}
     assert all(len(said) == 1 and said[0].startswith("a command of ") for said in left.values() if said), left
-    assert {name for name, said in left.items() if said} == {"delta-f-ta-ageing"}
+    assert {name for name, said in left.items() if said} == set()
 
 
 def test_made_again_it_is_the_scenario_that_the_gate_tests(monkeypatch):
@@ -521,6 +522,34 @@ def test_a_new_setting_of_the_nerve_reaches_the_two_nerves_of_the_roots(monkeypa
         nerve: {"thresholdModel": "charge", "tauSensory": 0.3, "pulseSteps": "width"} for nerve in ("PTN", "CPN")}
 
 
+def _in_the_matrix():
+    """The scenarios that a row of the validity matrix names; ``-10-mvc`` after a name is that name with another end."""
+    notes = (REPO / "MODEL-NOTES.md").read_text(encoding="utf-8")
+    matrix = notes[notes.index("## The validity matrix"):notes.index("### References of the matrix")]
+    named = set()
+    for row in (line for line in matrix.splitlines() if line.startswith("|")):
+        last = ""
+        for name in re.findall(r"`(-?[a-z0-9]+(?:-[a-z0-9]+)+)`", row):
+            if name.startswith("-"):
+                name = "-".join(last.split("-")[:-name.count("-")]) + name
+            named.add(name)
+            last = name
+    return named
+
+
+def test_a_calibrated_scenario_has_a_row_in_the_matrix_or_says_that_it_has_none():
+    # the page of the model said "has a row in the matrix" of four that have none (issue #194)
+    named, said = _in_the_matrix(), {}
+    for name in NAMES:
+        diff = json.loads((calibrated.DIFFS / f"{name}.diff.json").read_text(encoding="utf-8"))
+        said[name] = diff.get("compared", True)
+    assert {name for name, compared in said.items() if compared is not True} == set(said) - named
+    # B15 compares its M wave with the controls of Simon et al. (2015), and the row of that measure was made with B11
+    assert {name: other for name, other in said.items() if isinstance(other, str)} == {
+        "m-wave-supramaximal": "h-reflex-m-wave-published-ia"}
+    assert "h-reflex-m-wave-published-ia" in named
+
+
 def test_the_scenarios_kept_to_compare_are_those_that_the_page_does_not_call_calibrated():
     java = _text(REPO / "remoto-storage/src/main/java/br/remoto/storage/scenario/PublicScenarioCatalog.java")
     listed = re.search(r"TO_COMPARE = java\.util\.Set\.of\(([^)]*)\)", java).group(1)
@@ -538,3 +567,44 @@ def test_a_scenario_that_would_lose_something_of_its_own_is_refused(monkeypatch)
     for name, lost in (("delta-f-ta-ageing", "motoneuronLoss"), ("posterior-root-reflexes", "nerveStimulus")):
         with pytest.raises(ValueError, match=lost):
             calibrated.remade(name)
+
+
+# ---------------------------------------------------------------- the layers of the public scenarios (issue #189)
+
+LAYERS = json.loads((calibrated.DIFFS / "layers.json").read_text(encoding="utf-8"))
+
+
+def _changes(name):
+    """What a scenario changes in the model; one that is not on the adopted profile yet, as it will be on it."""
+    if name in WAITING:
+        return calibrated.changes_of_the_model(calibrated.remade(name, ADOPTED))
+    return calibrated.changes_of_the_model(json.loads((calibrated.DIFFS / f"{name}{calibrated.SUFFIX}").read_text(encoding="utf-8")))
+
+
+def test_every_public_scenario_is_in_one_layer():
+    # main, variant, other, or legacy: with "legacy-" in the id, or kept to compare. One in two places is there twice
+    legacy = {p.stem for p in SCENARIOS.glob("legacy-*.json")} | TO_COMPARE
+    layers = [*LAYERS["main"], *LAYERS["variants"], *LAYERS["others"], *legacy]
+    assert sorted(layers) == sorted(p.stem for p in SCENARIOS.glob("*.json"))
+
+
+@pytest.mark.parametrize("name", [*LAYERS["main"], *LAYERS["others"]])
+def test_a_scenario_that_changes_nothing_in_the_person_has_the_values_of_the_model(name):
+    # all of them, but for those that layers.json says that it changes, and why; the numbers are compared cell by cell
+    scenario, profile = json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8")), calibrated.profile(ADOPTED)
+    assert name not in WAITING and scenario["origin"].get("model") == calibrated.model(profile)
+    own = LAYERS["own"].get(name, {})
+    assert _changes(name) == set(own) and all(own.values())
+    off = {re.sub(r"^settings\.(\w+).*|\[.*\]", r"\1", cell) for cell in _off_profile(scenario["legacy"], profile)}
+    assert off <= set(own)
+
+
+@pytest.mark.parametrize("name", LAYERS["variants"])
+def test_a_variant_says_all_that_it_changes_in_the_model(name):
+    said = LAYERS["variants"][name]
+    assert said and _changes(name) == set(said) and all(said.values())
+
+
+def test_the_other_texts_of_the_layers_are_of_the_scenarios_that_need_them():
+    assert all(LAYERS["others"].values()), "why it is not a main one"
+    assert set(LAYERS["own"]) <= {*LAYERS["main"], *LAYERS["others"]}

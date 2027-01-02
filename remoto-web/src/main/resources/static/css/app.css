@@ -434,6 +434,7 @@ label.botao { cursor: pointer; }
    #169); in the teaching group, the tasks of the guide */
 .parte[hidden] { display: none; }
 .nome-parte { margin: 10px 12px 4px; font: 600 .85rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--suave); }
+.camada { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--borda); line-height: 1.5; }
 .proposito-parte { margin: 0 12px 6px; color: var(--suave); font-size: .82rem; line-height: 1.45; }
 .lista-cenarios { list-style: none; margin: 0; padding: 0; }
 .cenario[hidden] { display: none; }

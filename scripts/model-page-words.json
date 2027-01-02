@@ -6,8 +6,8 @@
   "groups": {"motor pool": "núcleo motor", "nerve": "nervo", "H reflex": "reflexo H", "stretch reflex": "reflexo de estiramento"},
   "versions": {
     "1": { "section": "37.1",
-      "en": ["Gathers values that were found one at a time, in separate studies of the calibration.", "Used by the public scenarios of this page."],
-      "pt": ["Reúne valores encontrados um de cada vez, em estudos separados da calibração.", "Usada pelos cenários públicos desta página."] },
+      "en": ["Gathers values that were found one at a time, in separate studies of the calibration.", "Kept, to repeat earlier results."],
+      "pt": ["Reúne valores encontrados um de cada vez, em estudos separados da calibração.", "Guardada, para repetir resultados anteriores."] },
     "2": { "section": "37.9",
       "en": ["The values chosen together, after corrections of the engine, each with its source.", "Kept, to repeat earlier results."],
       "pt": ["Os valores escolhidos em conjunto, depois de correções do motor, cada um com a sua fonte.", "Guardada, para repetir resultados anteriores."] },
@@ -18,8 +18,8 @@
       "en": ["Version 3 with a smaller slow potassium conductance in the motoneurons of the triceps surae. It gained three comparisons with people and lost three.", "Tried and not adopted. Kept so that the search can be repeated."],
       "pt": ["A versão 3 com uma condutância menor do potássio lento nos motoneurônios do tríceps sural. Ganhou três comparações com pessoas e perdeu três.", "Tentada e não adotada. Guardada para que a busca possa ser repetida."] },
     "5": { "section": "37.15",
-      "en": ["Version 3 with a pulse that lasts exactly its width, a wider spread of the thresholds of the axons with larger Ia synapses, smaller synapses of the descending tract on the soleus with more axons, and a slow potassium that closes faster along the slow units of the triceps surae. 105 of 129 comparisons are inside people, against 96, and the maximal torque is above them.", "The current one. Adopted, and not yet through the gate."],
-      "pt": ["A versão 3 com um pulso que dura exatamente a sua largura, limiares dos axônios mais espalhados com sinapses Ia maiores, sinapses menores do trato descendente no sóleo com mais axônios, e um potássio lento que fecha mais depressa ao longo das unidades lentas do tríceps sural. Ficam dentro das pessoas 105 de 129 comparações, contra 96, e o torque máximo fica acima delas.", "A atual. Adotada, e ainda não testada no marco."] }
+      "en": ["Version 3 with a pulse that lasts exactly its width, a wider spread of the thresholds of the axons with larger Ia synapses, smaller synapses of the descending tract on the soleus with more axons, and a slow potassium that closes faster along the slow units of the triceps surae. With the sensory fibres off, 105 of 129 comparisons are inside people, against 96 in version 3, and the maximal torque is above them. With the fibres on it is no better than version 3: 9 of 16 lines of a contraction are inside, against 10.", "The current one. Adopted, and not yet through the gate."],
+      "pt": ["A versão 3 com um pulso que dura exatamente a sua largura, limiares dos axônios mais espalhados com sinapses Ia maiores, sinapses menores do trato descendente no sóleo com mais axônios, e um potássio lento que fecha mais depressa ao longo das unidades lentas do tríceps sural. Com as fibras sensitivas desligadas, ficam dentro das pessoas 105 de 129 comparações, contra 96 na versão 3, e o torque máximo fica acima delas. Com as fibras ligadas ela não é melhor que a versão 3: ficam dentro 9 de 16 medidas de uma contração, contra 10.", "A atual. Adotada, e ainda não testada no marco."] }
   },
   "parts": [
     { "en": "Muscles and EMG", "pt": "Músculos e EMG", "values": {
@@ -160,9 +160,15 @@
       { "row": "second posterior root reflex over the first, SOL, at 25, 50, 200 and 400 ms", "mark": "open",
         "en": ["Second posterior root reflex over the first, soleus, at 25, 50, 200 and 400 ms", "in part: at 50 and 200 ms"],
         "pt": ["Segundo reflexo das raízes posteriores sobre o primeiro, sóleo, a 25, 50, 200 e 400 ms", "em parte: a 50 e 200 ms"] },
+      { "row": "strength of the pulse, times the motor threshold, where the reciprocal inhibition begins; where it stops growing", "mark": "does-not-reproduce",
+        "en": ["Reciprocal inhibition of the soleus: strength of the pulse, times the motor threshold, where it begins; where it stops growing", "does not reproduce"],
+        "pt": ["Inibição recíproca do sóleo: força do choque, em vezes o limiar motor, em que começa; em que para de crescer", "não reproduz"] },
       { "row": "recurrent inhibition, units that fire again; Ib inhibition, reflex over the test", "mark": "does-not-reproduce",
         "en": ["Recurrent inhibition (units that fire again) and Ib inhibition (reflex over the test)", "does not reproduce"],
         "pt": ["Inibição recorrente (unidades que disparam de novo) e inibição Ib (reflexo sobre o teste)", "não reproduz"] }
-    ] }
+    ],
+      "note": {
+        "en": "In people the reciprocal inhibition begins near 0.6 of the motor threshold of the tibialis anterior and grows with the pulse (Crone et al., 1987; Schieppati et al., 1990). In version 5 it begins at 0.40, and from 0.45 on it is always the same, because nearly all the interneurons of the pathway already fire (sections 45.4 and 45.7; issue #270).",
+        "pt": "Nas pessoas, a inibição recíproca começa perto de 0,6 do limiar motor do tibial anterior e cresce com o choque (Crone et al., 1987; Schieppati et al., 1990). Na versão 5 ela começa em 0,40, e de 0,45 em diante é sempre a mesma, porque quase todos os interneurônios da via já disparam (seções 45.4 e 45.7; issue #270)." } }
   ]
 }

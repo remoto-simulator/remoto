@@ -139,6 +139,11 @@ class QuickGuideTest {
                 .as("the keyboard does not stay in a panel that is hidden").contains("if (focusLost) document.querySelector(");
         assertThat(between(app, "function revealScenario(id) {", "// ---- erase"))
                 .as("a scenario shown brings its list, and its text").contains("showTab('cenarios');").contains("choose(id);");
+        assertThat(app).as("back to the line that was clicked, and not to its copy in \"Start here\" (issue #189)")
+                .contains("chosenLine = line.closest('.cenario');").contains("const li = same ? chosenLine : cardOf(chosen);")
+                .as("of two lines, the one in an open group").contains("lines.find((li) => !li.hidden && li.closest('details[open]')) || lines[0];");
+        assertThat(Files.readString(STATIC.resolveSibling(Path.of("templates", "fragments.html")), StandardCharsets.UTF_8))
+                .as("a scenario with no theme is not one to start from").contains("th:unless=\"${g.key == 'other'}\"");
         String css = Files.readString(STATIC.resolve(Path.of("css", "app.css")), StandardCharsets.UTF_8);
         assertThat(css)
                 .as("on one column, the top of the home page before the list")

@@ -106,19 +106,19 @@
             <a href="../simulator/en/">public demo</a>, or <code>http://localhost:8081/simulator/</code> after
             <a href="#local">starting ReMoto on your own machine</a>.
           </p>
-          <p>The page has three tabs, each with the whole width: <b>Scenarios</b>, where the work starts,
-            <b>My simulations</b>, with what you have already run, and <b>Results</b>, with the simulation you have
-            open. Under Scenarios, the list is on the left and the text of the scenario you choose on the right; until
-            you choose one, the page shows <b>Open an example</b>, the four steps and your recent simulations. The
-            search box filters by name, code, id or description (matching both English and Portuguese), and the buttons
-            under it show only the calibrated scenarios, as the page opens, only the legacy ones or all of them; the
-            search looks in all of them, whichever button is chosen. The list starts with the group
-            <i>My scenarios</i>, with your copies and the scenarios you imported (<b>Import…</b> is at the top of the
-            list, <b>Export all</b> at the foot of the group), and goes on with the public scenarios that ship with the
-            simulator, grouped by theme and lettered A to I by scientific relevance, the last group being
-            <i>Teaching scenarios</i>. A copy of a public scenario shows that scenario's name and the label
-            <i>copy of B1</i> until you rename it. At the foot of the page, <b>My data</b> exports everything at once or
-            erases the browser workspace.</p>
+          <p>The page has three tabs, each with the whole width: <b>Scenarios</b>, where the work starts, <b>My
+            simulations</b>, with what you have already run, and <b>Results</b>, with the simulation you have open.
+            Under Scenarios, the list is on the left and the text of the scenario you choose on the right; until you
+            choose one, the page shows <b>Open an example</b>, the four steps and your recent simulations. The search
+            box filters by name, code, id or description (matching both English and Portuguese), and the buttons under
+            it show only the calibrated scenarios, as the page opens, only the legacy ones or all of them; the search
+            looks in all of them, whichever button is chosen. The list starts with the group <i>My scenarios</i>, with
+            your copies and the scenarios you imported (<b>Import…</b> is at the top of the list, <b>Export all</b> at
+            the foot of the group), and with the group <a href="scenarios/#main">Start here</a>, whose scenarios a new
+            study starts from. It goes on with the public scenarios that ship with the simulator, grouped by theme and
+            lettered A to I by scientific relevance, the last group being <i>Teaching scenarios</i>. A copy of a public
+            scenario shows that scenario's name and the label <i>copy of B1</i> until you rename it. At the foot of the
+            page, <b>My data</b> exports everything at once or erases the browser workspace.</p>
           <p>The text of a scenario says what it simulates, what to look at and what to change; the numbers and the
             sources are under <b>Details and sources</b>. The buttons are above it: <b>Run</b> (starts the scenario as
             it is), <b>Edit</b> (creates a copy in <i>My scenarios</i> and opens the editor; if you already have copies,
@@ -223,8 +223,8 @@
             live, with an estimate of the time left once the run gets going. Every run also appears under <i>My
               simulations</i>, with its status, run time and actions to view, <b>Keep</b> (pin), export as <code>.zip</code>
             or cancel/delete (<b>&times;</b>).</p>
-          <p>The models are detailed, and therefore slow: one simulated second of the public scenarios takes 19 to 42
-            seconds with four threads on a laptop CPU (Table 2), and scenarios range from 50 ms to 30 s of simulated time
+          <p>The models are detailed, and therefore slow: one simulated second of the scenarios of Table 2 takes 12 to
+            27 seconds with four threads on a laptop CPU, and scenarios range from 50 ms to 60 s of simulated time
             &mdash; the list says how much each one takes. On a shared public server, runs share CPU slots in a fair round-robin queue and
             the panel shows your position while waiting; <a href="#local">on your own machine</a> there is no queue.</p>
           <p>On a memory-constrained server, a built-in memory guard stops simulations that would exhaust RAM and tells
@@ -237,9 +237,9 @@
         <div class="tbl-wrap mw-50">
           <table>
             <caption><b>Table 2</b>Wall-clock time for one simulated second, from the command line, including the start
-              of the JVM and writing results: median of three runs on an Intel Core i5-10210U (4 physical cores, 8
-              threads), engine <code>remoto-legacy-2b5-rng1-syn2-int1-strict1</code>. Outputs in both columns are
-              identical byte for byte.</caption>
+              of the JVM and writing results: median of three runs on a laptop with an Intel Core i3-8130U (2
+              physical cores, 4 threads), with the engine of release 4.15.0. Outputs in both columns are identical byte
+              for byte.</caption>
             <thead>
               <tr>
                 <th scope="col">Scenario</th>
@@ -250,18 +250,18 @@
             <tbody>
               <tr>
                 <th scope="row">Soleus contraction</th>
-                <td class="num">29 s</td>
-                <td class="num">19 s</td>
+                <td class="num">14 s</td>
+                <td class="num">12 s</td>
               </tr>
               <tr>
                 <th scope="row">Isometric contraction with the four ankle muscles</th>
-                <td class="num">71 s</td>
-                <td class="num">42 s</td>
+                <td class="num">35 s</td>
+                <td class="num">27 s</td>
               </tr>
               <tr>
                 <th scope="row">20 Hz command modulated at 1 Hz</th>
-                <td class="num">30 s</td>
-                <td class="num">20 s</td>
+                <td class="num">16 s</td>
+                <td class="num">12 s</td>
               </tr>
             </tbody>
           </table>

@@ -82,6 +82,31 @@ public class ScenarioTexts {
         }
     }
 
+    /**
+     * What each variant changes in the person (issue #189), by id, in the language of this request. English has it in
+     * {@link PublicScenarioCatalog#LAYERS}; another language in {@code <id>.changes}, in the same order with a bar
+     * between two, and keeps the English where it has none.
+     */
+    public Map<String, List<String>> variants(PublicScenarioCatalog.Layers layers) {
+        Map<String, List<String>> out = new java.util.HashMap<>();
+        layers.variants().forEach((id, changes) -> {
+            String texts = ofThisLanguage().getProperty(id + ".changes");
+            out.put(id, texts == null ? List.copyOf(changes.values()) : List.of(texts.split(" \\| ")));
+        });
+        return out;
+    }
+
+    /** Why each of the other experiments on the model is not a main one: {@code <id>.reason}, as above. */
+    public Map<String, String> others(PublicScenarioCatalog.Layers layers) {
+        Map<String, String> out = new java.util.HashMap<>();
+        layers.others().forEach((id, reason) -> out.put(id, ofThisLanguage().getProperty(id + ".reason", reason)));
+        return out;
+    }
+
+    private Properties ofThisLanguage() {
+        return byLanguage.computeIfAbsent(LocaleContextHolder.getLocale().getLanguage(), ScenarioTexts::load);
+    }
+
     /** The texts of each scenario, by id, in the language of this request. */
     public Map<String, Texts> of(java.util.List<Scenario> scenarios) {
         Map<String, Texts> out = new java.util.HashMap<>();

@@ -2538,6 +2538,12 @@ times the motor threshold of the tibialis anterior (10.4 to 11.0 mA). Mean of th
   grows to 1.25 or more. Above 0.7 nothing in the input changes, so no value of the interneurons can make the
   inhibition grow there. The list of issue #211 has only parameters of the interneurons; the search adds the thresholds
   of the Ia fibres of the tibialis anterior.
+- **Version 5 of the profile has the same error** (added on 2027-01-01; the same command with `--profile ankle-5`, seeds and step). The reflex is 1.00, 0.97, 0.89, 0.82 and 0.83 of
+  the test at 0.30, 0.35, 0.40, 0.45 and 0.5 of the motor threshold, and stays at 0.83 up to 2.0. The interneurons that fire are 0, 60, 159, 349 and 350. So the inhibition begins near 0.40, where
+  every seed has it, and no longer grows from 0.45 on.
+  - The motor threshold is lower there, 6.9 to 8.7 mA, because the thresholds of the axons are more spread (section 14.8). Until this day the example looked for it from 10 mA up, which is right for version 3 only.
+  - The inhibition is still largest at 2 ms: 0.83, 0.91, 0.92 and 0.95 at 2, 3, 4 and 5 ms. Half the step gives the same fibres and interneurons at each strength, and the reflex within 0.01.
+  - The table of section 37.15 has 0.77 at 2 ms because it is another cut of the same model: the median of seeds 6 to 10, and not the mean of seeds 1 to 5, on the EMG with no filter. In seeds 1 to 5 that EMG gives 0.83 too, so what differs is the seeds.
 
 **The measure in people.** Crone et al. (1987), Fig. 1B: one person at rest, one pulse of 1 ms, the interval with the most
 inhibition; the text says that three people measured in detail and ten in trials agree. The inhibition is what the reflex
