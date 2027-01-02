@@ -105,6 +105,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **The range of people of the reflex gain of the ankle in three tables of the model notes** (issue #194; sections 37.10, 37.12 and 37.15). It is 4.9 to 17.1 N·m·s/rad, with a median of 7.5, and not 8.2 to 19.6, with a median of 10.9. Both come from the
+  data of van 't Veld et al. (2021a); the old one was measured without taking the mean of the torque out first, as section 25.6 asks for and as the gain of the model was. With either range the model is below every person, and none of the 129 lines compared
+  with a range of people changes side, in version 3 with the exact pulse or in version 5. No value, no scenario and no result of the simulator changes.
 - **The user manual says that a tract takes at most 5,000 axons from a CSV file of spike trains**, the limit since 4.13.0 (issue #230). It still said 1,000. A test now holds the manual to the limits of the code.
 - **The knee angle of the gastrocnemii is said as the program has it** (issue #271). The page of the equations, the help of the parameter in the editor and the comment of the code said that the geometry exists with the knee at 0° only. MG and LG have it at 0° in the four joint models,
   and at 90° in the position task and the inverted pendulum, as the guide and the figure of the editor already said; SOL and TA do not depend on the knee. A test pins it through the joint models. No result of the simulator changes.

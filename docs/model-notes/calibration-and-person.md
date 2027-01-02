@@ -1110,7 +1110,7 @@ counts as a change, and what would stop version 3, was written before the runs. 
 | plateau rate of the SOL at 10, 30 and 50% (spikes/s) | 7.3, 8.0, 8.7 | 7.1, 7.9, 8.7 | 5.6–8.6, 7.2–9.6, 7.9–10.0* |
 | slope of the rate against the force at 10, 30 and 50%, SOL (Hz per % MVC) | 0.47, 0.25, 0.19 | 0.39, 0.25, 0.20 | 0.13–0.68, 0.19–0.38, 0.15–0.45* |
 | median frequency of the EMG of the TA at 5, 10 and 20% (Hz) | 106.0, 112.5, 115.9 | 111.8, 112.5, 109.2 | 96.5 ± 15.2, 97.6 ± 18.0, 99.8 ± 19.6 |
-| reflex gain G (N·m·s/rad) and stiffness K (N·m/rad) of the stretch reflex, 4.9 N·m above rest, seeds 1 to 3 | −1.7, 20.1 | −1.5, 21.7 | 10.9 (8.2–19.6), 85.3 (66.2–96.4) |
+| reflex gain G (N·m·s/rad) and stiffness K (N·m/rad) of the stretch reflex, 4.9 N·m above rest, seeds 1 to 3 | −1.7, 20.1 | −1.5, 21.7 | 7.5 (4.9–17.1), 85.3 (66.2–96.4) |
 
 In the lines with *, the numbers in parentheses are the lowest and the highest person, not the quartiles.
 
@@ -1411,7 +1411,7 @@ The next table has them, each the median of the five seeds. *Fitted* says whethe
 | the same, between SOL–GM, SOL–GL and GM–GL | no | from 0.104, 0.115, 0.138* | 0.120, 0.119, 0.123† |
 | the same runs: variation of the intervals of SOL, GM and GL | no | 0.11–0.17 | 0.118, 0.115, 0.117 |
 | the same runs: SD of the force (% MVC) and rate of the SOL (spikes/s) | no | 0.21–1.00, to 10.3* | 0.48, 9.84 |
-| reflex gain G (N·m·s/rad) | no | 8.2–19.6 | −1.8† |
+| reflex gain G (N·m·s/rad) | no | 4.9–17.1 | −1.8† |
 | stiffness K (N·m/rad) | no | 66.2–96.4 | 21.9† |
 | **TA:** maximal torque at −15° (N·m) | no | 17.4–29.9 | 25.0 |
 | rate of the S, FR and FF units in the maximal contraction (spikes/s) | no | 28.1 ± 5.8; at most 33.2 ± 14.7 in a ramp | 36.9, 30.9, 36.7 |
@@ -1793,7 +1793,7 @@ The lines of the tibialis anterior are those of version 3 with seeds 1 to 5: no 
 | the same, between SOL–GM, SOL–GL and GM–GL | from 0.104, 0.115, 0.138* | 0.128, 0.124, 0.123† | 0.134, 0.136, 0.159 |
 | the same runs: variation of the intervals of SOL, GM and GL | 0.11–0.17 | 0.118, 0.116, 0.117 | 0.131, 0.111, 0.111 |
 | the same runs: SD of the force (% MVC) and rate of the SOL (spikes/s) | 0.21–1.00, to 10.3* | 0.47, 9.80 | 0.47, 9.19 |
-| reflex gain G (N·m·s/rad) | 8.2–19.6 | −1.7† | −1.4† |
+| reflex gain G (N·m·s/rad) | 4.9–17.1 | −1.7† | −1.4† |
 | stiffness K (N·m/rad) | 66.2–96.4 | 22.4† | 21.7† |
 | ΔF of the TA at 20% (spikes/s) | 3.36–4.98 | 2.73† | 2.73† |
 | **TA:** maximal torque at −15° (N·m) | 17.4–29.9 | 25.0 | 25.0 |
@@ -1825,6 +1825,9 @@ Of the 36 lines of section 41.7 that have a range of people, 31 are inside in bo
 - **The threshold of the H reflex, Hmax/Mmax and the M wave at Hmax** have the lowest and the highest median of the eight widths, and how many are inside. The other lines have the median and, in parentheses, the lowest and the highest seed.
 - **The maximal M wave of the soleus** is inside in the median, and one of the five seeds, 18.2 mV, is above people.
 - **In the train at 1 Hz with a first reflex of 19% of Mmax** there is no current for it in two of the three seeds: at the smallest current of the curve the reflex already has 22 and 21% of Mmax. So that line of section 37.12 is not in the table.
+- **The range of people of the reflex gain was corrected on 2027-01-01**, here and in the tables of sections 37.10 and 37.12: 4.9 to 17.1 N·m·s/rad, median 7.5, and not 8.2 to 19.6, median 10.9. Both come from the data of van 't Veld et al. (2021a), 10 people at −5 N·m.
+  The old one was measured without taking the mean of the torque out first, which adds to the gain (section 25.6). The gain of the model and the range of the stiffness were already without that error. With either range, versions 2, 3 and 5
+  of the profile are below every person, and, counted again by program in the seeds 6 to 10, none of the 129 lines changes side: 96 are inside in the base and 105 in version 5.
 
 **What is not known yet.** The lines that changed side were not measured at half the step, which point 4 of section 37.13 asks for to say which ones are at the edge; the set that fits with the afferents on was not searched; and the gate has not been run on this version.
 
