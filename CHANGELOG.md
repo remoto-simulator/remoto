@@ -20,6 +20,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The site and the manual say that ReMoto does not make a diagnosis** (issue #279). In the manual and at the opening of the group of the demyelinating diseases: it helps to reason about the mechanism behind a clinical sign or a nerve test, in research and in
+  teaching, and it must not guide the care of a patient. The home page has the same in one line.
 - **The editor says what each parameter is** (issue #265). One or two short sentences open on the name of the parameter, with the mouse, a click or a touch, and with the keyboard on the ƒ beside it, on every screen and on
   *All parameters*, in English and in Portuguese. So do the names that are codes, as `gKQ`, `FR` and `RC`. The names of the conductances stay on one line. No value, no scenario and no result of the simulator changes.
 - **A run can save less: `--without force,emg,membrane`** (issue #255, first step). It leaves out of the results the forces with the rest of the muscle, the receptors and the joint; the EMG; or the signals of the stored neurons, in `remoto run`,

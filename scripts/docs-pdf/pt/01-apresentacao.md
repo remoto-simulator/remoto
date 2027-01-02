@@ -46,6 +46,10 @@ que não foi conferida, não pode ser. A matriz não está impressa neste manual
 a muda. A da versão no ar está em {{site}}guide/pt/validity/, onde dá para filtrar por status, por origem e por texto;
 as linhas dela estão em inglês.
 
+O ReMoto ajuda a raciocinar sobre o mecanismo por trás de um sinal clínico ou de um exame dos nervos, na
+pesquisa e no ensino. Ele não faz diagnóstico e não deve orientar o cuidado de um paciente. O que já foi
+comparado com dados de pessoas, e com que resultado, está na matriz acima.
+
 ## O que dá para fazer
 
 A tabela resume os tipos de experimento que o ReMoto roda e de onde partir para cada um. Os códigos (A1,

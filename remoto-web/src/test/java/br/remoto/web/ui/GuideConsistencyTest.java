@@ -258,6 +258,19 @@ class GuideConsistencyTest {
         }
     }
 
+    /** The reader who comes from the clinic finds what ReMoto is for, and what it does not do (issue #279). */
+    @Test
+    void theSiteAndTheManualSayThatReMotoMakesNoDiagnosis() throws IOException {
+        for (Path text : List.of(DOCS.resolve("guide/scenarios/index.html"), Path.of("..", "scripts/docs-pdf/en/01-introduction.md"))) {
+            assertThat(plainText(text)).as("%s", text).contains("It does not make a diagnosis, and it must not guide the care of a patient.");
+        }
+        for (Path text : List.of(DOCS.resolve("guide/pt/scenarios/index.html"), Path.of("..", "scripts/docs-pdf/pt/01-apresentacao.md"))) {
+            assertThat(plainText(text)).as("%s", text).contains("Ele não faz diagnóstico e não deve orientar o cuidado de um paciente.");
+        }
+        assertThat(plainText(DOCS.resolve("index.html"))).contains("and does not make a diagnosis.");
+        assertThat(plainText(DOCS.resolve("pt/index.html"))).contains("e não faz diagnóstico.");
+    }
+
     private static String plainText(Path file) throws IOException {
         String html = Files.readString(file, StandardCharsets.UTF_8);
         String noTags = html.replaceAll("<[^>]+>", " ");
