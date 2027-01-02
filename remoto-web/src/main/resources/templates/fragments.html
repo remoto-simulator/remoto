@@ -120,7 +120,8 @@
       </summary>
       <th:block th:if="${g.key != 'teaching'}">
         <section class="parte" th:unless="${#lists.isEmpty(g.scenarios)}">
-          <h3 class="nome-parte"
+          <!--/* those with no theme, of an installation with its own, are in no layer */-->
+          <h3 class="nome-parte" th:unless="${g.key == 'other'}"
               th:text="#{scenarios.main.part(${#lists.size(g.scenarios)})}">Comece por aqui (8)</h3>
           <ul class="lista-cenarios">
             <th:block th:each="s : ${g.scenarios}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>

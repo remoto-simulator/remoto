@@ -92,6 +92,7 @@
   // come back to it.
   let tab = 'cenarios';
   let chosen = null;     // the scenario whose text is in view
+  let chosenLine = null; // the line it was chosen by: a main scenario has two, in "Start here" and in its theme
   let current = null;    // the run open in "Resultados"
   function showTab(name) {
     tab = name;
@@ -161,13 +162,15 @@
     const line = event.target.closest('a[data-escolher]');
     if (line && plain) {
       event.preventDefault();
-      choose(line.closest('.cenario').dataset.scenarioId);
+      chosenLine = line.closest('.cenario');
+      choose(chosenLine.dataset.scenarioId);
       recordAddress();
       if (stacked()) atTheTop(true);
       return;
     }
     if (event.target.closest('[data-voltar-lista]')) {
-      const li = cardOf(chosen);
+      const same = chosenLine && chosenLine.isConnected && chosenLine.dataset.scenarioId === chosen;
+      const li = same ? chosenLine : cardOf(chosen);
       choose(null);
       recordAddress();
       if (li) {
@@ -273,9 +276,13 @@
     .find((tr) => tr.dataset.runId === runId);
   const runsOf = (scenarioId) => [...document.querySelectorAll('#execucoes .linha-execucao')]
     .filter((tr) => tr.dataset.scenario === scenarioId);
-  // the line of a scenario in the list (the first: one of a course is in its theme too), and its text
-  const cardOf = (scenarioId) => [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
-    .find((li) => li.dataset.scenarioId === scenarioId);
+  // the line of a scenario in the list, and its text. One with two lines (a main one, one of a course) has the
+  // first that is in view, in an open group, or else the first
+  const cardOf = (scenarioId) => {
+    const lines = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
+      .filter((li) => li.dataset.scenarioId === scenarioId);
+    return lines.find((li) => !li.hidden && li.closest('details[open]')) || lines[0];
+  };
   const fichaOf = (scenarioId) => [...document.querySelectorAll('#cenarios .ficha')]
     .find((x) => x.dataset.ficha === scenarioId);
 
@@ -898,8 +905,7 @@
   }, true);
 
   // the text of a scenario, with its line in view in the list: its group opened, and what hid it (the
-  // search, the filter) cleared. One's own are in "Meus cenários", the first group, and a public one
-  // in its theme, the first group it is in
+  // search, the filter) cleared. One's own are in "Meus cenários", the first group; for a public one, see cardOf
   function revealScenario(id) {
     const li = cardOf(id);
     if (!li) return false;
