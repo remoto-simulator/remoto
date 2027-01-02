@@ -150,8 +150,7 @@ class CalciumRuleOldFileIntegrationTest {
     @Test
     void theCopyOfARunOfAnEarlierReleaseRunsAsItRan() throws Exception {
         String now = run("{\"scenario\":" + old + "}");
-        UserId owner = new UserId((String) session.getAttribute(CallerResolver.AREA_ATTRIBUTE));
-        String former = repository.create(owner, codec.fromBytes(old.getBytes(StandardCharsets.UTF_8), Scenario.class), FORMER_ENGINE).runId();
+        String former = repository.create(owner(), codec.fromBytes(old.getBytes(StandardCharsets.UTF_8), Scenario.class), FORMER_ENGINE).runId();
 
         String editor = mvc.perform(post("/ui/runs/" + former + "/edit-copy").session(session).with(csrf()))
                 .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
@@ -199,11 +198,17 @@ class CalciumRuleOldFileIntegrationTest {
         }
         assertThat(status).as("the run %s", id).isEqualTo("DONE");
         Map<String, String> digests = new TreeMap<>();
-        try (Stream<Path> files = Files.walk(data)) {
-            files.filter(p -> p.toString().endsWith(".csv.gz") && p.toString().contains(id)).forEach(p -> digests.put(p.getFileName().toString(), digest(p)));
+        // only the folder of this run, which has ended: another run of the test may still be renaming its files
+        try (Stream<Path> files = Files.list(repository.resultsDir(owner(), id))) {
+            files.filter(p -> p.toString().endsWith(".csv.gz")).forEach(p -> digests.put(p.getFileName().toString(), digest(p)));
         }
         assertThat(digests).containsKeys("forca-SOL.csv.gz", "disparos-SOL.csv.gz");
         return digests;
+    }
+
+    /** The area of the session of the test, where its runs are. */
+    private UserId owner() {
+        return new UserId((String) session.getAttribute(CallerResolver.AREA_ATTRIBUTE));
     }
 
     private static String digest(Path file) {
