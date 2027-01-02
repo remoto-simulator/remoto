@@ -30,7 +30,8 @@ A diff file holds:
   applied to the original before the changes of the diff, so the diff holds only the protocol of
   its task and the diff wins where both set a value;
 - ``compared`` (optional): ``false`` for a clone not yet compared with people, which the page of
-  scenarios marks apart until a row of the validity matrix compares it (issue #170).
+  scenarios marks apart until a row of the validity matrix compares it (issue #170); or the id of
+  the scenario with which the row of its measure was made, when it is not this one (issue #194).
 
 A profile, ``profiles/<name>.profile.json``, gathers the values the calibration measured for a
 muscle or a nucleus in any task. It holds ``description``, ``settings``, ``why`` and ``tables``

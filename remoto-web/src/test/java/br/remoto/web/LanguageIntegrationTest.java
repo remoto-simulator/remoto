@@ -166,9 +166,11 @@ class LanguageIntegrationTest {
                 "data-mostrar-cenario=\"legacy-force-variability\"");
         assertThat(card(pt, "legacy-force-variability")).contains("Versões calibradas:",
                 "data-mostrar-cenario=\"force-variability-triceps-5-mvc-ageing\"");
-        // the clones with the calibrated profile were compared with people in issue #188: no scenario has the mark
-        // "updated, not compared" now (PublicScenarioCatalogTest checks which would have it)
-        assertThat(pt).doesNotContain("selo-atualizado");
+        // no row of the validity matrix is of these three (issue #194); a test of pyremoto holds the mark to the matrix
+        for (String id : java.util.List.of("m-wave-motoneuron-loss", "h-reflex-spasticity", "position-task-ageing")) {
+            assertThat(card(pt, id)).as(id).contains("class=\"selo-calibrado selo-atualizado\"", "atualizado, não comparado", "a partir de");
+        }
+        assertThat(card(pt, "m-wave-supramaximal")).as("its text compares it").doesNotContain("selo-atualizado");
         assertThat(card(pt, "ankle-perturbations"))
                 .contains("class=\"selo-calibrado\"", "a partir de", "data-mostrar-cenario=\"legacy-ankle-perturbations\"")
                 .as("a clone is not the configuration of the old database").doesNotContain("banco-original");
@@ -195,9 +197,8 @@ class LanguageIntegrationTest {
 
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(en).contains("Legacy (13)", "Calibrated versions:", "Start here (8)", "Variants (2)")
-                .doesNotContain("updated, not compared");
-        assertThat(card(en, "position-task-ageing")).contains("Variant of the ankle model:",
+        assertThat(en).contains("Legacy (13)", "Calibrated versions:", "Start here (8)", "Variants (2)");
+        assertThat(card(en, "position-task-ageing")).contains("updated, not compared", "Variant of the ankle model:",
                 "from the largest down; the units that stay 1.32 times stronger and larger; the persistent currents scaled by 0.54.");
     }
 

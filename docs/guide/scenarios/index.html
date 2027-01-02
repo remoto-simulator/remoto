@@ -161,8 +161,21 @@
           <p>The mark <i>updated, not compared</i> means that
             no row of the <a href="../validity/">validity matrix</a> compares that scenario with people yet. The mark
             <i>kept to compare</i> is of a scenario that keeps published values on purpose: it comes with the legacy
-            ones, and a new study does not start from it. The themes C, D, F and H have no calibrated scenario yet
-            (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).</p>
+            ones, and a new study does not start from it.</p>
+          <p>Four themes have no calibrated scenario yet
+            (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>):</p>
+          <ul>
+            <li><b>C, descending command and identification:</b> it has not been made yet, and a measure in people to
+              compare it with is still to be looked for.</li>
+            <li><b>D, recurrent inhibition:</b> it has not been made yet. The measure of people that was found says
+              nothing of the Renshaw cells of the model, in which the second reflex does not come back with them or
+              without them (section 45.2 of <code>MODEL-NOTES.md</code>).</li>
+            <li><b>F, posture and biomechanics:</b> it has not been made yet. Upright stance depends on the stretch
+              reflex, and the reflex gain and the stiffness of the ankle are outside the validity of the model (section
+              25.7).</li>
+            <li><b>H, the whole model:</b> it has not been made yet. The legacy one is a tour of the simulator, and not
+              an experiment.</li>
+          </ul>
           <p><b>The legacy ones are there to validate the work already published with them.</b> Their id starts with
             <code>legacy-</code>, and they keep the values of the model as published. In several rows of the validity
             matrix, those values do not reproduce people.</p>

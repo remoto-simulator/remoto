@@ -522,6 +522,34 @@ def test_a_new_setting_of_the_nerve_reaches_the_two_nerves_of_the_roots(monkeypa
         nerve: {"thresholdModel": "charge", "tauSensory": 0.3, "pulseSteps": "width"} for nerve in ("PTN", "CPN")}
 
 
+def _in_the_matrix():
+    """The scenarios that a row of the validity matrix names; ``-10-mvc`` after a name is that name with another end."""
+    notes = (REPO / "MODEL-NOTES.md").read_text(encoding="utf-8")
+    matrix = notes[notes.index("## The validity matrix"):notes.index("### References of the matrix")]
+    named = set()
+    for row in (line for line in matrix.splitlines() if line.startswith("|")):
+        last = ""
+        for name in re.findall(r"`(-?[a-z0-9]+(?:-[a-z0-9]+)+)`", row):
+            if name.startswith("-"):
+                name = "-".join(last.split("-")[:-name.count("-")]) + name
+            named.add(name)
+            last = name
+    return named
+
+
+def test_a_calibrated_scenario_has_a_row_in_the_matrix_or_says_that_it_has_none():
+    # the page of the model said "has a row in the matrix" of four that have none (issue #194)
+    named, said = _in_the_matrix(), {}
+    for name in NAMES:
+        diff = json.loads((calibrated.DIFFS / f"{name}.diff.json").read_text(encoding="utf-8"))
+        said[name] = diff.get("compared", True)
+    assert {name for name, compared in said.items() if compared is not True} == set(said) - named
+    # B15 compares its M wave with the controls of Simon et al. (2015), and the row of that measure was made with B11
+    assert {name: other for name, other in said.items() if isinstance(other, str)} == {
+        "m-wave-supramaximal": "h-reflex-m-wave-published-ia"}
+    assert "h-reflex-m-wave-published-ia" in named
+
+
 def test_the_scenarios_kept_to_compare_are_those_that_the_page_does_not_call_calibrated():
     java = _text(REPO / "remoto-storage/src/main/java/br/remoto/storage/scenario/PublicScenarioCatalog.java")
     listed = re.search(r"TO_COMPARE = java\.util\.Set\.of\(([^)]*)\)", java).group(1)

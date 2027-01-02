@@ -110,6 +110,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **Three calibrated scenarios say that no row of the validity matrix compares them with people** (issue #194): `m-wave-motoneuron-loss` (B16), `h-reflex-spasticity` (B17) and `position-task-ageing` (G13) have the mark *updated, not compared* in the list. The page of the ankle model said that they
+  have a row, and said it of `m-wave-supramaximal` (B15) too, whose M wave has the row that was made with B11. A test holds the marks to the matrix. The guide of the scenarios also says why the themes C, D, F and H have no calibrated scenario. No scenario and no result changes.
 - **The run times of the quick guide, of the manual and of the editor are of this engine** (issue #279). They were of an engine of long ago: 19 to 42 seconds of clock for one simulated second, with four threads. They are now 12 to 27, on a laptop with fewer cores,
   so the two sets do not compare one to one. The quick guide and the manual also say that the longest scenario has 60 s, and not 30. A test keeps the numbers the same in the six texts.
 - **The links of the PDF manual use the permanent address of the project, and its example of an engine version is the one of the release** (issue #279). 152 links of each manual led to the host of today, where the cover already had the address

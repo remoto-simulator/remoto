@@ -226,7 +226,8 @@ const TEXT = {
     row: 'the whole row',
     scenariosLead: (n) => `${count(n, 'public scenario uses', 'public scenarios use')} version ${model.version}, each with the changes that its task asks for.`
       + (waiting ? ` The other calibrated scenarios are still to be made again with it (issue ${out(`${REPO}/issues/194`, '#194')}).` : ''),
-    compared: 'has a row in the matrix', notCompared: 'not yet compared with people', from: 'Written from', changes: 'its changes',
+    compared: 'has a row in the matrix', notCompared: 'not yet compared with people',
+    comparedWith: 'no row of its own in the matrix: the row of its measure was made with', from: 'Written from', changes: 'its changes',
     use: `<p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "${PROFILE_NAME}"</code>, and run `
       + `<code>scripts/calibrated-scenarios.py</code> (${out(sectionUrl('37'), 'section 37')} of the model notes). The command then has to be adjusted: `
       + 'the same command gives another torque.</p>\n          <p>Any change of a value makes a new version. In a publication, give the version of the model and '
@@ -276,7 +277,8 @@ const TEXT = {
     row: 'a linha inteira',
     scenariosLead: (n) => `${count(n, 'cenário público usa', 'cenários públicos usam')} a versão ${model.version}, cada um com as mudanças que a sua tarefa pede.`
       + (waiting ? ` Os outros cenários calibrados ainda serão refeitos com ela (issue ${out(`${REPO}/issues/194`, '#194')}).` : ''),
-    compared: 'tem linha na matriz', notCompared: 'ainda não comparado com pessoas', from: 'Escrito a partir de', changes: 'as mudanças dele',
+    compared: 'tem linha na matriz', notCompared: 'ainda não comparado com pessoas',
+    comparedWith: 'sem linha própria na matriz: a linha da sua medida foi feita com', from: 'Escrito a partir de', changes: 'as mudanças dele',
     use: `<p>Para pôr o modelo em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "${PROFILE_NAME}"</code>, e rode `
       + `<code>scripts/calibrated-scenarios.py</code> (${out(sectionUrl('37'), 'seção 37')} das notas do modelo). Depois é preciso ajustar o comando: `
       + 'o mesmo comando dá outro torque.</p>\n          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do modelo e '
@@ -355,9 +357,13 @@ ${group.rows.map(({ row, mark, [lang]: [what, verdict] }) => {
             <p><a href="../validity/#${row.id}">${esc(t.row)}</a></p>
           </li>`).join('\n');
 
+  // false, or the id of the scenario with which the row was made; a test of pyremoto holds the two to the matrix
+  const comparison = (s) => typeof s.compared === 'string'
+    ? `${esc(t.comparedWith)} <a href="../scenarios/#${s.compared}">${title(s.compared, guide)}</a>`
+    : esc(s.compared === false ? t.notCompared : t.compared);
   const used = scenarios.map((s) => `          <li>
             <b><a href="../scenarios/#${s.id}">${title(s.id, guide)}</a></b>
-            <i>${esc(s.id)} &middot; ${esc(s.compared === false ? t.notCompared : t.compared)}</i>
+            <i>${esc(s.id)} &middot; ${comparison(s)}</i>
             <p>${esc(t.from)} <a href="../scenarios/#${s.from}"><code>${esc(s.from)}</code></a>; ${out(`${BLOB}${CALIBRATED}/${s.id}.diff.json`, esc(t.changes))}.</p>
           </li>`).join('\n');
 
