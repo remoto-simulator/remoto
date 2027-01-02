@@ -3045,11 +3045,11 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 | 15 | motor pool | peak rate, SOL | Popesco et al. (2026), caffeine | 17 | – | 9.1 | 9.8 | 11.0 spikes/s |
 | 16 | motor pool | brace height, SOL | Popesco et al. (2026), caffeine | 15 | – | 35.9 | 43.1 | 51.1% |
 | 17 | motor pool | recruitment threshold, TA, in a trapezoid to 50% | Borzuola et al. (2023) | 17, 6 of them women | 30.8 ± 6.9 | 26.2 ᵃ | 30.8 ᵇ | 35.4% of the maximum ᵃ |
-| 18 | motor pool | CV of the torque, plantar flexion, at 20% | Mazara et al. (2018) | 12 men | 1.42 ± 0.86 | 0.84 ᵃ | 1.42 ᵇ | 2.00% ᵃ |
+| 18 | motor pool | CV of the torque, plantar flexion, at 20% | Mazara et al. (2018) | 12 men | 1.42 ± 0.87 | 0.84 ᵃ | 1.42 ᵇ | 2.00% ᵃ |
 | 19 | nerve | time to the peak of the twitch, TA | Inglis et al. (2017) | 20 men | 74.9 ± 9.4 | 68.6 ᵃ | 74.9 ᵇ | 81.2 ms ᵃ |
 | 20 | nerve | half relaxation of the twitch, triceps surae | Zoughaib et al. (2026) | 18, 3 of them women | 99 ± 13 | 90.3 ᵃ | 99.0 ᵇ | 107.7 ms ᵃ |
 | 21 | H reflex | V wave in the maximal contraction, SOL | Brietzke et al. (2026) | 30, 15 of them women | 0.46 ± 0.174 | 0.34 ᵃ | 0.46 ᵇ | 0.58 of the M wave ᵃ |
-| 22 | H reflex | largest H reflex in a contraction of 10 to 15%, TA | Tallent et al. (2012) | 20 men | 13.2 ± 4.4 | 10.3 ᵃ | 13.2 ᵇ | 16.1% of Mmax ᵃ |
+| 22 | H reflex | largest H reflex in a contraction of 10 to 15%, TA | Tallent et al. (2012) | 20 men | 13.23 ± 4.38 | 10.3 ᵃ | 13.2 ᵇ | 16.2% of Mmax ᵃ |
 | 23 | H reflex | largest H reflex at rest, MG | Racinais and Cresswell (2013) | 14, 7 of them women | 37.6 ± 15.8 | 27.0 ᵃ | 37.6 ᵇ | 48.2% of Mmax ᵃ |
 | 24 | stretch reflex | size of the first response, SOL, standing | Thompson et al. (2019) | 9 | 2.3 ± 0.9 | 1.7 ᵃ | 2.3 ᵇ | 2.9% of Mmax ᵃ |
 
@@ -3058,7 +3058,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 **How each one is measured.** All the contractions are isometric, and ReMoto takes the angle of the ankle of the study. *Known* says which values of the model near it these notes already have. Measures 13, 14, 18 and 20 are marked **not blind**: a value of version 5 or of its scenario is known so near that the result can almost be guessed. They stay, because to take them out for what is known would be to choose by the model, and the count without them is published beside the other. The scenarios and the rule of the units are in the next parts.
 
 - **13, variation of the intervals of the soleus** ([doi:10.1152/jn.00391.2023](https://doi.org/10.1152/jn.00391.2023), CC BY 4.0). 25 people, 8 of them women, 28.6 ± 3.9 years. Prone, the knees extended, the ankle at 0°; the torque rises by 10% of the maximum per second to 40% and holds for 10 s; two contractions. The SD over the mean of the intervals in the 10 s of the hold, those above 250 ms left out, and the mean over the units.
-  - *The value* is the mean and the SD drawn in its Fig. 4B, read by their pixels: 21 people. Its Table 3 has 18.28 ± 3.40 and does not say of how many. The figure also has a point for each person, but they lie over one another: of 31 fits of 21 points, the eight best give a third quartile from 21.2 to 23.3%, so the points were not used. The same reading gives the two gastrocnemii within 0.13% of the table.
+  - *The value* is the mean and the SD drawn in its Fig. 4B, read by their pixels: 21 people. Its Table 3 has 18.28 ± 3.40 and does not say of how many. The figure also has a point for each person, but they lie over one another: of 31 fits of 21 points, the eight best give a third quartile from 21.2 to 23.3%, so the points were not used. They give a median from 16.6 to 17.7%, below the mean of 18.6% that stands for it here. The same reading gives the two gastrocnemii within 0.13% of the table.
   - *Units:* the study compares only units of the three muscles with the same threshold, within 1% of the maximum, and above 10%. So does ReMoto, among the 12 units of the SOL, 22 of the MG and 10 of the LG that the rule takes, the mean numbers of a person there.
   - *Known, not blind:* the same variation at 30 and 50%, in the lines that chose version 5. The noise and the slow input of its scenario were chosen at 30% with this variation, the coherence and the SD of the torque of other people (sections 40 and 41).
 - **14, rate of the three muscles** (the same people, contraction and units). The mean rate in the hold of the matched units of each muscle, and the mean of the three muscles, which did not differ.
@@ -3067,20 +3067,20 @@ None was compared with ReMoto or chose a value since 2026-12-23.
   - *The rate* is smoothed by support vector regression, in a version of openHDEMG changed by the authors, whose values the article does not give. ReMoto takes the regression of measure 1, with the values of Beauchamp et al. (2022), whose group made this method.
   - *The peak rate* is the largest value in the contraction. Neither the article nor the description of its data says if it is that of the smoothed rate. Here it is, as in measure 2.
   - *The brace height:* on the way up, the smoothed rate in spikes/s against the torque in % of the maximum, and a straight line from the recruitment of the unit to the peak of its rate. It is the largest distance from that line to the curve, at a right angle to it, in % of the height of the right triangle that has the line as its longest side.
-  - *Where the line ends.* The article says at the peak of the torque. The method that it follows, of Beauchamp et al. (2023, [doi:10.1088/1741-2552/acb1d7](https://doi.org/10.1088/1741-2552/acb1d7)), says at the peak of the rate. In the table of the data, the two slopes, the distance and the value in % of each unit fit together only if the line ends earlier than the 20% of the peak of the torque, at 17% in the median of the units of the soleus. So ReMoto takes the peak of the rate. This is a reading of the numbers, and not something that the authors wrote.
+  - *Where the line ends.* The article says at the peak of the torque. The method that it follows, of Beauchamp et al. (2023, [doi:10.1088/1741-2552/acb1d7](https://doi.org/10.1088/1741-2552/acb1d7)), says at the peak of the rate. The example of the article, its Figs. 2D and 2F, draws the line to the peak of the smoothed rate, at some 18 and 15% of the maximum, before the 20% of the peak of the torque. The table of the data agrees: the two slopes, the distance and the value in % of each unit fit together only if the line ends earlier than the 20%, at 17% in the median of the units of the soleus. So ReMoto takes the peak of the rate.
   - **A cut that the article does not give.** In the table of the data, the value in % is there only for units whose distance, before it is made a %, is 1 or more: none of the 660 units with a value, in the three muscles and all the moments, is below it. Of the 93 units of the soleus used here, 59 leave by this cut and five more have no value: in four of them the curve is below the line, and in the other the table has no first slope. 29 units of 15 people stay. So the measure is of the units that bend clearly, and the value of all the units would probably be lower.
   - *The same cut in ReMoto:* a unit has a brace height if the curve is above the line and the distance, with the two axes in those units, is 1 or more. The limits of Beauchamp et al. hold too: a unit leaves with fewer than ten spikes, with more than 200%, or if the peak of its rate comes after that of the torque.
-  - *One person* is the mean over the units with a value. The article says that it averaged its variables of the units per participant. Until the article was read, this list had the median, the statistic of the first gate.
-  - *Units:* those that the study found again in at least two of its three moments. Its grid is the one of 13, 14 and 17, on the medial part of the muscle. K = 5 in both: 93 units with a rate in 17 people, 5.5 per person, from 1 to 12. In 16 the cut comes after the K units are chosen.
-  - *A difference between the article and its data.* Its Table 2 gives 73 units of the soleus to the placebo and 90 to the caffeine. The data have these two numbers in the second moment, with the names the other way round. The rates of the table are those of the data with the names as they are (here, 9.7 ± 2.5 spikes/s over the units). Before the capsule the name of the session changes the recording, and not the condition.
+  - *One person* is the mean over the units with a value. The article says so of the brace height, for its correlations, and does not say it of the peak rate, where the mean is a choice of this list. Until the article was read, this list had the median, the statistic of the first gate.
+  - *Units:* those that the study found again in at least two of its three moments. Its grid is of the kind of 13, 14 and 17, on the medial part of the muscle. K = 5 in both: 93 units with a rate in 17 people, 5.5 per person, from 1 to 12. In 16 the cut comes after the K units are chosen.
+  - *A difference between the article and its data.* Its Table 2 gives 73 units of the soleus to the placebo and 90 to the caffeine. The data have these two numbers in the second moment, with the names the other way round. The rates of the table are those of the data with the names as they are (here, 9.7 ± 2.5 spikes/s over the units). Before the capsule the name of the session changes the recording, and not the condition. Its Fig. 5A has the names of the brace height the other way round too: see *Which recording of Popesco et al. counts in 15 and 16*.
   - *The file:* `Data_caffeine_MUpair.csv`, SHA-256 6fb17605, which has the sheet of the units (`datasets/popesco2026a.md`).
   - *A condition that ReMoto does not have as it was:* the knee was bent, as in 18, so the gastrocnemii gave less force than in the model, which has no knee.
   - *Known:* no peak rate and no brace height of the soleus in a triangle are in these notes. The ΔF of a like contraction is measure 1.
 - **17, recruitment threshold of the tibialis anterior** ([doi:10.3389/fphys.2023.1212453](https://doi.org/10.3389/fphys.2023.1212453), CC BY). 17 people, 28 ± 5 years. Seated, the hip and the knee at 90°, the ankle at 0°; the torque rises by 5% of the maximum per second to 50% and holds for 10 s. It is the condition without exercise before it, which came in a random order among the others, 10 min after the last one. The force at the first spike of each unit, in % of the maximum, and the mean over the units. The article gives one point per person in its figure, and its SD is half that of pooled units in another study of the muscle, so it is taken as the SD between people.
-  - *Units:* only those found again in the four conditions, some 15 per person at each level (776 units of 17 people at 35, 50 and 70%). K = 15.
+  - *Units:* only those found again in the four conditions, some 15 per person at each level (776 units of 17 people at 35, 50 and 70%). K = 15. The grid was on the distal part of the muscle, placed by palpation and not by distances, so ReMoto leaves it at the centre that `grid_emg` has.
   - *Known:* the thresholds of earlier models in a trapezoid (section 15), and that of version 3 in a triangle to 20%, which is measure 3.
 - **18, CV of the torque in plantar flexion** ([doi:10.1016/j.jshs.2018.05.001](https://doi.org/10.1016/j.jshs.2018.05.001), open). 12 men, 25 ± 4 years. Seated, the hip at 90° and the knee at 100°, the ankle at 5° of dorsiflexion; a hold of 12 s at 20% of the maximum. The SD over the mean from 7 to 11 s, with no filter named.
-  - *The value* is the mean and the standard error, 1.42 ± 0.25%, drawn in its Fig. 3B and read by their pixels. The text has no number for it.
+  - *The value* is the mean and the standard error, 1.42 ± 0.25%, drawn in its Fig. 3B and read by their pixels. The text has no number for it. Four bars of the figure are at 20%: this is the one of the isometric contraction (ISO) that matched the torque (20% TC). Its SD is more than half of its mean, so the values of the people are probably skewed, and the quartiles and the median taken from the mean and the SD are rough.
   - *Two conditions that ReMoto does not have as they were.* The 20% is of the torque from 6.5 to 7 s of a maximal contraction of 12 s, and not of its peak, which is higher. And the knee was bent to take force from the gastrocnemii, while the model has no knee: its torque is that of the three muscles. ReMoto holds 20% of its maximum. The ramp is not given, and here it rises by 10% of the maximum per second.
   - *Known, not blind:* the SD of the force at 10, 30 and 50%, in the lines that chose version 5, and the slow input of the scenario, as in 13.
 - **19, time to the peak of the twitch of the tibialis anterior** ([doi:10.1007/s00421-016-3495-7](https://doi.org/10.1007/s00421-016-3495-7), CC BY 4.0). 20 men, 24 ± 2.4 years. Seated, the hip and the knee at 90°, the ankle at 20° of plantar flexion; pulses on the fibular nerve above the largest response. From the start of the M wave to the peak of the torque.
@@ -3088,7 +3088,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
   - *Known:* none for the whole muscle. The same time in the plantar flexors is measure 8.
 - **20, half relaxation of the triceps surae** ([doi:10.1002/mus.70172](https://doi.org/10.1002/mus.70172), open). 27 ± 8 years. The knee extended and the ankle at 0°; eight pulses of 0.2 ms, about 1 s apart, at the plateau of the torque. Four came before any maximal contraction. The other four came after one, 10 min of rest and a twitch that checked that its effect had gone. The torque with a moving mean of 10 ms, and the time from its peak to half of it. The pads were on the muscle, and not on the nerve: at the plateau both reach every axon, so ReMoto stimulates the nerve above every threshold.
   - *Known, not blind:* the twitch of a unit in the model is a filter of the second order with one time (`TAU_FORCE`), so the time to the peak, measure 8, almost fixes the half relaxation too. Also 145 ms in the muscles of E9, which are not those of the profile, compared there with other people (section 28.1).
-- **21, V wave** ([doi:10.1007/s00421-026-06485-2](https://doi.org/10.1007/s00421-026-06485-2), CC BY 4.0). Seated, the hip, the knee and the ankle at 90°; a pulse of 1 ms at 1.5 times the current of the largest M wave, above 90% of a maximal contraction. Six contractions of 5 s, 3 min apart. The largest size from peak to peak from 30 to 60 ms after the pulse, over the M wave of the same pulse. The mean of the six sessions, which go from 0.44 to 0.49.
+- **21, V wave** ([doi:10.1007/s00421-026-06485-2](https://doi.org/10.1007/s00421-026-06485-2), CC BY 4.0). Seated, the hip, the knee and the ankle at 90°; a pulse of 1 ms at 1.5 times the current of the largest M wave, above 90% of a maximal contraction. Six contractions of 5 s, 3 min apart. The largest size from peak to peak from 30 to 60 ms after the pulse, over the M wave of the same pulse. The article does not say how it joins the six contractions: their mean is a choice of this list. The value is the mean of the six sessions, which go from 0.44 to 0.49.
   - *ReMoto:* the maximal contraction of section 46.1, held for the run, and six pulses 9 s apart, the first at 2 s. The synapses of the Ia fibres lose strength at each pulse and recover with a time constant of 2.5 s, so after 9 s 97% of the loss is gone. The mean of the six.
   - *Known:* none.
 - **22, largest H reflex of the tibialis anterior** ([doi:10.1371/journal.pone.0035930](https://doi.org/10.1371/journal.pone.0035930), CC BY). 24 ± 3 years. Seated, the hip at 90°, the knee at 120° and the ankle at 90°; pulses of 1 ms on the fibular nerve during a contraction of 10 to 15% of the maximum. The mean of the three largest reflexes of the curve, over the largest M wave of the curve.
@@ -3274,11 +3274,11 @@ If the values of people are normal, half of them are a hit, 18% are near and 32%
 | 15 | 9.87 ± 1.63 ᵈ | 8.2 | 11.5 spikes/s |
 | 16 | 43.57 ± 10.18 ᵈ | 33.4 | 53.8% |
 | 17 | 30.8 ± 6.9 | 23.9 | 37.7% of the maximum |
-| 18 | 1.42 ± 0.86 | 0.56 | 2.28% |
+| 18 | 1.42 ± 0.87 | 0.55 | 2.29% |
 | 19 | 74.9 ± 9.4 | 65.5 | 84.3 ms |
 | 20 | 99 ± 13 | 86 | 112 ms |
 | 21 | 0.46 ± 0.174 | 0.29 | 0.63 of the M wave |
-| 22 | 13.2 ± 4.4 | 8.8 | 17.6% of Mmax |
+| 22 | 13.23 ± 4.38 | 8.9 | 17.6% of Mmax |
 | 23 | 37.6 ± 15.8 | 21.8 | 53.4% of Mmax |
 | 24 | 2.3 ± 0.9 | 1.4 | 3.2% of Mmax |
 
@@ -3300,6 +3300,32 @@ Written on 2027-01-02, after the maintainer accepted the list, and sent to the p
 - **In the cases 2 and 3** the other recording is published beside each measure and does not count.
 - **What was known when this was written.** The 29 units of the file's placebo, its quartiles, and the numbers of units and the mean ± SD of the rate of each recording, which the first examination of the file had printed. The quartiles of the other recording had not been calculated, for either measure. No result of the model in these two measures exists.
 - **Why it matters little.** Before the capsule nobody had taken anything. The two recordings are of the same people, in the same task, on two days.
+
+**The result, on the same day, after the rule was public: case 2.** The names are the other way round, in both recordings.
+
+| Units of the soleus with a brace height, first moment | How many | Lowest | Highest | Mean ± SD over the units |
+|---|---|---|---|---|
+| read in Fig. 5A, *caffeine, Pre* | 29 | 23.7 | 78.7 | 44.0 ± 14.8 |
+| in the file, *placebo* | 29 | 23.72 | 78.73 | 43.96 ± 14.81 |
+| read in Fig. 5A, *placebo, Pre* | 41 or more | 18.6 | 72.3 | 43.4 ± 14.2 |
+| in the file, *caffeine* | 42 | 18.61 | 72.24 | 43.43 ± 14.06 |
+
+So the article gives the peak rate with the names of the file, and the brace height and the numbers of units with the other ones. Only its authors can say which are right.
+
+| Measure, by person | The file's *placebo* | The file's *caffeine* |
+|---|---|---|
+| 15, peak rate (spikes/s) | **9.1, 9.8 and 11.0** (17 people, 93 units) | 9.5, 10.7 and 11.2 (13 people, 69 units) |
+| 16, brace height (%) | 35.9, 43.1 and 51.1 (15 people, 29 units) | **38.9, 42.3 and 50.5** (13 people, 42 units) |
+
+The rule takes the two in bold. In 16 the near band would go from 37.8 to 53.0%, the mean ± SD of the people, 45.42 ± 7.61. In that recording 29 units leave by the cut of 1, and K stays 5: 5.3 units with a rate per person. **The new values of 16 wait for the maintainer,** so that the tables of the list still have the old ones.
+
+#### The second reading of the values
+
+Another session read the values of 14, 17 and 19 to 24 again in their sources on 2027-01-02, and checked the conditions and the sums of 13 and 18, whose figures it did not have. It found no wrong number, and the doubt above. Its other notes changed this section on the same day:
+
+- 22: the mean and the SD of the three days enter with two places, 13.23 ± 4.38. The third quartile goes from 16.1 to 16.2%, and the near band starts at 8.9 and not at 8.8%.
+- 18: the SD is 0.25 × √12 = 0.87, and was 0.86. The near band goes from 0.55 to 2.29%, and the quartiles stay.
+- 13, 15, 16, 17, 18 and 21 say more of what was read and of what is a choice of this list. None of their values changed.
 
 #### The fibres and the fat of the triceps surae
 

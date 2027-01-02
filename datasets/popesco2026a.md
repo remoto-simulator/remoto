@@ -30,6 +30,9 @@ the files that were read.
     `MU_analysis` sheet (per unit), and `Data_caffeine_MUpair_analysis.csv` holds the pairs;
   - `Bhnorm` is there only where `Bhraw` is 1 or more, a cut that neither the README nor the article
     gives (seen on 2027-01-02);
+  - the names of the two sessions do not agree inside the article. Its Table 2 gives the peak rates with the names of the
+    file, and the numbers of units with the two names the other way round. So does its Fig. 5A, with the brace height of
+    the soleus: the 29 units that the file calls placebo, before the capsule, are its *caffeine, Pre* (seen on 2027-01-02);
   - the README says the muscles are GM and SOL, but there are 277 units and 984 pairs of the TA;
   - `Data_caffeine_Data.csv` has 1,517 rows, of which only 128 hold data.
 
