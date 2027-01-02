@@ -8,12 +8,12 @@ notes, so a section cited here and not found here is in the
 
 **What was found**
 
-- In `legacy-h-reflex-m-wave`, as published, the H reflex reaches its criterion with the M wave,
+- In `legacy-h-reflex-m-wave` the H reflex reaches its criterion with the M wave,
   after it or never; in people it comes well before. Lower thresholds of the Ia afferents, a sensory
   time constant of 1.0 ms and weaker Ia synapses give the order and the Hmax/Mmax of people (section
   14.2).
 - As published, the H reflex does not fall with the rate of the pulses. The depression of the
-  calibrated clones was fitted to a source read the wrong way round: at 1 to 5 Hz it takes 21 to 32% of
+  calibrated clones was first fitted to a source read the wrong way round: at 1 to 5 Hz it took 21 to 32% of
   the reflex, and people lose 57 to 70% (section 14.1).
 - The Ia afferents alone give the latency and the size of the posterior root reflex of people,
   not its depression by a pair of pulses. No fast depression tried gives the pairs and the trains
@@ -25,16 +25,15 @@ notes, so a section cited here and not found here is in the
   The profile follows the trains (section 14.7).
 - A wider spread of axon thresholds makes the M wave grow as in people; not adopted (section 14.8).
 - Wider spreads in the pool bring that start nearer to people and make other measures worse (section 14.9).
-- In a train whose period is not a whole number of steps, the first pulse of 1 ms lasts one step more
-  than most of the others (section 14.3).
-- There is no F wave unless `recurrentDischarge` is set. Its persistence grows with that probability
-  (section 20).
+- In a train whose period is not in whole steps, the first 1 ms pulse lasts one step more than most
+  (section 14.3).
+- The F wave needs `recurrentDischarge`, and its persistence grows with it (section 20).
 
 **What it changes for who uses the model**
 
 - For the H reflex, start from the clones: B12 for the order of the two waves and Hmax/Mmax, B13 for
-  trains (at 1 Hz its reflex falls by 47%, and that of people by 57%), B14 for the posterior roots, B11 for the F
-  wave. B12 to B14 are on version 5 of the profile since issue #194 (section 37.15); the numbers below are of the former ones.
+  trains (its reflex falls by 38 to 46% at 1 Hz; people, 57%), B14 for the posterior roots, B11 for the F
+  wave. The numbers in the sections precede version 5 (section 37.15).
 - In a train, choose a period of whole steps, or the option `pulseSteps` (section 14.3).
 - The values above were chosen to match people: a calibration, not a prediction.
 
