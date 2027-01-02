@@ -93,15 +93,16 @@ class _Run:
 
     duration_ms = 40.0
 
-    def __init__(self, depth_mm=10.0, fire_ms=10 * 1000 / 2048):  # on a sample of both rates
-        self.depth_mm, self.fire_ms = depth_mm, fire_ms
+    def __init__(self, depth_mm=10.0, fire_ms=10 * 1000 / 2048, side_mm=0.0):  # on a sample of both rates
+        self.depth_mm, self.fire_ms, self.side_mm = depth_mm, fire_ms, side_mm
         self.scenario = {"legacy": {"tables": {"MISCELLANEOUS": {
             "columns": ["PROPERTY", "ID_CONFIGURATION", "DESCRIPTION", "VALUE"],
             "rows": [["thicknessTA", 24, "", 18.0], ["skinLayer", 24, "", 1.5]]}}}}
 
     def table(self, name):
         assert name == "tabela-unidades-motoras-TA"
-        return [{"unidade": "1", "pico_abalo[N]": "1.0", "posicao_y[mm]": str(self.depth_mm), "posicao_z[mm]": "0"}]
+        return [{"unidade": "1", "pico_abalo[N]": "1.0", "posicao_y[mm]": str(self.depth_mm),
+                 "posicao_z[mm]": str(self.side_mm)}]
 
     def spikes(self, name):
         assert name == "disparos-TA"
@@ -141,6 +142,17 @@ def test_a_deeper_unit_gives_a_smaller_and_wider_muap():
     shallow = grid_emg(_Run(depth_mm=4.0), "TA", fibres=one, snr_db=None, grid=grid)
     deep = grid_emg(_Run(depth_mm=12.0), "TA", fibres=one, snr_db=None, grid=grid)
     assert np.ptp(deep.muaps[0]) < 0.5 * np.ptp(shallow.muaps[0])
+
+
+def test_the_fibres_beyond_the_edge_of_the_section_count_where_they_are():
+    # a unit at the edge of the muscle with a territory 5 mm wide: some of its fibres are beyond 9 + 1 mm, on either side
+    many = Fibres(density_muscle=400 / (math.pi * 9.0 ** 2))
+    for side in (-8.9, 8.9):
+        narrow, wide = (grid_emg(_Run(depth_mm=10.0, side_mm=side), "TA", fibres=many, snr_db=None,
+                                 grid=Grid(rows=3, columns=columns, missing=())) for columns in (3, 9))
+        # the electrodes of the narrow grid are in the wide one, which reaches farther
+        same = [int(np.flatnonzero(np.all(wide.electrodes == e, axis=1))[0]) for e in narrow.electrodes]
+        assert np.abs(narrow.muaps[0] - wide.muaps[0][same]).max() < 0.02 * np.abs(narrow.muaps[0]).max()
 
 
 def test_the_noise_is_set_by_the_snr():

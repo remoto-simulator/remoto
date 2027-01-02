@@ -332,7 +332,9 @@ def grid_emg(run: "Run", muscle: str = "TA", *, grid: Grid = Grid(), conductor: 
     span_al = fibres.length_mm / 2 + fibres.tendon_spread_mm / 2 + 1.0
     z = np.arange(-math.ceil(span_al / STEP_MM), math.ceil(span_al / STEP_MM) + 1) * STEP_MM
     reach_al = np.max(np.abs(electrodes[:, 0])) + span_al + 1.0
-    reach_ac = np.max(np.abs(electrodes[:, 1])) + radius + 1.0
+    # the fibres of a unit at the edge of the section lie beyond it, in a wide pool by more than the 1 mm that is left
+    widest = max(float(np.abs(xs).max()) for xs, _, _ in drawn)
+    reach_ac = np.max(np.abs(electrodes[:, 1])) + (radius if widest <= radius + 1.0 else widest) + 1.0
     n_al = 1 << int(math.ceil(math.log2(4 * reach_al / STEP_MM)))
     n_ac = 1 << int(math.ceil(math.log2(4 * reach_ac / STEP_MM)))
     na, nc = int(round(reach_al / STEP_MM)), int(round(reach_ac / STEP_MM))

@@ -24,6 +24,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **The EMG of a grid of electrodes in `pyremoto` works for every unit of a wide pool** (issue #280). With a unit at the edge of the muscle whose fibres lay more than 1 mm beyond it, `grid_emg` stopped with an error, or, on the other side, took the potential at a wrong place. Where no fibre lay so far, the result is the same. The engine does not change.
 - **The examples of the page on the command line are those of 4.15.0.** They showed the outputs of earlier releases, and the version as 4.3.0-SNAPSHOT. Their simulations were run again: the first spikes of the soleus contraction, the M wave and the H reflex at three intensities and the report
   of `remoto converge` have other numbers, and the tables of the force and of the design have the same ones. In the Portuguese page, the folders of the example of `--parallel` are those of the commands before it. No result of the simulator changes.
 - **The page of the ankle model ends its results in the language of the page.** The Portuguese page showed two rows of the validity matrix in English, long and with the marks of other tables. The two pages now say in short what version 5 won and lost against version 3, and each part leads to
