@@ -1727,7 +1727,7 @@ With 0.009 the persistence of the F wave of the soleus is 0.71 here. With seeds 
 
 A loss is *clear* when the median leaves people by more than the larger range of the five seeds, of the base or of the set. Over all the lines the sum of the distances outside goes from 17.66 to 17.01.
 
-**What is won and what is lost,** medians of seeds 6 to 10. *At the edge* is a line that did not change side in the same way with seeds 1 to 5.
+**What is won and what is lost,** medians of seeds 6 to 10. *At the edge* is a line that did not change side in the same way with seeds 1 to 5, or at half the step.
 
 | line | base | version 5 | limit | larger than the seeds |
 |---|---:|---:|---:|---|
@@ -1737,15 +1737,17 @@ A loss is *clear* when the median leaves people by more than the larger range of
 | won: coherence of the GM from 1 to 5 Hz, command of A42 | 0.235 | 0.355 | 0.24 | no; at the edge |
 | won: the same, between GM and GL | 0.123 | 0.159 | 0.138 | no |
 | won: median frequency of the EMG of the GM at 5 and 10% (Hz) | 146.2, 146.8 | 143.4, 142.3 | 143.8, 145.3 | no; at 5%, at the edge |
-| won: amplitude of the F wave of the SOL (µV) | 175 | 203 | 201 | no; at the edge |
+| won: amplitude of the F wave of the SOL (µV) | 175 | 203 | 201 | no |
 | won: M wave at Hmax, 200 and 300 µs (% of Mmax) | 2.2, 2.1 | 11.7, 8.8 | 6.0, 3.6 | no |
 | won: growth of the M wave with the current, *I*₅₀/*I*₁₀ and *I*₉₀/*I*₁₀ | 1.12, 1.37 | 1.28, 1.63 | 1.27, 1.60 | no |
 | **lost: maximal torque at 0° (N·m)** | 111.1 | 119.5 | 114 | **yes** |
 | lost: median frequency of the EMG of the SOL at 5% (Hz) | 133.6 | 142.9 | 140.0 | no; at the edge |
-| lost: M wave at Hmax, 700, 1000 and 2000 µs (% of Mmax) | 8.6, 9.8, 4.2 | 3.1, 1.9, 1.9 | 4.8, 5.8, 3.2 | no; at 2000 µs, at the edge |
+| lost: M wave at Hmax, 700, 1000 and 2000 µs (% of Mmax) | 8.6, 9.8, 4.2 | 3.1, 1.9, 1.9 | 4.8, 5.8, 3.2 | no; the three at the edge |
 
 - **Four lines were already outside and go farther:** the slope of the GM at 50%, from 0.192 to 0.413 with people from 0.22 to 0.34, so from one side to the other; the SD of the force at 10% with a constant command, 0.045 to 0.036, and with a gamma process of order 1, 0.184 to 0.084, with people from 0.14 to 0.17; and the second posterior root reflex of the SOL at 25 ms, 0.105 to 0.134, with people up to 0.06.
-- **With seeds 1 to 5** (section 37.14, with `recurrentDischarge` still 0.009) 101 lines are inside against 94. The five gains larger than the seeds are the same ones, and 11 of the 14 gains and 3 of the 5 losses are on the same side.
+- **With seeds 1 to 5,** the nerve run again with `recurrentDischarge` at 0.014, 102 lines are inside against 94 (101 in section 37.14, with 0.009). The five gains larger than the seeds are larger than them there too, and 12 of the 14 gains and 3 of the 5 losses are on the same side.
+- **At half the step** (0.025 ms, seeds 6 to 10, seeds 6 to 8 for the F wave, each level with the command found at 0.05 ms) the 19 lines of the table were run again, in the base and in version 5. Fourteen change side in the same way, among them the five gains larger than the seeds and the maximal torque, 119.5 N·m against 110.9. Five do not:
+  the coherence of the GM from 1 to 5 Hz is inside in the base too (0.252); the median frequency of the GM at 5% stays outside in version 5 (145.5 Hz); and the M wave at Hmax at 700, 1000 and 2000 µs is below people in the base too (3.5, 0.4 and 0.9% of Mmax). With these 19 lines at half the step, version 5 has 104 lines inside and the base 94.
 
 **With the afferents on.** The trapezoids with the Ia, Ib and II fibres of the triceps surae on, the Hill-type muscle, a fusimotor activity of 50 (dynamic) and 48 (static) spikes/s and the ramp from 3 s on, seeds 6 to 10, against S and G without N. The `gII` interneurons, which take the II fibres to the motoneurons, are off. The base was not in this comparison.
 
@@ -1829,7 +1831,7 @@ Of the 36 lines of section 41.7 that have a range of people, 31 are inside in bo
   The old one was measured without taking the mean of the torque out first, which adds to the gain (section 25.6). The gain of the model and the range of the stiffness were already without that error. With either range, versions 2, 3 and 5
   of the profile are below every person, and, counted again by program in the seeds 6 to 10, none of the 129 lines changes side: 96 are inside in the base and 105 in version 5.
 
-**What is not known yet.** The lines that changed side were not measured at half the step, which point 4 of section 37.13 asks for to say which ones are at the edge; the set that fits with the afferents on was not searched; and the gate has not been run on this version.
+**What is not known yet.** Only the lines that changed side were measured at half the step; the set that fits with the afferents on was not searched; and the gate has not been run on this version.
 
 **The public scenarios made again on version 5 (issue #194, 2027-01-01).** Nine have a command found for it in the runs of this section. Each one keeps its task, takes every other value from `ankle-5` and lost the calibration of its own that it had. Every descending axon now stays at or below the 100 spikes/s that one is known to keep up (section 26.4): seven of the nine were above.
 The highest rate is that of the command, and the level is what was measured with the seeds of the last column.
