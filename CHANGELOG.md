@@ -105,6 +105,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **The manual has the recruitment curve of the H reflex as `h-reflex-m-wave` (B12) gives it now** (issue #194). Its table, its text and the title of the scenario were those from before version 5 of the ankle model. The M wave begins at 6.5 to 8 mA, and not at 11, and ends its growth at about 25 mA.
 - **The range of people of the reflex gain of the ankle in three tables of the model notes** (issue #194; sections 37.10, 37.12 and 37.15). It is 4.9 to 17.1 N·m·s/rad, with a median of 7.5, and not 8.2 to 19.6, with a median of 10.9. Both come from the
   data of van 't Veld et al. (2021a); the old one was measured without taking the mean of the torque out first, as section 25.6 asks for and as the gain of the model was. With either range the model is below every person, and none of the 129 lines compared
   with a range of people changes side, in version 3 with the exact pulse or in version 5. No value, no scenario and no result of the simulator changes.

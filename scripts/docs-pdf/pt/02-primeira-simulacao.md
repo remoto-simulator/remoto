@@ -17,8 +17,8 @@ enquanto nenhum cenário está escolhido, o ponto de partida.</figcaption>
 
 ## Passo 1: abrir um resultado pronto
 
-Clique em **Abrir um exemplo**. O servidor mostra, sem espera, uma simulação terminada do cenário *Curva do
-reflexo H e da onda M, aferentes Ia (calibrada)*: um pulso elétrico de 1 ms no nervo tibial posterior e, no eletromiograma do sóleo,
+Clique em **Abrir um exemplo**. O servidor mostra, sem espera, uma simulação terminada do cenário *Reflexo
+H e onda M do sóleo*: um pulso elétrico de 1 ms no nervo tibial posterior e, no eletromiograma do sóleo,
 as duas respostas clássicas. A **onda M** aparece poucos milissegundos depois do pulso (cerca de 13 ms no
 gráfico): é a resposta direta, pelos axônios motores que o pulso excitou. O **reflexo H**, o maior dos dois
 nesta corrente, vem cerca de 23 ms mais tarde (perto de 36 ms): é a volta pela medula, pelas fibras sensoriais Ia que o mesmo pulso
@@ -66,6 +66,6 @@ Três boas portas de entrada para continuar explorando:
 
 - **A1 · Contração do sóleo:** um núcleo motor movido por um comando descendente, o cenário padrão do
   ReMoto. Mostra força, EMG e o disparo de 900 motoneurônios.
-- **B12 · Curva do reflexo H e da onda M, aferentes Ia (calibrada):** o que você acabou de rodar, 50 ms.
+- **B12 · Reflexo H e onda M do sóleo:** o que você acabou de rodar, 50 ms.
 - **H1 · Modelo completo:** todos os elementos ligados ao mesmo tempo. Não é um experimento, mas tem dados
   em todos os gráficos, e serve para passear pela tela de resultados.
