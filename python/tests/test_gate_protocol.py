@@ -9,6 +9,7 @@ sources are never used, and its intervals and its chances are computed again her
 """
 import json
 import re
+from itertools import product
 from math import comb
 from pathlib import Path
 
@@ -157,7 +158,7 @@ def test_the_intervals_of_the_second_gate_are_the_mean_and_two_thirds_of_the_sd(
             digits = len((re.match(r"[\d.]+", cell)[0].split(".") + [""])[1])
             assert abs(_number(cell) - value) <= 0.5 * 10 ** -digits + 1e-9, f"measure {m['#']}: {cell} against {value:.3f}"
         computed += 1
-    assert computed == 9
+    assert computed == 10
 
 
 def test_the_hits_of_the_second_gate_are_at_least_half_and_their_chances_are_right():
@@ -172,4 +173,27 @@ def test_the_hits_of_the_second_gate_are_at_least_half_and_their_chances_are_rig
         for column, p in chances.items():
             chance = sum(comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(needed, n + 1))
             assert row[column] == f"{100 * chance:.0f}%", f"{row['Group']}: {column}"
-    assert {row["Group"] for row in table} >= GROUPS
+    # the nerve with two measures and the stretch reflex give their hits and no verdict
+    assert {row["Group"] for row in table} & GROUPS == {"motor pool", "H reflex"}
+    # measures 13 and 14, and 15 and 16, are of one study each: the two pairs as if each were one
+    together = []
+    for p in chances.values():
+        ways = ((2 * a + 2 * b + c + d, p ** (a + b + c + d) * (1 - p) ** (4 - a - b - c - d))
+                for a, b, c, d in product((0, 1), repeat=4))
+        together.append(f"{100 * sum(w for hits, w in ways if hits >= 3):.0f}%")
+    assert f"would be {' and '.join(together)}" in _section("42.6")
+
+
+def test_each_measure_of_the_second_gate_names_a_scenario_with_what_the_table_says():
+    table = _tables("42.6")["# / Scenario"]
+    assert sorted(n for row in table for n in row["#"].split(", ")) == [m["#"] for m in _second_gate()]
+    for row in table:
+        name = re.match(r"`([^`]+)`", row["Scenario"])[1]
+        legacy = json.loads((REPO / "scenarios" / f"{name}.json").read_text(encoding="utf-8"))["legacy"]
+        kinds = legacy["tables"]["NEURON_TYPE"]
+        active = {dict(zip(kinds["columns"], r))["CD_NEURON_TYPE"] for r in kinds["rows"]
+                  if dict(zip(kinds["columns"], r))["ACTIVE"]}
+        assert ("excitatory_MN" in active) == (row["Noise of each motoneuron"] == "on"), name
+        assert (legacy["settings"].get("cdMuscleModel") == "hill") == (row["Muscle"] == "Hill type"), name
+        # the II and the Ib fibres and gII are off in all of them
+        assert not active & {"II", "Ib", "gII"}, name

@@ -2035,14 +2035,14 @@ scenarios.
 | Unger et al. (2019) | 18 people; TA | Hmax/Mmax | section 42.2, a reserve of the gate, and still one in section 42.6 | never used |
 | Reynolds et al. (2024) | 40 people; ankle | intrinsic stiffness, standing | section 42.2, a reserve of the gate, and still one in section 42.6 | never used |
 | Thompson et al. (2019) | 9 people; SOL | size of the stretch reflex, standing | section 42.2, a reserve of the gate; measure 24 of section 42.6 | never used |
-| Borzuola et al. (2023) | 17 people, 6 of them women; TA | recruitment threshold and rate of the units, trapezoids to 10, 25 and 50% | measure 17 of section 42.6, and a reserve there | never used |
+| Borzuola et al. (2023) | 17 people, 6 of them women; TA | recruitment threshold and rate of the units, trapezoids to 35, 50 and 70% | measure 17 of section 42.6, and a reserve there | never used |
 | Mazara et al. (2018) | 12 men; plantar flexors | CV of the torque and of the rate | measure 18 of section 42.6 | never used |
 | Zoughaib et al. (2026) | 18 people, 3 of them women; triceps surae | twitch before and after potentiation | measure 20 of section 42.6 | never used |
 | Tallent et al. (2012) | 20 men; TA | Hmax/Mmax and the response to a magnetic pulse, in a contraction, on three days | measure 22 of section 42.6 | never used |
 | Racinais and Cresswell (2013) | 14 people, 7 of them women; SOL, MG | Hmax/Mmax at two temperatures | measure 23 of section 42.6 | never used |
 | Grosprêtre et al. (2016) | 12 people; SOL | H reflex in contractions | a reserve of section 42.6 | never used |
 | Alvarado-Navarrete et al. (2023) | 19 people; SOL | depression of the H reflex in trains of 10 Hz | a reserve of section 42.6 | never used |
-| Horslen et al. (2018) | 40 people; SOL, standing | latency and size of the stretch reflex | read for section 42.6 and not chosen: its latency repeats measure 12 | never used |
+| Horslen et al. (2018) | 40 people; SOL, standing | latency and size of the stretch reflex | read for section 42.6 and not chosen: its latency repeats measure 12. The window of measure 24 comes from it | never used |
 | Brownson-Smith et al. (2025); Bontemps et al., figshare 30385303 | 25 women; 18 people | H reflex; rates of the TA | candidates of issue #190 that did not enter the list | never used |
 | Rossato et al. (2021), figshare 15273906 | 14 people in plantar flexion; SOL, MG, LG | trains of the motor units | never used by itself, but two of its people have the codes of two of `hug2021jap`, so it takes the class of that source | tuned |
 | Orssatto et al. (2022) | the people of `orssatto2021`, by the article; SOL, TA | ΔF with a handgrip | never used by itself; it takes the class of `orssatto2021` | compared |
@@ -2987,18 +2987,20 @@ People have 40.4 to 43.3 ms, the calibrated model 50.0 and the original 43.5, ju
 
 ### 42.6 The second gate: the list and the rules (issue #280)
 
-Written on 2027-01-02, before any run. The *gate* is the test of the ankle profile with data that took no part in its tuning. The first one ran on version 3 (section 42.5). This section prepares the second, for version 5 or for the version that its tag freezes.
+Written on 2027-01-02, before any run. The *gate* is the test of the ankle profile with data that took no part in its tuning. The first one ran on version 3 (section 42.5). This section prepares the second.
 
-**It is a proposal.** It holds from the day the maintainer accepts it, by a dated note here. No simulation was run for it, and no number of ReMoto was compared with a source of its list.
+**It is a proposal.** It holds from the day the maintainer accepts the list, by a dated note here. No simulation was run for it, and no number of ReMoto was compared with a source of its list. A session that did not write it reviewed it on the same day, without seeing any result of the model, and this text has its corrections.
+
+**The version tested is 5,** with the engine and the scenarios of release 4.15.0 (tag `v4.15.0`, [doi:10.5281/zenodo.25897517](https://doi.org/10.5281/zenodo.25897517)), which is public already. Another version needs a dated note before its runs, with the data that chose it, and none of those data may be of this list or of its reserves.
 
 **What had been seen when this was written.**
 
-- The result of the first gate and its diagnosis (section 42.5), and the lines that chose version 5 (sections 37.13 to 37.15). Among them are the rates, the variation of the intervals and the SD of the force of the triceps surae at 10, 30 and 50% of the maximum.
+- The result of the first gate and its diagnosis (section 42.5), and the lines that chose version 5 (sections 37.13 to 37.15). Among them are the rates, the variation of the intervals and the SD of the force of the triceps surae at 10, 30 and 50% of the maximum, and the latency of the stretch reflex.
 - The values of people of the list below. Without them there is no list.
 - The peak rate and the rates at recruitment and derecruitment of the tibialis anterior of version 5, in `delta-f-ta-ageing` (the note of 2027-01-01).
 - **Not seen:** the twelve measures of the first gate with version 5. They were running on another computer on this day, only to compare the two versions. Who wrote this section did not open their files.
 
-**What a source needed to enter,** fixed before the search:
+**What a source needed to enter:**
 
 1. It was never used, and nothing says that its people are those of a used source.
 2. Healthy adults, with a mean age from 18 to 50 years, and at least eight of them.
@@ -3007,6 +3009,11 @@ Written on 2027-01-02, before any run. The *gate* is the test of the ankle profi
 5. The measure is not an input of the model, and no value of the model weighs in the choice.
 
 Of two sources for one measure, the one with values for each person comes first, then the one with more people, then the more recent. At most two measures come from one study.
+
+**What changed after the search.** The conditions and the phenomena to look for were written before it. Two things are not as they were written, and no value of the model weighed in them:
+
+- **The third condition** asked for the whole article. It says "a text or data" since the article of measures 15 and 16 was found closed, with its data open.
+- **Measures 14, 17, 22 and 23 are not among the phenomena fixed before.** Those were, near them, the rise of a rate between two levels and not the rate itself (14), the recruitment threshold in the triceps surae and not in the tibialis anterior (17), and Hmax/Mmax in the soleus and not in the medial gastrocnemius (23). The H reflex of the tibialis anterior (22) was there only as a reserve. They came with the sources that the search found.
 
 #### The reserves, one by one
 
@@ -3022,9 +3029,9 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 | number of motor units, TA, Almokdad et al. (2023) | almost an input of the model; only the abstract was read | out, by the fifth condition |
 | V wave, SOL, Brietzke et al. (2026) | missing points were filled with averages | accepted: 30 people, six sessions, and the same value within 0.05 in all of them. Enters |
 | Hmax/Mmax, TA, Unger et al. (2019) | people with no reflex were left out | stays a reserve: Tallent et al. (2012) have more people and no such loss |
-| size of M1, SOL, Thompson et al. (2019) | the window of the measure | **solved:** the size from peak to peak needs no window. Enters |
-| intrinsic stiffness, Reynolds et al. (2024) | mechanical, not a reflex | stays a reserve, for the size of the person too (see below) |
-| CMAP scans of the TA, Arora et al. (2026) | closed on 2026-12-31 | closed (see the choices at the end) |
+| size of M1, SOL, Thompson et al. (2019) | the window of the measure | **fixed here,** from the people of two studies (measure 24). Enters |
+| intrinsic stiffness, Reynolds et al. (2024) | mechanical, not a reflex | stays apart: it gives no verdict to the stretch reflex |
+| CMAP scans of the TA, Arora et al. (2026) | closed on 2026-12-31 | opened by the maintainer on this day, for a third measure of the nerve (see below) |
 
 **They are not enough.** For the motor pool they give four measures of two studies, two of them on a condition, and one weak reserve. For the nerve, one. For the H reflex, two. For the stretch reflex, one. With sources read on this day the list has twelve again.
 
@@ -3032,82 +3039,123 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 
 | # | Group | Phenomenon | Source | People | Mean ± SD | First quartile | Median | Third quartile |
 |---|---|---|---|---|---|---|---|---|
-| 13 | motor pool | variation of the intervals, SOL, at 40% | Contreras-Hernandez et al. (2024) | 21 | 18.28 ± 3.40 | 16.0 ᵃ | 18.3 ᵇ | 20.6% ᵃ |
-| 14 | motor pool | rate of units with the same threshold, SOL, MG and LG, at 40% | Contreras-Hernandez et al. (2024) | 21 | 10.56 ± 1.52 | 9.5 ᵃ | 10.6 ᵇ | 11.6 spikes/s ᵃ |
+| 13 | motor pool | variation of the intervals, SOL, at 40% | Contreras-Hernandez et al. (2024) | 21 | 18.55 ± 3.54 | 16.2 ᵃ | 18.6 ᵇ | 20.9% ᵃ |
+| 14 | motor pool | rate of units with the same threshold, SOL, MG and LG, at 40% | Contreras-Hernandez et al. (2024) | 20 or 21 ᶜ | 10.56 ± 1.52 | 9.5 ᵃ | 10.6 ᵇ | 11.6 spikes/s ᵃ |
 | 15 | motor pool | peak rate, SOL | Popesco et al. (2026), caffeine | 17 | – | 9.3 | 10.2 | 11.1 spikes/s |
 | 16 | motor pool | brace height, SOL | Popesco et al. (2026), caffeine | 15 | – | 35.9 | 43.1 | 51.1% |
 | 17 | motor pool | recruitment threshold, TA, in a trapezoid to 50% | Borzuola et al. (2023) | 17, 6 of them women | 30.8 ± 6.9 | 26.2 ᵃ | 30.8 ᵇ | 35.4% of the maximum ᵃ |
-| 18 | motor pool | CV of the torque, plantar flexion, at 20% | Mazara et al. (2018) | 12 men | – | not read yet ᶜ | | |
+| 18 | motor pool | CV of the torque, plantar flexion, at 20% | Mazara et al. (2018) | 12 men | 1.42 ± 0.86 | 0.84 ᵃ | 1.42 ᵇ | 2.00% ᵃ |
 | 19 | nerve | time to the peak of the twitch, TA | Inglis et al. (2017) | 20 men | 74.9 ± 9.4 | 68.6 ᵃ | 74.9 ᵇ | 81.2 ms ᵃ |
 | 20 | nerve | half relaxation of the twitch, triceps surae | Zoughaib et al. (2026) | 18, 3 of them women | 99 ± 13 | 90.3 ᵃ | 99.0 ᵇ | 107.7 ms ᵃ |
-| 21 | H reflex | V wave in the maximal contraction, SOL | Brietzke et al. (2026) | 30, 15 of them women | 0.44 ± 0.18 | 0.32 ᵃ | 0.44 ᵇ | 0.56 of the M wave ᵃ |
+| 21 | H reflex | V wave in the maximal contraction, SOL | Brietzke et al. (2026) | 30, 15 of them women | 0.46 ± 0.174 | 0.34 ᵃ | 0.46 ᵇ | 0.58 of the M wave ᵃ |
 | 22 | H reflex | largest H reflex in a contraction of 10 to 15%, TA | Tallent et al. (2012) | 20 men | 13.2 ± 4.4 | 10.3 ᵃ | 13.2 ᵇ | 16.1% of Mmax ᵃ |
 | 23 | H reflex | largest H reflex at rest, MG | Racinais and Cresswell (2013) | 14, 7 of them women | 37.6 ± 15.8 | 27.0 ᵃ | 37.6 ᵇ | 48.2% of Mmax ᵃ |
 | 24 | stretch reflex | size of the first response, SOL, standing | Thompson et al. (2019) | 9 | 2.3 ± 0.9 | 1.7 ᵃ | 2.3 ᵇ | 2.9% of Mmax ᵃ |
 
-ᵃ The mean ± 0.67 SD between people (section 42.3). In 19 and 22 the mean is that of the three days, and the SD the pooled one of a day; in 24 the SD is the standard error times √9. ᵇ The mean, in the place of the median. ᶜ The article gives it only in its Fig. 3, as a mean and a standard error. Section 42.5 is to have the value, by a dated note, before the tag.
+ᵃ The mean ± 0.67 SD between people (section 42.3). In 19, 21 and 22 the mean is that of the days or sessions of the study, and the SD the pooled one of a day; in 18 and 24 the SD is the standard error times the square root of the number of people. ᵇ The mean, in the place of the median. ᶜ The table of the article does not say how many people are behind the value; its Fig. 4 has 20 in the LG and 21 in the other two.
 
-**How each one is measured.** All the contractions are isometric, and ReMoto takes the angle of the ankle of the study. *Known* says which values of the model near it these notes already have. The rule of the units is in the next part.
+**How each one is measured.** All the contractions are isometric, and ReMoto takes the angle of the ankle of the study. *Known* says which values of the model near it these notes already have. Measures 13, 14, 18 and 20 are marked **not blind**: a value of version 5 or of its scenario is known so near that the result can almost be guessed. They stay, because to take them out for what is known would be to choose by the model, and the count without them is published beside the other. The scenarios and the rule of the units are in the next parts.
 
-- **13, variation of the intervals of the soleus** ([doi:10.1152/jn.00391.2023](https://doi.org/10.1152/jn.00391.2023), CC BY 4.0). 25 people, 8 of them women, 28.6 ± 3.9 years. Prone, the knees extended, the ankle at 0°; the torque rises by 10% of the maximum per second to 40% and holds for 10 s; two contractions. The SD over the mean of the intervals in the hold, those above 250 ms left out, and the mean over the units.
-  The mean and the SD are those of its Table 3, which does not say how many of the 21 people it has. Its Fig. 4B has a point for each person: the quartiles of those points take their place by a dated note, when they are read.
+- **13, variation of the intervals of the soleus** ([doi:10.1152/jn.00391.2023](https://doi.org/10.1152/jn.00391.2023), CC BY 4.0). 25 people, 8 of them women, 28.6 ± 3.9 years. Prone, the knees extended, the ankle at 0°; the torque rises by 10% of the maximum per second to 40% and holds for 10 s; two contractions. The SD over the mean of the intervals in the 10 s of the hold, those above 250 ms left out, and the mean over the units.
+  - *The value* is the mean and the SD drawn in its Fig. 4B, read by their pixels: 21 people. Its Table 3 has 18.28 ± 3.40 and does not say of how many. The figure also has a point for each person, but they lie over one another: of 31 fits of 21 points, the eight best give a third quartile from 21.2 to 23.3%, so the points were not used. The same reading gives the two gastrocnemii within 0.13% of the table.
   - *Units:* the study compares only units of the three muscles with the same threshold, within 1% of the maximum, and above 10%. So does ReMoto, among the 12 units of the SOL, 22 of the MG and 10 of the LG that the rule takes, the mean numbers of a person there.
-  - *Known:* the same variation at 30 and 50%, in the lines that chose version 5.
-- **14, rate of the three muscles** (the same people, contraction and units). The mean rate in the hold, over the matched units of the three muscles, which did not differ.
-  - *Known:* the rates of each muscle at 30 and 50%, in the same lines.
+  - *Known, not blind:* the same variation at 30 and 50%, in the lines that chose version 5. The noise and the slow input of its scenario were chosen at 30% with this variation, the coherence and the SD of the torque of other people (sections 40 and 41).
+- **14, rate of the three muscles** (the same people, contraction and units). The mean rate in the hold of the matched units of each muscle, and the mean of the three muscles, which did not differ.
+  - *Known, not blind:* the rates of each muscle at 30 and 50%, in the same lines.
 - **15 and 16, peak rate and brace height of the soleus** ([doi:10.1152/jn.00611.2025](https://doi.org/10.1152/jn.00611.2025); data [Zenodo 20510676](https://doi.org/10.5281/zenodo.20510676), CC BY 4.0). The placebo session, before the stimulation. The median over the units of each person, then the quartiles over the people. The posture, the target and the calculation come from the article, by a dated note. If it is not read before the tag, the two leave the list.
   - *Units:* every unit of the soleus that the study kept. K is the median number per person, counted in the table of the data.
   - *Known:* no peak rate and no brace height of the soleus in a triangle are in these notes. The ΔF of a like contraction is measure 1.
-- **17, recruitment threshold of the tibialis anterior** ([doi:10.3389/fphys.2023.1212453](https://doi.org/10.3389/fphys.2023.1212453), CC BY). 17 people, 28 ± 5 years. Seated, the hip and the knee at 90°, the ankle at 0°; a trapezoid to 50% of the maximum, with no exercise before it. The force at the first spike of each unit, in % of the maximum, and the mean over the units. The article gives one point per person in its figure, and its SD is half that of pooled units in another study of the muscle, so it is taken as the SD between people.
-  - *Units:* those found again in four contractions, some 15 per person at each level (776 units of 17 people at three levels). K = 15.
+- **17, recruitment threshold of the tibialis anterior** ([doi:10.3389/fphys.2023.1212453](https://doi.org/10.3389/fphys.2023.1212453), CC BY). 17 people, 28 ± 5 years. Seated, the hip and the knee at 90°, the ankle at 0°; the torque rises by 5% of the maximum per second to 50% and holds for 10 s. It is the condition without exercise before it, which came in a random order among the others, 10 min after the last one. The force at the first spike of each unit, in % of the maximum, and the mean over the units. The article gives one point per person in its figure, and its SD is half that of pooled units in another study of the muscle, so it is taken as the SD between people.
+  - *Units:* only those found again in the four conditions, some 15 per person at each level (776 units of 17 people at 35, 50 and 70%). K = 15.
   - *Known:* the thresholds of earlier models in a trapezoid (section 15), and that of version 3 in a triangle to 20%, which is measure 3.
 - **18, CV of the torque in plantar flexion** ([doi:10.1016/j.jshs.2018.05.001](https://doi.org/10.1016/j.jshs.2018.05.001), open). 12 men, 25 ± 4 years. Seated, the hip at 90° and the knee at 100°, the ankle at 5° of dorsiflexion; a hold of 12 s at 20% of the maximum. The SD over the mean from 7 to 11 s, with no filter named.
-  - *Units:* none. The torque is that of the three muscles.
-  - *Known:* the SD of the force at 10, 30 and 50%, in the lines that chose version 5.
+  - *The value* is the mean and the standard error, 1.42 ± 0.25%, drawn in its Fig. 3B and read by their pixels. The text has no number for it.
+  - *Two conditions that ReMoto does not have as they were.* The 20% is of the torque from 6.5 to 7 s of a maximal contraction of 12 s, and not of its peak, which is higher. And the knee was bent to take force from the gastrocnemii, while the model has no knee: its torque is that of the three muscles. ReMoto holds 20% of its maximum. The ramp is not given, and here it rises by 10% of the maximum per second.
+  - *Known, not blind:* the SD of the force at 10, 30 and 50%, in the lines that chose version 5, and the slow input of the scenario, as in 13.
 - **19, time to the peak of the twitch of the tibialis anterior** ([doi:10.1007/s00421-016-3495-7](https://doi.org/10.1007/s00421-016-3495-7), CC BY 4.0). 20 men, 24 ± 2.4 years. Seated, the hip and the knee at 90°, the ankle at 20° of plantar flexion; pulses on the fibular nerve above the largest response. From the start of the M wave to the peak of the torque.
+  - *Two cautions.* The mean goes from 68.7 to 79.6 ms between the three days, almost the width of the interval. And the contraction time of each unit is an input of the model: the time of the whole muscle is not, but it follows them closely, so a hit says more of the values taken for the units than of the model.
   - *Known:* none for the whole muscle. The same time in the plantar flexors is measure 8.
-- **20, half relaxation of the triceps surae** ([doi:10.1002/mus.70172](https://doi.org/10.1002/mus.70172), open). 27 ± 8 years. The knee extended and the ankle at 0°; eight pulses of 0.2 ms, at the plateau of the torque, before any maximal contraction. The torque with a moving mean of 10 ms, and the time from its peak to half of it. The pads were on the muscle, and not on the nerve: at the plateau both reach every axon, so ReMoto stimulates the nerve above every threshold.
-  - *Known:* 145 ms in the muscles of E9, which are not those of the profile, compared there with other people (section 28.1).
-- **21, V wave** ([doi:10.1007/s00421-026-06485-2](https://doi.org/10.1007/s00421-026-06485-2), CC BY 4.0). Seated, the hip, the knee and the ankle at 90°; a pulse of 1 ms at 1.5 times the current of the largest M wave, above 90% of a maximal contraction. The largest size from peak to peak from 30 to 60 ms after the pulse, over the M wave of the same pulse.
-  - *ReMoto:* the maximal contraction of section 46.1, with the Ia fibres on, and six pulses 1 s apart, as the study had six contractions. Their mean.
+- **20, half relaxation of the triceps surae** ([doi:10.1002/mus.70172](https://doi.org/10.1002/mus.70172), open). 27 ± 8 years. The knee extended and the ankle at 0°; eight pulses of 0.2 ms, about 1 s apart, at the plateau of the torque. Four came before any maximal contraction. The other four came after one, 10 min of rest and a twitch that checked that its effect had gone. The torque with a moving mean of 10 ms, and the time from its peak to half of it. The pads were on the muscle, and not on the nerve: at the plateau both reach every axon, so ReMoto stimulates the nerve above every threshold.
+  - *Known, not blind:* the twitch of a unit in the model is a filter of the second order with one time (`TAU_FORCE`), so the time to the peak, measure 8, almost fixes the half relaxation too. Also 145 ms in the muscles of E9, which are not those of the profile, compared there with other people (section 28.1).
+- **21, V wave** ([doi:10.1007/s00421-026-06485-2](https://doi.org/10.1007/s00421-026-06485-2), CC BY 4.0). Seated, the hip, the knee and the ankle at 90°; a pulse of 1 ms at 1.5 times the current of the largest M wave, above 90% of a maximal contraction. Six contractions of 5 s, 3 min apart. The largest size from peak to peak from 30 to 60 ms after the pulse, over the M wave of the same pulse. The mean of the six sessions, which go from 0.44 to 0.49.
+  - *ReMoto:* the maximal contraction of section 46.1, held for the run, and six pulses 9 s apart, the first at 2 s. The synapses of the Ia fibres lose strength at each pulse and recover with a time constant of 2.5 s, so after 9 s 97% of the loss is gone. The mean of the six.
   - *Known:* none.
 - **22, largest H reflex of the tibialis anterior** ([doi:10.1371/journal.pone.0035930](https://doi.org/10.1371/journal.pone.0035930), CC BY). 24 ± 3 years. Seated, the hip at 90°, the knee at 120° and the ankle at 90°; pulses of 1 ms on the fibular nerve during a contraction of 10 to 15% of the maximum. The mean of the three largest reflexes of the curve, over the largest M wave of the curve.
-  - *ReMoto:* the same curve at 12.5%.
+  - *ReMoto:* the same curve at 12.5%, with one pulse in each run, so that no loss of strength is left from the pulse before.
   - *Known:* none.
-- **23, largest H reflex of the medial gastrocnemius** ([doi:10.1002/phy2.19](https://doi.org/10.1002/phy2.19), CC BY). 29 to 34 years, at the normal temperature. Seated, at rest, the knee at 100° and the ankle at 90°; pulses of 1 ms on the tibial nerve.
-  - *Known:* none in this muscle. In the soleus the same ratio is a line that chose the profile.
-- **24, size of the first response to a stretch** ([doi:10.1007/s00221-019-05603-1](https://doi.org/10.1007/s00221-019-05603-1), open). The nine people with no injury, 46 ± 12 years. Standing; the ankle turns 6° up at 250°/s, 10 to 15 times, at least 5 s apart. The size from peak to peak over that of the largest M wave.
-  - *ReMoto:* 12 turns. The background is found by the EMG, and not by the torque, which the study does not give: the mean rectified EMG is 1.4% of that of the largest M wave, to within 0.1.
-  - *Known:* the size over the background in another posture and with other stretches (section 25), and the latency (section 37.15).
+- **23, largest H reflex of the medial gastrocnemius** ([doi:10.1002/phy2.19](https://doi.org/10.1002/phy2.19), CC BY). 29 to 34 years, at the normal temperature. Seated, at rest, the knee at 100° and the ankle at 90°; pulses of 1 ms on the tibial nerve, one in each run in ReMoto.
+  - *Known:* none in this muscle. In the soleus the same ratio is a line that chose the profile, and it gave the strength of the Ia synapse, which the three muscles share.
+- **24, size of the first response to a stretch** ([doi:10.1007/s00221-019-05603-1](https://doi.org/10.1007/s00221-019-05603-1), open). The nine people with no injury, 30 to 68 years, 46 ± 12. Standing; the ankle turns 6° up at 250°/s, at least 5 s apart. How many turns each person had standing is not given (10 to 15 while walking). The size from peak to peak over that of the largest M wave.
+  - *The turn in ReMoto:* from 0°, as the study does not give the angle, in a straight line of 24 ms, as it gives only the size and the speed. The plate is held until 500 ms after the start and comes back in 700 ms, as in measure 12. Nine turns in one run, 5 s apart, the first at 4 s: with more, the run at half the step would pass the limit of the engine.
+  - *The size:* the largest difference between two points of the mean raw EMG of the nine turns, **from 35 to 65 ms after the start of the turn**.
+  - *Where the window comes from.* The study gives no window, and the reserve of section 42.2 stopped at this. Horslen et al. (2018, [doi:10.1113/JP276459](https://doi.org/10.1113/JP276459)), with 40 people standing, looked for the peak of this response from 35 to 55 ms and for its end up to 65 ms. In the nine people its centre is at 56.8 ms and that of the next response at 73.7 ms, and the middle of the two is 65 ms.
+  - *The window does not move to follow the model.* Who wrote it knew that the response of version 5 is late (49.6 ms in the mean of seeds 1 to 5, against 40.4 to 43.3 ms in people, section 37.15). What comes after 65 ms is not counted. If the mean rectified EMG does not pass that of the background by 3 SD inside the window, there is no first response, and its size is zero.
+  - *The background* is found by the EMG, and not by the torque, which the study does not give: the mean rectified EMG of the 50 ms that end 2 ms before the turn is 1.4% of the mean rectified EMG of the largest M wave, to within 0.1. That of the M wave is the mean over 13 ms from its start, in the same contraction. Both lengths are those of the same kind of recording in Brangaccio et al. (2025, [doi:10.1007/s00221-025-07149-x](https://doi.org/10.1007/s00221-025-07149-x)), with the M wave from 7 to 20 ms and the background from 52 to 2 ms before the pulse.
+  - *Known:* the size over the background in another posture and with other stretches (section 25), and the latency.
 
-**What the list does not test.** No measure says which axons a current reaches: 19 and 20 follow the muscle after the nerve. That is what version 5 changed most in the nerve, and measure 7 tested it. No open source, never used, was found with the growth of the M wave against the current and its spread between people. The latencies are not there, because they repeat measures 11 and 12, and neither is the coherence, but for a reserve.
+**What the list does not test.** No measure of the twelve says which axons a current reaches: 19 and 20 follow the muscle after the nerve. That is what version 5 changed most in the nerve, and measure 7 tested it. No open source, never used, was found with the growth of the M wave against the current and its spread between people in an article. The latencies are not there, because they repeat measures 11 and 12, and neither is the coherence, but for a reserve.
 
-**The reserves of this list,** in order. The rule of section 42.2 holds: the first of the same group that is still unused and repeats no phenomenon of the list.
+#### The scenario of each measure
+
+One rule chose them: the scenario that the first gate used for the same muscle and the same kind of measure, now as release 4.15.0 has it, with version 5 of the profile. The experiment sets the angle, the level and the course of the contraction, the pulse and the turn, and the table says what else it switches on.
+
+| # | Scenario | As in measure | What the experiment switches on | Noise of each motoneuron | Slow input | Muscle |
+|---|---|---|---|---|---|---|
+| 13, 14, 18 | `coherence-triceps-30-mvc-noise` | 4 and 5 | – | on | on | summed twitches |
+| 15, 16 | `trapezoid-triceps` | 1 | – | none | none | summed twitches |
+| 17 | `delta-f-ta` | 3 | – | none | none | summed twitches |
+| 19 | `h-reflex-m-wave` | 8 | the pulse on the fibular nerve | none | no command | summed twitches |
+| 20 | `h-reflex-m-wave` | 8 | – | none | no command | summed twitches |
+| 21 | `maximal-contraction-triceps` | the maximum of 1 | the Ia fibres of the three muscles, and the pulse on the tibial nerve | none | none | summed twitches |
+| 22 | `delta-f-ta`, with a constant command | 3 | the Ia fibres of the muscle, and the pulse on the fibular nerve | none | none | summed twitches |
+| 23 | `h-reflex-m-wave` | 9 | the Ia fibres of the medial gastrocnemius | none | no command | summed twitches |
+| 24 | `legacy-stretch-reflex` with the profile | 12 | – | none | none | Hill type |
+
+- **The noise and the slow input are those of the scenario at every level,** with no new fit. The noise is a train of its own in each motoneuron, 125 inputs/s. The slow input goes from 1 to 5 Hz, with a depth of 7% of the command and three quarters of it common to the three muscles. Both were chosen at 30% of the maximum.
+- **The sensory fibres of 21 to 24.** Only the Ia fibres are on. The II and the Ib fibres and the `gII` interneurons are off, as in those scenarios. In 21 to 23 the spindle gets no length and only the pulse makes the fibres fire, so the fusimotor activity plays no part. In 24 it is none, as in measure 12.
+- **The pulse on the fibular nerve.** The profile gives the rule of the width of the pulse for the tibial nerve only. 19 and 22 take the same rule for the fibular nerve.
+- **The comparator** of the first gate runs here too, on the scenario that each one was written from: `legacy-trapezoid-triceps` (13 to 16, 18 and 21), `legacy-delta-f-ta` (17 and 22), `legacy-h-reflex-m-wave` (19, 20 and 23) and `legacy-stretch-reflex` without the profile (24). It has the same fibres on, and no noise nor slow input, as in measures 4 and 5.
+
+**13 to 18 count with the sensory fibres off.** The maintainer decided it on this day. The only reason is to keep the condition of the first gate. In people the fibres are on, and with them on version 5 is not better than version 3: 9 of 16 lines inside people, against 10 (section 37.15). So:
+
+- the verdict of the motor pool says "with the sensory fibres off", and has beside it the count with them on, which gives no verdict;
+- with them on, the Ia, Ib and II fibres of the muscles that contract are on, the muscle is of the Hill type, without which the spindle gets no length, the fusimotor activity is 50 (dynamic) and 48 (static) spikes/s, and the ramp starts at 3 s and not at 1 s. The `gII` interneurons are off, because with them on the model fires at rest (issue #281). The maximal torque and the command of each level are found again in this condition.
+
+#### A reserve that enters
+
+A reserve enters only before the tag, when a measure of its group leaves, by a dated note and in the order of the table. The rule of section 42.2 holds: it repeats no phenomenon of the list.
 
 | Group | Phenomenon | Source | Value in people | Why it is a reserve |
 |---|---|---|---|---|
+| motor pool | common input, MG | Hamard et al. (2023) | as in section 42.2 | its doubt is open, and it enters only if the article solves it |
 | motor pool | rate on the plateau, TA, in a trapezoid to 50% | Borzuola et al. (2023) | 21.8 ± 3.9 spikes/s (17 people) | rates of this muscle with version 5 were read; the second measure of that study |
-| motor pool | common input, MG | Hamard et al. (2023) | as in section 42.2 | its doubt is open |
 | H reflex | largest H reflex in a contraction of 25%, SOL | Grosprêtre et al. (2016) | 0.38 ± 0.05 of Mmax (12 people) | fewer people than 22 and 23 |
 | H reflex | Hmax/Mmax, TA, at 10% | Unger et al. (2019) | as in section 42.5 | in the place of 22 |
 | H reflex | mean of reflexes 2 to 10 over the first, in a train of 10 Hz, SOL | Alvarado-Navarrete et al. (2023) | 0.26 ± 0.15 (19 people) | its second reflex is measure 10 |
-| stretch reflex | intrinsic stiffness, standing | Reynolds et al. (2024) | as in section 42.2 | mechanical, and made to leave the reflex out |
+
+- **The rate on the plateau of the TA does not count towards the five measures** that a verdict of the motor pool needs, because rates of that muscle with version 5 had been read. If it enters, it is a hit or a miss marked as not blind.
+- **The stretch reflex has no reserve.** The intrinsic stiffness of Reynolds et al. (2024) is mechanical, and was measured so as to leave the reflex out. It never gives a verdict to this group, and without measure 24 there is none.
 
 #### The rules that change
 
-The rules of section 42.3 and the decisions of section 42.4 hold, but for these. No reason here is a result of version 5 in a measure of the list.
+The rules of section 42.3 and the decisions of section 42.4 hold, but for these. No reason here is a result of version 5 in a measure of the list. What was known near them is said in *Known*, above.
 
 | Rule | First gate | Second gate | Why |
 |---|---|---|---|
-| **The units** | the K largest units that fire, by the force of the twitch | the K units that fire in the window and have the largest action potential on the skin. K is the number per person in the study. Then the selection of the study itself (the same threshold in 13 and 14) | every study of the list found its units by decomposing the EMG of a grid of electrodes. Such a recording finds the units with the largest and most distinct potentials, and these depend on the depth too. In a whole pool the strongest units are the last recruited, and that weighed in measures 2 to 5 (the diagnosis of 2026-12-30) |
+| **The units** | the K largest units that fire, by the force of the twitch | the K units that fire in the contraction and have the largest action potential on the skin. Then the selection of the study itself (the same threshold in 13 and 14) | every study of the list found its units by decomposing the EMG of a grid of electrodes. Such a recording finds the units with the largest and most distinct potentials, and these depend on the depth too. In a whole pool the strongest units are the last recruited, and that weighed in measures 2 to 5 (the diagnosis of 2026-12-30) |
 | **What may enter** | a source never used | the same, and no measure whose muscle, level and calculation the first gate had | its value in the model is known: with version 3, and soon with version 5 |
 | **The seeds** | 1 to 5 | 11 to 15, for the maximal torque too | seeds 1 to 5 chose version 5, and seeds 6 to 10 checked it |
 | **The value of one person** | the median over the units | the statistic of the source: the mean in 13, 14 and 17, the median in 15 and 16 | so that both sides are the same calculation |
 | **The background of measure 24** | by the torque | by the EMG | the study gives the EMG, and not the torque |
-| **The sensory fibres** | as in each scenario, not said | off in 13 to 18, as in the scenarios they come from; on in 21 to 24. The results of 13 to 18 with them on are published, and do not count | the values of version 5 for a contraction were chosen with them off (section 37.15). In people they are on |
+| **The nerve** | a verdict with two measures | with two measures, the hits and no verdict | a model with a chance of one in four in each measure would pass 44% of the time, and 19 and 20 test only the twitch (decided by the maintainer on this day) |
 
-**The size of a potential on the skin** is the largest from peak to peak over the electrodes of the grid that `grid_emg` of pyremoto puts on the muscle, with the distance between electrodes of the study, and no noise. `grid_emg` draws the fibres of each unit, and its `seed` is the seed of the run.
+**How many units, K.** It is the number that the study gives for one person: the mean in 13, 14 and 17, the median in 15 and 16. If fewer than K units fire, all of them enter.
 
+**The same threshold, in 13 and 14.** The threshold of a unit is the torque at its first spike, in % of the maximum, and it is above 10%. Among the K units of each muscle, a unit stays if each of the other two muscles has one within 1% of the maximum of it. The study does not say whether one unit can serve two others. Here it can, and it counts once.
+
+**The size of a potential on the skin** is the largest from peak to peak over the electrodes of the grid that `grid_emg` of pyremoto puts on the muscle, with no noise. `grid_emg` draws the fibres of each unit, and its `seed` is the seed of the run.
+
+- **The grid** of 13, 14 and 17 is that of the two studies: 13 rows by 5 columns, 8 mm apart, electrodes of 1 mm, and none in one corner. They placed it by marks on the leg, which the model does not have. Its centre stays where `grid_emg` puts it: over the middle of the muscle, 10 mm from the middle of the end plates. That of 15 and 16 comes from the article.
 - **Where the rule comes from.** Caillet et al. (2023, [doi:10.1523/ENEURO.0064-23.2023](https://doi.org/10.1523/ENEURO.0064-23.2023)) decomposed the same recordings with grids of several sizes: the smaller and the sparser the grid, the fewer units are found, and the fewer of those recruited early. In ReMoto, with the noise 30 dB below the signal, the decomposition finds 12 to 13 of the 20 units of the tibialis anterior with the largest potentials, and none after the 31st (section 36).
 - **Why not the decomposition itself.** It would be closer to the study. But in ReMoto it was tested only in the tibialis anterior, its result depends on the level of the noise, and with the noise 20 dB below the signal it keeps units that do not exist (section 36). The order by the potential needs no noise and no threshold.
 - **Published too, and not counted:** the result with every unit that fires, and in measure 17 the one with the units that the decomposition finds.
@@ -3115,65 +3163,69 @@ The rules of section 42.3 and the decisions of section 42.4 hold, but for these.
 - **Its limits.** The conductor of `grid_emg` is flat, and its fibres are those of the tibialis anterior. For the soleus and the gastrocnemii the length of the fibres and the fat under the skin have to be chosen from a source, before the tag and by a dated note.
 - **If the rule gives no unit** in a seed, or no matched units in 13 and 14, that seed has no value. With fewer than three seeds with a value, the measure is a miss.
 
-**What does not change:** the median of five seeds between the quartiles, at the step of the scenario and at half of it; `subjectSeed` not set; the force as a fraction of the maximal torque of section 46.1; the command found by the torque alone, within 1%; the stimulus as in people; one tag before the first run; changes only by a dated note before it, and never for a result of the model; the distances to the median of people published; sources published after the tag in a group apart.
+**What does not change:** the median of five seeds between the quartiles, at the step of the scenario and at half of it; `subjectSeed` not set; the force as a fraction of the maximal torque of section 46.1; the command found by the torque alone, within 1%; the stimulus as in people; changes only by a dated note before the tag, and never for a result of the model; the distances to the median of people published.
+
+**The notes of section 42.5 that hold here too:**
+
+- the comparator, with its maximal contraction at 250 spikes/s, and its distance to people beside that of the profile (2026-12-24 and 2026-12-27);
+- the predictions deposited on Zenodo before they are compared (2026-12-24 and 2026-12-29);
+- half the step, with the torque and the command found at the step of the scenario, and the current found again at each step (2026-12-24);
+- when a unit fires, the M wave from 2 to 20 ms and the H reflex from 20 to 50 ms, the three muscles on in the twitch of the triceps surae, and the triangle from zero (2026-12-24 and 2026-12-25). In 21 the window is that of the study;
+- the maximal torque of each configuration (2026-12-23), and how far it is looked for (2026-12-26);
+- a defect of the engine found after the run: the verdict stands, and both results are published (2026-12-27);
+- the sources published after the tag, in a group apart. The date on which that search closes goes into the note of the tag.
+
+**They do not hold:** the version and the tag of the first gate, its K units by the force of the twitch, and the 20 turns, 2.3 s apart, of measure 12.
+
+**One tag, before the first run,** holds this list, its rules and the code of the analysis. The model and the engine are those of release 4.15.0.
+
+**One size of the person:** the standard person of the model, in every measure. Issue #272 is on the size of the person, and if the model gains one before the tag, this list does not use it. The measures that a size would move most are 24, by the length of the foot and of the muscle, and 21, by the length of the nerve; 19 and 20 follow if the size changes the muscle; the others are fractions of the person's own maximum, or rates.
 
 **Closed from this day:** nobody compares ReMoto with a number of a source of this list or of its reserves, in any issue, and no value is chosen with them. The rule is that of section 42.3.
 
 #### How many hits are enough
 
-The same as in the first gate: at least half in each group, each group with its own verdict. A harder bar would fail a real person too often, and a lower one would come right after a failure. The chances below suppose independent measures. Those of one study, 13 with 14 and 15 with 16, are not.
+The same as in the first gate: at least half in each group, each group with its own verdict. A harder bar would fail a real person too often, and a lower one would come right after a failure. The chances below suppose independent measures.
 
 | Group | Measures | Hits needed | Chance of a person taken at random (1 in 2 each) | Chance of a model with 1 in 4 each |
 |---|---|---|---|---|
 | motor pool | 6 | 3 | 66% | 17% |
 | motor pool, if it loses one | 5 | 3 | 50% | 10% |
-| nerve | 2 | 1 | 75% | 44% |
-| nerve, if it gains one | 3 | 2 | 50% | 16% |
+| nerve, if it gains a third measure | 3 | 2 | 50% | 16% |
 | H reflex | 3 | 2 | 50% | 16% |
-| stretch reflex | 1 | 1 | 50% | 25% |
 
+- **The measures of one study are not independent.** If 13 and 14 always went together, and 15 and 16 too, the chances of the motor pool would be 62% and 23%.
 - **Fewer than five measures in the motor pool:** no verdict, as in section 42.4.
-- **A pass of the nerve says little,** and nothing about which axons a current reaches.
-- **The stretch reflex needs care.** The note of 2026-12-23 asks for both, the latency and the size, when the size enters. The latency of version 5 is already known, and it is later than in people (section 37.15). Here the size counts alone, and its verdict is never published without that known miss beside it.
+- **The nerve with two measures:** the hits, and no verdict.
+- **The stretch reflex has no verdict that version 5 can pass, and this gate is not a blind test of it.** The note of 2026-12-23 asks for both, the latency and the size, when the size enters. The latency of version 5 is known to be later than in people (section 37.15), and it is measured again here. While it misses, the group does not pass, whatever the size. The size is published as a hit or a miss, and never as a pass.
+- **Beside the count:** the count without the measures that are not blind (13, 14, 18 and 20), with no verdict.
 - **The twelve measures of the first gate** are published beside the second one, marked as seen, and count in nothing.
 
 #### The rates of the tibialis anterior that were read
 
-On 2027-01-01 the peak rate and the rates at recruitment and derecruitment of this muscle, in version 5, were read by the same session that writes this list. So no rate of the tibialis anterior is on the list. The rate on the plateau at 50% is only a reserve, and if it is used the result says that rates of the muscle had been read. The recruitment threshold of measure 17 was not read.
-
-#### What the size of the person may change
-
-Issue #272 is on the size of the person. The list takes the standard person of the model in every measure. If the model gains a size before the tag, these are the measures that it may move, to decide then, by a dated note:
-
-- **24,** the most: a longer foot and a longer muscle take another stretch from the same turn, and the reflex meets another path;
-- **21,** because the collision in the nerve depends on its length;
-- **19 and 20,** if the size changes the muscle and its tendon;
-- **among the reserves,** the stiffness, which is in N·m per degree and goes with the height and the mass;
-- **13 to 18, 22 and 23** are fractions of the person's own maximum, or rates, and should move little.
-
-The rule proposed: every measure of a run uses one size, the standard one, or else that of the people of each study. Never a mixture of the two.
+On 2027-01-01 the peak rate and the rates at recruitment and derecruitment of this muscle, in version 5, were read by the same session that writes this list. So no rate of the tibialis anterior is on the list. The rate on the plateau at 50% is only a reserve. The recruitment threshold of measure 17 was not read.
 
 #### What is missing before the tag
 
 1. The acceptance of this list, with its date. It should come before anyone who decides it opens the twelve measures with version 5.
-2. The article of Popesco et al. (2026), for 15 and 16.
-3. The reading of Fig. 3 of Mazara et al. (2018) for 18, and of Fig. 4B of Contreras-Hernandez et al. (2024) for 13.
-4. A second reading of each source, by another session, as in the note of 2026-12-23.
-5. The code: the order of the units by their potential, the brace height, the V wave and the curves of the two H reflexes. It is tested with synthetic data or with sources already used.
-6. The fibres and the fat of the triceps surae, for the grid.
+2. The article of Popesco et al. (2026), for 15 and 16: the posture, the target, the calculation, the grid and K.
+3. A second reading of the values, by another session, as in the note of 2026-12-23, and among them the two figures (13 and 18).
+4. The code: the order of the units by their potential, the brace height, the V wave, the two curves of the H reflex and the size of measure 24. It is tested with synthetic data or with sources already used.
+5. The fibres and the fat of the triceps surae, for the grid.
 
 #### The choices of this section
 
-They are recommendations, for the maintainer to accept or to change.
+They are recommendations, for the maintainer to accept or to change. The last three were decided on 2027-01-02.
 
 | Choice | Recommended | The other way |
 |---|---|---|
-| a measure near a known value of the model, such as 13, 14, 18 and 20 | it stays, with what is known said beside it. To take it out for what is known would be to choose by the model | only measures with no value near them: 15 to 17, 19 and 21 to 23. The motor pool would have three, and no verdict |
+| a measure near a known value of the model: 13, 14, 18 and 20 | it stays, marked as not blind, and the count without them is published | only the others. The motor pool would have three, and no verdict |
 | the units | the largest potentials on the skin | the decomposition of the EMG of the grid |
-| the sensory fibres in 13 to 18 | off, as the profile was chosen, and the result with them on published | on, as in people |
-| the verdict of the stretch reflex | the size alone, with the known miss of the latency beside it | the size and the latency: the group could not pass with version 5 |
-| a third measure of the nerve | open the scans of the TA of Arora et al. (2026), and take from them the growth of the M wave with the current, if their people meet the second condition | two measures, and nothing on which axons a current reaches |
+| the verdict of the stretch reflex | the latency and the size, by the note of 2026-12-23: version 5 cannot pass | the size alone, which would be a change made after the latency was known |
 | how many hits | at least half, as in the first gate | another bar, fixed before the tag |
+| the sensory fibres in 13 to 18 | **decided:** off, said in the verdict, and the count with them on beside it | on, as in people |
+| the nerve with two measures | **decided:** the hits, and no verdict | at least one of two |
+| a third measure of the nerve | **decided:** the data of Arora et al. (2026) are opened, after its whole rule is written here | two measures, and nothing on which axons a current reaches |
 
 ## 47. The validity matrix by cause, and what was chosen or predicted
 
