@@ -125,7 +125,7 @@ tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
 rows = sweep_local("legacy-soleus-contraction",
                    measures={"force": "mean(force-SOL)", "spikes": "count(spikes-SOL)"},
                    design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
-rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersion': 'remoto-legacy-2b5-...-aff1',
+rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersion': 'remoto-legacy-2b5-...-num1',
                       #  'force': 0.0470469, 'spikes': 10.0}
 ```
 
