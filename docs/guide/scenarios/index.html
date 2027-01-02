@@ -1301,19 +1301,26 @@
         <ol class="cat">
           <li id="ankle-perturbations">
             <b>E18 &middot; Ankle position perturbations during a light contraction</b>
-            <i>22 s &middot; ankle-perturbations &middot; <a href="../../simulator/en/?scenario=ankle-perturbations">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 1, under test</a></i>
-            <p>Quick movements of the ankle measure its stiffness and its reflex during a light contraction, with
-              the calibrated parameters of the ankle. <b>Look at</b> the torque beside that of E8: the stiffness is
-              similar, and the reflex about a third.</p>
-            <p>E8 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.6): the values the
-              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
-              tibialis anterior, in any task. Its command is found again for the same torque: with the profile the tract at 53 spikes/s gives a mean torque of -3.29 N·m from 2 to 22 s, against -7.03 in E8, and 69.0283 spikes/s give -7.04 (seed 1, on the engine of the calibration). On the engine of release 4.14.0 the same identification as in E8 gives an intrinsic stiffness of 34.7 N·m/rad against 35.0, and a reflex gain of 9.70 N·m·s/rad against 27.5. Compared with 10 people, it does not reproduce them: over five seeds, with the mean of the torque taken out of
-              the identification, the stiffness is 25 N&middot;m/rad and the reflex gain 4.0 N&middot;m&middot;s/rad, below
-              every one of them (MODEL-NOTES.md section 25.7). The stiffness and the reflex gain of the ankle are outside the
-              validity of ReMoto: do not take them as those of people.</p>
-            <p>The clone is written from E8 and the file
-              <code>scenarios/calibrated/ankle-perturbations.diff.json</code>, which gives the
-              source of each change.</p>
+            <i>22 s &middot; ankle-perturbations &middot; <a href="../../simulator/en/?scenario=ankle-perturbations">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <p>Quick movements of the ankle measure its stiffness and its stretch reflex during a light contraction.
+              <b>Look at</b> the torque beside that of E8: the mean is the same, and the reflex that the movements
+              evoke is much weaker.</p>
+            <p>E8 on the ankle model (issue #170): the ankle follows the same 20 s of pulse-step perturbations of
+              2°, recorded in a person, with the Ia afferents of the four muscles on. The 1800 axons of the tract fire
+              at a constant 14.26 spikes/s, the rate that gives the mean torque of E8 from 2 to 22 s: −7.01 N&middot;m
+              in seeds 1 to 5 (−6.94 to −7.07), against −7.03. The same identification as in E8 gives, at seed 1, an
+              intrinsic stiffness of 28.6 N&middot;m/rad, against 35.0, and a reflex gain of 3.7
+              N&middot;m&middot;s/rad, against 27.5.</p>
+            <p>It does not reproduce people. With the mean of the torque taken out of the identification, as it has
+              to be in a window of 20 s (section 25.6 of <code>MODEL-NOTES.md</code>), the stiffness is 21.4
+              N&middot;m/rad (20.1 to 25.7 in seeds 1 to 5) and the reflex gain −1.5 N&middot;m&middot;s/rad (−1.6 to
+              −1.2). The 10 people of van 't Veld et al. (2021) have 66.2 to 96.4 and 4.9 to 17.1: both are below
+              every one of them, and farther than in release 4.14.0 (25 and 4.0). The stiffness and the reflex gain of
+              the ankle are outside the validity of ReMoto (section 25.7): do not take them as those of people.</p>
+            <p><b>Change</b> the seed to see how much the identification moves with it.</p>
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 25.6, 25.7 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. The file
+              <code>scenarios/calibrated/ankle-perturbations.diff.json</code> gives the source of each change.</p>
           </li>
         </ol>
         <h3 id="proprioception-legacy">Legacy</h3>
@@ -1519,27 +1526,29 @@
         <ol class="cat">
           <li id="position-task-ageing">
             <b>G13 &middot; Position task of the ageing ankle</b>
-            <i>10.5 s &middot; position-task-ageing &middot; <a href="../../simulator/en/?scenario=position-task-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>10.5 s &middot; position-task-ageing &middot; <a href="../../simulator/en/?scenario=position-task-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>An ankle of about 70 years, with fewer and larger motor units, holds the foot still against a load.
-              <b>Look at</b> the angle of the ankle beside that of G4, the young one: it fluctuates about 1.65 times
-              as much.</p>
-            <p>The position task of <a href="#legacy-position-task">G4</a> in an ageing ankle, about 70 years
-              (issue #114, section 35 of MODEL-NOTES.md), with the changes of
-              <a href="#force-variability-triceps-5-mvc-ageing">A23</a> in the triceps surae: 40% of the
-              motoneurons lost from the largest down, the units that stay 1.32 times stronger and larger, the
-              persistent currents scaled by 0.54 and a slow common input of depth 0.0055 on the command; the
-              tibialis anterior, which does not fire in this task, is left as it is. With the plateau of G4, 72.46
-              spikes/s, the stronger triceps holds the foot at −0.355° instead of −0.120°, so the plateau is
-              lowered to 67.06 spikes/s, the fourth step of a secant on the mean angle at seed 1: −0.061° with the
-              loss and the reinnervation, −0.079° with all changes.</p>
-            <p>From 4 to 10 s, low-passed at 20 Hz, the SD of the angle is 0.092°, 1.65 times the 0.056° of G4.
-              The loss alone changes nothing, bit for bit: the units lost are not recruited here. The same torque against the load comes from units 1.32 times stronger at a command 7% lower, about two thirds of the
-              increase (0.082 to 0.097° at the plateaus from 67.06 to 69.4 spikes/s), and the slow input alone
-              takes G4 from 0.056 to 0.061°. No open data give the SD of the angle of older adults (issue #117):
-              this is a prediction of the model.</p>
-            <p><b>Change</b> the seed: the mean angle of one seed moves by about 0.03°. The clone is written from G4
-              and the file <code>scenarios/calibrated/position-task-ageing.diff.json</code>,
-              which gives the source of each change.</p>
+              <b>Look at</b> the angle of the ankle: it fluctuates by about 0.03°, twice as much as a young ankle in
+              the same model.</p>
+            <p>The position task of G4 on the ankle model, with the changes of age in the triceps surae (issue #114,
+              section 35 of <code>MODEL-NOTES.md</code>): 40% of the motoneurons lost, from the largest down; the
+              units that stay 1.32 times stronger and larger; the persistent currents scaled by 0.54; and a slow
+              common input of depth 0.0055 on the command. The tibialis anterior is left as it is. The 1800 axons of
+              the tract fire at 16.62 spikes/s on the plateau, the rate that brings the mean angle near the −0.12° of
+              G4: it is −0.15° over seeds 1 to 5.</p>
+            <p>From 4 to 10 s, low-passed at 20 Hz, the SD of the angle is 0.027° (0.023 to 0.032 in seeds 1 to 5).
+              The same task on the ankle model without the changes of age, which is not a public scenario, gives
+              0.012° (0.007 to 0.016) at 15.85 spikes/s: the old ankle fluctuates 2.2 times as much, and in every seed
+              more than any seed of the young one. The increase comes from the loss, the reinnervation and the smaller
+              persistent currents together, which were not measured apart. The slow input adds nothing that can be
+              seen: without it the SD is 0.028°.</p>
+            <p>Do not compare this angle with that of G4, which has the published parameters and fluctuates more. No
+              open data give the SD of the angle of older adults (issue #117), so this is a prediction of the
+              model.</p>
+            <p><b>Change</b> the seed to see how much the fluctuation moves with it.</p>
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 35 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. The file
+              <code>scenarios/calibrated/position-task-ageing.diff.json</code> gives the source of each change.</p>
           </li>
         </ol>
         <h3 id="demyelination-legacy">Legacy</h3>

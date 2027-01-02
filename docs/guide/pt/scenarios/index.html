@@ -1285,19 +1285,26 @@
         <ol class="cat">
           <li id="ankle-perturbations">
             <b>E18 &middot; Perturbações de posição do tornozelo durante uma contração leve</b>
-            <i>22 s &middot; ankle-perturbations &middot; <a href="../../../simulator/pt/?scenario=ankle-perturbations">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 1, em teste</a></i>
-            <p>Movimentos rápidos do tornozelo medem a rigidez e o reflexo dele durante uma contração leve, com os
-              parâmetros calibrados do tornozelo. <b>Olhe</b> o torque ao lado do torque do E8: a rigidez é
-              parecida, e o reflexo, cerca de um terço.</p>
-            <p>O E8 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
-              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
-              em qualquer tarefa. O comando é reajustado para o mesmo torque: com o perfil o trato a 53 disparos/s dá um torque médio de -3,29 N·m de 2 a 22 s, contra -7,03 no E8, e 69,0283 disparos/s dão -7,04 (semente 1, no motor da calibração). No motor da versão 4.14.0 a mesma identificação do E8 dá uma rigidez intrínseca de 34,7 N·m/rad contra 35,0, e um ganho reflexo de 9,70 N·m·s/rad contra 27,5. Comparado com 10 pessoas, ele não as reproduz: em cinco sementes, com a média do torque tirada da identificação,
-              a rigidez é 25 N&middot;m/rad e o ganho reflexo 4,0 N&middot;m&middot;s/rad, abaixo de todas elas (seção 25.7 do
-              MODEL-NOTES.md). A rigidez e o ganho reflexo do tornozelo estão fora da validade do ReMoto: não os tome como os
-              de pessoas.</p>
-            <p>O clone é escrito a partir do E8 e do arquivo
-              <code>scenarios/calibrated/ankle-perturbations.diff.json</code>, que dá a fonte de
-              cada mudança.</p>
+            <i>22 s &middot; ankle-perturbations &middot; <a href="../../../simulator/pt/?scenario=ankle-perturbations">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <p>Movimentos rápidos do tornozelo medem a rigidez e o reflexo de estiramento dele durante uma contração
+              leve. <b>Olhe</b> o torque ao lado do torque do E8: a média é a mesma, e o reflexo que os movimentos
+              provocam é muito mais fraco.</p>
+            <p>O E8 no modelo de tornozelo (issue #170): o tornozelo segue os mesmos 20 s de perturbações de 2° em
+              pulso e degrau, gravadas em uma pessoa, com as aferentes Ia dos quatro músculos ligadas. Os 1800 axônios
+              do trato disparam a uma taxa constante de 14,26 disparos/s, a que dá o torque médio do E8 de 2 a 22 s:
+              −7,01 N&middot;m nas sementes 1 a 5 (−6,94 a −7,07), contra −7,03. A mesma identificação do E8 dá, na
+              semente 1, uma rigidez intrínseca de 28,6 N&middot;m/rad, contra 35,0, e um ganho do reflexo de 3,7
+              N&middot;m&middot;s/rad, contra 27,5.</p>
+            <p>Ele não reproduz as pessoas. Com a média do torque tirada da identificação, como tem de ser numa
+              janela de 20 s (seção 25.6 do <code>MODEL-NOTES.md</code>), a rigidez é 21,4 N&middot;m/rad (20,1 a 25,7
+              nas sementes 1 a 5) e o ganho do reflexo −1,5 N&middot;m&middot;s/rad (−1,6 a −1,2). As 10 pessoas de
+              van 't Veld et al. (2021) têm 66,2 a 96,4 e 4,9 a 17,1: os dois ficam abaixo de todas elas, e mais longe
+              do que na versão 4.14.0 (25 e 4,0). A rigidez e o ganho do reflexo do tornozelo estão fora da validade
+              do ReMoto (seção 25.7): não os tome como os das pessoas.</p>
+            <p><b>Mude</b> a semente para ver quanto a identificação muda com ela.</p>
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 25.6, 25.7 e 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. O arquivo
+              <code>scenarios/calibrated/ankle-perturbations.diff.json</code> dá a fonte de cada mudança.</p>
           </li>
         </ol>
         <h3 id="proprioception-legacy">Legados</h3>
@@ -1501,28 +1508,28 @@
         <ol class="cat">
           <li id="position-task-ageing">
             <b>G13 &middot; Tarefa de posição do tornozelo que envelhece</b>
-            <i>10,5 s &middot; position-task-ageing &middot; <a href="../../../simulator/pt/?scenario=position-task-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, segura o pé parado contra uma
-              carga. <b>Olhe</b> o ângulo do tornozelo ao lado do ângulo do G4, o jovem: ele oscila cerca de 1,65
-              vez mais.</p>
-            <p>A tarefa de posição do <a href="#legacy-position-task">G4</a> num tornozelo que envelhece, por
-              volta dos 70 anos (issue #114, seção 35 do MODEL-NOTES.md), com as mudanças do
-              <a href="#force-variability-triceps-5-mvc-ageing">A23</a> no tríceps sural: 40% dos
-              motoneurônios perdidos dos maiores para baixo, as unidades que ficam 1,32 vez mais fortes e maiores,
-              as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta de profundidade 0,0055 no
-              comando; o tibial anterior, que não dispara nesta tarefa, fica como está. Com o patamar do G4, 72,46
-              disparos/s, o tríceps mais forte segura o pé em −0,355° em vez de −0,120°, então o patamar desce para
-              67,06 disparos/s, o quarto passo de uma secante sobre o ângulo médio na semente 1: −0,061° com a perda
-              e a reinervação, −0,079° com todas as mudanças.</p>
-            <p>De 4 a 10 s, filtrado a 20 Hz, o desvio-padrão do ângulo é de 0,092°, 1,65 vez os 0,056° do G4. A
-              perda sozinha não muda nada, bit a bit: as unidades perdidas não são recrutadas aqui. O mesmo torque contra a carga vem de unidades 1,32 vez mais fortes, com um comando 7% menor, cerca de dois
-              terços do aumento (de 0,082 a 0,097° nos patamares de 67,06 a 69,4 disparos/s), e a entrada lenta
-              sozinha leva o G4 de 0,056 a 0,061°. Nenhum dado aberto dá o desvio-padrão do ângulo de idosos (issue
-              #117): isto é uma previsão do modelo.</p>
-            <p><b>Mude</b> a semente: o ângulo médio de uma semente anda cerca de 0,03°. O clone é escrito a partir
-              do G4 e do arquivo
-              <code>scenarios/calibrated/position-task-ageing.diff.json</code>, que dá a fonte de
-              cada mudança.</p>
+            <i>10,5 s &middot; position-task-ageing &middot; <a href="../../../simulator/pt/?scenario=position-task-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <p>Um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, mantém o pé parado contra uma
+              carga. <b>Olhe</b> o ângulo do tornozelo: ele oscila cerca de 0,03°, o dobro de um tornozelo jovem no
+              mesmo modelo.</p>
+            <p>A tarefa de posição do G4 no modelo de tornozelo, com as mudanças da idade no tríceps sural (issue
+              #114, seção 35 do <code>MODEL-NOTES.md</code>): 40% dos motoneurônios perdidos, a partir dos maiores; as
+              unidades que ficam 1,32 vez mais fortes e maiores; as correntes persistentes multiplicadas por 0,54; e
+              uma entrada comum lenta de profundidade 0,0055 no comando. O tibial anterior fica como está. Os 1800
+              axônios do trato disparam a 16,62 disparos/s no patamar, a taxa que traz o ângulo médio para perto dos
+              −0,12° do G4: ele é −0,15° nas sementes 1 a 5.</p>
+            <p>De 4 a 10 s, com passa-baixa de 20 Hz, o desvio-padrão do ângulo é 0,027° (0,023 a 0,032 nas sementes
+              1 a 5). A mesma tarefa no modelo de tornozelo sem as mudanças da idade, que não é um cenário público, dá
+              0,012° (0,007 a 0,016) com 15,85 disparos/s: o tornozelo idoso oscila 2,2 vezes mais, e em toda semente
+              mais do que em qualquer semente do jovem. O aumento vem da perda, da reinervação e das correntes
+              persistentes menores juntas, que não foram medidas em separado. A entrada lenta não acrescenta nada que
+              se veja: sem ela o desvio-padrão é 0,028°.</p>
+            <p>Não compare este ângulo com o do G4, que tem os parâmetros publicados e oscila mais. Não há dados
+              abertos do desvio-padrão do ângulo de idosos (issue #117), então isto é uma previsão do modelo.</p>
+            <p><b>Mude</b> a semente para ver quanto a oscilação muda com ela.</p>
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 35 e 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. O arquivo
+              <code>scenarios/calibrated/position-task-ageing.diff.json</code> dá a fonte de cada mudança.</p>
           </li>
         </ol>
         <h3 id="demyelination-legacy">Legados</h3>

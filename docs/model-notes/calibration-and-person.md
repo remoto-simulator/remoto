@@ -1691,7 +1691,7 @@ Runs of 2027-01-01. **Version 5 of the profile is version 3 with the exact durat
 by five conditions written before its runs, two of which were corrected before any run that they judge (below). The five hold, and the maintainer adopted the set on 2027-01-01, with the maximal torque above people.
 
 It is the file `ankle-5.profile.json`, `"profile": "ankle-5"` in a diff, and from now on `"ankle"` is this version. Its status is *under test*, which means **adopted, and not yet through the gate**: the gate tested version 3 (section 42.5). Version 3 is as it was, value for value, in `ankle-3.profile.json`, and the gate and the examples of these notes name it by its number.
-No public scenario changed with it. Fifteen were then made again on it, and they are at the end of this section.
+No public scenario changed with it. Seventeen were then made again on it, and they are at the end of this section.
 
 **What changes from version 3**
 
@@ -1869,6 +1869,17 @@ The highest rate is that of the command, and the level is what was measured with
 - **The twitch of B15 is 446 N and was 1027,** because the six take the twitch tensions of the profile. It was not compared with people.
 - **B15 and B16 came from B11 and now come from B12,** as B17, each with what its lesson is about and nothing else.
 - **The examples `ib_strength.py` and `reciprocal_strength.py` keep the former B14,** with which the numbers of sections 45.4 to 45.6 were made.
+
+**Two more, a light contraction and the position task, with the Ia fibres on.** Their commands were searched with seed 1, as a factor on the command of release 4.14.0.
+
+| scenario | axons of the tract | highest rate of an axon (spikes/s): 4.14.0, now | what it gives now | seeds |
+|---|---:|---:|---|---|
+| E18 `ankle-perturbations` | 1800 | 69.0, 14.3 | a mean torque of −7.01 N·m, that of E8 (−7.03); stiffness 21.4 (20.1 to 25.7) N·m/rad and reflex gain −1.5 (−1.6 to −1.2) N·m·s/rad | 1 to 5 |
+| G13 `position-task-ageing` | 1800 | 68.1, 16.6 | a mean angle of −0.15°, for the −0.12° of G4; the SD of the angle from 4 to 10 s, below 20 Hz, 0.027° (0.023 to 0.032) | 1 to 5 |
+
+- **E18 is farther from people than before.** Version 1 gave 25.2 and 4.0, and the people have 66.2 to 96.4 and 4.9 to 17.1, with the mean of the torque taken out (section 25.6). The stiffness and the reflex gain stay outside the validity of the model (section 25.7).
+- **In G13 the increase with age stays, and the angle fluctuates less than in release 4.14.0.** The same task without the changes of age, searched in the same way, has an SD of 0.012° (0.007 to 0.016) at 15.8 spikes/s, so the old ankle has 2.2 times that of the young one. In section 35 it was 0.092 against 0.056°, with the published parameters. Why both fell was not looked into.
+- **The slow input of G13 adds nothing to its SD,** which is 0.028° without it. The loss, the reinnervation and the persistent currents at 0.54 were not taken apart.
 - A scenario that is on another version of the profile, or on none, is still to be made again. B11 stays as it is, to compare.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
