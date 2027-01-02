@@ -397,11 +397,11 @@ def _asked(measures: Sequence[int], models: Sequence[str]) -> list[tuple[str, in
     return [(model, measure, f, s) for model in models for measure in measures for f in c.STEP_FACTORS for s in c.SEEDS]
 
 
-def every_condition() -> Iterator[tuple[str, Scenario]]:
+def every_condition(models: Sequence[str] = c.MODELS) -> Iterator[tuple[str, Scenario]]:
     """A scenario of each kind that the measures run, at both steps, for the runner to say whether it is valid.
 
     The commands and the currents are any that work, since the real ones come from the runs. Nothing is simulated."""
-    for model in c.MODELS:
+    for model in models:
         for factor in c.STEP_FACTORS:
             for measure, contraction in c.CONTRACTIONS.items():
                 def ready() -> Scenario:

@@ -119,11 +119,11 @@ def _json(data: Any) -> bytes:
 # ---------------------------------------------------------------------------- the commands
 
 
-def check(jar: Path, java: str) -> int:
+def check(jar: Path, java: str, models: Sequence[str] = c.MODELS) -> int:
     """Every scenario of the measures through ``remoto validate``. It gives the number of scenarios that are not valid."""
     with tempfile.TemporaryDirectory() as folder:
         names = {}
-        for name, scenario in experiment.every_condition():
+        for name, scenario in experiment.every_condition(models):
             names[str(scenario.save(Path(folder) / f"{name}.json"))] = name
         wrong = 0
         paths = list(names)
@@ -137,19 +137,21 @@ def check(jar: Path, java: str) -> int:
     return wrong
 
 
-def cost() -> list[tuple[str, float, float]]:
-    """The simulated seconds of each part, for the two models, in steps of 0.05 ms, where half a step counts twice, and
+def cost(models: Sequence[str] = c.MODELS) -> list[tuple[str, float, float]]:
+    """The simulated seconds of each part, for the models, in steps of 0.05 ms, where half a step counts twice, and
     the seconds of clock of each."""
-    each = len(c.MODELS) * len(c.SEEDS) * sum(1.0 / f for f in c.STEP_FACTORS)
+    each = len(models) * len(c.SEEDS) * sum(1.0 / f for f in c.STEP_FACTORS)
     full = {k: v for k, v in c.CONTRACTIONS.items() if k != 5}
     search = sum(v.end_ms for v in full.values()) / 1000.0
     curves = experiment.CURRENT_BLOCK * 3 * c.PULSE_END / 1000.0
     pair = c.pairs(c.base(c.CALIBRATED, 10), 1.0).duration_ms / 1000.0
-    return [("maximal contractions of the calibrated model, about 30 runs each", len(full) * 30 * 2.5, PACE),
-            (f"maximal contractions of the comparator, at {c.COMPARATOR_MAXIMUM_HZ:g} spikes/s", len(full) * len(c.SEEDS) * 2.5, PACE),
+    maximal = {c.CALIBRATED: ("maximal contractions of the calibrated model, about 30 runs each", len(full) * 30 * 2.5, PACE),
+               c.COMPARATOR: (f"maximal contractions of the comparator, at {c.COMPARATOR_MAXIMUM_HZ:g} spikes/s",
+                              len(full) * len(c.SEEDS) * 2.5, PACE)}
+    return [*(maximal[model] for model in models),
             ("commands: constant ones, and about 2 trials in seed 1 and 1 more in five",
-             len(c.MODELS) * (len(full) * 8 * 2.5 + search * (2 + 5)), PACE),
-            ("contractions measured", each * search - len(c.MODELS) * search * len(c.SEEDS), PACE),
+             len(models) * (len(full) * 8 * 2.5 + search * (2 + 5)), PACE),
+            ("contractions measured", each * search - len(models) * search * len(c.SEEDS), PACE),
             ("currents, about 120 for each curve", each * 3 * curves, PACE),
             ("twitches", each * c.TWITCH_END / 1000.0, PACE),
             ("pairs of reflexes", each * pair, PACE),

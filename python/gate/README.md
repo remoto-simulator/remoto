@@ -16,6 +16,7 @@ code of the analysis, which the protocol asks to be written before the tag. It i
 | `experiment.py` | the order of each measure: the maximal torque, the command of the level, the threshold, the runs, the value |
 | `predict.py` | the program that runs the two models and writes the predictions. It has no value of people |
 | `compare.py` | the program that compares the deposited predictions with people, by the rules |
+| `seen.py` | a later version of the profile on the same measures, which is a comparison and not a gate |
 
 **The gate ran on 2026-12-30,** on the tag `v4.14.0`, and no group of measures passes. The result is the last note of section 42.5, and the predictions are
 [doi:10.5281/zenodo.25788777](https://doi.org/10.5281/zenodo.25788777). What follows is kept to repeat it.
@@ -65,6 +66,29 @@ reason, as values that the model does not give; any other failure is an error, t
 the search of the command needs the five seeds, so a run of it that the model stops takes the value from all of them. A
 calculation that fails does not hold the file: its value is missing with the reason "defect of the analysis", and `write`
 says it.
+
+## A later version of the profile on the same measures
+
+`seen.py` puts version 5 of the profile on the twelve measures. They had been seen with version 3 when version 5 was made, and the one
+of the stretch reflex had been calculated with version 5 itself (section 37.15). So this **is a comparison, and not a gate**: it proves nothing
+about the model and does not count in the second gate. Its files say so, have another name and have no verdict.
+
+- The tasks, the calculations and the rule of a hit are those of the gate, from the same code. The command of each level is found again from
+  the torque alone.
+- What the gate tested does not change: without `--profile` the programs take version 3, and a test holds its 80 scenarios to those of `v4.14.0`.
+- **Nobody runs these measures on version 5 before the tag of the release that has it.** `run` refuses a jar that is not of that release, and a checkout
+  in which something other than these programs, their tests and the notes is not as the tag has it.
+- The model before the calibration does not run again. Its values, and those of version 3, are the ones deposited before the comparison of the gate.
+  `same` calculates them again from the runs of the gate, which it only reads. With `--out` it also makes a sample of the runs again and compares them bit for bit.
+
+```sh
+python python/gate/seen.py plan --profile ankle-5
+python python/gate/seen.py check --profile ankle-5 --jar remoto-cli-VERSION.jar
+python python/gate/seen.py same --first ../gate-runs --predictions predictions.json --out ../same --jar remoto-cli-VERSION.jar
+python python/gate/seen.py run --profile ankle-5 --tag TAG --out ../seen --jar remoto-cli-VERSION.jar --jobs 3
+python python/gate/seen.py write --profile ankle-5 --tag TAG --out ../seen --jar remoto-cli-VERSION.jar
+python python/gate/seen.py compare ../seen/seen-ankle-5.json --predictions predictions.json
+```
 
 ## What the protocol left open, and what this code does
 

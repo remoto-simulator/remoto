@@ -59,11 +59,14 @@ SCENARIOS = {
 #: The profile of the calibrated model, and the version of it that the gate tests (issues #202 and #230). It has the number in
 #: the name, so that a later version of the profile (issue #269) does not change what the gate tests.
 PROFILE, PROFILE_VERSION = "ankle-3", 3
+#: The versions of the profile made after the gate that can be put on its measures, as a comparison and not as a gate (``seen.py``).
+SEEN = {"ankle-5": 5}
 #: The axons of each tract in the scenarios as they are published. Version 3 of the profile has 3 and 4.5 times as many, and a
 #: command that gives about the same input is that many times lower.
 PUBLISHED_AXONS = 400
 #: How many times deeper the slow part of the common input is with version 3 of the profile, in the scenario of the tibialis
-#: anterior that has one: the depth chosen again for the coherence of its units (section 37.10).
+#: anterior that has one: the depth chosen again for the coherence of its units (section 37.10). Version 5 has the same tract there and
+#: keeps it (section 37.15).
 SLOW_INPUT, SLOW_BELOW_HZ = {"coherence-ta-20-mvc": 1.25}, 10.0
 #: What a calibrated scenario keeps of its own: the settings and the tables of its task. So are the rows of the
 #: tracts and of the noise, their synapses, and which neurons are on.
@@ -163,6 +166,13 @@ def base(model: str, measure: int, step_factor: float = 1.0, seed: int = 1) -> S
 def model_of(scenario: Scenario) -> dict | None:
     """The profile and the version that a scenario says it was built with; None when it names none."""
     return scenario.data.get("origin", {}).get("model")
+
+
+def use(profile: str) -> None:
+    """Puts another version of the profile in the calibrated model of this process: that of the gate, or one of :data:`SEEN`."""
+    global PROFILE, PROFILE_VERSION
+    PROFILE, PROFILE_VERSION = profile, {"ankle-3": 3, **SEEN}[profile]
+    _with_profile.cache_clear()
 
 
 @lru_cache
