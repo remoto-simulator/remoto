@@ -2030,7 +2030,7 @@ scenarios.
 | Contreras-Hernandez et al. (2024) | 25 people; SOL, MG, LG | rate and variation of the intervals | section 42.2, a reserve of the gate; measures 13 and 14 of section 42.6 | never used |
 | Inglis et al. (2017) | 20 men and 18 women; TA | twitch | section 42.2, a reserve of the gate; measure 19 of section 42.6 | never used |
 | Almokdad et al. (2023) | 37 people; TA | number of motor units, CMAP | section 42.2, a reserve of the gate | never used |
-| Arora et al. (2026), with the sample of data of its repository, `kelvinejones/CMAP-Scan-MUNE-Algorithms` | healthy people of one centre, their number not read; TA and hand | CMAP scans in two visits, and the number of motor units by several algorithms | closed since 2026-12-31 by the rule of the reserves of the gate (section 42.5, the note of that day); no file was opened | never used |
+| Arora et al. (2026), with the sample of data of its repository, `kelvinejones/CMAP-Scan-MUNE-Algorithms` | healthy people of one centre, their number not read; TA and hand | CMAP scans in two visits, and the number of motor units by several algorithms | closed since 2026-12-31 by the rule of the reserves of the gate (section 42.5, the note of that day). On 2027-01-02 the maintainer allowed the scans of the TA to be opened for measure 25 of section 42.6, after its rule was written | never used |
 | Brietzke et al. (2026) | 30 people; SOL | V wave, Hmax/Mmax | section 42.2, a reserve of the gate; measure 21 of section 42.6. One author worked with the laboratory of the original program; nothing says that people are shared | never used |
 | Unger et al. (2019) | 18 people; TA | Hmax/Mmax | section 42.2, a reserve of the gate, and still one in section 42.6 | never used |
 | Reynolds et al. (2024) | 40 people; ankle | intrinsic stiffness, standing | section 42.2, a reserve of the gate, and still one in section 42.6 | never used |
@@ -2294,7 +2294,7 @@ same group that is still unused and repeats no phenomenon left in the list.
 
 **One more closed source, since 2026-12-31:** the CMAP scans of the TA of Arora et al. (2026), in the repository
 `kelvinejones/CMAP-Scan-MUNE-Algorithms`. It has no row above, because no measure was taken from it. The rule of
-the reserves holds for it: see the note of that day in section 42.5.
+the reserves holds for it: see the note of that day in section 42.5, and what was added to it on 2027-01-02.
 
 **Candidates of issue #190 that did not enter.** The article of Bontemps et al. gives only the means of a
 statistical model, and its files, 7.3 GB, were not downloaded. Two of the participants of Rossato et al. have
@@ -2982,6 +2982,7 @@ People have 40.4 to 43.3 ms, the calibrated model 50.0 and the original 43.5, ju
 - **What was read.** The description of the repository, the list of its files and its licence; and the title, the authors and the journal of the article, in Crossref. No file was opened, and the abstract was not read.
 - **What does not change.** The gate that ran on 2026-12-30, its list and its reserves. This counts for the next test (the last point of the note of 2026-12-30 on the diagnosis).
 - **Until when.** The maintainer reviews it when an issue needs these scans, by a dated note here.
+- *Added on 2027-01-02:* **the scans of the TA are no longer closed for one use.** The maintainer allowed them to be opened for a third measure of the nerve in the second gate (issue #280), after the whole rule was written in section 42.6. The rest stays as above: nobody compares ReMoto with these scans before that gate runs, no value is chosen with them, and the scans of the hand and the numbers of motor units stay closed.
 
 **2027-01-01, a peak rate of the model that was read** (issue #194). While `delta-f-ta-ageing` was made again on version 5 of the profile, the summary of `delta_f` of pyremoto wrote the peak rate and the rates at recruitment and derecruitment of the tibialis anterior of seeds 1 to 4, and the values were read. They were not compared with people. The entry of the scenario, read again a few minutes before, has rates of the older adults of the open dataset OSF 3maut, a source already used and not one of the list or of the reserves. The command had been found before, by the torque alone, and nothing was changed after. The fields were then taken out of the files of the measure, which keep the ΔF and the counts of units. Measure 2 of the list, the peak rate of this muscle in young men, is one of the twelve of the first gate, whose results are known.
 
@@ -3031,7 +3032,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 | Hmax/Mmax, TA, Unger et al. (2019) | people with no reflex were left out | stays a reserve: Tallent et al. (2012) have more people and no such loss |
 | size of M1, SOL, Thompson et al. (2019) | the window of the measure | **fixed here,** from the people of two studies (measure 24). Enters |
 | intrinsic stiffness, Reynolds et al. (2024) | mechanical, not a reflex | stays apart: it gives no verdict to the stretch reflex |
-| CMAP scans of the TA, Arora et al. (2026) | closed on 2026-12-31 | opened by the maintainer on this day, for a third measure of the nerve (see below) |
+| CMAP scans of the TA, Arora et al. (2026) | closed on 2026-12-31 | the maintainer allowed it to be opened on this day, for a third measure of the nerve, after the rule of measure 25 below was written |
 
 **They are not enough.** For the motor pool they give four measures of two studies, two of them on a condition, and one weak reserve. For the nerve, one. For the H reflex, two. For the stretch reflex, one. With sources read on this day the list has twelve again.
 
@@ -3094,6 +3095,44 @@ None was compared with ReMoto or chose a value since 2026-12-23.
   - *Known:* the size over the background in another posture and with other stretches (section 25), and the latency.
 
 **What the list does not test.** No measure of the twelve says which axons a current reaches: 19 and 20 follow the muscle after the nerve. That is what version 5 changed most in the nerve, and measure 7 tested it. No open source, never used, was found with the growth of the M wave against the current and its spread between people in an article. The latencies are not there, because they repeat measures 11 and 12, and neither is the coherence, but for a reserve.
+
+#### A third measure of the nerve: the rule, written before the data were opened
+
+Written on 2027-01-02, after the maintainer allowed the data of Arora et al. (2026) to be opened, and **before any of its files was opened**. The rule goes to the public branch in a commit of its own, and the values of the people in a later one. After the data are seen the rule does not change. If it does not serve, the measure leaves, and that is written here.
+
+**The measure is 25, the relative range of the currents in the tibialis anterior.** The current of the pulses on the fibular nerve goes down little by little, and the M wave with it (a *CMAP scan*). S₅, S₅₀ and S₉₅ are the currents that give 5, 50 and 95% of the largest M wave. The measure is 100 × (S₉₅ − S₅) / S₅₀, in %: how far apart the currents that reach the axons are. It has no unit, so it does not depend on the skin or on the size of the electrodes as a current in mA does.
+
+- **Where the calculation comes from.** The relative range is that of Stikvoort García et al. (2022, [doi:10.1002/mus.27469](https://doi.org/10.1002/mus.27469)). How each current is read is from Maathuis et al. (2012, [doi:10.1186/1749-7221-7-4](https://doi.org/10.1186/1749-7221-7-4)): that of the response closest to the level. Both are on other nerves and other people, and no number of theirs is used.
+- **What was read of the source:** the description of the repository `kelvinejones/CMAP-Scan-MUNE-Algorithms`, the names and the sizes of its files, and its script that reads the format; the abstract of the article ([doi:10.1109/TBME.2026.3728251](https://doi.org/10.1109/TBME.2026.3728251)) and that of Sørensen et al. (2023, [doi:10.1016/j.clinph.2023.04.008](https://doi.org/10.1016/j.clinph.2023.04.008)), on the same kind of recording in the same 15 centres. They give the number of motor units, and nothing on the currents. By the size of its lists, the sample has nine people in two visits.
+
+**The value of one scan.**
+
+1. Only the scans that the two lists of the tibialis anterior of the repository name, `TA-1` and `TA-2`. Those of the hand are not opened.
+2. The largest M wave is the mean of the responses that the file marks as before the scan, at the largest current.
+3. S₅, S₅₀ and S₉₅ are the currents of the responses of the scan closest to 5, 50 and 95% of it. If two or more are equally close, the mean of their currents.
+
+**A scan leaves** if one of these holds, and for no other reason. No scan and no person leaves for the value of the measure.
+
+- The script of the repository finds no currents and sizes in it, or fewer than 100 responses in the scan.
+- It has no response below 5% or none above 95%.
+- The mean of the responses after the scan, which have only noise, is above 2.5% of the largest M wave.
+- The mean of the responses at the highest 5% of the currents of the scan is more than 10% away from the largest M wave: something moved or changed on the way.
+
+**The value of one person** is the mean of the two visits, or the one visit that stays. The quartiles are over the people, one value each, with the interpolation of the first gate (section 42.3).
+
+**The measure is refused** if one of these holds:
+
+- fewer than eight people have a value, or more than a third of the scans left;
+- the files say that one of the people is not healthy, or the mean age is not from 18 to 50 years. The ages are those of the files. If these have none, it is the mean age that the article gives for that centre, or for all its people, and the text says so. With no age at all, it is refused;
+- the width of the pulse is neither in the files nor in the article, or is not the same in all the scans;
+- something shows that the people are those of a source already used.
+
+**In ReMoto.** The scenario `h-reflex-m-wave`, at rest, the ankle at 0°, with the pulse on the fibular nerve and the width of the recordings. One pulse in each run, at currents 0.5% apart, from one that reaches no axon to one that reaches all. The size is that from peak to peak of the raw EMG from 2 to 20 ms. The same three currents and the same calculation, in the seeds and at the steps of the other measures. The comparator takes `legacy-h-reflex-m-wave`.
+
+- *Units:* none. It is the whole muscle.
+- *Known, not blind:* the spread of the thresholds of the axons, 15% of each one in all the nerves, is an input of the model. Version 5 took it from the currents that give 10, 50 and 90% of the M wave of the soleus in other people (section 14.8), and the same ratios of the model in the soleus are in these notes. So a hit says that the spread chosen in one nerve serves in another. No such value of the tibialis anterior is known.
+
+**If it enters,** the nerve has three measures, needs two hits and has a verdict. If it is refused, the nerve keeps its two measures, with the hits and no verdict.
 
 #### The scenario of each measure
 
