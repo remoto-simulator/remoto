@@ -20,7 +20,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
-- **The list and the rules of a second test of the ankle profile with new data are proposed in the model notes** (issue #280; section 42.6): twelve measures of ten studies that were never used, how each one is measured and with which motor units, and how many hits are enough, all written before any run. The inventory of the data already used (section 42.1) has the sources that were missing. No simulation was run, and no result of the simulator changes.
+- **The list and the rules of a second test of the ankle profile with new data are proposed in the model notes** (issue #280; section 42.6): twelve measures of ten studies that were never used, how each one is measured and with which motor units, and how many hits are enough, all written before any run. The inventory of the data already used (section 42.1) has the sources that were missing. A thirteenth measure, with open data, was refused by its own rule, written before the data were opened. No simulation was run, and no result of the simulator changes.
 
 ### Fixed
 

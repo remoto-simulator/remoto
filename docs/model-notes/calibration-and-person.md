@@ -2030,7 +2030,7 @@ scenarios.
 | Contreras-Hernandez et al. (2024) | 25 people; SOL, MG, LG | rate and variation of the intervals | section 42.2, a reserve of the gate; measures 13 and 14 of section 42.6 | never used |
 | Inglis et al. (2017) | 20 men and 18 women; TA | twitch | section 42.2, a reserve of the gate; measure 19 of section 42.6 | never used |
 | Almokdad et al. (2023) | 37 people; TA | number of motor units, CMAP | section 42.2, a reserve of the gate | never used |
-| Arora et al. (2026), with the sample of data of its repository, `kelvinejones/CMAP-Scan-MUNE-Algorithms` | healthy people of one centre, their number not read; TA and hand | CMAP scans in two visits, and the number of motor units by several algorithms | closed since 2026-12-31 by the rule of the reserves of the gate (section 42.5, the note of that day). On 2027-01-02 the maintainer allowed the scans of the TA to be opened for measure 25 of section 42.6, after its rule was written | never used |
+| Arora et al. (2026), with the sample of data of its repository, `kelvinejones/CMAP-Scan-MUNE-Algorithms` | 9 healthy people of one centre, 23 to 75 years; TA and hand | CMAP scans in two visits, and the number of motor units by several algorithms | closed since 2026-12-31 by the rule of the reserves of the gate (section 42.5, the note of that day). On 2027-01-02 the maintainer allowed the scans of the TA to be opened for measure 25 of section 42.6, after its rule was written. The rule refused them by the age, before any value was calculated | never used |
 | Brietzke et al. (2026) | 30 people; SOL | V wave, Hmax/Mmax | section 42.2, a reserve of the gate; measure 21 of section 42.6. One author worked with the laboratory of the original program; nothing says that people are shared | never used |
 | Unger et al. (2019) | 18 people; TA | Hmax/Mmax | section 42.2, a reserve of the gate, and still one in section 42.6 | never used |
 | Reynolds et al. (2024) | 40 people; ankle | intrinsic stiffness, standing | section 42.2, a reserve of the gate, and still one in section 42.6 | never used |
@@ -2982,7 +2982,7 @@ People have 40.4 to 43.3 ms, the calibrated model 50.0 and the original 43.5, ju
 - **What was read.** The description of the repository, the list of its files and its licence; and the title, the authors and the journal of the article, in Crossref. No file was opened, and the abstract was not read.
 - **What does not change.** The gate that ran on 2026-12-30, its list and its reserves. This counts for the next test (the last point of the note of 2026-12-30 on the diagnosis).
 - **Until when.** The maintainer reviews it when an issue needs these scans, by a dated note here.
-- *Added on 2027-01-02:* **the scans of the TA are no longer closed for one use.** The maintainer allowed them to be opened for a third measure of the nerve in the second gate (issue #280), after the whole rule was written in section 42.6. The rest stays as above: nobody compares ReMoto with these scans before that gate runs, no value is chosen with them, and the scans of the hand and the numbers of motor units stay closed.
+- *Added on 2027-01-02:* **the scans of the TA are no longer closed for one use.** The maintainer allowed them to be opened for a third measure of the nerve in the second gate (issue #280), after the whole rule was written in section 42.6. The rest stays as above: nobody compares ReMoto with these scans before that gate runs, no value is chosen with them, and the scans of the hand and the numbers of motor units stay closed. **The rule refused the measure on the same day,** because the mean age of the nine people is above its limit. Its value was not calculated, and the scans are closed again.
 
 **2027-01-01, a peak rate of the model that was read** (issue #194). While `delta-f-ta-ageing` was made again on version 5 of the profile, the summary of `delta_f` of pyremoto wrote the peak rate and the rates at recruitment and derecruitment of the tibialis anterior of seeds 1 to 4, and the values were read. They were not compared with people. The entry of the scenario, read again a few minutes before, has rates of the older adults of the open dataset OSF 3maut, a source already used and not one of the list or of the reserves. The command had been found before, by the torque alone, and nothing was changed after. The fields were then taken out of the files of the measure, which keep the ΔF and the counts of units. Measure 2 of the list, the peak rate of this muscle in young men, is one of the twelve of the first gate, whose results are known.
 
@@ -3032,7 +3032,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 | Hmax/Mmax, TA, Unger et al. (2019) | people with no reflex were left out | stays a reserve: Tallent et al. (2012) have more people and no such loss |
 | size of M1, SOL, Thompson et al. (2019) | the window of the measure | **fixed here,** from the people of two studies (measure 24). Enters |
 | intrinsic stiffness, Reynolds et al. (2024) | mechanical, not a reflex | stays apart: it gives no verdict to the stretch reflex |
-| CMAP scans of the TA, Arora et al. (2026) | closed on 2026-12-31 | the maintainer allowed it to be opened on this day, for a third measure of the nerve, after the rule of measure 25 below was written |
+| CMAP scans of the TA, Arora et al. (2026) | closed on 2026-12-31 | the maintainer allowed it to be opened on this day, for a third measure of the nerve, after the rule of measure 25 below was written. The rule refused it, by the age of the people |
 
 **They are not enough.** For the motor pool they give four measures of two studies, two of them on a condition, and one weak reserve. For the nerve, one. For the H reflex, two. For the stretch reflex, one. With sources read on this day the list has twelve again.
 
@@ -3134,6 +3134,13 @@ Written on 2027-01-02, after the maintainer allowed the data of Arora et al. (20
 
 **If it enters,** the nerve has three measures, needs two hits and has a verdict. If it is refused, the nerve keeps its two measures, with the hits and no verdict.
 
+**The result, on the same day: the rule refuses the measure, by the age.** The 18 scans of the two lists were opened after the commit with the rule. They are of nine healthy people, each in two visits, of 23, 43, 44, 47, 53, 56, 59, 66 and 75 years. Their mean age is 51.8 years, and the limit is 50. Without those above 50 there would be four people, and the rule asks for eight.
+
+- **So measure 25 does not enter.** The nerve keeps its two measures, with the hits and no verdict, and the list still does not say which axons a current reaches.
+- **The value was not calculated,** for anyone, and the limit was not moved. To move it now would be to choose a rule after the data.
+- **What was seen:** the heads of the files, with the age, the sex and the muscle; the currents at the ends of each scan and the sizes of its first responses; and, in one of the files, the three currents that its program had written. The width of the pulse was looked for and is not in them.
+- **The scans are closed again,** by the rule of 2026-12-31. The 148 people of the article are of 15 centres, and the repository has those of one.
+
 #### The scenario of each measure
 
 One rule chose them: the scenario that the first gate used for the same muscle and the same kind of measure, now as release 4.15.0 has it, with version 5 of the profile. The experiment sets the angle, the level and the course of the contraction, the pulse and the turn, and the table says what else it switches on.
@@ -3230,7 +3237,6 @@ The same as in the first gate: at least half in each group, each group with its 
 |---|---|---|---|---|
 | motor pool | 6 | 3 | 66% | 17% |
 | motor pool, if it loses one | 5 | 3 | 50% | 10% |
-| nerve, if it gains a third measure | 3 | 2 | 50% | 16% |
 | H reflex | 3 | 2 | 50% | 16% |
 
 - **The measures of one study are not independent.** If 13 and 14 always went together, and 15 and 16 too, the chances of the motor pool would be 62% and 23%.
@@ -3264,7 +3270,7 @@ They are recommendations, for the maintainer to accept or to change. The last th
 | how many hits | at least half, as in the first gate | another bar, fixed before the tag |
 | the sensory fibres in 13 to 18 | **decided:** off, said in the verdict, and the count with them on beside it | on, as in people |
 | the nerve with two measures | **decided:** the hits, and no verdict | at least one of two |
-| a third measure of the nerve | **decided:** the data of Arora et al. (2026) are opened, after its whole rule is written here | two measures, and nothing on which axons a current reaches |
+| a third measure of the nerve | **decided:** the data of Arora et al. (2026) were opened, after the whole rule was written here. The rule refused them | two measures, and nothing on which axons a current reaches: this is what the list has |
 
 ## 47. The validity matrix by cause, and what was chosen or predicted
 
