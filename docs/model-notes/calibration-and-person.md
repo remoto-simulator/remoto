@@ -3005,15 +3005,15 @@ Written on 2027-01-02, before any run. The *gate* is the test of the ankle profi
 
 1. It was never used, and nothing says that its people are those of a used source.
 2. Healthy adults, with a mean age from 18 to 50 years, and at least eight of them.
-3. The condition, the calculation and the spread between people are in a text or in data open to read.
+3. The whole article is open to read, with the condition, the calculation and the spread between people.
 4. ReMoto measures it with the present engine and scenarios, with no new equation.
 5. The measure is not an input of the model, and no value of the model weighs in the choice.
 
 Of two sources for one measure, the one with values for each person comes first, then the one with more people, then the more recent. At most two measures come from one study.
 
-**What changed after the search.** The conditions and the phenomena to look for were written before it. Two things are not as they were written, and no value of the model weighed in them:
+**What changed after the search.** The conditions and the phenomena to look for were written before it. No value of the model weighed in what follows:
 
-- **The third condition** asked for the whole article. It says "a text or data" since the article of measures 15 and 16 was found closed, with its data open.
+- **The third condition is as it was first written, but for a few hours it was not.** The article of measures 15 and 16 had not been read, and its data were open. So the first version of this list changed the condition to "a text or data", and the review asked to say so. Later on the same day the maintainer got the article, which is open (CC BY 4.0), and it was read. The wider condition was not needed, and was taken out.
 - **Measures 14, 17, 22 and 23 are not among the phenomena fixed before.** Those were, near them, the rise of a rate between two levels and not the rate itself (14), the recruitment threshold in the triceps surae and not in the tibialis anterior (17), and Hmax/Mmax in the soleus and not in the medial gastrocnemius (23). The H reflex of the tibialis anterior (22) was there only as a reserve. They came with the sources that the search found.
 
 #### The reserves, one by one
@@ -3023,7 +3023,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 | Reserve of section 42.2 or 42.5 | The doubt that kept it out | Now |
 |---|---|---|
 | variation of the intervals, SOL, Contreras-Hernandez et al. (2024) | how many people are behind the value | **solved:** 23 people at 10% and 21 at 40%, by the legend of its Fig. 4. At 10% it repeats measure 4, so the 40% enters |
-| peak rate and brace height, SOL, Popesco et al. (2026), caffeine | the article could not be read | **open:** the data are open, the article was not read yet. They enter on that condition |
+| peak rate and brace height, SOL, Popesco et al. (2026), caffeine | the article could not be read | **solved:** it is open (CC BY 4.0) and was read on this day, after the review of this list. Enter |
 | common input, MG, Hamard et al. (2023) | the force and the length of each recording are not given | open: stays a reserve |
 | brace height, TA, Ugliara et al. (2026) | like the ΔF, it measures the persistent inward current | out: its source was compared in the first gate |
 | time to the peak of the twitch, TA, Inglis et al. (2017) | the width of the pulse is not given | **harmless:** a width of up to 1 ms moves the time by less than 1 ms, and the interval is 12.6 ms wide. Enters |
@@ -3053,7 +3053,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 | 23 | H reflex | largest H reflex at rest, MG | Racinais and Cresswell (2013) | 14, 7 of them women | 37.6 ± 15.8 | 27.0 ᵃ | 37.6 ᵇ | 48.2% of Mmax ᵃ |
 | 24 | stretch reflex | size of the first response, SOL, standing | Thompson et al. (2019) | 9 | 2.3 ± 0.9 | 1.7 ᵃ | 2.3 ᵇ | 2.9% of Mmax ᵃ |
 
-ᵃ The mean ± 0.67 SD between people (section 42.3). In 19, 21 and 22 the mean is that of the days or sessions of the study, and the SD the pooled one of a day; in 18 and 24 the SD is the standard error times the square root of the number of people. ᵇ The mean, in the place of the median. ᶜ The table of the article does not say how many people are behind the value; its Fig. 4 has 20 in the LG and 21 in the other two.
+ᵃ The mean ± 0.67 SD between people (section 42.3). In 19, 21 and 22 the mean is that of the days or sessions of the study, and the SD the pooled one of a day; in 18 and 24 the SD is the standard error times the square root of the number of people. ᵇ The mean, in the place of the median. In 15 and 16 the quartiles are those of the values of each person. They were calculated on 2026-12-23 with the median over the units, and have to be calculated again with the mean. ᶜ The table of the article does not say how many people are behind the value; its Fig. 4 has 20 in the LG and 21 in the other two.
 
 **How each one is measured.** All the contractions are isometric, and ReMoto takes the angle of the ankle of the study. *Known* says which values of the model near it these notes already have. Measures 13, 14, 18 and 20 are marked **not blind**: a value of version 5 or of its scenario is known so near that the result can almost be guessed. They stay, because to take them out for what is known would be to choose by the model, and the count without them is published beside the other. The scenarios and the rule of the units are in the next parts.
 
@@ -3063,8 +3063,14 @@ None was compared with ReMoto or chose a value since 2026-12-23.
   - *Known, not blind:* the same variation at 30 and 50%, in the lines that chose version 5. The noise and the slow input of its scenario were chosen at 30% with this variation, the coherence and the SD of the torque of other people (sections 40 and 41).
 - **14, rate of the three muscles** (the same people, contraction and units). The mean rate in the hold of the matched units of each muscle, and the mean of the three muscles, which did not differ.
   - *Known, not blind:* the rates of each muscle at 30 and 50%, in the same lines.
-- **15 and 16, peak rate and brace height of the soleus** ([doi:10.1152/jn.00611.2025](https://doi.org/10.1152/jn.00611.2025); data [Zenodo 20510676](https://doi.org/10.5281/zenodo.20510676), CC BY 4.0). The placebo session, before the stimulation. The median over the units of each person, then the quartiles over the people. The posture, the target and the calculation come from the article, by a dated note. If it is not read before the tag, the two leave the list.
-  - *Units:* every unit of the soleus that the study kept. K is the median number per person, counted in the table of the data.
+- **15 and 16, peak rate and brace height of the soleus** ([doi:10.1152/jn.00611.2025](https://doi.org/10.1152/jn.00611.2025), CC BY 4.0; data [Zenodo 20510676](https://doi.org/10.5281/zenodo.20510676), CC BY 4.0). 24 people: 8 women, 26 ± 3 years, and 16 men, 26 ± 6 years. Those with no unit of the soleus have no value. Seated on a stool, the knee and the ankle at 90°, the foot and the thigh strapped; the angle of the hip is not given. After the maximal contractions, a triangle from 0 to 20% of the maximum and back, 10 s up and 10 s down. The session with the placebo, before the capsule.
+  - *The rate* is smoothed by support vector regression, in a version of openHDEMG changed by the authors, whose values the article does not give. ReMoto takes the regression of measure 1, with the values of Beauchamp et al. (2022), whose group made this method.
+  - *The peak rate* is the largest value in the contraction. The article does not say if it is that of the smoothed rate. Here it is, as in measure 2.
+  - *The brace height:* on the way up, the smoothed rate against the torque, and a straight line from the recruitment of the unit to the peak of the torque. It is the largest distance from that line to the curve, at a right angle to it, in % of the height of the right triangle that has the line as its longest side. The ratio does not depend on the units of the two axes.
+  - *What takes a unit out of the brace height:* the article does not say, and it follows Beauchamp et al. (2023, [doi:10.1088/1741-2552/acb1d7](https://doi.org/10.1088/1741-2552/acb1d7)). So the limits are theirs: fewer than ten spikes, a rate that falls from the recruitment to the point of the largest distance, more than 200%, or the peak of the rate after that of the torque.
+  - *One person* is the mean over the units. The article says that it averaged its variables of the units per participant. Until the article was read, this list had the median over the units, the statistic of the first gate.
+  - *Units:* those that the study found again in at least two of its three moments. Its grid is the one of 13, 14 and 17, on the medial part of the muscle. K is the mean number of units of the people who have one, counted in the table of the data and rounded: the 3.0 ± 3.0 of the article counts those who have none.
+  - *A condition that ReMoto does not have as it was:* the knee was bent, as in 18, so the gastrocnemii gave less force than in the model, which has no knee.
   - *Known:* no peak rate and no brace height of the soleus in a triangle are in these notes. The ΔF of a like contraction is measure 1.
 - **17, recruitment threshold of the tibialis anterior** ([doi:10.3389/fphys.2023.1212453](https://doi.org/10.3389/fphys.2023.1212453), CC BY). 17 people, 28 ± 5 years. Seated, the hip and the knee at 90°, the ankle at 0°; the torque rises by 5% of the maximum per second to 50% and holds for 10 s. It is the condition without exercise before it, which came in a random order among the others, 10 min after the last one. The force at the first spike of each unit, in % of the maximum, and the mean over the units. The article gives one point per person in its figure, and its SD is half that of pooled units in another study of the muscle, so it is taken as the SD between people.
   - *Units:* only those found again in the four conditions, some 15 per person at each level (776 units of 17 people at 35, 50 and 70%). K = 15.
@@ -3191,17 +3197,17 @@ The rules of section 42.3 and the decisions of section 42.4 hold, but for these.
 | **The units** | the K largest units that fire, by the force of the twitch | the K units that fire in the contraction and have the largest action potential on the skin. Then the selection of the study itself (the same threshold in 13 and 14) | every study of the list found its units by decomposing the EMG of a grid of electrodes. Such a recording finds the units with the largest and most distinct potentials, and these depend on the depth too. In a whole pool the strongest units are the last recruited, and that weighed in measures 2 to 5 (the diagnosis of 2026-12-30) |
 | **What may enter** | a source never used | the same, and no measure whose muscle, level and calculation the first gate had | its value in the model is known: with version 3, and soon with version 5 |
 | **The seeds** | 1 to 5 | 11 to 15, for the maximal torque too | seeds 1 to 5 chose version 5, and seeds 6 to 10 checked it |
-| **The value of one person** | the median over the units | the statistic of the source: the mean in 13, 14 and 17, the median in 15 and 16 | so that both sides are the same calculation |
+| **The value of one person** | the median over the units | the statistic of the source, which is the mean over the units in 13 to 17 | so that both sides are the same calculation |
 | **The background of measure 24** | by the torque | by the EMG | the study gives the EMG, and not the torque |
 | **The nerve** | a verdict with two measures | with two measures, the hits and no verdict | a model with a chance of one in four in each measure would pass 44% of the time, and 19 and 20 test only the twitch (decided by the maintainer on this day) |
 
-**How many units, K.** It is the number that the study gives for one person: the mean in 13, 14 and 17, the median in 15 and 16. If fewer than K units fire, all of them enter.
+**How many units, K.** It is the number that the study gives for one person: the mean, in 13 to 17. If fewer than K units fire, all of them enter.
 
 **The same threshold, in 13 and 14.** The threshold of a unit is the torque at its first spike, in % of the maximum, and it is above 10%. Among the K units of each muscle, a unit stays if each of the other two muscles has one within 1% of the maximum of it. The study does not say whether one unit can serve two others. Here it can, and it counts once.
 
 **The size of a potential on the skin** is the largest from peak to peak over the electrodes of the grid that `grid_emg` of pyremoto puts on the muscle, with no noise. `grid_emg` draws the fibres of each unit, and its `seed` is the seed of the run.
 
-- **The grid** of 13, 14 and 17 is that of the two studies: 13 rows by 5 columns, 8 mm apart, electrodes of 1 mm, and none in one corner. They placed it by marks on the leg, which the model does not have. Its centre stays where `grid_emg` puts it: over the middle of the muscle, 10 mm from the middle of the end plates. That of 15 and 16 comes from the article.
+- **The grid** of 13 to 17 is that of the three studies: 13 rows by 5 columns, 8 mm apart, electrodes of 1 mm, and none in one corner. They placed it by marks on the leg, which the model does not have. Its centre stays where `grid_emg` puts it: over the middle of the muscle, 10 mm from the middle of the end plates.
 - **Where the rule comes from.** Caillet et al. (2023, [doi:10.1523/ENEURO.0064-23.2023](https://doi.org/10.1523/ENEURO.0064-23.2023)) decomposed the same recordings with grids of several sizes: the smaller and the sparser the grid, the fewer units are found, and the fewer of those recruited early. In ReMoto, with the noise 30 dB below the signal, the decomposition finds 12 to 13 of the 20 units of the tibialis anterior with the largest potentials, and none after the 31st (section 36).
 - **Why not the decomposition itself.** It would be closer to the study. But in ReMoto it was tested only in the tibialis anterior, its result depends on the level of the noise, and with the noise 20 dB below the signal it keeps units that do not exist (section 36). The order by the potential needs no noise and no threshold.
 - **Published too, and not counted:** the result with every unit that fires, and in measure 17 the one with the units that the decomposition finds.
@@ -3253,10 +3259,9 @@ On 2027-01-01 the peak rate and the rates at recruitment and derecruitment of th
 #### What is missing before the tag
 
 1. The acceptance of this list, with its date. It should come before anyone who decides it opens the twelve measures with version 5.
-2. The article of Popesco et al. (2026), for 15 and 16: the posture, the target, the calculation, the grid and K.
-3. A second reading of the values, by another session, as in the note of 2026-12-23, and among them the two figures (13 and 18).
-4. The code: the order of the units by their potential, the brace height, the V wave, the two curves of the H reflex and the size of measure 24. It is tested with synthetic data or with sources already used.
-5. The fibres and the fat of the triceps surae, for the grid.
+2. A second reading of the values, by another session, as in the note of 2026-12-23, and among them the two figures (13 and 18).
+3. The code: the order of the units by their potential, the brace height, the V wave, the two curves of the H reflex and the size of measure 24. It is tested with synthetic data or with sources already used.
+4. The fibres and the fat of the triceps surae, for the grid.
 
 #### The choices of this section
 
