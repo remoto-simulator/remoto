@@ -1,4 +1,4 @@
-// Builds the page of the model of the ankle (issue #189): docs/guide/ankle-model/ and
+// Builds the page of the ankle profile (issue #189): docs/guide/ankle-model/ and
 // docs/guide/pt/ankle-model/.
 //
 //   node scripts/model-page.mjs [--version X.Y.Z] [--check]
@@ -10,8 +10,9 @@
 // this version; the verdict of the gate is that of the version it tested; and the rows that name this version are read
 // from the page of the validity matrix, so scripts/validity-page.mjs runs first at a release. The names of the values in the two
 // languages are in scripts/model-page-words.json, with the short history of the versions: a value
-// without a name, or a file of a version without its line in the history, stops this script. The
-// sources and the rows are in English in both pages.
+// without a name, or a file of a version without its line in the history, stops this script. So do the
+// words of what each of those rows says, in the language of the page: a row without them, or a number in
+// them that the row does not have, stops it too. The sources are in English in both pages.
 //
 //   --version  the release the page is built for: its links go to the tag vX.Y.Z, and to master
 //              without it, as in the page of the matrix.
@@ -185,6 +186,18 @@ function rowsOf(lang) {
   return mine;
 }
 
+/** What a row says, in the words of the page, with no number that is not in the row. */
+function told(row, lang) {
+  const plain = (html) => html.replace(/<[^>]+>/g, '');
+  const words = WORDS.rows.find((w) => w.row === plain(row.measure)) ?? fail(`scripts/model-page-words.json has no words for the row "${plain(row.measure)}"`);
+  const has = new Set(plain([row.measure, row.said, ...row.fields.map(([, value]) => value)].join(' ')).match(/\d+(?:\.\d+)?/g));
+  for (const line of words[lang][1]) {
+    const numbers = (lang === 'en' ? line : line.replace(/(\d),(\d)/g, '$1.$2')).match(/\d+(?:\.\d+)?/g) ?? [];
+    for (const number of numbers) if (!has.has(number)) fail(`the row "${words.row}" has no ${number}, which its words in scripts/model-page-words.json say`);
+  }
+  return words[lang];
+}
+
 // ---------------------------------------------------------------- the words of the page
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -193,98 +206,106 @@ const TEXT = {
     lang: 'en', locale: 'en', other: 'pt_BR', status: (s) => s, group: (g) => g,
     called: model.name,
     everywhere: 'the whole scenario', kind: (k) => k,
-    description: 'The set of parameters of ReMoto 4 for the four muscles of the ankle, with its version: every value '
+    description: 'The set of values of ReMoto 4 for simulating the four muscles of the ankle of a healthy adult: every value '
       + 'with its source, the scenarios that use it, what it reproduces and what it does not.',
-    skip: 'Skip to content', eyebrow: ['Guide', 'Ankle model'],
-    lede: 'One set of parameters for the soleus, the two gastrocnemii and the tibialis anterior, in any task. '
+    skip: 'Skip to content', eyebrow: ['Guide', 'Ankle profile'],
+    lede: 'A set of values of ReMoto for simulating the muscles that move the ankle of a healthy adult, in any task. '
       + `This page describes version ${model.version}, the current one: every value with its source, what it reproduces and what it does not, and how to use it.`,
     onThisPage: 'On this page',
-    h: { state: 'Adopted, and not yet through the gate', versions: 'The versions of the model', values: 'The values, each with its source', results: 'What it reproduces, and what it does not', scenarios: 'The public scenarios', use: 'Use it and cite it' },
-    rail: { state: 'State', versions: 'Versions', values: 'Values', results: 'Results', scenarios: 'Scenarios', use: 'Use' },
-    state: `<p class="lead">Version ${model.version} is the current model, and it <b>has not been through the gate</b>. That is what its status, <q>${esc(model.status)}</q>, means: it was adopted, and no test with data it had never seen was made of it.</p>
-          <p>Its values were chosen together. Some come from another model, and the others were tuned here so that the model comes near people. Whether the whole set also gives `
-      + `what people give in data it had never seen is what the ${out(sectionUrl('42'), 'gate')} asks, a test with its measures `
-      + `and rules written before it runs, and its predictions ${out(DEPOSIT, 'deposited')} before they are compared.</p>
-          <p>The gate ran on 2026-12-30, with version ${tested.version}, which <b>did not pass</b>: none of the four groups of measures has the hits it needs, as the table shows. Of the twelve measures, version ${tested.version} hits one, the latency of the H reflex. `
-      + `The model from before the calibration hits the same one, and is closer to people in seven of the twelve. Nothing says yet that version ${model.version} does better there. So do not take what it gives in a measure that is not in the validity matrix as what people give. `
-      + `The ${out(gateUrl(), 'result of the gate')} has every measure, in the two models.</p>`,
+    h: { what: 'What the ankle profile is', versions: 'The versions of the profile', values: 'The values, each with its source', results: 'What it reproduces, and what it does not', state: 'The test with new data', scenarios: 'The public scenarios', use: 'Use it and cite it' },
+    rail: { what: 'What it is', versions: 'Versions', values: 'Values', results: 'Results', state: 'New data', scenarios: 'Scenarios', use: 'Use' },
+    what: `<p class="lead">The ankle profile is a set of values of ReMoto, each with its source, for simulating the muscles that move the ankle of a healthy adult: the soleus, the two gastrocnemii and the tibialis anterior.</p>
+          <p>It is not another model. The equations are those of ReMoto, and the profile says which values and options they take. Some values were measured in people, some come from another model, and the others were tuned here so that the simulation comes near people.</p>
+          <p>In the simulator you need to do nothing to use it: the scenarios of <q>Start here</q> already have it, and say which version. The original scenarios keep the values that were published, and do not use it.</p>`,
+    whatItGives: `<ul>
+            <li><b>What it reproduces:</b> among others, the firing rates of the soleus and of the medial gastrocnemius in steady contractions, with the sensory fibres off, the maximal torque of the tibialis anterior, and the threshold and the size of the H reflex.</li>
+            <li><b>What it does not:</b> among others, the maximal torque of the triceps surae, which is above that of people, the stiffness of the ankle, the steadiness of the force, and the reciprocal and recurrent inhibitions.</li>
+            <li><b>Before you use a measure as a result,</b> look for it in the <a href="#results">results</a> or in the <a href="../validity/">validity matrix</a>. What is in neither was not compared with people.</li>
+            <li><b>It is under test.</b> Part of the measures above helped to choose the values, and version ${model.version} <b>has not been tested with new data</b> yet: <a href="#state">what that test is</a>.</li>
+          </ul>`,
+    state: `<p>To agree with the data that helped to choose the values is not enough. So there is a ${out(sectionUrl('42'), 'test with new data')}: measures of people that took no part in the choice, with the rules written before the simulations and the predictions ${out(DEPOSIT, 'deposited')} before they are compared. The model notes call it <q>the gate</q>.</p>
+          <p>It was made on 2026-12-30, with version ${tested.version}, which <b>did not pass</b>: it hits one of the twelve measures, the latency of the H reflex. The values from before the calibration hit the same one, and are closer to people in seven of the twelve. The ${out(gateUrl(), 'result')} has every measure.</p>
+          <p>Version ${model.version} came after, and <b>has not been through this test</b>. Nothing says yet that it does better there.</p>`,
     groupHead: ['Group of measures', `Hits of version ${tested.version}`, 'Needed', `Verdict on version ${tested.version}`], hits: (hits, all) => `${hits} of ${all}`,
     versionsLead: `This page is about version ${model.version}. A name with a number never changes its values, so it is the one to use in work that `
       + `others will repeat. The name <code>ankle</code> alone is a shortcut to the current version, now ${current}. `
       + 'Each calibrated scenario says which version it uses, and the original ones use none.',
     versionsHead: ['Version', 'What changed', 'Where it stands', 'Notes'], section: 'section',
-    valuesLead: `The model is a list of changes to a scenario: what is not here stays as the scenario has it. `
+    valuesLead: `The profile is a list of changes to a scenario: what is not here stays as the scenario has it. `
       + `The names in <code>code</code> are those of the file. How the values were chosen is in sections ${out(sectionUrl('37.9'), '37.9')}, ${out(sectionUrl('37.10'), '37.10')} and ${out(sectionUrl('37.15'), '37.15')} of the model notes.`,
     head: ['Where', 'Value', 'Kind'], source: 'Where it comes from',
     resultsLead: `<p>The main measures, on the engine of release 4.14.0. In the contractions the Ia, Ib and II afferents are off: with them on, the rates at recruitment at 30% of the soleus and of the medial gastrocnemius are not inside people. Some of these lines were used to choose the values, so they are not predictions: `
       + `${out(sectionUrl(RESULTS), `section ${RESULTS}`)} of the model notes says which, and has every line, the seeds and the condition of each. `
       + 'What people give is a range, a mean ± standard deviation or a median, as in the source.</p>',
     resultsHead: ['Measure', 'People', `Version ${model.version}`, 'Result'],
-    rowsTitle: 'In the validity matrix',
+    rowsTitle: `What changed from version ${tested.version} to version ${model.version}`,
     rowsLead: (n) => n === 0 ? `The <a href="../validity/">validity matrix</a> gets the rows of version ${model.version} with the next release. Until then they are in ${out(`${BLOB}MODEL-NOTES.md`, 'the model notes')}.`
-      : `The ${count(n, 'row', 'rows')} of the <a href="../validity/">validity matrix</a> that ${n === 1 ? 'names' : 'name'} this version.`,
+      : `The tables above say how version ${model.version} is. This is what it won and lost against version ${tested.version}, with the exact duration of the nerve pulse in both and, unless it says otherwise, with the afferents off. Each part leads to its row in the <a href="../validity/">validity matrix</a>, which has every number.`,
     row: 'the whole row',
     scenariosLead: (n) => `${count(n, 'public scenario uses', 'public scenarios use')} version ${model.version}, each with the changes that its task asks for.`
       + (waiting ? ` The other calibrated scenarios are still to be made again with it (issue ${out(`${REPO}/issues/194`, '#194')}).` : ''),
     compared: 'has a row in the matrix', notCompared: 'not yet compared with people',
     comparedWith: 'no row of its own in the matrix: the row of its measure was made with', from: 'Written from', changes: 'its changes',
-    use: `<p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "${PROFILE_NAME}"</code>, and run `
+    use: `<p>To put the profile in another scenario of the ankle, name it in a list of changes, <code>"profile": "${PROFILE_NAME}"</code>, and run `
       + `<code>scripts/calibrated-scenarios.py</code> (${out(sectionUrl('37'), 'section 37')} of the model notes). The command then has to be adjusted: `
-      + 'the same command gives another torque.</p>\n          <p>Any change of a value makes a new version. In a publication, give the version of the model and '
+      + 'the same command gives another torque.</p>\n          <p>Any change of a value makes a new version. In a publication, give the version of the profile and '
       + `that of ReMoto: <q>${esc(model.name)}, version ${model.version} (${esc(model.status)}), ReMoto ${version || 'X.Y.Z'}</q>.</p>`,
-    file: 'The file of the model', scenariosButton: 'The scenarios', matrix: 'Validity matrix',
+    file: 'The file of the profile', scenariosButton: 'The scenarios', matrix: 'Validity matrix',
     english: '',
   },
   pt: {
     lang: 'pt-BR', locale: 'pt_BR', other: 'en',
     status: (s) => WORDS.status[s] ?? fail(`scripts/model-page-words.json has no Portuguese for the status "${s}"`),
     group: (g) => WORDS.groups[g] ?? fail(`scripts/model-page-words.json has no Portuguese for the group "${g}"`),
-    called: 'Modelo do tornozelo do ReMoto',
+    called: 'Perfil do tornozelo do ReMoto',
     everywhere: 'o cenário inteiro',
     kind: (k) => WORDS.classes[k] ?? fail(`scripts/model-page-words.json has no Portuguese for the class "${k}"`),
-    description: 'O conjunto de parâmetros do ReMoto 4 para os quatro músculos do tornozelo, com a versão: cada valor '
+    description: 'O conjunto de valores do ReMoto 4 para simular os quatro músculos do tornozelo de um adulto saudável: cada valor '
       + 'com a sua fonte, os cenários que o usam, o que ele reproduz e o que não reproduz.',
-    skip: 'Ir para o conteúdo', eyebrow: ['Guia', 'Modelo do tornozelo'],
-    lede: 'Um conjunto de parâmetros para o sóleo, os dois gastrocnêmios e o tibial anterior, em qualquer tarefa. '
+    skip: 'Ir para o conteúdo', eyebrow: ['Guia', 'Perfil do tornozelo'],
+    lede: 'Um conjunto de valores do ReMoto para simular os músculos que movem o tornozelo de um adulto saudável, em qualquer tarefa. '
       + `Esta página descreve a versão ${model.version}, a atual: cada valor com a sua fonte, o que ela reproduz e o que não reproduz, e como usar.`,
     onThisPage: 'Nesta página',
-    h: { state: 'Adotada, e ainda não testada no marco', versions: 'As versões do modelo', values: 'Os valores, cada um com a sua fonte', results: 'O que ele reproduz, e o que não reproduz', scenarios: 'Os cenários públicos', use: 'Como usar e citar' },
-    rail: { state: 'Estado', versions: 'Versões', values: 'Valores', results: 'Resultados', scenarios: 'Cenários', use: 'Uso' },
-    get state() {
-      return `<p class="lead">A versão ${model.version} é o modelo atual, e <b>ainda não foi testada no marco</b>. É o que a situação dela, “${esc(this.status(model.status))}”, quer dizer: foi adotada, e nenhum teste com dados que ela nunca tinha visto foi feito.</p>
-          <p>Os valores foram escolhidos em conjunto. Uns vêm de outro modelo, e outros foram ajustados aqui para o modelo chegar perto das pessoas. Se o conjunto inteiro também dá o que as `
-        + `pessoas dão em dados que ele nunca tinha visto é a pergunta do ${out(sectionUrl('42'), 'marco')}, um teste com as medidas e as regras `
-        + `escritas antes de rodar, e com as previsões ${out(DEPOSIT, 'depositadas')} antes da comparação.</p>
-          <p>O marco rodou em 30/12/2026, com a versão ${tested.version}, que <b>não passou</b>: nenhum dos quatro grupos de medidas tem os acertos de que precisa, como a tabela mostra. Das doze medidas, a versão ${tested.version} acerta uma, a latência do reflexo H. `
-        + `O modelo de antes da calibração acerta a mesma, e fica mais perto das pessoas em sete das doze. Nada diz ainda que a versão ${model.version} vá melhor ali. Por isso, não tome o que ela dá numa medida que não está na matriz de validade como o que as pessoas dão. `
-        + `O ${out(gateUrl(), 'resultado do marco')}, em inglês, tem todas as medidas, nos dois modelos.</p>`;
-    },
+    h: { what: 'O que é o perfil do tornozelo', versions: 'As versões do perfil', values: 'Os valores, cada um com a sua fonte', results: 'O que ele reproduz, e o que não reproduz', state: 'O teste com dados novos', scenarios: 'Os cenários públicos', use: 'Como usar e citar' },
+    rail: { what: 'O que é', versions: 'Versões', values: 'Valores', results: 'Resultados', state: 'Dados novos', scenarios: 'Cenários', use: 'Uso' },
+    what: `<p class="lead">O perfil do tornozelo é um conjunto de valores do ReMoto, cada um com a sua fonte, para simular os músculos que movem o tornozelo de um adulto saudável: o sóleo, os dois gastrocnêmios e o tibial anterior.</p>
+          <p>Não é outro modelo. As equações são as do ReMoto, e o perfil diz que valores e opções elas recebem. Uns valores foram medidos em pessoas, outros vêm de outro modelo, e os demais foram ajustados aqui para a simulação chegar perto das pessoas.</p>
+          <p>No simulador, não é preciso fazer nada para usá-lo: os cenários de “Comece por aqui” já vêm com ele e dizem qual é a versão. Os cenários originais mantêm os valores publicados e não o usam.</p>`,
+    whatItGives: `<ul>
+            <li><b>O que ele reproduz:</b> entre outras medidas, as taxas de disparo do sóleo e do gastrocnêmio medial em contrações constantes, com as fibras sensitivas desligadas, o torque máximo do tibial anterior, e o limiar e o tamanho do reflexo H.</li>
+            <li><b>O que ele não reproduz:</b> entre outras medidas, o torque máximo do tríceps sural, que fica acima do das pessoas, a rigidez do tornozelo, a oscilação da força e as inibições recíproca e recorrente.</li>
+            <li><b>Antes de usar uma medida como resultado,</b> procure-a nos <a href="#results">resultados</a> ou na <a href="../validity/">matriz de validade</a>. O que não está em nenhum dos dois não foi comparado com pessoas.</li>
+            <li><b>Ele está em teste.</b> Parte das medidas acima ajudou a escolher os valores, e a versão ${model.version} <b>ainda não foi testada com dados novos</b>: <a href="#state">o que é esse teste</a>.</li>
+          </ul>`,
+    state: `<p>Concordar com os dados que ajudaram a escolher os valores não basta. Por isso existe um ${out(sectionUrl('42'), 'teste com dados novos')}: medidas de pessoas que não participaram da escolha, com as regras escritas antes das simulações e as previsões ${out(DEPOSIT, 'depositadas')} antes da comparação. As notas do modelo, em inglês, o chamam de <q lang="en">gate</q>.</p>
+          <p>Ele foi feito em 30/12/2026, com a versão ${tested.version}, que <b>não passou</b>: acerta uma das doze medidas, a latência do reflexo H. Os valores de antes da calibração acertam a mesma, e ficam mais perto das pessoas em sete das doze. O ${out(gateUrl(), 'resultado')}, em inglês, tem todas as medidas.</p>
+          <p>A versão ${model.version} veio depois e <b>ainda não passou por esse teste</b>. Nada diz ainda que ela vá melhor ali.</p>`,
     groupHead: ['Grupo de medidas', `Acertos da versão ${tested.version}`, 'Mínimo', `Veredito sobre a versão ${tested.version}`], hits: (hits, all) => `${hits} de ${all}`,
     versionsLead: `Esta página é sobre a versão ${model.version}. Um nome com número nunca muda os seus valores, então é o que se deve usar em trabalho que `
       + `outros vão repetir. O nome <code>ankle</code>, sozinho, é um atalho para a versão atual, hoje a ${current}. `
       + 'Cada cenário calibrado diz que versão usa, e os originais não usam nenhuma.',
     versionsHead: ['Versão', 'O que mudou', 'Situação', 'Notas'], section: 'seção',
-    valuesLead: 'O modelo é uma lista de mudanças sobre um cenário: o que não está aqui fica como o cenário tem. '
+    valuesLead: 'O perfil é uma lista de mudanças sobre um cenário: o que não está aqui fica como o cenário tem. '
       + `Os nomes em <code>código</code> são os do arquivo. Como os valores foram escolhidos está nas seções ${out(sectionUrl('37.9'), '37.9')}, ${out(sectionUrl('37.10'), '37.10')} e ${out(sectionUrl('37.15'), '37.15')} das notas do modelo.`,
     head: ['Onde', 'Valor', 'Origem'], source: 'De onde vem',
     resultsLead: `<p>As principais medidas, no motor da versão 4.14.0 do ReMoto. Nas contrações, os aferentes Ia, Ib e II estão desligados: com eles ligados, as taxas no recrutamento a 30% do sóleo e do gastrocnêmio medial ficam fora da faixa das pessoas. Algumas destas linhas foram usadas para escolher os valores, e por isso não são previsões: `
       + `a ${out(sectionUrl(RESULTS), `seção ${RESULTS}`)} das notas do modelo diz quais, e tem todas as linhas, as sementes e a condição de cada uma. `
       + 'O que as pessoas dão é uma faixa, uma média ± desvio-padrão ou uma mediana, como na fonte.</p>',
     resultsHead: ['Medida', 'Pessoas', `Versão ${model.version}`, 'Resultado'],
-    rowsTitle: 'Na matriz de validade',
+    rowsTitle: `O que mudou da versão ${tested.version} para a ${model.version}`,
     rowsLead: (n) => n === 0 ? `A <a href="../validity/">matriz de validade</a> recebe as linhas da versão ${model.version} no próximo lançamento. Até lá, elas estão ${out(`${BLOB}MODEL-NOTES.md`, 'nas notas do modelo')}, em inglês.`
-      : `${n === 1 ? 'A linha' : `As ${n} linhas`} da <a href="../validity/">matriz de validade</a> que ${n === 1 ? 'cita' : 'citam'} esta versão, em inglês.`,
-    row: 'a linha inteira',
+      : `As tabelas acima dizem como a versão ${model.version} está. Aqui está o que ela ganhou e perdeu em relação à versão ${tested.version}, com a duração exata do pulso do nervo nas duas e, salvo onde se diz o contrário, com os aferentes desligados. Cada parte leva à sua linha na <a href="../validity/">matriz de validade</a>, que tem todos os números e está em inglês.`,
+    row: 'a linha na matriz de validade, em inglês',
     scenariosLead: (n) => `${count(n, 'cenário público usa', 'cenários públicos usam')} a versão ${model.version}, cada um com as mudanças que a sua tarefa pede.`
       + (waiting ? ` Os outros cenários calibrados ainda serão refeitos com ela (issue ${out(`${REPO}/issues/194`, '#194')}).` : ''),
     compared: 'tem linha na matriz', notCompared: 'ainda não comparado com pessoas',
     comparedWith: 'sem linha própria na matriz: a linha da sua medida foi feita com', from: 'Escrito a partir de', changes: 'as mudanças dele',
-    use: `<p>Para pôr o modelo em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "${PROFILE_NAME}"</code>, e rode `
+    use: `<p>Para pôr o perfil em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "${PROFILE_NAME}"</code>, e rode `
       + `<code>scripts/calibrated-scenarios.py</code> (${out(sectionUrl('37'), 'seção 37')} das notas do modelo). Depois é preciso ajustar o comando: `
-      + 'o mesmo comando dá outro torque.</p>\n          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do modelo e '
+      + 'o mesmo comando dá outro torque.</p>\n          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do perfil e '
       + `a do ReMoto: <q lang="en">${esc(model.name)}, version ${model.version} (${esc(model.status)}), ReMoto ${version || 'X.Y.Z'}</q>.</p>`,
-    file: 'O arquivo do modelo', scenariosButton: 'Os cenários', matrix: 'Matriz de validade',
-    english: '<p>As fontes dos valores e as linhas da matriz estão em inglês, como nos arquivos de onde vêm.</p>',
+    file: 'O arquivo do perfil', scenariosButton: 'Os cenários', matrix: 'Matriz de validade',
+    english: '<p>As fontes dos valores estão em inglês, como nos arquivos de onde vêm.</p>',
   },
 };
 
@@ -349,13 +370,16 @@ ${group.rows.map(({ row, mark, [lang]: [what, verdict] }) => {
           <p>${source(group.note[lang])}</p>
         </div>` : ''}`).join('\n');
 
-  const results = rows.map((row) => `          <li class="am-row">
-            <p class="vm-measure"${inEnglish}>${row.measure}</p>
-            <p class="vm-status">${statusOf(row)}${row.said ? ` <span class="vm-st-text"${inEnglish}>${row.said}</span>` : ''}</p>${row.origin ? `
-            <p class="vm-origin">${row.origin}</p>` : ''}
-            <p${inEnglish}>${row.fields[2][1]}</p>
+  const results = rows.map((row) => {
+    const [head, lines] = told(row, lang);
+    return `          <li class="am-row">
+            <p class="vm-measure">${esc(head)}</p>
+            <ul>
+${lines.map((line) => `              <li>${esc(line)}</li>`).join('\n')}
+            </ul>
             <p><a href="../validity/#${row.id}">${esc(t.row)}</a></p>
-          </li>`).join('\n');
+          </li>`;
+  }).join('\n');
 
   // false, or the id of the scenario with which the row was made; a test of pyremoto holds the two to the matrix
   const comparison = (s) => typeof s.compared === 'string'
@@ -368,6 +392,10 @@ ${group.rows.map(({ row, mark, [lang]: [what, verdict] }) => {
           </li>`).join('\n');
 
   const body = {
+    what: `        <div class="prose">
+          ${t.what}
+          ${t.whatItGives}
+        </div>`,
     state: `        <div class="prose">
           ${t.state}
         </div>
@@ -495,13 +523,6 @@ ${body[id]}
 
 </html>
 `;
-}
-
-/** The marks of the statuses of a row, as the page of the matrix writes them; the keys come from its English page. */
-function statusOf(row) {
-  const english = matrixRows(read('docs/guide/validity/index.html')).find((r) => r.id === row.id)
-    ?? fail(`the page of the matrix in English has no ${row.id}`);
-  return row.marks.map((mark, i) => `<span class="vm-st vm-st-${english.marks[i].replace(/ /g, '-')}">${mark}</span>`).join('');
 }
 
 for (const lang of ['en', 'pt']) {

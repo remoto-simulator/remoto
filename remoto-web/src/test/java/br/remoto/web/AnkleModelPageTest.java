@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The page of the ankle model (docs/guide/ankle-model/ and docs/guide/pt/ankle-model/, issue #189),
+ * The page of the ankle profile (docs/guide/ankle-model/ and docs/guide/pt/ankle-model/, issue #189),
  * which {@code scripts/model-page.mjs} writes from the profile and from the page of the validity
  * matrix, and the mark of the scenarios that use the model: in the file, in the card and in the guide.
  */
@@ -59,8 +59,23 @@ class AnkleModelPageTest {
             assertThat(((Map<?, ?>) TESTED.get("gate")).values()).as("the verdict on the version it tested, in fixed words too")
                     .allMatch("does not pass"::equals);
             assertThat(html).as("%s: the state of the version", page)
-                    .contains(page.equals(PT) ? "<b>ainda não foi testada no marco</b>" : "<b>has not been through the gate</b>")
+                    .contains(page.equals(PT) ? "<b>ainda não foi testada com dados novos</b>" : "<b>has not been tested with new data</b>")
                     .contains(page.equals(PT) ? "com a versão 3, que <b>não passou</b>" : "with version 3, which <b>did not pass</b>");
+        }
+    }
+
+    /** What the ankle profile is, said where a reader first meets the name: the page, the home, the scenarios, the glossary and the simulator. */
+    @Test
+    void whatTheProfileIsIsSaidWhereItIsNamed() throws IOException {
+        for (String page : List.of(EN, "index.html", "guide/scenarios/index.html", "guide/glossary/index.html")) {
+            assertThat(read(page).replaceAll("\\s+", " ")).as(page).contains("set of values").contains("the muscles that move the ankle of a healthy adult");
+        }
+        for (String page : List.of(PT, "pt/index.html", "guide/pt/scenarios/index.html", "guide/pt/glossary/index.html")) {
+            assertThat(read(page).replaceAll("\\s+", " ")).as(page).contains("conjunto de valores").contains("os músculos que movem o tornozelo de um adulto saudável");
+        }
+        for (String key : List.of("scenarios.main.purpose", "scenario.model.title")) {
+            assertThat(bundle("messages.properties").getProperty(key)).as(key).contains("set of values", "the muscles that move the ankle of a healthy adult");
+            assertThat(bundle("messages_pt.properties").getProperty(key)).as(key).contains("conjunto de valores", "os músculos que movem o tornozelo de um adulto saudável");
         }
     }
 
@@ -96,7 +111,7 @@ class AnkleModelPageTest {
         int version = ((Number) PROFILE.get("version")).intValue();
         assertThat(PROFILE.get("status")).as("the state of the page, and what the Portuguese says").isEqualTo("under test");
         String englishName = String.valueOf(PROFILE.get("name"));
-        String portugueseName = "Modelo do tornozelo do ReMoto";
+        String portugueseName = "Perfil do tornozelo do ReMoto";
         assertThat(read(EN)).contains("<title>" + englishName + "</title>", "<h1>" + englishName + "</h1>");
         assertThat(read(PT)).contains("<title>" + portugueseName + "</title>", "<h1>" + portugueseName + "</h1>");
         assertThat(bundle("messages.properties").getProperty("scenario.model")).isEqualTo(englishName + ", version {0}, under test");
@@ -104,7 +119,7 @@ class AnkleModelPageTest {
         assertThat(read("index.html").replaceAll("\\s+", " ")).as("the home")
                 .contains("<a href=\"guide/ankle-model/\">" + englishName + "</a>");
         assertThat(read("pt/index.html").replaceAll("\\s+", " ")).as("the home in Portuguese")
-                .contains("<a href=\"../guide/pt/ankle-model/\">m" + portugueseName.substring(1) + "</a>");
+                .contains("<a href=\"../guide/pt/ankle-model/\">p" + portugueseName.substring(1) + "</a>");
 
         // the scenarios: those of the catalog and those marked in the guide are the same, each with its version, and the page
         // has the ones of its own version

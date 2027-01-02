@@ -255,7 +255,7 @@ The site and the simulator are one system on one domain, and one service serves 
 | `/guide/models/`, `/guide/pt/models/` | scientific reference of each model, in words |
 | `/guide/equations/`, `/guide/pt/equations/` | the equations the engine computes, block by block, with the source and a table of every parameter of a scenario: symbol, unit, value and key in the file; `EquationsPageTest` keeps the tables equal to the code |
 | `/guide/validity/`, `/guide/pt/validity/` | the validity matrix: what the model reproduces and what it does not, one row per measure, with a filter by status and by what its data had already served for, and the works the rows cite, in full; built at each release from `MODEL-NOTES.md` by `scripts/validity-page.mjs` |
-| `/guide/ankle-model/`, `/guide/pt/ankle-model/` | the ankle model, with the history of its versions: every value with its source, the scenarios that use it, what it reproduces and what it does not; built at each release from its profile by `scripts/model-page.mjs` |
+| `/guide/ankle-model/`, `/guide/pt/ankle-model/` | the ankle profile, with the history of its versions: every value with its source, the scenarios that use it, what it reproduces and what it does not; built at each release from its profile by `scripts/model-page.mjs` |
 | `/guide/scripting/`, `/guide/pt/scripting/` | outside the browser: every command of the CLI, batches on a cluster, pyremoto, the REST API, NWB and Neo |
 | `/guide/neuron/`, `/guide/pt/neuron/` | for people who use NEURON: what each of its terms is here, in which units, what has no counterpart and when to use each program; `NeuronPageTest` compares its values with the scenario |
 | `/guide/glossary/`, `/guide/pt/glossary/` | quick-reference glossary of abbreviations and terms |

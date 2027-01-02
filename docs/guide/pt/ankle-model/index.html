@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Modelo do tornozelo do ReMoto</title>
+  <title>Perfil do tornozelo do ReMoto</title>
   <meta name="description"
-    content="O conjunto de parâmetros do ReMoto 4 para os quatro músculos do tornozelo, com a versão: cada valor com a sua fonte, os cenários que o usam, o que ele reproduz e o que não reproduz.">
+    content="O conjunto de valores do ReMoto 4 para simular os quatro músculos do tornozelo de um adulto saudável: cada valor com a sua fonte, os cenários que o usam, o que ele reproduz e o que não reproduz.">
   <meta name="theme-color" content="#1f5f99">
-  <meta property="og:title" content="Modelo do tornozelo do ReMoto">
+  <meta property="og:title" content="Perfil do tornozelo do ReMoto">
   <meta property="og:description"
-    content="O conjunto de parâmetros do ReMoto 4 para os quatro músculos do tornozelo, com a versão: cada valor com a sua fonte, os cenários que o usam, o que ele reproduz e o que não reproduz.">
+    content="O conjunto de valores do ReMoto 4 para simular os quatro músculos do tornozelo de um adulto saudável: cada valor com a sua fonte, os cenários que o usam, o que ele reproduz e o que não reproduz.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -32,7 +32,7 @@
 </head>
 
 <body id="top">
-  <a class="skip" href="#state">Ir para o conteúdo</a>
+  <a class="skip" href="#what">Ir para o conteúdo</a>
 
   <header class="top">
     <a class="brand" href="../../../pt/" aria-label="ReMoto, site do projeto">
@@ -56,7 +56,7 @@
     <a href="../scenarios/">Os cenários</a>
     <a href="../simulation/">Por dentro da simulação</a>
     <a href="../models/">Os modelos</a>
-    <a href="../ankle-model/" aria-current="page">Modelo do tornozelo</a>
+    <a href="../ankle-model/" aria-current="page">Perfil do tornozelo</a>
     <a href="../equations/">Equações e parâmetros</a>
     <a href="../validity/">Matriz de validade</a>
     <a href="../scripting/">Fora do navegador</a>
@@ -72,51 +72,49 @@
           <path class="trace" d="M1 14H34L39 2 45 20 49 14H91" fill="none" stroke="#1f5f99" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span>Guia &middot; </span><span>Modelo do tornozelo</span>
+        <span>Guia &middot; </span><span>Perfil do tornozelo</span>
       </p>
-      <h1>Modelo do tornozelo do ReMoto</h1>
-      <p class="lede">Um conjunto de parâmetros para o sóleo, os dois gastrocnêmios e o tibial anterior, em qualquer tarefa. Esta página descreve a versão 5, a atual: cada valor com a sua fonte, o que ela reproduz e o que não reproduz, e como usar.</p>
+      <h1>Perfil do tornozelo do ReMoto</h1>
+      <p class="lede">Um conjunto de valores do ReMoto para simular os músculos que movem o tornozelo de um adulto saudável, em qualquer tarefa. Esta página descreve a versão 5, a atual: cada valor com a sua fonte, o que ela reproduz e o que não reproduz, e como usar.</p>
     </div>
   </div>
 
   <nav class="indice" aria-label="Nesta página">
     <b>Nesta página</b>
     <span>
-      <a href="#state">Estado</a>
+      <a href="#what">O que é</a>
       <a href="#versions">Versões</a>
       <a href="#values">Valores</a>
       <a href="#results">Resultados</a>
+      <a href="#state">Dados novos</a>
       <a href="#scenarios">Cenários</a>
       <a href="#use">Uso</a>
     </span>
   </nav>
   <main>
 
-    <section class="sec" id="state">
-      <div class="sec-no"><b>1</b>Estado</div>
+    <section class="sec" id="what">
+      <div class="sec-no"><b>1</b>O que é</div>
       <div class="sec-body">
-        <h2>Adotada, e ainda não testada no marco</h2>
+        <h2>O que é o perfil do tornozelo</h2>
         <div class="prose">
-          <p class="lead">A versão 5 é o modelo atual, e <b>ainda não foi testada no marco</b>. É o que a situação dela, “em teste”, quer dizer: foi adotada, e nenhum teste com dados que ela nunca tinha visto foi feito.</p>
-          <p>Os valores foram escolhidos em conjunto. Uns vêm de outro modelo, e outros foram ajustados aqui para o modelo chegar perto das pessoas. Se o conjunto inteiro também dá o que as pessoas dão em dados que ele nunca tinha visto é a pergunta do <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190" target="_blank" rel="noopener">marco</a>, um teste com as medidas e as regras escritas antes de rodar, e com as previsões <a href="https://doi.org/10.5281/zenodo.25788777" target="_blank" rel="noopener">depositadas</a> antes da comparação.</p>
-          <p>O marco rodou em 30/12/2026, com a versão 3, que <b>não passou</b>: nenhum dos quatro grupos de medidas tem os acertos de que precisa, como a tabela mostra. Das doze medidas, a versão 3 acerta uma, a latência do reflexo H. O modelo de antes da calibração acerta a mesma, e fica mais perto das pessoas em sete das doze. Nada diz ainda que a versão 5 vá melhor ali. Por isso, não tome o que ela dá numa medida que não está na matriz de validade como o que as pessoas dão. O <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#425-the-dated-notes" target="_blank" rel="noopener">resultado do marco</a>, em inglês, tem todas as medidas, nos dois modelos.</p>
+          <p class="lead">O perfil do tornozelo é um conjunto de valores do ReMoto, cada um com a sua fonte, para simular os músculos que movem o tornozelo de um adulto saudável: o sóleo, os dois gastrocnêmios e o tibial anterior.</p>
+          <p>Não é outro modelo. As equações são as do ReMoto, e o perfil diz que valores e opções elas recebem. Uns valores foram medidos em pessoas, outros vêm de outro modelo, e os demais foram ajustados aqui para a simulação chegar perto das pessoas.</p>
+          <p>No simulador, não é preciso fazer nada para usá-lo: os cenários de “Comece por aqui” já vêm com ele e dizem qual é a versão. Os cenários originais mantêm os valores publicados e não o usam.</p>
+          <ul>
+            <li><b>O que ele reproduz:</b> entre outras medidas, as taxas de disparo do sóleo e do gastrocnêmio medial em contrações constantes, com as fibras sensitivas desligadas, o torque máximo do tibial anterior, e o limiar e o tamanho do reflexo H.</li>
+            <li><b>O que ele não reproduz:</b> entre outras medidas, o torque máximo do tríceps sural, que fica acima do das pessoas, a rigidez do tornozelo, a oscilação da força e as inibições recíproca e recorrente.</li>
+            <li><b>Antes de usar uma medida como resultado,</b> procure-a nos <a href="#results">resultados</a> ou na <a href="../validity/">matriz de validade</a>. O que não está em nenhum dos dois não foi comparado com pessoas.</li>
+            <li><b>Ele está em teste.</b> Parte das medidas acima ajudou a escolher os valores, e a versão 5 <b>ainda não foi testada com dados novos</b>: <a href="#state">o que é esse teste</a>.</li>
+          </ul>
         </div>
-        <div class="tbl-wrap"><table class="am-gate">
-            <thead><tr><th>Grupo de medidas</th><th>Acertos da versão 3</th><th>Mínimo</th><th>Veredito sobre a versão 3</th></tr></thead>
-            <tbody>
-              <tr><td>núcleo motor</td><td>0 de 6</td><td>3</td><td>não passa</td></tr>
-              <tr><td>nervo</td><td>0 de 2</td><td>1</td><td>não passa</td></tr>
-              <tr><td>reflexo H</td><td>1 de 3</td><td>2</td><td>não passa</td></tr>
-              <tr><td>reflexo de estiramento</td><td>0 de 1</td><td>1</td><td>não passa</td></tr>
-            </tbody>
-        </table></div>
       </div>
     </section>
 
     <section class="sec" id="versions">
       <div class="sec-no"><b>2</b>Versões</div>
       <div class="sec-body">
-        <h2>As versões do modelo</h2>
+        <h2>As versões do perfil</h2>
         <div class="prose">
           <p>Esta página é sobre a versão 5. Um nome com número nunca muda os seus valores, então é o que se deve usar em trabalho que outros vão repetir. O nome <code>ankle</code>, sozinho, é um atalho para a versão atual, hoje a 5. Cada cenário calibrado diz que versão usa, e os originais não usam nenhuma.</p>
         </div>
@@ -125,9 +123,9 @@
             <tbody>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Reúne valores encontrados um de cada vez, em estudos separados da calibração.</td><td>Guardada, para repetir resultados anteriores.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">seção 37.1</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-2.profile.json" target="_blank" rel="noopener"><code>ankle-2</code></a></td><td>Os valores escolhidos em conjunto, depois de correções do motor, cada um com a sua fonte.</td><td>Guardada, para repetir resultados anteriores.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">seção 37.9</a></td></tr>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>A versão 2 com mais axônios nos tratos descendentes, para que a força máxima não peça mais de 100 disparos/s de cada axônio.</td><td>Foi testada no marco, e não passou. Guardada, para repetir resultados anteriores.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">seção 37.10</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>A versão 2 com mais axônios nos tratos descendentes, para que a força máxima não peça mais de 100 disparos/s de cada axônio.</td><td>Testada com dados novos, e não passou. Guardada, para repetir resultados anteriores.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">seção 37.10</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-4.profile.json" target="_blank" rel="noopener"><code>ankle-4</code></a></td><td>A versão 3 com uma condutância menor do potássio lento nos motoneurônios do tríceps sural. Ganhou três comparações com pessoas e perdeu três.</td><td>Tentada e não adotada. Guardada para que a busca possa ser repetida.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3712-the-search-for-version-4-and-why-the-profile-stays-in-version-3-issue-237" target="_blank" rel="noopener">seção 37.12</a></td></tr>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener"><code>ankle-5</code></a></td><td>A versão 3 com um pulso que dura exatamente a sua largura, limiares dos axônios mais espalhados com sinapses Ia maiores, sinapses menores do trato descendente no sóleo com mais axônios, e um potássio lento que fecha mais depressa ao longo das unidades lentas do tríceps sural. Com as fibras sensitivas desligadas, ficam dentro das pessoas 105 de 129 comparações, contra 96 na versão 3, e o torque máximo fica acima delas. Com as fibras ligadas ela não é melhor que a versão 3: ficam dentro 9 de 16 medidas de uma contração, contra 10.</td><td>A atual. Adotada, e ainda não testada no marco.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">seção 37.15</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener"><code>ankle-5</code></a></td><td>A versão 3 com um pulso que dura exatamente a sua largura, limiares dos axônios mais espalhados com sinapses Ia maiores, sinapses menores do trato descendente no sóleo com mais axônios, e um potássio lento que fecha mais depressa ao longo das unidades lentas do tríceps sural. Com as fibras sensitivas desligadas, ficam dentro das pessoas 105 de 129 comparações, contra 96 na versão 3, e o torque máximo fica acima delas. Com as fibras ligadas ela não é melhor que a versão 3: ficam dentro 9 de 16 medidas de uma contração, contra 10.</td><td>A atual. Ainda não testada com dados novos.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">seção 37.15</a></td></tr>
             </tbody>
         </table></div>
       </div>
@@ -138,8 +136,8 @@
       <div class="sec-body">
         <h2>Os valores, cada um com a sua fonte</h2>
         <div class="prose">
-          <p>O modelo é uma lista de mudanças sobre um cenário: o que não está aqui fica como o cenário tem. Os nomes em <code>código</code> são os do arquivo. Como os valores foram escolhidos está nas seções <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">37.9</a>, <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a> e <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a> das notas do modelo.</p>
-          <p>As fontes dos valores e as linhas da matriz estão em inglês, como nos arquivos de onde vêm.</p>
+          <p>O perfil é uma lista de mudanças sobre um cenário: o que não está aqui fica como o cenário tem. Os nomes em <code>código</code> são os do arquivo. Como os valores foram escolhidos está nas seções <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">37.9</a>, <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a> e <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a> das notas do modelo.</p>
+          <p>As fontes dos valores estão em inglês, como nos arquivos de onde vêm.</p>
         </div>
         <h3>Músculos e EMG</h3>
         <div class="am-value">
@@ -487,31 +485,57 @@
         <div class="prose">
           <p>Nas pessoas, a inibição recíproca começa perto de 0,6 do limiar motor do tibial anterior e cresce com o choque (Crone et al., 1987; Schieppati et al., 1990). Na versão 5 ela começa em 0,40, e de 0,45 em diante é sempre a mesma, porque quase todos os interneurônios da via já disparam (seções <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/afferents-and-reflexes.md#454-the-reciprocal-inhibition-by-the-strength-of-the-pulse-the-model-as-it-is-and-the-rule-of-the-search-issue-211" target="_blank" rel="noopener">45.4</a> e <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/afferents-and-reflexes.md#457-the-reciprocal-inhibition-a-second-source-in-people-and-the-roots-of-the-tibialis-anterior-issue-270-part-1" target="_blank" rel="noopener">45.7</a>; issue <a href="https://github.com/remoto-simulator/remoto/issues/270" target="_blank" rel="noopener">#270</a>).</p>
         </div>
-        <h3>Na matriz de validade</h3>
+        <h3>O que mudou da versão 3 para a 5</h3>
         <div class="prose">
-          <p>As 2 linhas da <a href="../validity/">matriz de validade</a> que citam esta versão, em inglês.</p>
+          <p>As tabelas acima dizem como a versão 5 está. Aqui está o que ela ganhou e perdeu em relação à versão 3, com a duração exata do pulso do nervo nas duas e, salvo onde se diz o contrário, com os aferentes desligados. Cada parte leva à sua linha na <a href="../validity/">matriz de validade</a>, que tem todos os números e está em inglês.</p>
         </div>
         <ul class="vm-rows am-rows">
           <li class="am-row">
-            <p class="vm-measure" lang="en">What version 5 of the profile of the ankle brings into the range of people</p>
-            <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduz</span><span class="vm-st vm-st-does-not-reproduce">não reproduz</span> <span class="vm-st-text" lang="en">reproduces (with the afferents off); does not reproduce (the rate at recruitment of the SOL and the GM and the slope of the GM at 30%, with the afferents on)</span></p>
-            <p class="vm-origin"><b>Origem</b> <span class="vm-or vm-or-chosen">escolhida</span> <span class="vm-or-text" lang="en">the rates and the slopes, by the <code>gKQ</code> and the share of the soleus</span> <span class="vm-or vm-or-source-already-used">fonte já usada</span> <span class="vm-or-text" lang="en">the median frequency, the amplitude of the F wave and the coherence</span></p>
-            <p lang="en">rate at recruitment of the SOL at 30% MVC 7.03 spikes/s (6.32 in version 3 with the exact pulse), against 7.2 (6.7 to 7.9); of the GM at 30 and 50% 7.75 and 7.91 (6.35 and 6.73), against 7.7 (6.4 to 9.0) and 9.3 (7.0 to 10.0); slope of the GM 0.62 and 0.37 Hz per % MVC at 10 and 30% (0.42 and 0.24), against 0.59 (0.45 to 0.88) and 0.35 (0.26 to 0.45). By less than the seeds vary: median frequency of the EMG of the GM 143.4 and 142.3 Hz at 5 and 10%, against 122.9 ± 20.9 and 124.9 ± 20.4; amplitude of the F wave of the SOL 203 µV, against 370 ± 169; coherence from 1 to 5 Hz of the GM 0.355, against 0.24 to 0.80</p>
-            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-brings-into-the-range-of-people">a linha inteira</a></p>
+            <p class="vm-measure">O que entrou na faixa das pessoas</p>
+            <ul>
+              <li>Taxa no recrutamento: no sóleo a 30% da contração máxima, de 6,32 para 7,03 disparos/s (pessoas, 6,7 a 7,9); no gastrocnêmio medial a 30 e 50%, de 6,35 para 7,75 e de 6,73 para 7,91 (pessoas, 6,4 a 9,0 e 7,0 a 10,0).</li>
+              <li>Inclinação da taxa pela força no gastrocnêmio medial, a 10 e 30%: de 0,42 para 0,62 e de 0,24 para 0,37 Hz por % (pessoas, 0,45 a 0,88 e 0,26 a 0,45).</li>
+              <li>Por menos do que as sementes variam: a frequência mediana do EMG do gastrocnêmio medial a 5 e 10%, a amplitude da onda F do sóleo e a coerência de 1 a 5 Hz do gastrocnêmio medial.</li>
+              <li>Com os aferentes ligados, as taxas no recrutamento dos dois músculos e a inclinação do gastrocnêmio medial, todas a 30%, ficam fora.</li>
+            </ul>
+            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-brings-into-the-range-of-people">a linha na matriz de validade, em inglês</a></p>
           </li>
           <li class="am-row">
-            <p class="vm-measure" lang="en">What version 5 of the profile of the ankle takes out of the range of people</p>
-            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">não reproduz</span> <span class="vm-st-text" lang="en">does not reproduce: the maintainer accepted the torque as the price of the rates at recruitment</span></p>
-            <p class="vm-origin"><b>Origem</b> <span class="vm-or vm-or-chosen">escolhida</span> <span class="vm-or-text" lang="en">the rates, by the <code>gKQ</code> and the share of the soleus; the M wave, among the measures of the search of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a></span> <span class="vm-or vm-or-source-already-used">fonte já usada</span> <span class="vm-or-text" lang="en">the median frequency</span></p>
-            <p lang="en">maximal torque of the triceps surae at 0° 119.5 N·m (111.1 in version 3 with the exact pulse), against 89 to 114, estimated; slope of the GM at 50% 0.41 Hz per % MVC (0.19, already outside), against 0.33 (0.22 to 0.34). By less than the seeds vary: median frequency of the EMG of the SOL at 5% 142.9 Hz (133.6), against 121.4 ± 18.6; M wave at Hmax 3.1, 1.9 and 1.9% of Mmax at 700, 1000 and 2000 µs (8.6, 9.8 and 4.2), below the first quartile of people</p>
-            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-takes-out-of-the-range-of-people">a linha inteira</a></p>
+            <p class="vm-measure">O que saiu da faixa das pessoas, ou se afastou mais dela</p>
+            <ul>
+              <li>Torque máximo do tríceps sural a 0°: de 111,1 para 119,5 N·m (pessoas, 89 a 114, estimado). Foi aceito como o preço das taxas no recrutamento. Com os aferentes ligados, é de 100,5 N·m, dentro.</li>
+              <li>Inclinação da taxa pela força no gastrocnêmio medial a 50%: já estava fora, abaixo, e agora está acima, de 0,19 para 0,41 Hz por % (pessoas, 0,22 a 0,34).</li>
+              <li>Por menos do que as sementes variam: a frequência mediana do EMG do sóleo a 5% e a onda M na corrente do maior reflexo H, com pulsos de 700, 1000 e 2000 µs.</li>
+            </ul>
+            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-takes-out-of-the-range-of-people">a linha na matriz de validade, em inglês</a></p>
           </li>
         </ul>
       </div>
     </section>
 
+    <section class="sec" id="state">
+      <div class="sec-no"><b>5</b>Dados novos</div>
+      <div class="sec-body">
+        <h2>O teste com dados novos</h2>
+        <div class="prose">
+          <p>Concordar com os dados que ajudaram a escolher os valores não basta. Por isso existe um <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190" target="_blank" rel="noopener">teste com dados novos</a>: medidas de pessoas que não participaram da escolha, com as regras escritas antes das simulações e as previsões <a href="https://doi.org/10.5281/zenodo.25788777" target="_blank" rel="noopener">depositadas</a> antes da comparação. As notas do modelo, em inglês, o chamam de <q lang="en">gate</q>.</p>
+          <p>Ele foi feito em 30/12/2026, com a versão 3, que <b>não passou</b>: acerta uma das doze medidas, a latência do reflexo H. Os valores de antes da calibração acertam a mesma, e ficam mais perto das pessoas em sete das doze. O <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#425-the-dated-notes" target="_blank" rel="noopener">resultado</a>, em inglês, tem todas as medidas.</p>
+          <p>A versão 5 veio depois e <b>ainda não passou por esse teste</b>. Nada diz ainda que ela vá melhor ali.</p>
+        </div>
+        <div class="tbl-wrap"><table class="am-gate">
+            <thead><tr><th>Grupo de medidas</th><th>Acertos da versão 3</th><th>Mínimo</th><th>Veredito sobre a versão 3</th></tr></thead>
+            <tbody>
+              <tr><td>núcleo motor</td><td>0 de 6</td><td>3</td><td>não passa</td></tr>
+              <tr><td>nervo</td><td>0 de 2</td><td>1</td><td>não passa</td></tr>
+              <tr><td>reflexo H</td><td>1 de 3</td><td>2</td><td>não passa</td></tr>
+              <tr><td>reflexo de estiramento</td><td>0 de 1</td><td>1</td><td>não passa</td></tr>
+            </tbody>
+        </table></div>
+      </div>
+    </section>
+
     <section class="sec" id="scenarios">
-      <div class="sec-no"><b>5</b>Cenários</div>
+      <div class="sec-no"><b>6</b>Cenários</div>
       <div class="sec-body">
         <h2>Os cenários públicos</h2>
         <div class="prose">
@@ -618,17 +642,17 @@
     </section>
 
     <section class="sec" id="use">
-      <div class="sec-no"><b>6</b>Uso</div>
+      <div class="sec-no"><b>7</b>Uso</div>
       <div class="sec-body">
         <h2>Como usar e citar</h2>
         <div class="prose">
-          <p>Para pôr o modelo em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "ankle-5"</code>, e rode <code>scripts/calibrated-scenarios.py</code> (<a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#37-the-calibrated-profile-of-the-ankle-issue-170" target="_blank" rel="noopener">seção 37</a> das notas do modelo). Depois é preciso ajustar o comando: o mesmo comando dá outro torque.</p>
-          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do modelo e a do ReMoto: <q lang="en">ReMoto ankle model, version 5 (under test), ReMoto 4.15.0</q>.</p>
+          <p>Para pôr o perfil em outro cenário do tornozelo, dê o nome dele numa lista de mudanças, <code>"profile": "ankle-5"</code>, e rode <code>scripts/calibrated-scenarios.py</code> (<a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#37-the-calibrated-profile-of-the-ankle-issue-170" target="_blank" rel="noopener">seção 37</a> das notas do modelo). Depois é preciso ajustar o comando: o mesmo comando dá outro torque.</p>
+          <p>Qualquer mudança de um valor faz uma versão nova. Numa publicação, dê a versão do perfil e a do ReMoto: <q lang="en">ReMoto ankle profile, version 5 (under test), ReMoto 4.15.0</q>.</p>
         </div>
         <ul class="links mt-16">
           <li><a class="btn primary" href="../scenarios/">Os cenários</a></li>
           <li><a class="btn" href="../validity/">Matriz de validade</a></li>
-          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener">O arquivo do modelo</a></li>
+          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener">O arquivo do perfil</a></li>
         </ul>
       </div>
     </section>

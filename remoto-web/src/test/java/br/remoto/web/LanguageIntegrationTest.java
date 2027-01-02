@@ -150,11 +150,11 @@ class LanguageIntegrationTest {
         int outros = contraction.indexOf("class=\"parte outros\"");
         assertThat(contraction.indexOf(">A23</span>")).as("A23 in Variantes").isBetween(variantes, outros);
         assertThat(contraction.indexOf(">A20</span>")).as("A20 in the others, above Legados").isBetween(outros, legados);
-        assertThat(contraction).contains("Comece por aqui (8)", "Variantes (2)", "Outros experimentos do modelo atual (1)");
+        assertThat(contraction).contains("Comece por aqui (8)", "Variantes (2)", "Outros experimentos com o perfil atual (1)");
         String principais = between(pt, "data-grupo=\"principais\"", "data-grupo=\"contraction\"");
         assertThat(principais).contains(">Comece por aqui</span>").containsSubsequence(">A22</span>", ">A16</span>", ">B12</span>")
                 .doesNotContain(">A23</span>", ">A1</span>");
-        assertThat(card(pt, "h-reflex-spasticity")).contains("Variante do modelo do tornozelo:",
+        assertThat(card(pt, "h-reflex-spasticity")).contains("Variante do perfil do tornozelo:",
                 "as sinapses das Ia nos motoneurônios do tríceps sural duas vezes mais fortes.");
         assertThat(card(pt, "delta-f-ta")).contains("Por que não é um para começar:",
                 "não reproduz a medida para a qual existe");
@@ -198,7 +198,7 @@ class LanguageIntegrationTest {
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(en).contains("Legacy (13)", "Calibrated versions:", "Start here (8)", "Variants (2)");
-        assertThat(card(en, "position-task-ageing")).contains("updated, not compared", "Variant of the ankle model:",
+        assertThat(card(en, "position-task-ageing")).contains("updated, not compared", "Variant of the ankle profile:",
                 "from the largest down; the units that stay 1.32 times stronger and larger; the persistent currents scaled by 0.54.");
     }
 

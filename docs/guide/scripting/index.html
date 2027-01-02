@@ -53,7 +53,7 @@
     <a href="../scenarios/">The scenarios</a>
     <a href="../simulation/">Inside a simulation</a>
     <a href="../models/">The models</a>
-    <a href="../ankle-model/">Ankle model</a>
+    <a href="../ankle-model/">Ankle profile</a>
     <a href="../equations/">Equations and parameters</a>
     <a href="../validity/">Validity matrix</a>
     <a href="../scripting/" aria-current="page">Outside the browser</a>
@@ -192,8 +192,8 @@ print(f"{force.values[force.times_ms &gt;= 250].mean():.1f} {force.unit}")   <sp
 <span class="p">$</span> cd remoto
 <span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests     <span class="c"># builds remoto-cli/target/remoto-cli.jar</span>
 <span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar --version
-ReMoto 4.3.0-SNAPSHOT                               <span class="c"># the version of the code you built</span>
-Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1</pre>
+ReMoto 4.15.0                                       <span class="c"># the version of the code you built</span>
+Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1</pre>
         <div class="prose">
           <p class="mt-11">The first line of <code>--version</code> is the version of the code you built (a
             <code>-SNAPSHOT</code> between two releases); the second is the <b>engine version</b>, which decides
@@ -322,8 +322,8 @@ t_ms,valor[N]
 0.05,0.0
 <span class="p">$</span> gzip -dc results/disparos-SOL.csv.gz | head -3     <span class="c"># spikes: the instant and the neuron</span>
 t_ms,unidade
-25.400000000000002,11
-26.150000000000002,95
+26.400000000000002,95
+28.150000000000002,42
 <span class="p">$</span> gzip -dc results/catalogo.csv.gz | head -3
 nome,tipo,grupo,elemento,nucleo,subtipo,grandeza,ponto,unidade,rotulo,indice
 forca-SOL,serie,biomecanico,musculo,SOL,,muscleForce,,N,Muscle force,
@@ -404,9 +404,9 @@ disparos-SOL,disparos,neural,motoneuronios,SOL,,spikeTimes,terminal,,MNs at term
 [2/3] NERVE:CD_NERVE=PTN:PEAK = 13.0
 [3/3] NERVE:CD_NERVE=PTN:PEAK = 20.0
 NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
-12,1.61625,0.595284,54,218
-13,3.68958,2.50640,204,478
-20,7.68531,0.145494,899,1</pre>
+12,1.61664,0.595284,54,218
+13,3.69070,2.50652,204,478
+20,7.68700,0.145538,899,1</pre>
         <div class="prose">
           <p class="mt-11">In this scenario the thresholds of the motor axons and of the Ia afferents overlap: the M
             wave shows first (4 motoneurons at 11&nbsp;mA) and the H reflex joins it a few tenths of a milliampere
@@ -687,9 +687,9 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
 [2/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 5, durationMs = 80, seed = 5
 [3/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
 "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed,engineVersion,f,n
-4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1,0.159673,24
-5,80,5,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1,0.0470469,10
-4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1,0.159673,24
+4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1,0.159673,24
+5,80,5,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1,0.0470469,10
+4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1,0.159673,24
 /home/you/remoto/results/design/sweep.csv</pre>
         <div class="prose">
           <p class="mt-11">The <b>header</b> names each column with the address that <code>--param</code> takes: a
@@ -749,7 +749,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
         </div>
         <pre class="term"><span class="p">$</span> remoto sweep scenarios/legacy-soleus-contraction.json \
     --protocol force --values 3,4 --seeds 5 --duration-ms 1000 --parallel 4 -o results/force-parallel
-até 4 simulações ao mesmo tempo, com 3 threads cada
+up to 4 simulations at the same time, with 3 threads each
 [2/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 18
 [1/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 17
 [4/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 20
@@ -819,22 +819,23 @@ same</pre>
     --duration-ms 200 --refinements 2 --seeds 2
 ...
 noise floor: 2 seeds at the step 0.05
-  SOL    spread between seeds: +13.9% in the force, 1.450 ms in the first spike
+  SOL    spread between seeds: +10.6% in the force, 1.350 ms in the first spike
 
 0.05 -> 0.025
   muscle force (coarse)   force (fine)     change       spikes
-  SOL           71.8001        66.4862     +7.40%   748 -> 672
+  SOL           58.7801        57.1282     +2.81%   659 -> 603
 
 WITHIN THE NOISE BETWEEN REALIZATIONS (not a sensitivity to the step):
-  - SOL: the mean force changes +7.40% from 0.05 to 0.025, below the floor of +13.9%
-  ...
+  - SOL: the mean force changes +2.81% from 0.05 to 0.025, below the floor of +10.6%
+  - SOL: the spike count changes +8.50% from 0.05 to 0.025, below the floor of +10.6%
+  - SOL: the first spike moves 1.050 ms from 0.05 to 0.025, more than one step, below the floor of 1.350 ms
 
-SENSITIVE TO THE STEP:
-  - SOL: the first spike moves 1.900 ms from 0.05 to 0.025, more than one step (noise floor: 1.450 ms)</pre>
+STABLE: what changed does not pass the noise floor between seeds.</pre>
         <div class="prose">
           <p class="mt-11"><code>--refinements</code> says how many steps to compare (3 by default: that of the file, half and a
             quarter), and <code>--tolerance</code> the variation accepted between two steps, in % (1 by default). The
-            exit code is 0 when everything is stable within the tolerance or the floor, and 3 when it is not. The cost
+            exit code is 0 when everything is stable within the tolerance or the floor, and 3 when it is not: the report
+            then ends with the list <code>SENSITIVE TO THE STEP</code> in place of <code>STABLE</code>. The cost
             grows fast: each halving of the step doubles the time, so three steps cost seven simulations, plus the
             seeds of the floor. <code>--seed</code>, <code>--duration-ms</code> and <code>--threads</code> do what they
             do in <code>run</code>.</p>
@@ -1087,10 +1088,10 @@ for seed in (1, 2, 3):
             code:</p>
         </div>
         <pre class="term"><span class="p">$</span> python -m pyremoto info results/s17-seed-1
-run_id: 01M95PTYT27A3RY61785ZCF5W4
+run_id: 01MBB5GQD41G7JNB04YPC8CR0K
 scenario_name: Soleus contraction
 seed: 1
-engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1
+engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1
 ...
 spikes (5): spikes-SOL (disparos-SOL), spikes-soma-SOL (disparos-soma-SOL), spikes-SOL-Ia (disparos-SOL-Ia), ...
 series (31): force-SOL (forca-SOL), emg-SOL, emg-raw-SOL (emg-bruto-SOL), ...
@@ -1522,7 +1523,7 @@ rows = sweep_local("legacy-soleus-contraction",
                    measures={"force": "mean(force-SOL)", "spikes": "count(spikes-SOL)"},
                    design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
 rows[1]                                    <span class="c"># {tract: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
-                                           <span class="c">#  'engineVersion': 'remoto-legacy-2b5-...-aff1',</span>
+                                           <span class="c">#  'engineVersion': 'remoto-legacy-2b5-...-num1',</span>
                                            <span class="c">#  'force': 0.0470469, 'spikes': 10.0}</span></pre>
         <h3 class="mt-14">Which parameter moves which measure</h3>
         <div class="prose">
