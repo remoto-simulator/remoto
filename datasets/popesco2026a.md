@@ -23,11 +23,13 @@ the files that were read.
 - Force or torque: the MVC and the torque–time integrals per participant and per WPHF train; there
   is no signal.
 - Used for: nothing yet. Downloaded for issue #96 (ΔF, brace height and peak discharge rate of the soleus); no
-  comparison with ReMoto was made. **Do not compare ReMoto with it:** it is a reserve of the gate of the ankle
-  (`MODEL-NOTES.md`, section 42.2).
+  comparison with ReMoto was made. **Do not compare ReMoto with it:** it is in the list of the second gate of
+  the ankle, which did not run yet (`docs/model-notes/calibration-and-person.md`, section 42.6).
 - Problems:
   - the names of the CSV files do not match their contents: `Data_caffeine_MUpair.csv` holds the
     `MU_analysis` sheet (per unit), and `Data_caffeine_MUpair_analysis.csv` holds the pairs;
+  - `Bhnorm` is there only where `Bhraw` is 1 or more, a cut that neither the README nor the article
+    gives (seen on 2027-01-02);
   - the README says the muscles are GM and SOL, but there are 277 units and 984 pairs of the TA;
   - `Data_caffeine_Data.csv` has 1,517 rows, of which only 128 hold data.
 
