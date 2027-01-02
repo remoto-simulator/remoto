@@ -502,67 +502,63 @@
         <ol class="cat">
           <li id="force-variability-triceps-5-mvc-ageing">
             <b>A23 &middot; Force variability at 5% MVC of the ageing ankle</b>
-            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../simulator/en/?scenario=force-variability-triceps-5-mvc-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../simulator/en/?scenario=force-variability-triceps-5-mvc-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>The triceps surae of an ankle of about 70 years, with fewer and larger motor units, holds 5% of its
-              maximal torque. <b>Look at</b> how much the force fluctuates, under Analysis, from 3 s on: relative to
-              the mean, almost three times the young model at the same level.</p>
-            <p>The triceps surae of A7 in an ageing ankle, about 70 years, held at 5% of its own maximal torque by
-              the 400 axons of the tract in a gamma process of order 7 (issue #114, section 35 of MODEL-NOTES.md).
-              Four changes: 40% of the motoneurons of each pool are lost, from the largest down (the loss of the
-              tibialis anterior of men at 65, McNeil et al. 2005); the units that stay adopt their fibres and are
-              1.32 times stronger and larger, the ratio of the MUAPs of the older and the young adults of the open
-              dataset OSF 3maut; the persistent currents are scaled by 0.54, the ratio of their ΔF there, which
-              changes nothing here, where they are off; and the command carries a slow common input of depth 0.0055.
-              The maximal torque falls from 180.15 to 137.41 N&middot;m, and 5% of it takes 71.69 spikes/s, against
-              77.35 in the young model.</p>
-            <p>From 3 to 7.8 s, in seeds 1 and 2, the CV of the torque is 2.94 and 3.50%, 1.59 times the 2.03% of
-              the young model at 5%, where the older adults of Tracy (2007) have 1.44 times the young in
-              plantarflexion. Of the increase of the CV squared, 55% comes from the loss, only through the lower
-              torque that 5% of a smaller maximum asks for: the units lost are never recruited at that level. 45%
-              comes from the slow input, whose depth was fitted to the ratio of Tracy, and nothing from the
-              reinnervation, a pure gain, or from the neuromodulation. The loss gives the same ratio, about 1.33,
-              at every level, where people show the effect at 2.5 and 5% and not at 10%.</p>
-            <p><b>Change</b> the seed: the CV moves by about 0.4 points from one seed to the next. The clone is
-              written from A7 and the file
-              <code>scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json</code>, which gives
-              the source of each change.</p>
-            <p>In % of the maximal contraction of the units that are left (140.8 N&middot;m, <a
-              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 4.9%. The 5% of the
-              young model above was 2.6% of its whole pool: at 5% of that pool its CV is 1.18%, so the ratio here is
-              2.8, and the loss alone gives 2.3 (section 46.4 of MODEL-NOTES.md). The 3.50% has the slow input drawn
-              with seed 2; this scenario, which carries that of seed 1, gives 3.26% with that seed.</p>
+              maximal torque. <b>Look at</b> how much the torque fluctuates, under Analysis, from 3 s on: relative to
+              its mean, 4.6 times as much as in the young model.</p>
+            <p>The changes of age in the triceps surae (issue #114, section 35 of <code>MODEL-NOTES.md</code>): 40%
+              of the motoneurons lost, from the largest down; the units that stay 1.32 times stronger and larger; the
+              persistent currents scaled by 0.54; and a slow common input of depth 0.0055 on the command. The rate of
+              the 1800 axons of the tract, in a gamma process of order 7, rises from 0 to 12.76 spikes/s in the first
+              second and stays there; the slow input moves it up to 12.97 spikes/s.</p>
+            <p>The maximal torque falls from 119.6 to 49.7 N&middot;m, 42% of the young model, with every unit that
+              is left firing: the units lost are the strongest. The torque held is 4.9 to 5.0% of that smaller maximum
+              in seeds 1 to 5.</p>
+            <p>From 3 to 7.8 s the CV of the torque is 2.12% (mean of seeds 1 to 5; 1.92 to 2.21). The same model
+              without the changes of age, at 5% of its own maximum and 15.23 spikes/s, has 0.46% (0.43 to 0.53). In
+              the people of Tracy (2007, the abstract) the older adults have 1.44 times the CV of the young, 1.78
+              against 1.24%. So the direction is that of people and the size is not: the old model fluctuates a little
+              more than the older adults, and the young one much less than the young.</p>
+            <p>Most of the increase comes from the loss, the reinnervation and the smaller persistent currents
+              together, which were not measured apart: without the slow input the CV is still 1.94%. The depth of that
+              input was fitted in release 4.14.0 to the ratio of Tracy and was not fitted again, because without it
+              the model is already beyond the people.</p>
+            <p><b>Change</b> the seed to see how much the CV moves with it: it changes the spikes of the tract, but
+              not the slow input, whose series is stored in the scenario.</p>
+            <p>The sensory fibres are off in this scenario, as they were in the runs compared with people; with them
+              on, part of the agreement of this version of the model is not there. It uses version 5 of the <a
+              href="../ankle-model/">ankle model</a> (sections 35 and 37.15 of <code>MODEL-NOTES.md</code>), which was
+              adopted and has not been through the gate yet. The file
+              <code>scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json</code> gives the source of
+              each change.</p>
           </li>
           <li id="delta-f-ta-ageing">
             <b>A24 &middot; Triangular contraction of the tibialis anterior of the ageing ankle</b>
-            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../simulator/en/?scenario=delta-f-ta-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../simulator/en/?scenario=delta-f-ta-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
             <p>The tibialis anterior of an ankle of about 70 years follows a triangle of torque, up to 20% of its
-              own maximum and back. <b>Look at</b> the spikes beside the torque: fewer units fire than in A20, and
-              more slowly.</p>
-            <p>The triangle of A20 in an ageing ankle, about 70 years (issue #114, section 35 of MODEL-NOTES.md),
-              with the changes of <a href="#force-variability-triceps-5-mvc-ageing">A23</a>: 40% of the
-              motoneurons of the tibialis anterior lost from the largest down, the units that stay 1.32 times
-              stronger and larger, the persistent currents scaled by 0.54 and a slow common input of depth 0.0055
-              on the command. The maximal torque falls from 26.49 to 10.60 N&middot;m: the largest 40% of the units
-              hold 72% of the twitch tensions of the pool, and units 1.32 times stronger give back little of it,
-              where McNeil et al. (2005) found the strength of the tibialis anterior of men kept at 65. The torque
-              rises to 20% of that maximum in 10 s and comes back down in 10 s, the series of the tract that of
-              A20 scaled down, found in one step.</p>
-            <p>At seed 1 the torque peaks at 2.10 N&middot;m (19.8%) at 11.2 s; 103 motoneurons fire, against 179
-              in A20, and the median unit is recruited at 4.8 spikes/s and peaks at 13.3, against 7.7 and 19.2 in
-              A20. The rates fall with age as in the older adults of the open dataset OSF 3maut (8.6 and 15.3 in
-              the young, 7.2 and 13.4 in the older adults), more than twice as much. ΔF stays at zero (0.14
-              spikes/s), as in A20: the dendritic persistent current is off, and section 17.2 of MODEL-NOTES.md
-              gives what turns it on.</p>
-            <p><b>Change</b> the seed and measure each unit with the function delta_f of pyremoto, as in A13. The
-              clone is written from A13 and the file
-              <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code>, which gives the
-              source of each change.</p>
-            <p>In % of the maximal contraction of the units that are left (10.2 N&middot;m, <a
-              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 20.6%.</p>
-            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
-              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
-              command, and not as the rate of one neuron of a person (section 26.4 of
-              <code>MODEL-NOTES.md</code>).</p>
+              own maximum and back. <b>Look at</b> the spikes beside the torque: the units that are left start one
+              after another as it rises.</p>
+            <p>The triangle of A20 with the changes of age in the tibialis anterior (issue #114, section 35 of
+              <code>MODEL-NOTES.md</code>): 40% of the motoneurons lost, from the largest down; the units that stay
+              1.32 times stronger and larger; the persistent currents scaled by 0.54; and a slow common input of depth
+              0.0055 on the command. The rate of the 1800 axons of the tract goes from 0 to 19.45 spikes/s in 10 s and
+              back in 10 s.</p>
+            <p>The maximal torque falls from 27.1 to 10.6 N&middot;m, with all the 210 units that are left firing:
+              39% of the young model, where McNeil et al. (2005, the abstract) found the strength of the tibialis
+              anterior of men kept at 65. The torque of the triangle peaks at 2.1 N&middot;m, 20% of that smaller
+              maximum (19.0 to 20.5% in seeds 1 to 5).</p>
+            <p>ΔF is the rate of an early unit when a later one starts, minus its rate when that one stops. In seeds
+              1 to 5 its median is 2.24 spikes/s (2.11 to 2.29), over 81 to 97 units that have one, against 2.77 in
+              A20. It falls with age by 19%, and in the open dataset OSF 3maut by almost half, from 4.24 in the young
+              to 2.29 in the older adults (61 to 79 years). The old model comes near these older adults only because
+              the young model is already far below the young people. And the 0.54 of the persistent currents was taken
+              from the ΔF of these same people, so this is not a prediction.</p>
+            <p><b>Change</b> the seed, and measure each unit with the function <code>delta_f</code> of
+              <code>pyremoto</code>.</p>
+            <p>The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses
+              version 5 of the <a href="../ankle-model/">ankle model</a> (sections 35, 37.9 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. The file
+              <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code> gives the source of each change.</p>
           </li>
         </ol>
         <h3 id="contraction-others">Other experiments on the current model</h3>

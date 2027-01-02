@@ -73,7 +73,7 @@ class TractRateNoticeTest {
         assertThat(notices("maximal-contraction-triceps")).as("at the limit").isEmpty();
     }
 
-    /** A calibrated scenario asks no axon for more than it sustains (issue #194): the one left is still to be made again. */
+    /** A calibrated scenario asks no axon for more than it sustains (issue #194). */
     @Test
     void noCalibratedScenarioIsAboveTheLimit() throws IOException {
         List<String> above = new java.util.ArrayList<>();
@@ -85,7 +85,7 @@ class TractRateNoticeTest {
                 }
             }
         }
-        assertThat(above).containsExactly("delta-f-ta-ageing");
+        assertThat(above).isEmpty();
     }
 
     /** The limit of the axons of a tract is above that of the cells of a type, and the ankle profile fits in it. */

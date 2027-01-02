@@ -123,7 +123,7 @@
         <div class="tbl-wrap"><table class="am-versions">
             <thead><tr><th>Version</th><th>What changed</th><th>Where it stands</th><th>Notes</th></tr></thead>
             <tbody>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Gathers values that were found one at a time, in separate studies of the calibration.</td><td>Used by the public scenarios of this page.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">section 37.1</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Gathers values that were found one at a time, in separate studies of the calibration.</td><td>Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">section 37.1</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-2.profile.json" target="_blank" rel="noopener"><code>ankle-2</code></a></td><td>The values chosen together, after corrections of the engine, each with its source.</td><td>Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">section 37.9</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>Version 2 with more axons in the descending tracts, so that the maximal force does not ask more than 100 spikes/s of each axon.</td><td>It went through the gate, and did not pass. Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">section 37.10</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-4.profile.json" target="_blank" rel="noopener"><code>ankle-4</code></a></td><td>Version 3 with a smaller slow potassium conductance in the motoneurons of the triceps surae. It gained three comparisons with people and lost three.</td><td>Tried and not adopted. Kept so that the search can be repeated.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3712-the-search-for-version-4-and-why-the-profile-stays-in-version-3-issue-237" target="_blank" rel="noopener">section 37.12</a></td></tr>
@@ -488,10 +488,23 @@
         </div>
         <h3>In the validity matrix</h3>
         <div class="prose">
-          <p>The <a href="../validity/">validity matrix</a> gets the rows of version 5 with the next release. Until then they are in <a href="https://github.com/remoto-simulator/remoto/blob/master/MODEL-NOTES.md" target="_blank" rel="noopener">the model notes</a>.</p>
+          <p>The 2 rows of the <a href="../validity/">validity matrix</a> that name this version.</p>
         </div>
         <ul class="vm-rows am-rows">
-
+          <li class="am-row">
+            <p class="vm-measure">What version 5 of the profile of the ankle brings into the range of people</p>
+            <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (with the afferents off); does not reproduce (the rate at recruitment of the SOL and the GM and the slope of the GM at 30%, with the afferents on)</span></p>
+            <p class="vm-origin"><b>Origin</b> <span class="vm-or vm-or-chosen">chosen</span> <span class="vm-or-text">the rates and the slopes, by the <code>gKQ</code> and the share of the soleus</span> <span class="vm-or vm-or-source-already-used">source already used</span> <span class="vm-or-text">the median frequency, the amplitude of the F wave and the coherence</span></p>
+            <p>rate at recruitment of the SOL at 30% MVC 7.03 spikes/s (6.32 in version 3 with the exact pulse), against 7.2 (6.7 to 7.9); of the GM at 30 and 50% 7.75 and 7.91 (6.35 and 6.73), against 7.7 (6.4 to 9.0) and 9.3 (7.0 to 10.0); slope of the GM 0.62 and 0.37 Hz per % MVC at 10 and 30% (0.42 and 0.24), against 0.59 (0.45 to 0.88) and 0.35 (0.26 to 0.45). By less than the seeds vary: median frequency of the EMG of the GM 143.4 and 142.3 Hz at 5 and 10%, against 122.9 ± 20.9 and 124.9 ± 20.4; amplitude of the F wave of the SOL 203 µV, against 370 ± 169; coherence from 1 to 5 Hz of the GM 0.355, against 0.24 to 0.80</p>
+            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-brings-into-the-range-of-people">the whole row</a></p>
+          </li>
+          <li class="am-row">
+            <p class="vm-measure">What version 5 of the profile of the ankle takes out of the range of people</p>
+            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">does not reproduce: the maintainer accepted the torque as the price of the rates at recruitment</span></p>
+            <p class="vm-origin"><b>Origin</b> <span class="vm-or vm-or-chosen">chosen</span> <span class="vm-or-text">the rates, by the <code>gKQ</code> and the share of the soleus; the M wave, among the measures of the search of section <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a></span> <span class="vm-or vm-or-source-already-used">source already used</span> <span class="vm-or-text">the median frequency</span></p>
+            <p>maximal torque of the triceps surae at 0° 119.5 N·m (111.1 in version 3 with the exact pulse), against 89 to 114, estimated; slope of the GM at 50% 0.41 Hz per % MVC (0.19, already outside), against 0.33 (0.22 to 0.34). By less than the seeds vary: median frequency of the EMG of the SOL at 5% 142.9 Hz (133.6), against 121.4 ± 18.6; M wave at Hmax 3.1, 1.9 and 1.9% of Mmax at 700, 1000 and 2000 µs (8.6, 9.8 and 4.2), below the first quartile of people</p>
+            <p><a href="../validity/#row-what-version-5-of-the-profile-of-the-ankle-takes-out-of-the-range-of-people">the whole row</a></p>
+          </li>
         </ul>
       </div>
     </section>
@@ -501,7 +514,7 @@
       <div class="sec-body">
         <h2>The public scenarios</h2>
         <div class="prose">
-          <p>17 public scenarios use version 5, each with the changes that its task asks for. The other calibrated scenarios are still to be made again with it (issue <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">#194</a>).</p>
+          <p>19 public scenarios use version 5, each with the changes that its task asks for.</p>
         </div>
         <ul class="cat">
           <li>
@@ -535,9 +548,19 @@
             <p>Written from <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/constant-command-triceps-5-mvc.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
           </li>
           <li>
+            <b><a href="../scenarios/#delta-f-ta-ageing">A24 &middot; Triangular contraction of the tibialis anterior of the ageing ankle</a></b>
+            <i>delta-f-ta-ageing &middot; has a row in the matrix</i>
+            <p>Written from <a href="../scenarios/#legacy-delta-f-ta"><code>legacy-delta-f-ta</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/delta-f-ta-ageing.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
+          </li>
+          <li>
             <b><a href="../scenarios/#delta-f-ta">A20 &middot; Triangular contraction of the tibialis anterior up to 20% MVC</a></b>
             <i>delta-f-ta &middot; has a row in the matrix</i>
             <p>Written from <a href="../scenarios/#legacy-delta-f-ta"><code>legacy-delta-f-ta</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/delta-f-ta.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#force-variability-triceps-5-mvc-ageing">A23 &middot; Force variability at 5% MVC of the ageing ankle</a></b>
+            <i>force-variability-triceps-5-mvc-ageing &middot; has a row in the matrix</i>
+            <p>Written from <a href="../scenarios/#legacy-force-variability"><code>legacy-force-variability</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json" target="_blank" rel="noopener">its changes</a>.</p>
           </li>
           <li>
             <b><a href="../scenarios/#h-reflex-depression">B13 &middot; H-reflex depression at 1 Hz</a></b>
