@@ -99,7 +99,17 @@
          juntos os que tratam dele, venham de onde vierem. Os grupos começam fechados, para a lista
          inteira caber na tela; a busca procura em todos, abre os que têm resultado e esconde os que
          ficarem sem nenhum. The last group is the scenarios of a course (issue #23), which are also in
-         their themes, and it is split by the tasks of the teaching guide -->
+         their themes, and it is split by the tasks of the teaching guide. Before the themes, and open until it is
+         closed, come the main scenarios (issue #189), which are in their themes too -->
+    <details class="grupo" data-grupo="principais" th:unless="${#lists.isEmpty(mainScenarios)}">
+      <summary>
+        <span class="nome-grupo" th:text="#{scenarios.main}">Comece por aqui</span>
+        <span class="proposito" th:text="#{scenarios.main.purpose}">Os experimentos no modelo atual do tornozelo.</span>
+      </summary>
+      <ul class="lista-cenarios">
+        <th:block th:each="s : ${mainScenarios}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>
+      </ul>
+    </details>
     <details th:each="g : ${publicGroups}" class="grupo" th:data-grupo="${g.key}">
       <!-- the name of the group and, under it, its purpose, always in view: it was a tip shown by
            the mouse, which a phone never saw (01/12/2026). Two lines while the group is closed,
@@ -110,10 +120,26 @@
       </summary>
       <th:block th:if="${g.key != 'teaching'}">
         <section class="parte" th:unless="${#lists.isEmpty(g.scenarios)}">
-          <h3 class="nome-parte" th:unless="${#lists.isEmpty(g.legacy)}"
-              th:text="#{scenarios.calibrated(${#lists.size(g.scenarios)})}">Calibrados (12)</h3>
+          <h3 class="nome-parte"
+              th:text="#{scenarios.main.part(${#lists.size(g.scenarios)})}">Comece por aqui (8)</h3>
           <ul class="lista-cenarios">
             <th:block th:each="s : ${g.scenarios}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>
+          </ul>
+        </section>
+        <!-- the layers of the others on the model (issue #189): the text of each scenario says what it changes in the
+             person, or why it is not a main one -->
+        <section class="parte variantes" th:unless="${#lists.isEmpty(g.variants)}">
+          <h3 class="nome-parte" th:text="#{scenarios.variants(${#lists.size(g.variants)})}">Variantes (2)</h3>
+          <p class="proposito-parte" th:text="#{scenarios.variants.purpose}">para que servem</p>
+          <ul class="lista-cenarios">
+            <th:block th:each="s : ${g.variants}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>
+          </ul>
+        </section>
+        <section class="parte outros" th:unless="${#lists.isEmpty(g.others)}">
+          <h3 class="nome-parte" th:text="#{scenarios.others(${#lists.size(g.others)})}">Outros experimentos do modelo atual (1)</h3>
+          <p class="proposito-parte" th:text="#{scenarios.others.purpose}">para que servem</p>
+          <ul class="lista-cenarios">
+            <th:block th:each="s : ${g.others}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>
           </ul>
         </section>
         <!-- the others of the theme, with the values of the model as published: they validate the
@@ -121,7 +147,7 @@
              (issue #169, 21/12/2026) -->
         <section class="parte legados" th:unless="${#lists.isEmpty(g.legacy)}">
           <h3 class="nome-parte" th:text="#{scenarios.legacy(${#lists.size(g.legacy)})}">Legados (13)</h3>
-          <p class="proposito-parte" th:text="${#lists.isEmpty(g.scenarios)} ? #{scenarios.legacy.purpose.none}
+          <p class="proposito-parte" th:text="${g.onlyLegacy()} ? #{scenarios.legacy.purpose.none}
                 : #{scenarios.legacy.purpose}">para que servem</p>
           <ul class="lista-cenarios">
             <th:block th:each="s : ${g.legacy}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>
@@ -138,7 +164,7 @@
       </th:block>
     </details>
     <!-- the themes that the filter of the calibrated ones leaves out, said at the foot of the list (app.js) -->
-    <th:block th:with="n=${#lists.size(publicGroups.?[key != 'teaching' and scenarios.isEmpty()])}">
+    <th:block th:with="n=${#lists.size(publicGroups.?[key != 'teaching' and onlyLegacy()])}">
     <p class="notas so-legados" hidden th:if="${n > 0}">
       <th:block th:text="${n == 1} ? #{scenarios.onlyLegacy.one} : #{scenarios.onlyLegacy.many(${n})}">Mais 4 temas só têm cenários legados.</th:block>
       <button type="button" class="botao-texto" data-mostrar-todos th:text="#{scenarios.onlyLegacy.show}">Mostrar todos</button>
@@ -246,6 +272,11 @@
         th:unless="${it.last}">,</th:block></th:block></span></p>
   <h2 class="titulo-ficha" tabindex="-1"><span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span><th:block
       th:text="${texts.get(s.id).name}">nome</th:block></h2>
+  <!--/* its layer (issue #189): what a variant changes in the person, or why another one is not a main one */-->
+  <p class="camada" th:if="${variants[s.id] != null}"><b th:text="#{scenario.variant}">Variante do modelo do tornozelo:</b>
+    <th:block th:text="${#strings.listJoin(variants[s.id], '; ') + '.'}">o que muda</th:block></p>
+  <p class="camada" th:if="${otherReasons[s.id] != null}"><b th:text="#{scenario.other}">Por que não é um para começar:</b>
+    <th:block th:text="${otherReasons[s.id] + '.'}">o motivo</th:block></p>
   <div class="acoes acoes-ficha">
     <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
       <input type="hidden" name="publicScenarioId" th:value="${s.id}">

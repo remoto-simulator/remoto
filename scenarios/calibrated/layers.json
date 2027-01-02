@@ -1,0 +1,52 @@
+{
+  "description": "The layers of the public scenarios (issue #189). \"main\" has the main scenarios, those of \"Start here\", in the order of the list: an experiment on the current version of the ankle model in a healthy person, with a main measure inside people or near them. \"variants\" has the scenarios that change something in the person, and what each one changes. \"others\" has the other experiments on the current model, which change nothing in the person, and why each one is not a main one. Every other public scenario is a legacy one. \"own\" has what a main scenario, or one of the others, sets with another value than the model because of its experiment. The keys of the changes are those of the .diff.json of the scenario, and a test compares them. The names of the layers are in the messages of remoto-web, and the texts in Portuguese in its scenario-texts_pt.properties.",
+  "main": [
+    "trapezoid-triceps",
+    "constant-command-triceps-5-mvc",
+    "constant-command-triceps-10-mvc",
+    "constant-command-triceps-20-mvc",
+    "maximal-contraction-triceps",
+    "maximal-contraction-ta",
+    "coherence-triceps-30-mvc-noise",
+    "coherence-ta-20-mvc",
+    "h-reflex-m-wave",
+    "h-reflex-depression",
+    "m-wave-supramaximal",
+    "posterior-root-reflexes"
+  ],
+  "own": {
+    "posterior-root-reflexes": {
+      "nerveStimulus": "the stimulus reaches the fibres at the posterior roots, 2 cm from the spinal cord, and not at the nerve",
+      "NEURON_TYPE.AXON_THRESHOLD1": "the motor axons are out of the reach of that stimulus",
+      "NEURON_TYPE.AXON_THRESHOLD2": "the motor axons are out of the reach of that stimulus"
+    }
+  },
+  "variants": {
+    "m-wave-motoneuron-loss": {
+      "motoneuronLoss": "half of the motoneurons of the soleus lost, from the largest down",
+      "reinnervation": "65% of the muscle fibres they leave adopted by the units that stay"
+    },
+    "h-reflex-spasticity": {
+      "CONDUCTANCE_TYPE.GMAX": "the Ia synapses on the motoneurons of the triceps surae twice as strong"
+    },
+    "force-variability-triceps-5-mvc-ageing": {
+      "motoneuronLoss": "40% of the motoneurons lost, from the largest down",
+      "reinnervation": "the units that stay 1.32 times stronger and larger",
+      "persistentModulation": "the persistent currents scaled by 0.54"
+    },
+    "delta-f-ta-ageing": {
+      "motoneuronLoss": "40% of the motoneurons lost, from the largest down",
+      "reinnervation": "the units that stay 1.32 times stronger and larger",
+      "persistentModulation": "the persistent currents scaled by 0.54"
+    },
+    "position-task-ageing": {
+      "motoneuronLoss": "40% of the motoneurons of the triceps surae lost, from the largest down",
+      "reinnervation": "the units that stay 1.32 times stronger and larger",
+      "persistentModulation": "the persistent currents scaled by 0.54"
+    }
+  },
+  "others": {
+    "delta-f-ta": "it does not reproduce the measure it is for: the median ΔF is 2.77 spikes/s, and the quartiles of people are 3.36 and 4.98",
+    "ankle-perturbations": "it does not reproduce the measures it is for: the stiffness and the reflex gain of the ankle are below those of every one of 10 people, and are outside the validity of the model"
+  }
+}

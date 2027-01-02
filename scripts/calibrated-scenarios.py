@@ -49,6 +49,10 @@ name alone, ``ankle``, is the current one. ``gate`` names the groups of measures
 section 42) and the verdict of each, ``null`` until the gate runs. scripts/model-page.mjs builds the
 page of the model from this file.
 
+``scenarios/calibrated/layers.json`` says which of the clones are the main scenarios, which change something
+in the person, and what, and which are other experiments on the model (issue #189). This script does not read it: the list of the simulator,
+the guide and the tests do, and :func:`changes_of_the_model` is what they compare it with.
+
 The script reads nothing else and needs only the standard library.
 """
 
@@ -282,6 +286,14 @@ def _is_task(change: dict) -> bool:
             or (change["table"] == "NEURON_TYPE" and where.get("CD_NUCLEUS") == "DT")
             or (change["table"] == "CONDUCTANCE_TYPE"
                 and str(where.get("CD_CONDUCTANCE_TYPE", "")).startswith(("TR ", "Noise "))))
+
+
+def changes_of_the_model(diff: dict) -> set[str]:
+    """What a diff sets that is neither of its task nor which neurons are on: the keys of ``settings``, and the columns
+    of the tables as ``TABLE.COLUMN``. On a profile, these are the changes that the scenario makes in the model."""
+    tables = {f"{change['table']}.{column}" for change in diff.get("tables", []) if not _is_task(change)
+              for column in change["set"] if (change["table"], column) != ("NEURON_TYPE", "ACTIVE")}
+    return {key for key in diff.get("settings", {}) if key not in TASK_SETTINGS} | tables
 
 
 def remade(name: str, profile_name: str = "ankle") -> dict:

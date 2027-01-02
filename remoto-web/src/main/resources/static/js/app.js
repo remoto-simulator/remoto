@@ -968,7 +968,8 @@
   // (calibrated or legacy), the groups open and the place in the list are kept when it is loaded again ----
   const keep = (key, value) => { try { sessionStorage.setItem(key, value); } catch (e) { /* a private window: not kept */ } };
   const kept = (key) => { try { return sessionStorage.getItem(key) || ''; } catch (e) { return ''; } };
-  const openGroups = new Set(kept('remoto.grupos').split(' ').filter(Boolean));
+  // the main scenarios are open until the person closes them: "-" says that a choice was kept (issue #189)
+  const openGroups = new Set((kept('remoto.grupos') || 'principais').split(' ').filter((g) => g && g !== '-'));
   let listTop = 0;
   let filterScenarios = () => {};
   // what hides the line of a scenario: the search first, and the filter only if it still hides it
@@ -992,7 +993,7 @@
       g.addEventListener('toggle', () => {
         if ('abertoPelaBusca' in g.dataset) return;
         if (g.open) openGroups.add(g.dataset.grupo); else openGroups.delete(g.dataset.grupo);
-        keep('remoto.grupos', [...openGroups].join(' '));
+        keep('remoto.grupos', ['-', ...openGroups].join(' '));
       });
     });
     filterScenarios = () => {

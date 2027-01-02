@@ -89,6 +89,7 @@
   <nav class="indice" aria-label="Nesta página">
     <b>Nesta página</b>
     <span>
+      <a href="#main">Comece por aqui</a>
       <a href="#parameters">Parâmetros</a>
       <a href="#contraction">A Contração</a>
       <a href="#reflexes">B Reflexos</a>
@@ -152,8 +153,12 @@
           </div>
         </dl>
         <div class="prose">
-          <p class="mt-14"><b>Uma pesquisa nova parte dos cenários calibrados.</b> Eles vêm primeiro em cada tema, e os
-            parâmetros deles são os mais corretos que se sabe fazer hoje. A marca <i>atualizado, não comparado</i> quer
+          <p class="mt-14"><b>Uma pesquisa nova parte dos cenários de <a href="#main">Comece por aqui</a>.</b> Cada
+            cenário público está em uma de quatro camadas, nesta ordem em cada tema: os para <b>começar</b>; as
+            <b>variantes</b>, que mudam algo na pessoa; os <b>outros experimentos</b> do mesmo modelo, que não
+            reproduzem a sua medida principal; e os <b>legados</b>. As três primeiras são os cenários calibrados, e a
+            lista do simulador abre só com eles.</p>
+          <p>A marca <i>atualizado, não comparado</i> quer
             dizer que nenhuma linha da <a href="../validity/">matriz de validade</a> compara aquele cenário com pessoas
             ainda. A marca <i>para comparar</i> é de um cenário que mantém de propósito valores publicados: ele vem com
             os legados, e uma pesquisa nova não parte dele. Os temas C, D, F e H ainda não têm calibrados
@@ -176,6 +181,58 @@
             <a href="../simulation/#determinism">um resultado se repete</a> bit a bit.</p>
           <p>Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
             verbete abaixo diz o que está ligado naquele cenário.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="main">
+      <div class="sec-no"><b>&middot;</b>Comece por aqui</div>
+      <div class="sec-body">
+        <h2>Comece por aqui</h2>
+        <div class="prose">
+          <p class="lead">Experimentos em uma pessoa saudável, na versão atual do <a href="../ankle-model/">modelo do
+            tornozelo</a>. Uma pesquisa nova parte de um deles.</p>
+          <p>O modelo está em teste: os detalhes de cada verbete dizem o que foi comparado com pessoas e o que ele não
+            reproduz. Cada um tem os valores do modelo, menos os do seu experimento: o comando, o estímulo, a duração e
+            quais músculos estão ligados. Nos reflexos das raízes posteriores, o estímulo chega às fibras em outro
+            lugar.</p>
+        </div>
+        <div class="note">
+          <ul>
+            <li>A22 &middot; <a href="#trapezoid-triceps">Contração em trapézio do tríceps sural a 30% da CVM</a>
+              &mdash; O torque do tríceps sural sobe até cerca de 30% do máximo, fica lá e volta.</li>
+            <li>A16 &middot; <a href="#constant-command-triceps-5-mvc">Tríceps sural a 5% da CVM com comando
+              constante</a> &mdash; O tríceps sural mantém 5% do seu torque máximo por 12 s, com um comando
+              constante.</li>
+            <li>A17 &middot; <a href="#constant-command-triceps-10-mvc">Tríceps sural a 10% da CVM com comando
+              constante</a> &mdash; O tríceps sural mantém 10% do seu torque máximo por 12 s, com um comando
+              constante.</li>
+            <li>A18 &middot; <a href="#constant-command-triceps-20-mvc">Tríceps sural a 20% da CVM com comando
+              constante</a> &mdash; O tríceps sural mantém 20% do seu torque máximo por 12 s, com um comando
+              constante.</li>
+            <li>A41 &middot; <a href="#maximal-contraction-triceps">Contração máxima do tríceps sural</a> &mdash; A
+              contração máxima do tríceps sural, com todos os motoneurônios dos três músculos disparando.</li>
+            <li>A19 &middot; <a href="#maximal-contraction-ta">Contração máxima do tibial anterior</a> &mdash; A
+              contração máxima do tibial anterior, com todos os motoneurônios disparando e o torque na faixa das
+              pessoas.</li>
+            <li>A42 &middot; <a href="#coherence-triceps-30-mvc-noise">Tríceps sural a 30% da CVM com entrada lenta
+              comum e ruído de cada motoneurônio</a> &mdash; O tríceps sural mantém 30% do seu torque máximo sob
+              flutuações lentas em sua maior parte comuns aos três músculos, com um ruído próprio de cada
+              motoneurônio.</li>
+            <li>A29 &middot; <a href="#coherence-ta-20-mvc">Tibial anterior a 20% da CVM com uma entrada lenta e uma
+              oscilação beta comuns às suas unidades</a> &mdash; O tibial anterior mantém 20% do seu torque máximo sob
+              um comando com flutuações lentas e beta (15 a 30 Hz) comuns às suas unidades.</li>
+            <li>B12 &middot; <a href="#h-reflex-m-wave">Reflexo H e onda M do sóleo</a> &mdash; Um pulso no nervo
+              provoca o reflexo H do sóleo em intensidades abaixo das da onda M, como nas pessoas.</li>
+            <li>B13 &middot; <a href="#h-reflex-depression">Depressão do reflexo H a 1 Hz</a> &mdash; Dez pulsos no
+              nervo, um por segundo, provocam um reflexo H que enfraquece ao longo do trem, um pouco menos do que nas
+              pessoas.</li>
+            <li>B15 &middot; <a href="#m-wave-supramaximal">Onda M supramáxima, saudável</a> &mdash; Um pulso que
+              dispara todos os axônios motores dá a maior onda M de um sóleo saudável e o seu abalo.</li>
+            <li>B14 &middot; <a href="#posterior-root-reflexes">Reflexos das raízes posteriores</a> &mdash; Dois
+              pulsos nas raízes posteriores da medula, a 50 ms um do outro, provocam reflexos nos músculos da
+              perna.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -210,6 +267,7 @@
           <p class="lead">Um núcleo motor movido por um comando descendente ou por uma corrente injetada, com o
             tornozelo parado: força, EMG, disparos e a ordem em que as unidades entram.</p>
         </div>
+        <h3 id="contraction-main">Comece por aqui</h3>
         <ol class="cat">
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Tríceps sural a 5% da CVM com comando constante</b>
@@ -308,28 +366,6 @@
               previsão. O arquivo <code>scenarios/calibrated/maximal-contraction-ta.diff.json</code> dá a fonte de
               cada mudança.</p>
           </li>
-          <li id="delta-f-ta">
-            <b>A20 &middot; Contração em triângulo do tibial anterior até 20% da CVM</b>
-            <i>22 s &middot; delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
-            <p>O torque do tibial anterior sobe até 20% do máximo e volta num triângulo, a contração usada para
-              estimar as correntes persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao lado do
-              torque: as unidades começam uma depois da outra enquanto ele sobe.</p>
-            <p>O triângulo do A13 no modelo de tornozelo. A taxa dos 1800 axônios do trato vai de 0 a 27,95
-              disparos/s em 10 s e volta em 10 s, com a forma que faz o torque subir 2% do máximo por segundo (issue
-              #160). O pico do torque é 5,5 N&middot;m, 20% dos 27,1 N&middot;m da contração máxima (A19).</p>
-            <p>O ΔF é a taxa de uma unidade que começou cedo quando outra começa, menos a taxa dela quando essa
-              outra para. Nas sementes 1 a 10 a mediana é 2,77 disparos/s (2,68 a 2,81), em 131 a 144 unidades que têm
-              um. Fica abaixo dos 4,2 dos adultos jovens do conjunto aberto OSF 3maut, e abaixo dos 3,36 a 4,98 dos
-              quartis deles. No A13, sem a corrente persistente dos dendritos, o ΔF fica perto de zero.</p>
-            <p><b>Mude</b> a semente, e meça cada unidade com a função <code>delta_f</code> do
-              <code>pyremoto</code>.</p>
-            <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 37.9, 37.10 e
-              37.15 do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela
-              foram escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não
-              uma previsão. O arquivo <code>scenarios/calibrated/delta-f-ta.diff.json</code> dá a fonte de cada
-              mudança.</p>
-          </li>
           <li id="trapezoid-triceps">
             <b>A22 &middot; Contração em trapézio do tríceps sural a 30% da CVM</b>
             <i>17 s &middot; trapezoid-triceps &middot; <a href="../../../simulator/pt/?scenario=trapezoid-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
@@ -355,70 +391,6 @@
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/trapezoid-triceps.diff.json</code> dá a fonte de cada
               mudança.</p>
-          </li>
-          <li id="force-variability-triceps-5-mvc-ageing">
-            <b>A23 &middot; Variabilidade da força a 5% da CVM do tornozelo que envelhece</b>
-            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../../simulator/pt/?scenario=force-variability-triceps-5-mvc-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural de um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, mantém 5%
-              do seu torque máximo. <b>Olhe</b> quanto a força oscila, em Análise, de 3 s em diante: em relação à
-              média, quase três vezes o modelo jovem no mesmo nível.</p>
-            <p>O tríceps sural do A7 num tornozelo que envelhece, por volta dos 70 anos, mantido a 5% do seu próprio
-              torque máximo pelos 400 axônios do trato num processo gama de ordem 7 (issue #114, seção 35 do
-              MODEL-NOTES.md). Quatro mudanças: 40% dos motoneurônios de cada núcleo se perdem, dos maiores para
-              baixo (a perda do tibial anterior de homens aos 65 anos, McNeil et al. 2005); as unidades que ficam
-              adotam as fibras e ficam 1,32 vez mais fortes e maiores, a razão dos MUAPs dos idosos e dos jovens do
-              conjunto aberto OSF 3maut; as correntes persistentes são multiplicadas por 0,54, a razão do ΔF deles
-              ali, o que não muda nada aqui, onde elas estão desligadas; e o comando leva uma entrada comum lenta de
-              profundidade 0,0055. O torque máximo cai de 180,15 para 137,41 N&middot;m, e 5% dele pedem 71,69
-              disparos/s, contra 77,35 no modelo jovem.</p>
-            <p>De 3 a 7,8 s, nas sementes 1 e 2, o CV do torque é de 2,94 e 3,50%, 1,59 vez os 2,03% do modelo
-              jovem a 5%, quando os idosos de Tracy (2007) têm 1,44 vez o dos jovens na flexão plantar. Do aumento
-              do quadrado do CV, 55% vêm da perda, só pelo torque menor que 5% de um máximo menor pedem: as
-              unidades perdidas nunca são recrutadas nesse nível. 45% vêm da entrada lenta, cuja profundidade foi
-              ajustada à razão de Tracy, e nada vem da reinervação, um ganho puro, nem da neuromodulação. A perda
-              dá a mesma razão, cerca de 1,33, em qualquer nível, quando as pessoas mostram o efeito a 2,5 e 5% e
-              não a 10%.</p>
-            <p><b>Mude</b> a semente: o CV anda cerca de 0,4 ponto de uma semente para a outra. O clone é escrito a
-              partir do A7 e do arquivo
-              <code>scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json</code>, que dá a
-              fonte de cada mudança.</p>
-            <p>Em % da contração máxima das unidades que restam (140,8 N&middot;m, <a
-              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 4,9%. Os 5% do modelo
-              jovem acima eram 2,6% do núcleo inteiro dele: a 5% desse núcleo o CV dele é 1,18%, então a razão aqui é
-              de 2,8, e a perda sozinha dá 2,3 (seção 46.4 do MODEL-NOTES.md). Os 3,50% têm a entrada lenta sorteada
-              com a semente 2; este cenário, que traz a da semente 1, dá 3,26% com aquela semente.</p>
-          </li>
-          <li id="delta-f-ta-ageing">
-            <b>A24 &middot; Contração em triângulo do tibial anterior do tornozelo que envelhece</b>
-            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tibial anterior de um tornozelo de cerca de 70 anos segue um triângulo de torque, até 20% do seu
-              próprio máximo e de volta. <b>Olhe</b> os disparos ao lado do torque: menos unidades disparam que no
-              A20, e mais devagar.</p>
-            <p>O triângulo do A20 num tornozelo que envelhece, por volta dos 70 anos (issue #114, seção 35 do
-              MODEL-NOTES.md), com as mudanças do <a href="#force-variability-triceps-5-mvc-ageing">A23</a>:
-              40% dos motoneurônios do tibial anterior perdidos dos maiores para baixo, as unidades que ficam 1,32
-              vez mais fortes e maiores, as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta
-              de profundidade 0,0055 no comando. O torque máximo cai de 26,49 para 10,60 N&middot;m: as 40% maiores
-              unidades têm 72% das tensões de abalo do núcleo, e unidades 1,32 vez mais fortes devolvem pouco
-              disso, quando McNeil et al. (2005) acharam a força do tibial anterior de homens mantida aos 65 anos.
-              O torque sobe até 20% desse máximo em 10 s e volta em 10 s, com a série do trato do A20 reduzida,
-              achada num passo.</p>
-            <p>Na semente 1 o torque chega a 2,10 N&middot;m (19,8%) em 11,2 s; disparam 103 motoneurônios, contra
-              179 no A20, e a unidade mediana é recrutada a 4,8 disparos/s e chega a 13,3 no pico, contra 7,7 e
-              19,2 no A20. As taxas caem com a idade como nos idosos do conjunto aberto OSF 3maut (8,6 e 15,3 nos
-              jovens, 7,2 e 13,4 nos idosos), e mais que o dobro. O ΔF fica em zero (0,14 disparo/s), como no A20:
-              a corrente persistente dendrítica está desligada, e a seção 17.2 do MODEL-NOTES.md dá o que a
-              liga.</p>
-            <p><b>Mude</b> a semente e meça cada unidade com a função delta_f do pyremoto, como no A13. O clone é
-              escrito a partir do A13 e do arquivo
-              <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code>, que dá a fonte de
-              cada mudança.</p>
-            <p>Em % da contração máxima das unidades que restam (10,2 N&middot;m, <a
-              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 20,6%.</p>
-            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
-              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
-              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
-              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="coherence-ta-20-mvc">
             <b>A29 &middot; Tibial anterior a 20% da CVM com uma entrada lenta e uma oscilação beta comuns às suas unidades</b>
@@ -510,9 +482,124 @@
               mudança.</p>
           </li>
         </ol>
+        <h3 id="contraction-variants">Variantes</h3>
+        <div class="prose">
+          <p>No mesmo modelo, com algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
+            muda:</p>
+          <ul>
+            <li>A23 &middot; <a href="#force-variability-triceps-5-mvc-ageing">Variabilidade da força a 5% da CVM do
+              tornozelo que envelhece</a>: 40% dos motoneurônios perdidos, a partir dos maiores; as unidades que ficam
+              1,32 vez mais fortes e maiores; as correntes persistentes multiplicadas por 0,54.</li>
+            <li>A24 &middot; <a href="#delta-f-ta-ageing">Contração em triângulo do tibial anterior do tornozelo que
+              envelhece</a>: 40% dos motoneurônios perdidos, a partir dos maiores; as unidades que ficam 1,32 vez mais
+              fortes e maiores; as correntes persistentes multiplicadas por 0,54.</li>
+          </ul>
+        </div>
+        <ol class="cat">
+          <li id="force-variability-triceps-5-mvc-ageing">
+            <b>A23 &middot; Variabilidade da força a 5% da CVM do tornozelo que envelhece</b>
+            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../../simulator/pt/?scenario=force-variability-triceps-5-mvc-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural de um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, mantém 5%
+              do seu torque máximo. <b>Olhe</b> quanto a força oscila, em Análise, de 3 s em diante: em relação à
+              média, quase três vezes o modelo jovem no mesmo nível.</p>
+            <p>O tríceps sural do A7 num tornozelo que envelhece, por volta dos 70 anos, mantido a 5% do seu próprio
+              torque máximo pelos 400 axônios do trato num processo gama de ordem 7 (issue #114, seção 35 do
+              MODEL-NOTES.md). Quatro mudanças: 40% dos motoneurônios de cada núcleo se perdem, dos maiores para
+              baixo (a perda do tibial anterior de homens aos 65 anos, McNeil et al. 2005); as unidades que ficam
+              adotam as fibras e ficam 1,32 vez mais fortes e maiores, a razão dos MUAPs dos idosos e dos jovens do
+              conjunto aberto OSF 3maut; as correntes persistentes são multiplicadas por 0,54, a razão do ΔF deles
+              ali, o que não muda nada aqui, onde elas estão desligadas; e o comando leva uma entrada comum lenta de
+              profundidade 0,0055. O torque máximo cai de 180,15 para 137,41 N&middot;m, e 5% dele pedem 71,69
+              disparos/s, contra 77,35 no modelo jovem.</p>
+            <p>De 3 a 7,8 s, nas sementes 1 e 2, o CV do torque é de 2,94 e 3,50%, 1,59 vez os 2,03% do modelo
+              jovem a 5%, quando os idosos de Tracy (2007) têm 1,44 vez o dos jovens na flexão plantar. Do aumento
+              do quadrado do CV, 55% vêm da perda, só pelo torque menor que 5% de um máximo menor pedem: as
+              unidades perdidas nunca são recrutadas nesse nível. 45% vêm da entrada lenta, cuja profundidade foi
+              ajustada à razão de Tracy, e nada vem da reinervação, um ganho puro, nem da neuromodulação. A perda
+              dá a mesma razão, cerca de 1,33, em qualquer nível, quando as pessoas mostram o efeito a 2,5 e 5% e
+              não a 10%.</p>
+            <p><b>Mude</b> a semente: o CV anda cerca de 0,4 ponto de uma semente para a outra. O clone é escrito a
+              partir do A7 e do arquivo
+              <code>scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json</code>, que dá a
+              fonte de cada mudança.</p>
+            <p>Em % da contração máxima das unidades que restam (140,8 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 4,9%. Os 5% do modelo
+              jovem acima eram 2,6% do núcleo inteiro dele: a 5% desse núcleo o CV dele é 1,18%, então a razão aqui é
+              de 2,8, e a perda sozinha dá 2,3 (seção 46.4 do MODEL-NOTES.md). Os 3,50% têm a entrada lenta sorteada
+              com a semente 2; este cenário, que traz a da semente 1, dá 3,26% com aquela semente.</p>
+          </li>
+          <li id="delta-f-ta-ageing">
+            <b>A24 &middot; Contração em triângulo do tibial anterior do tornozelo que envelhece</b>
+            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tibial anterior de um tornozelo de cerca de 70 anos segue um triângulo de torque, até 20% do seu
+              próprio máximo e de volta. <b>Olhe</b> os disparos ao lado do torque: menos unidades disparam que no
+              A20, e mais devagar.</p>
+            <p>O triângulo do A20 num tornozelo que envelhece, por volta dos 70 anos (issue #114, seção 35 do
+              MODEL-NOTES.md), com as mudanças do <a href="#force-variability-triceps-5-mvc-ageing">A23</a>:
+              40% dos motoneurônios do tibial anterior perdidos dos maiores para baixo, as unidades que ficam 1,32
+              vez mais fortes e maiores, as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta
+              de profundidade 0,0055 no comando. O torque máximo cai de 26,49 para 10,60 N&middot;m: as 40% maiores
+              unidades têm 72% das tensões de abalo do núcleo, e unidades 1,32 vez mais fortes devolvem pouco
+              disso, quando McNeil et al. (2005) acharam a força do tibial anterior de homens mantida aos 65 anos.
+              O torque sobe até 20% desse máximo em 10 s e volta em 10 s, com a série do trato do A20 reduzida,
+              achada num passo.</p>
+            <p>Na semente 1 o torque chega a 2,10 N&middot;m (19,8%) em 11,2 s; disparam 103 motoneurônios, contra
+              179 no A20, e a unidade mediana é recrutada a 4,8 disparos/s e chega a 13,3 no pico, contra 7,7 e
+              19,2 no A20. As taxas caem com a idade como nos idosos do conjunto aberto OSF 3maut (8,6 e 15,3 nos
+              jovens, 7,2 e 13,4 nos idosos), e mais que o dobro. O ΔF fica em zero (0,14 disparo/s), como no A20:
+              a corrente persistente dendrítica está desligada, e a seção 17.2 do MODEL-NOTES.md dá o que a
+              liga.</p>
+            <p><b>Mude</b> a semente e meça cada unidade com a função delta_f do pyremoto, como no A13. O clone é
+              escrito a partir do A13 e do arquivo
+              <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+            <p>Em % da contração máxima das unidades que restam (10,2 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Fora do navegador</a>), esse torque é 20,6%.</p>
+            <p>O trato passa de 100 disparos/s por axônio, o máximo que um neurônio descendente parece
+              sustentar, segundo registros em macacos. Leia essa taxa como a força do comando descendente
+              inteiro, e não como a taxa de um neurônio de uma pessoa (seção 26.4 do
+              <code>MODEL-NOTES.md</code>).</p>
+          </li>
+        </ol>
+        <h3 id="contraction-others">Outros experimentos do modelo atual</h3>
+        <div class="prose">
+          <p>Em uma pessoa saudável, com uma medida principal que não reproduz as pessoas. Por que cada um não é um
+            para começar:</p>
+          <ul>
+            <li>A20 &middot; <a href="#delta-f-ta">Contração em triângulo do tibial anterior até 20% da CVM</a>: não
+              reproduz a medida para a qual existe: o ΔF mediano é de 2,77 disparos/s, e os quartis das pessoas são 3,36
+              e 4,98.</li>
+          </ul>
+        </div>
+        <ol class="cat">
+          <li id="delta-f-ta">
+            <b>A20 &middot; Contração em triângulo do tibial anterior até 20% da CVM</b>
+            <i>22 s &middot; delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <p>O torque do tibial anterior sobe até 20% do máximo e volta num triângulo, a contração usada para
+              estimar as correntes persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao lado do
+              torque: as unidades começam uma depois da outra enquanto ele sobe.</p>
+            <p>O triângulo do A13 no modelo de tornozelo. A taxa dos 1800 axônios do trato vai de 0 a 27,95
+              disparos/s em 10 s e volta em 10 s, com a forma que faz o torque subir 2% do máximo por segundo (issue
+              #160). O pico do torque é 5,5 N&middot;m, 20% dos 27,1 N&middot;m da contração máxima (A19).</p>
+            <p>O ΔF é a taxa de uma unidade que começou cedo quando outra começa, menos a taxa dela quando essa
+              outra para. Nas sementes 1 a 10 a mediana é 2,77 disparos/s (2,68 a 2,81), em 131 a 144 unidades que têm
+              um. Fica abaixo dos 4,2 dos adultos jovens do conjunto aberto OSF 3maut, e abaixo dos 3,36 a 4,98 dos
+              quartis deles. No A13, sem a corrente persistente dos dendritos, o ΔF fica perto de zero.</p>
+            <p><b>Mude</b> a semente, e meça cada unidade com a função <code>delta_f</code> do
+              <code>pyremoto</code>.</p>
+            <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
+              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 37.9, 37.10 e
+              37.15 do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela
+              foram escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não
+              uma previsão. O arquivo <code>scenarios/calibrated/delta-f-ta.diff.json</code> dá a fonte de cada
+              mudança.</p>
+          </li>
+        </ol>
         <h3 id="contraction-legacy">Legados</h3>
         <div class="prose">
-          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem
+            para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os cenários de <a
+            href="#main">Comece por aqui</a>.</p>
         </div>
         <ol class="cat">
           <li id="legacy-soleus-contraction">
@@ -748,6 +835,7 @@
           <p class="lead">O que um pulso no nervo, ou um estiramento, provoca de volta: a onda M, o reflexo H, a
             inibição recíproca e o reflexo de estiramento.</p>
         </div>
+        <h3 id="reflexes-main">Comece por aqui</h3>
         <ol class="cat">
           <li id="h-reflex-m-wave">
             <b>B12 &middot; Reflexo H e onda M do sóleo</b>
@@ -854,6 +942,20 @@
               previsão. O arquivo <code>scenarios/calibrated/m-wave-supramaximal.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
+        </ol>
+        <h3 id="reflexes-variants">Variantes</h3>
+        <div class="prose">
+          <p>No mesmo modelo, com algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
+            muda:</p>
+          <ul>
+            <li>B16 &middot; <a href="#m-wave-motoneuron-loss">Onda M supramáxima após perda de motoneurônios</a>:
+              metade dos motoneurônios do sóleo perdida, a partir dos maiores; 65% das fibras musculares que eles deixam
+              adotadas pelas unidades que ficam.</li>
+            <li>B17 &middot; <a href="#h-reflex-spasticity">Curva do reflexo H e da onda M, ganho Ia dobrado (modelo
+              de espasticidade)</a>: as sinapses das Ia nos motoneurônios do tríceps sural duas vezes mais fortes.</li>
+          </ul>
+        </div>
+        <ol class="cat">
           <li id="m-wave-motoneuron-loss">
             <b>B16 &middot; Onda M supramáxima após perda de motoneurônios</b>
             <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../../simulator/pt/?scenario=m-wave-motoneuron-loss">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
@@ -905,7 +1007,9 @@
         </ol>
         <h3 id="reflexes-legacy">Legados</h3>
         <div class="prose">
-          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem
+            para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os cenários de <a
+            href="#main">Comece por aqui</a>.</p>
         </div>
         <ol class="cat">
           <li id="legacy-h-reflex-m-wave">
@@ -1282,6 +1386,16 @@
           <p class="lead">O fuso, o órgão de Golgi e a realimentação aferente, com o pé livre para girar: os cenários em
             que a mecânica fecha a alça.</p>
         </div>
+        <h3 id="proprioception-others">Outros experimentos do modelo atual</h3>
+        <div class="prose">
+          <p>Em uma pessoa saudável, com uma medida principal que não reproduz as pessoas. Por que cada um não é um
+            para começar:</p>
+          <ul>
+            <li>E18 &middot; <a href="#ankle-perturbations">Perturbações de posição do tornozelo durante uma contração
+              leve</a>: não reproduz as medidas para as quais existe: a rigidez e o ganho do reflexo do tornozelo ficam
+              abaixo dos de cada uma de 10 pessoas, e estão fora da validade do modelo.</li>
+          </ul>
+        </div>
         <ol class="cat">
           <li id="ankle-perturbations">
             <b>E18 &middot; Perturbações de posição do tornozelo durante uma contração leve</b>
@@ -1309,7 +1423,9 @@
         </ol>
         <h3 id="proprioception-legacy">Legados</h3>
         <div class="prose">
-          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem
+            para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os cenários de <a
+            href="#main">Comece por aqui</a>.</p>
         </div>
         <ol class="cat">
           <li id="legacy-spindle-sinusoidal-stretch">
@@ -1505,6 +1621,16 @@
             posição (G7 a G9) e a de força (G10 a G12). O último, G13, é a tarefa de posição de S0 num tornozelo
             que envelhece.</p>
         </div>
+        <h3 id="demyelination-variants">Variantes</h3>
+        <div class="prose">
+          <p>No mesmo modelo, com algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
+            muda:</p>
+          <ul>
+            <li>G13 &middot; <a href="#position-task-ageing">Tarefa de posição do tornozelo que envelhece</a>: 40% dos
+              motoneurônios do tríceps sural perdidos, a partir dos maiores; as unidades que ficam 1,32 vez mais fortes
+              e maiores; as correntes persistentes multiplicadas por 0,54.</li>
+          </ul>
+        </div>
         <ol class="cat">
           <li id="position-task-ageing">
             <b>G13 &middot; Tarefa de posição do tornozelo que envelhece</b>
@@ -1534,7 +1660,9 @@
         </ol>
         <h3 id="demyelination-legacy">Legados</h3>
         <div class="prose">
-          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem
+            para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os cenários de <a
+            href="#main">Comece por aqui</a>.</p>
         </div>
         <ol class="cat">
           <li id="legacy-force-task">

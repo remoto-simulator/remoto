@@ -89,6 +89,7 @@
   <nav class="indice" aria-label="On this page">
     <b>On this page</b>
     <span>
+      <a href="#main">Start here</a>
       <a href="#parameters">Parameters</a>
       <a href="#contraction">A Contraction</a>
       <a href="#reflexes">B Reflexes</a>
@@ -152,8 +153,12 @@
           </div>
         </dl>
         <div class="prose">
-          <p class="mt-14"><b>A new study starts from the calibrated scenarios.</b> They come first in each theme, and
-            their parameters are as correct as they can be made today. The mark <i>updated, not compared</i> means that
+          <p class="mt-14"><b>A new study starts from the scenarios of <a href="#main">Start here</a>.</b> Each
+            public scenario is in one of four layers, in this order in each theme: those to <b>start</b> from; the
+            <b>variants</b>, which change something in the person; the <b>other experiments</b> on the same model,
+            which do not reproduce their main measure; and the <b>legacy</b> ones. The first three are the calibrated
+            scenarios, and the list of the simulator opens with them alone.</p>
+          <p>The mark <i>updated, not compared</i> means that
             no row of the <a href="../validity/">validity matrix</a> compares that scenario with people yet. The mark
             <i>kept to compare</i> is of a scenario that keeps published values on purpose: it comes with the legacy
             ones, and a new study does not start from it. The themes C, D, F and H have no calibrated scenario yet
@@ -176,6 +181,56 @@
             <a href="../simulation/#determinism">a result repeats</a> bit for bit.</p>
           <p>Almost everything in the model starts switched off (<a href="../models/#read">see
               Models</a>): each entry below says what is switched on in that scenario.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="main">
+      <div class="sec-no"><b>&middot;</b>Start here</div>
+      <div class="sec-body">
+        <h2>Start here</h2>
+        <div class="prose">
+          <p class="lead">Experiments in a healthy person, on the current version of the <a
+            href="../ankle-model/">ankle model</a>. A new study starts from one of them.</p>
+          <p>The model is under test: the details of each entry say what was compared with people, and what it does
+            not reproduce. Each one has the values of the model, but for those of its experiment: the command, the
+            stimulus, the duration and which muscles are on. In the reflexes of the posterior roots, the stimulus
+            reaches the fibres in another place.</p>
+        </div>
+        <div class="note">
+          <ul>
+            <li>A22 &middot; <a href="#trapezoid-triceps">Trapezoidal contraction of the triceps surae at 30% MVC</a>
+              &mdash; The torque of the triceps surae rises to about 30% of its maximum, holds and comes back down.</li>
+            <li>A16 &middot; <a href="#constant-command-triceps-5-mvc">Triceps surae at 5% MVC with a constant
+              command</a> &mdash; The triceps surae holds 5% of its maximal torque for 12 s, under a constant
+              command.</li>
+            <li>A17 &middot; <a href="#constant-command-triceps-10-mvc">Triceps surae at 10% MVC with a constant
+              command</a> &mdash; The triceps surae holds 10% of its maximal torque for 12 s, under a constant
+              command.</li>
+            <li>A18 &middot; <a href="#constant-command-triceps-20-mvc">Triceps surae at 20% MVC with a constant
+              command</a> &mdash; The triceps surae holds 20% of its maximal torque for 12 s, under a constant
+              command.</li>
+            <li>A41 &middot; <a href="#maximal-contraction-triceps">Maximal contraction of the triceps surae</a>
+              &mdash; The maximal contraction of the triceps surae, with every motoneuron of its three muscles
+              firing.</li>
+            <li>A19 &middot; <a href="#maximal-contraction-ta">Maximal contraction of the tibialis anterior</a>
+              &mdash; The maximal contraction of the tibialis anterior, with every motoneuron firing and the torque in
+              the range of people.</li>
+            <li>A42 &middot; <a href="#coherence-triceps-30-mvc-noise">Triceps surae at 30% MVC with a common slow
+              input and a noise of each motoneuron</a> &mdash; The triceps surae holds 30% of its maximal torque under
+              slow fluctuations mostly common to its three muscles, with a noise of its own in each motoneuron.</li>
+            <li>A29 &middot; <a href="#coherence-ta-20-mvc">Tibialis anterior at 20% MVC with a slow input and a beta
+              oscillation common to its units</a> &mdash; The tibialis anterior holds 20% of its maximal torque under a
+              command with slow and beta (15 to 30 Hz) fluctuations common to its units.</li>
+            <li>B12 &middot; <a href="#h-reflex-m-wave">H reflex and M wave of the soleus</a> &mdash; A pulse on the
+              nerve evokes the H reflex of the soleus at intensities below those of the M wave, as in people.</li>
+            <li>B13 &middot; <a href="#h-reflex-depression">H-reflex depression at 1 Hz</a> &mdash; Ten pulses on the
+              nerve, one per second, evoke an H reflex that weakens along the train, somewhat less than in people.</li>
+            <li>B15 &middot; <a href="#m-wave-supramaximal">Supramaximal M wave, healthy</a> &mdash; A pulse that
+              fires every motor axon gives the largest M wave of a healthy soleus and its twitch.</li>
+            <li>B14 &middot; <a href="#posterior-root-reflexes">Posterior root reflexes</a> &mdash; Two pulses on the
+              posterior roots of the spinal cord, 50 ms apart, evoke reflexes in the muscles of the leg.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -210,6 +265,7 @@
           <p class="lead">A motor nucleus driven by a descending command or by an injected current, with the ankle
             held still: force, EMG, spikes and the order in which the units come in.</p>
         </div>
+        <h3 id="contraction-main">Start here</h3>
         <ol class="cat">
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Triceps surae at 5% MVC with a constant command</b>
@@ -312,28 +368,6 @@
               The file <code>scenarios/calibrated/maximal-contraction-ta.diff.json</code> gives the source of each
               change.</p>
           </li>
-          <li id="delta-f-ta">
-            <b>A20 &middot; Triangular contraction of the tibialis anterior up to 20% MVC</b>
-            <i>22 s &middot; delta-f-ta &middot; <a href="../../simulator/en/?scenario=delta-f-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
-            <p>The torque of the tibialis anterior rises to 20% of its maximum and comes back in a triangle, the
-              contraction used to estimate persistent inward currents in people (ΔF). <b>Look at</b> the spikes beside
-              the torque: units start one after another as it rises.</p>
-            <p>The triangle of A13 on the ankle model. The rate of the 1800 axons of the tract goes from 0 to 27.95
-              spikes/s in 10 s and back in 10 s, with the shape that makes the torque rise by 2% of the maximum per
-              second (issue #160). The torque peaks at 5.5 N&middot;m, 20% of the 27.1 N&middot;m of the maximal
-              contraction (A19).</p>
-            <p>ΔF is the rate of an early unit when a later one starts, minus its rate when that one stops. In seeds
-              1 to 10 its median is 2.77 spikes/s (2.68 to 2.81), over 131 to 144 units that have one. That is below
-              the 4.2 of the young adults of the open dataset OSF 3maut, and below the 3.36 to 4.98 of their
-              quartiles. In A13, without the persistent current of the dendrites, ΔF stays near zero.</p>
-            <p><b>Change</b> the seed, and measure each unit with the function <code>delta_f</code> of
-              <code>pyremoto</code>.</p>
-            <p>The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses
-              version 5 of the <a href="../ankle-model/">ankle model</a> (sections 37.9, 37.10 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
-              chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
-              The file <code>scenarios/calibrated/delta-f-ta.diff.json</code> gives the source of each change.</p>
-          </li>
           <li id="trapezoid-triceps">
             <b>A22 &middot; Trapezoidal contraction of the triceps surae at 30% MVC</b>
             <i>17 s &middot; trapezoid-triceps &middot; <a href="../../simulator/en/?scenario=trapezoid-triceps">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
@@ -359,70 +393,6 @@
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/trapezoid-triceps.diff.json</code> gives the source of each
               change.</p>
-          </li>
-          <li id="force-variability-triceps-5-mvc-ageing">
-            <b>A23 &middot; Force variability at 5% MVC of the ageing ankle</b>
-            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../simulator/en/?scenario=force-variability-triceps-5-mvc-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The triceps surae of an ankle of about 70 years, with fewer and larger motor units, holds 5% of its
-              maximal torque. <b>Look at</b> how much the force fluctuates, under Analysis, from 3 s on: relative to
-              the mean, almost three times the young model at the same level.</p>
-            <p>The triceps surae of A7 in an ageing ankle, about 70 years, held at 5% of its own maximal torque by
-              the 400 axons of the tract in a gamma process of order 7 (issue #114, section 35 of MODEL-NOTES.md).
-              Four changes: 40% of the motoneurons of each pool are lost, from the largest down (the loss of the
-              tibialis anterior of men at 65, McNeil et al. 2005); the units that stay adopt their fibres and are
-              1.32 times stronger and larger, the ratio of the MUAPs of the older and the young adults of the open
-              dataset OSF 3maut; the persistent currents are scaled by 0.54, the ratio of their ΔF there, which
-              changes nothing here, where they are off; and the command carries a slow common input of depth 0.0055.
-              The maximal torque falls from 180.15 to 137.41 N&middot;m, and 5% of it takes 71.69 spikes/s, against
-              77.35 in the young model.</p>
-            <p>From 3 to 7.8 s, in seeds 1 and 2, the CV of the torque is 2.94 and 3.50%, 1.59 times the 2.03% of
-              the young model at 5%, where the older adults of Tracy (2007) have 1.44 times the young in
-              plantarflexion. Of the increase of the CV squared, 55% comes from the loss, only through the lower
-              torque that 5% of a smaller maximum asks for: the units lost are never recruited at that level. 45%
-              comes from the slow input, whose depth was fitted to the ratio of Tracy, and nothing from the
-              reinnervation, a pure gain, or from the neuromodulation. The loss gives the same ratio, about 1.33,
-              at every level, where people show the effect at 2.5 and 5% and not at 10%.</p>
-            <p><b>Change</b> the seed: the CV moves by about 0.4 points from one seed to the next. The clone is
-              written from A7 and the file
-              <code>scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json</code>, which gives
-              the source of each change.</p>
-            <p>In % of the maximal contraction of the units that are left (140.8 N&middot;m, <a
-              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 4.9%. The 5% of the
-              young model above was 2.6% of its whole pool: at 5% of that pool its CV is 1.18%, so the ratio here is
-              2.8, and the loss alone gives 2.3 (section 46.4 of MODEL-NOTES.md). The 3.50% has the slow input drawn
-              with seed 2; this scenario, which carries that of seed 1, gives 3.26% with that seed.</p>
-          </li>
-          <li id="delta-f-ta-ageing">
-            <b>A24 &middot; Triangular contraction of the tibialis anterior of the ageing ankle</b>
-            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../simulator/en/?scenario=delta-f-ta-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The tibialis anterior of an ankle of about 70 years follows a triangle of torque, up to 20% of its
-              own maximum and back. <b>Look at</b> the spikes beside the torque: fewer units fire than in A20, and
-              more slowly.</p>
-            <p>The triangle of A20 in an ageing ankle, about 70 years (issue #114, section 35 of MODEL-NOTES.md),
-              with the changes of <a href="#force-variability-triceps-5-mvc-ageing">A23</a>: 40% of the
-              motoneurons of the tibialis anterior lost from the largest down, the units that stay 1.32 times
-              stronger and larger, the persistent currents scaled by 0.54 and a slow common input of depth 0.0055
-              on the command. The maximal torque falls from 26.49 to 10.60 N&middot;m: the largest 40% of the units
-              hold 72% of the twitch tensions of the pool, and units 1.32 times stronger give back little of it,
-              where McNeil et al. (2005) found the strength of the tibialis anterior of men kept at 65. The torque
-              rises to 20% of that maximum in 10 s and comes back down in 10 s, the series of the tract that of
-              A20 scaled down, found in one step.</p>
-            <p>At seed 1 the torque peaks at 2.10 N&middot;m (19.8%) at 11.2 s; 103 motoneurons fire, against 179
-              in A20, and the median unit is recruited at 4.8 spikes/s and peaks at 13.3, against 7.7 and 19.2 in
-              A20. The rates fall with age as in the older adults of the open dataset OSF 3maut (8.6 and 15.3 in
-              the young, 7.2 and 13.4 in the older adults), more than twice as much. ΔF stays at zero (0.14
-              spikes/s), as in A20: the dendritic persistent current is off, and section 17.2 of MODEL-NOTES.md
-              gives what turns it on.</p>
-            <p><b>Change</b> the seed and measure each unit with the function delta_f of pyremoto, as in A13. The
-              clone is written from A13 and the file
-              <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code>, which gives the
-              source of each change.</p>
-            <p>In % of the maximal contraction of the units that are left (10.2 N&middot;m, <a
-              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 20.6%.</p>
-            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
-              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
-              command, and not as the rate of one neuron of a person (section 26.4 of
-              <code>MODEL-NOTES.md</code>).</p>
           </li>
           <li id="coherence-ta-20-mvc">
             <b>A29 &middot; Tibialis anterior at 20% MVC with a slow input and a beta oscillation common to its units</b>
@@ -516,9 +486,124 @@
               change.</p>
           </li>
         </ol>
+        <h3 id="contraction-variants">Variants</h3>
+        <div class="prose">
+          <p>On the same model, with something changed in the person, as in ageing or in a disease. What each one
+            changes:</p>
+          <ul>
+            <li>A23 &middot; <a href="#force-variability-triceps-5-mvc-ageing">Force variability at 5% MVC of the
+              ageing ankle</a>: 40% of the motoneurons lost, from the largest down; the units that stay 1.32 times
+              stronger and larger; the persistent currents scaled by 0.54.</li>
+            <li>A24 &middot; <a href="#delta-f-ta-ageing">Triangular contraction of the tibialis anterior of the
+              ageing ankle</a>: 40% of the motoneurons lost, from the largest down; the units that stay 1.32 times
+              stronger and larger; the persistent currents scaled by 0.54.</li>
+          </ul>
+        </div>
+        <ol class="cat">
+          <li id="force-variability-triceps-5-mvc-ageing">
+            <b>A23 &middot; Force variability at 5% MVC of the ageing ankle</b>
+            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../simulator/en/?scenario=force-variability-triceps-5-mvc-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The triceps surae of an ankle of about 70 years, with fewer and larger motor units, holds 5% of its
+              maximal torque. <b>Look at</b> how much the force fluctuates, under Analysis, from 3 s on: relative to
+              the mean, almost three times the young model at the same level.</p>
+            <p>The triceps surae of A7 in an ageing ankle, about 70 years, held at 5% of its own maximal torque by
+              the 400 axons of the tract in a gamma process of order 7 (issue #114, section 35 of MODEL-NOTES.md).
+              Four changes: 40% of the motoneurons of each pool are lost, from the largest down (the loss of the
+              tibialis anterior of men at 65, McNeil et al. 2005); the units that stay adopt their fibres and are
+              1.32 times stronger and larger, the ratio of the MUAPs of the older and the young adults of the open
+              dataset OSF 3maut; the persistent currents are scaled by 0.54, the ratio of their ΔF there, which
+              changes nothing here, where they are off; and the command carries a slow common input of depth 0.0055.
+              The maximal torque falls from 180.15 to 137.41 N&middot;m, and 5% of it takes 71.69 spikes/s, against
+              77.35 in the young model.</p>
+            <p>From 3 to 7.8 s, in seeds 1 and 2, the CV of the torque is 2.94 and 3.50%, 1.59 times the 2.03% of
+              the young model at 5%, where the older adults of Tracy (2007) have 1.44 times the young in
+              plantarflexion. Of the increase of the CV squared, 55% comes from the loss, only through the lower
+              torque that 5% of a smaller maximum asks for: the units lost are never recruited at that level. 45%
+              comes from the slow input, whose depth was fitted to the ratio of Tracy, and nothing from the
+              reinnervation, a pure gain, or from the neuromodulation. The loss gives the same ratio, about 1.33,
+              at every level, where people show the effect at 2.5 and 5% and not at 10%.</p>
+            <p><b>Change</b> the seed: the CV moves by about 0.4 points from one seed to the next. The clone is
+              written from A7 and the file
+              <code>scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json</code>, which gives
+              the source of each change.</p>
+            <p>In % of the maximal contraction of the units that are left (140.8 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 4.9%. The 5% of the
+              young model above was 2.6% of its whole pool: at 5% of that pool its CV is 1.18%, so the ratio here is
+              2.8, and the loss alone gives 2.3 (section 46.4 of MODEL-NOTES.md). The 3.50% has the slow input drawn
+              with seed 2; this scenario, which carries that of seed 1, gives 3.26% with that seed.</p>
+          </li>
+          <li id="delta-f-ta-ageing">
+            <b>A24 &middot; Triangular contraction of the tibialis anterior of the ageing ankle</b>
+            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../simulator/en/?scenario=delta-f-ta-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The tibialis anterior of an ankle of about 70 years follows a triangle of torque, up to 20% of its
+              own maximum and back. <b>Look at</b> the spikes beside the torque: fewer units fire than in A20, and
+              more slowly.</p>
+            <p>The triangle of A20 in an ageing ankle, about 70 years (issue #114, section 35 of MODEL-NOTES.md),
+              with the changes of <a href="#force-variability-triceps-5-mvc-ageing">A23</a>: 40% of the
+              motoneurons of the tibialis anterior lost from the largest down, the units that stay 1.32 times
+              stronger and larger, the persistent currents scaled by 0.54 and a slow common input of depth 0.0055
+              on the command. The maximal torque falls from 26.49 to 10.60 N&middot;m: the largest 40% of the units
+              hold 72% of the twitch tensions of the pool, and units 1.32 times stronger give back little of it,
+              where McNeil et al. (2005) found the strength of the tibialis anterior of men kept at 65. The torque
+              rises to 20% of that maximum in 10 s and comes back down in 10 s, the series of the tract that of
+              A20 scaled down, found in one step.</p>
+            <p>At seed 1 the torque peaks at 2.10 N&middot;m (19.8%) at 11.2 s; 103 motoneurons fire, against 179
+              in A20, and the median unit is recruited at 4.8 spikes/s and peaks at 13.3, against 7.7 and 19.2 in
+              A20. The rates fall with age as in the older adults of the open dataset OSF 3maut (8.6 and 15.3 in
+              the young, 7.2 and 13.4 in the older adults), more than twice as much. ΔF stays at zero (0.14
+              spikes/s), as in A20: the dendritic persistent current is off, and section 17.2 of MODEL-NOTES.md
+              gives what turns it on.</p>
+            <p><b>Change</b> the seed and measure each unit with the function delta_f of pyremoto, as in A13. The
+              clone is written from A13 and the file
+              <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code>, which gives the
+              source of each change.</p>
+            <p>In % of the maximal contraction of the units that are left (10.2 N&middot;m, <a
+              href="../scripting/#maximal-contraction">Outside the browser</a>), this torque is 20.6%.</p>
+            <p>The tract goes above 100 spikes/s in each axon, the most that a descending neuron seems to
+              sustain, from recordings in monkeys. Read that rate as the strength of the whole descending
+              command, and not as the rate of one neuron of a person (section 26.4 of
+              <code>MODEL-NOTES.md</code>).</p>
+          </li>
+        </ol>
+        <h3 id="contraction-others">Other experiments on the current model</h3>
+        <div class="prose">
+          <p>In a healthy person, with a main measure that does not reproduce people. Why each one is not one to
+            start from:</p>
+          <ul>
+            <li>A20 &middot; <a href="#delta-f-ta">Triangular contraction of the tibialis anterior up to 20% MVC</a>:
+              it does not reproduce the measure it is for: the median ΔF is 2.77 spikes/s, and the quartiles of people
+              are 3.36 and 4.98.</li>
+          </ul>
+        </div>
+        <ol class="cat">
+          <li id="delta-f-ta">
+            <b>A20 &middot; Triangular contraction of the tibialis anterior up to 20% MVC</b>
+            <i>22 s &middot; delta-f-ta &middot; <a href="../../simulator/en/?scenario=delta-f-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <p>The torque of the tibialis anterior rises to 20% of its maximum and comes back in a triangle, the
+              contraction used to estimate persistent inward currents in people (ΔF). <b>Look at</b> the spikes beside
+              the torque: units start one after another as it rises.</p>
+            <p>The triangle of A13 on the ankle model. The rate of the 1800 axons of the tract goes from 0 to 27.95
+              spikes/s in 10 s and back in 10 s, with the shape that makes the torque rise by 2% of the maximum per
+              second (issue #160). The torque peaks at 5.5 N&middot;m, 20% of the 27.1 N&middot;m of the maximal
+              contraction (A19).</p>
+            <p>ΔF is the rate of an early unit when a later one starts, minus its rate when that one stops. In seeds
+              1 to 10 its median is 2.77 spikes/s (2.68 to 2.81), over 131 to 144 units that have one. That is below
+              the 4.2 of the young adults of the open dataset OSF 3maut, and below the 3.36 to 4.98 of their
+              quartiles. In A13, without the persistent current of the dendrites, ΔF stays near zero.</p>
+            <p><b>Change</b> the seed, and measure each unit with the function <code>delta_f</code> of
+              <code>pyremoto</code>.</p>
+            <p>The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses
+              version 5 of the <a href="../ankle-model/">ankle model</a> (sections 37.9, 37.10 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
+              The file <code>scenarios/calibrated/delta-f-ta.diff.json</code> gives the source of each change.</p>
+          </li>
+        </ol>
         <h3 id="contraction-legacy">Legacy</h3>
         <div class="prose">
-          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. For a new study, use the calibrated scenarios above.</p>
+          <p>With the parameters of the model as published, before the recalibration against data from people: they
+            validate the published work that used them. For a new study, use the scenarios of <a href="#main">Start
+            here</a>.</p>
         </div>
         <ol class="cat">
           <li id="legacy-soleus-contraction">
@@ -758,6 +843,7 @@
           <p class="lead">What a pulse on a nerve, or a stretch, provokes back: the M wave, the H reflex, reciprocal
             inhibition and the stretch reflex.</p>
         </div>
+        <h3 id="reflexes-main">Start here</h3>
         <ol class="cat">
           <li id="h-reflex-m-wave">
             <b>B12 &middot; H reflex and M wave of the soleus</b>
@@ -865,6 +951,20 @@
               The file <code>scenarios/calibrated/m-wave-supramaximal.diff.json</code> gives the source of each
               change.</p>
           </li>
+        </ol>
+        <h3 id="reflexes-variants">Variants</h3>
+        <div class="prose">
+          <p>On the same model, with something changed in the person, as in ageing or in a disease. What each one
+            changes:</p>
+          <ul>
+            <li>B16 &middot; <a href="#m-wave-motoneuron-loss">Supramaximal M wave after motoneuron loss</a>: half of
+              the motoneurons of the soleus lost, from the largest down; 65% of the muscle fibres they leave adopted by
+              the units that stay.</li>
+            <li>B17 &middot; <a href="#h-reflex-spasticity">H-reflex and M-wave curve, doubled Ia gain (spasticity
+              model)</a>: the Ia synapses on the motoneurons of the triceps surae twice as strong.</li>
+          </ul>
+        </div>
+        <ol class="cat">
           <li id="m-wave-motoneuron-loss">
             <b>B16 &middot; Supramaximal M wave after motoneuron loss</b>
             <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../simulator/en/?scenario=m-wave-motoneuron-loss">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
@@ -916,7 +1016,9 @@
         </ol>
         <h3 id="reflexes-legacy">Legacy</h3>
         <div class="prose">
-          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. For a new study, use the calibrated scenarios above.</p>
+          <p>With the parameters of the model as published, before the recalibration against data from people: they
+            validate the published work that used them. For a new study, use the scenarios of <a href="#main">Start
+            here</a>.</p>
         </div>
         <ol class="cat">
           <li id="legacy-h-reflex-m-wave">
@@ -1298,6 +1400,16 @@
           <p class="lead">The spindle, the Golgi tendon organ and the afferent feedback, with the foot free to rotate:
             the scenarios where the mechanics closes the loop.</p>
         </div>
+        <h3 id="proprioception-others">Other experiments on the current model</h3>
+        <div class="prose">
+          <p>In a healthy person, with a main measure that does not reproduce people. Why each one is not one to
+            start from:</p>
+          <ul>
+            <li>E18 &middot; <a href="#ankle-perturbations">Ankle position perturbations during a light
+              contraction</a>: it does not reproduce the measures it is for: the stiffness and the reflex gain of the
+              ankle are below those of every one of 10 people, and are outside the validity of the model.</li>
+          </ul>
+        </div>
         <ol class="cat">
           <li id="ankle-perturbations">
             <b>E18 &middot; Ankle position perturbations during a light contraction</b>
@@ -1325,7 +1437,9 @@
         </ol>
         <h3 id="proprioception-legacy">Legacy</h3>
         <div class="prose">
-          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. For a new study, use the calibrated scenarios above.</p>
+          <p>With the parameters of the model as published, before the recalibration against data from people: they
+            validate the published work that used them. For a new study, use the scenarios of <a href="#main">Start
+            here</a>.</p>
         </div>
         <ol class="cat">
           <li id="legacy-spindle-sinusoidal-stretch">
@@ -1523,6 +1637,16 @@
             the two tasks of each subject with the other membrane of the motoneuron: the position task (G7 to G9)
             and the force task (G10 to G12). The last, G13, is the position task of S0 in an ageing ankle.</p>
         </div>
+        <h3 id="demyelination-variants">Variants</h3>
+        <div class="prose">
+          <p>On the same model, with something changed in the person, as in ageing or in a disease. What each one
+            changes:</p>
+          <ul>
+            <li>G13 &middot; <a href="#position-task-ageing">Position task of the ageing ankle</a>: 40% of the
+              motoneurons of the triceps surae lost, from the largest down; the units that stay 1.32 times stronger and
+              larger; the persistent currents scaled by 0.54.</li>
+          </ul>
+        </div>
         <ol class="cat">
           <li id="position-task-ageing">
             <b>G13 &middot; Position task of the ageing ankle</b>
@@ -1553,7 +1677,9 @@
         </ol>
         <h3 id="demyelination-legacy">Legacy</h3>
         <div class="prose">
-          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. For a new study, use the calibrated scenarios above.</p>
+          <p>With the parameters of the model as published, before the recalibration against data from people: they
+            validate the published work that used them. For a new study, use the scenarios of <a href="#main">Start
+            here</a>.</p>
         </div>
         <ol class="cat">
           <li id="legacy-force-task">

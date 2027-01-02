@@ -129,6 +129,82 @@ class ScenarioTextsTest {
     }
 
     /**
+     * The layers of the scenarios (issue #189) in the guide are those of the list, in both languages: "Start here"
+     * has the same ones in the same order, each with the sentence that its entry opens with; and each theme has the
+     * main ones, the variants, the others and the legacy ones, each part under its heading, with what the list says of
+     * each variant and of each of the others. A failure names the page and the scenario.
+     */
+    @Test
+    void theGuidesShowTheLayersOfTheList(@org.junit.jupiter.api.io.TempDir Path data) throws IOException {
+        var catalog = new br.remoto.storage.scenario.PublicScenarioCatalog(
+                new br.remoto.storage.DataLayout(data, SCENARIOS), new br.remoto.storage.JsonCodec());
+        var layers = catalog.layers();
+        ScenarioTexts texts = new ScenarioTexts(catalog);
+        java.util.Locale before = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        try {
+            for (var guide : Map.of(GUIDE_EN, "en", GUIDE, "pt").entrySet()) {
+                Path page = guide.getKey();
+                org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.forLanguageTag(guide.getValue()));
+                String html = Files.readString(page, StandardCharsets.UTF_8).replaceAll("\\s+", " ");
+                Properties descriptions = ScenarioTexts.load(guide.getValue());
+
+                Map<String, String> main = linked(between(html, "<section class=\"sec\" id=\"main\">", "</section>"));
+                assertThat(main.keySet()).as("the main scenarios in %s", page).containsExactlyElementsOf(layers.main());
+                main.forEach((id, text) -> assertThat(descriptions.getProperty(id + ".description"))
+                        .as("the text of %s in %s opens its entry", id, page).startsWith(text.substring(text.indexOf(" — ") + 3)));
+
+                Map<String, String> items = new java.util.HashMap<>();
+                for (String theme : java.util.List.of("contraction", "reflexes", "command", "recurrent", "proprioception",
+                        "posture", "demyelination", "complete")) {
+                    // the part of each entry: the last heading before it
+                    String part = null;
+                    Matcher m = Pattern.compile("<h3 id=\"" + theme + "-([a-z]+)\">|<li id=\"([^\"]+)\">|<div class=\"prose\">.*?</div>")
+                            .matcher(between(html, "<section class=\"sec\" id=\"" + theme + "\">", "</section>"));
+                    while (m.find()) {
+                        if (m.group(1) != null) {
+                            part = m.group(1);
+                        } else if (m.group(2) != null) {
+                            String id = m.group(2);
+                            assertThat(part).as("the part of %s in %s", id, page).isEqualTo(layers.main().contains(id) ? "main"
+                                    : layers.variants().containsKey(id) ? "variants" : layers.others().containsKey(id) ? "others" : "legacy");
+                        } else {
+                            items.putAll(linked(m.group()));
+                        }
+                    }
+                }
+                Map<String, String> said = new java.util.HashMap<>(texts.others(layers));
+                texts.variants(layers).forEach((id, changes) -> said.put(id, String.join("; ", changes)));
+                assertThat(items.keySet()).as("the variants and the others, each with its text, in %s", page).isEqualTo(said.keySet());
+                items.forEach((id, text) -> assertThat(text).as("the text of %s in %s", id, page).endsWith(": " + said.get(id) + "."));
+            }
+            java.util.Set<String> portuguese = ScenarioTexts.load("pt").stringPropertyNames();
+            assertThat(portuguese).as("the texts in Portuguese").containsAll(layers.others().keySet().stream().map(id -> id + ".reason").toList())
+                    .containsAll(layers.variants().keySet().stream().map(id -> id + ".changes").toList());
+            texts.variants(layers).forEach((id, changes) -> assertThat(changes)
+                    .as("a sentence in Portuguese for each change of %s", id).hasSameSizeAs(layers.variants().get(id).keySet()));
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(before);
+        }
+    }
+
+    private static String between(String page, String from, String to) {
+        int start = page.indexOf(from);
+        assertThat(start).as(from).isNotNegative();
+        return page.substring(start, page.indexOf(to, start));
+    }
+
+    /** The items of a list that link to an entry of the page: the id of the entry, and the item as plain text. */
+    private static Map<String, String> linked(String list) {
+        Map<String, String> out = new java.util.LinkedHashMap<>();
+        Matcher item = Pattern.compile("<li>(.*?href=\"#([^\"]+)\".*?)</li>").matcher(list);
+        while (item.find()) {
+            out.put(item.group(2), item.group(1).replaceAll("<[^>]+>", "").replace("&mdash;", "—").replace("&middot;", "·")
+                    .replace("&gt;", ">").replace("&lt;", "<").replace("&amp;", "&").strip());
+        }
+        return out;
+    }
+
+    /**
      * The scenario files keep their own descriptions, which the API and a copy give as they are: none
      * of them sends the reader to a screen the editor no longer has, or to the tutorial of the old site
      * (issue #59). A failure names the scenario and the old name.

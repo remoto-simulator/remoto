@@ -28,6 +28,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The public scenarios are in four layers, and the list opens with those to start from** (issue #189). The twelve of *Start here* are experiments in a healthy person on version 5 of the ankle model, and a new study starts from them. The *variants* change something in the person, and the page says what:
+  the loss of motoneurons, spasticity and ageing. The *other experiments on the current model* do not reproduce the measure that they are for, and the page says which. The *legacy* ones have the values of the model as published. The model is under test. The lists are in `scenarios/calibrated/layers.json`.
+  A test holds each of the twelve to the values of the model, but for those of its experiment, and each variant to the changes that it declares. The codes, the scenarios and the results do not change.
 - **`force-variability-5-mvc-ageing` (A23) is now `force-variability-triceps-5-mvc-ageing`** (issue #194): it was the only contraction without its muscle in the name. Asking for the old name answers with the new one.
 - **The titles of the calibrated scenarios no longer say *(calibrated)*** (issue #194), which the mark beside them says, and eight of them are shorter or say the task. A copy or a run made under an old title is still shown as that of its scenario. The configurations and the results do not change.
 - **`h-reflex-m-wave-published-ia` (B11) is no longer called calibrated** (issue #194). It keeps, on purpose, the published thresholds and synapses of the Ia fibres, which the calibration replaced, so that the comparisons made with it can be repeated.

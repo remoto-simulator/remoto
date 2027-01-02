@@ -218,7 +218,13 @@ class PageController {
         // theme the calibrated scenarios come first and the legacy ones after them (issue #169); each
         // calibrated one names its original, and each original its calibrated versions
         java.util.Map<String, String> calibratedFrom = catalog.calibratedFrom();
-        model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, texts::name));
+        // the layers (issue #189): the main scenarios open the list, and in each theme come before the
+        // variants, which say what they change in the person, and the others, which say why they are not main ones
+        PublicScenarioCatalog.Layers layers = catalog.layers();
+        model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, texts::name, layers));
+        model.addAttribute("mainScenarios", ScenarioGroups.main(publicScenarios, layers));
+        model.addAttribute("variants", texts.variants(layers));
+        model.addAttribute("otherReasons", texts.others(layers));
         model.addAttribute("tasks", ScenarioGroups.tasks(publicScenarios));
         model.addAttribute("themes", ScenarioGroups.themeLabels());
         model.addAttribute("calibratedFrom", calibratedFrom);

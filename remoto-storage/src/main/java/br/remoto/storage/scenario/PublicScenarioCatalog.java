@@ -65,6 +65,29 @@ public final class PublicScenarioCatalog {
     public record Model(String name, int version, String status) {
     }
 
+    /** The file, in the folder of the lists of changes, that says the layer of each scenario (issue #189). */
+    public static final String LAYERS = "layers.json";
+
+    /**
+     * The layers of the public scenarios (issue #189). A scenario in none of the three is a legacy one. The texts are
+     * in English; the page has those of its language.
+     *
+     * @param main     the ids of the main scenarios, in the order the list shows them
+     * @param variants the scenarios that change something in the person: for each id, what it changes, by the key of
+     *                 its list of changes
+     * @param others   the other experiments on the same model, which change nothing in the person: for each id, why it
+     *                 is not a main one
+     */
+    public record Layers(List<String> main, Map<String, Map<String, String>> variants, Map<String, String> others) {
+
+        /** With no file, or with a part of it missing, that part is empty. */
+        public Layers {
+            main = main == null ? List.of() : List.copyOf(main);
+            variants = variants == null ? Map.of() : Collections.unmodifiableMap(new java.util.LinkedHashMap<>(variants));
+            others = others == null ? Map.of() : Collections.unmodifiableMap(new java.util.LinkedHashMap<>(others));
+        }
+    }
+
     /** The file of a scenario, read only for its origin. */
     private record WithOrigin(Origin origin) {
     }
@@ -105,6 +128,7 @@ public final class PublicScenarioCatalog {
         long signature = 17;
         List<Path> files = new java.util.ArrayList<>(StorageFiles.filesEndingWith(layout.publicScenariosDir(), ".json"));
         files.addAll(StorageFiles.filesEndingWith(layout.publicScenariosDir().resolve(CALIBRATED), DIFF));
+        files.addAll(StorageFiles.filesEndingWith(layout.publicScenariosDir().resolve(CALIBRATED), LAYERS));
         for (Path file : files) {
             signature = 31 * signature + file.getFileName().toString().hashCode();
             try {
@@ -172,6 +196,12 @@ public final class PublicScenarioCatalog {
             }
         }
         return Collections.unmodifiableSet(ids);
+    }
+
+    /** The layer of each scenario, from {@link #LAYERS}; with no such file, every layer is empty. */
+    public Layers layers() {
+        Path file = layout.publicScenariosDir().resolve(CALIBRATED).resolve(LAYERS);
+        return Files.isRegularFile(file) ? json.read(file, Layers.class) : new Layers(null, null, null);
     }
 
     private Scenario load(Path file) {

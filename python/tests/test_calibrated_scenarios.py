@@ -538,3 +538,44 @@ def test_a_scenario_that_would_lose_something_of_its_own_is_refused(monkeypatch)
     for name, lost in (("delta-f-ta-ageing", "motoneuronLoss"), ("posterior-root-reflexes", "nerveStimulus")):
         with pytest.raises(ValueError, match=lost):
             calibrated.remade(name)
+
+
+# ---------------------------------------------------------------- the layers of the public scenarios (issue #189)
+
+LAYERS = json.loads((calibrated.DIFFS / "layers.json").read_text(encoding="utf-8"))
+
+
+def _changes(name):
+    """What a scenario changes in the model; one that is not on the adopted profile yet, as it will be on it."""
+    if name in WAITING:
+        return calibrated.changes_of_the_model(calibrated.remade(name, ADOPTED))
+    return calibrated.changes_of_the_model(json.loads((calibrated.DIFFS / f"{name}{calibrated.SUFFIX}").read_text(encoding="utf-8")))
+
+
+def test_every_public_scenario_is_in_one_layer():
+    # main, variant, other, or legacy: with "legacy-" in the id, or kept to compare. One in two places is there twice
+    legacy = {p.stem for p in SCENARIOS.glob("legacy-*.json")} | TO_COMPARE
+    layers = [*LAYERS["main"], *LAYERS["variants"], *LAYERS["others"], *legacy]
+    assert sorted(layers) == sorted(p.stem for p in SCENARIOS.glob("*.json"))
+
+
+@pytest.mark.parametrize("name", [*LAYERS["main"], *LAYERS["others"]])
+def test_a_scenario_that_changes_nothing_in_the_person_has_the_values_of_the_model(name):
+    # all of them, but for those that layers.json says that it changes, and why; the numbers are compared cell by cell
+    scenario, profile = json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8")), calibrated.profile(ADOPTED)
+    assert name not in WAITING and scenario["origin"].get("model") == calibrated.model(profile)
+    own = LAYERS["own"].get(name, {})
+    assert _changes(name) == set(own) and all(own.values())
+    off = {re.sub(r"^settings\.(\w+).*|\[.*\]", r"\1", cell) for cell in _off_profile(scenario["legacy"], profile)}
+    assert off <= set(own)
+
+
+@pytest.mark.parametrize("name", LAYERS["variants"])
+def test_a_variant_says_all_that_it_changes_in_the_model(name):
+    said = LAYERS["variants"][name]
+    assert said and _changes(name) == set(said) and all(said.values())
+
+
+def test_the_other_texts_of_the_layers_are_of_the_scenarios_that_need_them():
+    assert all(LAYERS["others"].values()), "why it is not a main one"
+    assert set(LAYERS["own"]) <= {*LAYERS["main"], *LAYERS["others"]}

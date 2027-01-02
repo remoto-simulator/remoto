@@ -31,10 +31,14 @@ only ones that can be edited. **Import…**, at the top of the list, brings in s
 | H | The whole model | Everything switched on at the same time |
 | I | Teaching scenarios | Scenarios of the themes above, by the tasks of a course |
 
-In each theme the **calibrated** scenarios come first, and are the ones to start a new study from; the
-**legacy** ones, under them, have the values of the model as published. The **search** box, at the top,
-filters the whole list by name, code, id or description, in both languages, and the buttons under it show
-all the scenarios, only the calibrated or only the legacy ones.
+Before the themes comes **Start here**, with the scenarios from which a new study starts: experiments in a
+healthy person, on the current version of the ankle model. The model is under test, and the text of each one says
+what it does not reproduce. In each theme the scenarios are in layers: those to start from; the **variants**,
+which change something in the person, as in ageing or in a disease; the **other experiments** on the same
+model, whose main measure does not reproduce people; and the **legacy** ones, with the values of the model
+as published. The **search** box, at the top, filters the whole list by name, code, id or description, in
+both languages. The buttons under it show all the scenarios, only the legacy ones, or only the calibrated
+ones, which are those of the first three layers.
 
 ### The text of a scenario
 
