@@ -15,7 +15,8 @@ identifiers below are those of `master`.
 
 ## Unreleased
 
-Nothing yet.
+To be released as 4.16.0. Software version on `master`: `4.16.0-SNAPSHOT`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1-scp1-cmp1-dec1-evt1-aff1-nap1-jst1-inj1-hfv1-wno1-one1-exp1-num1`.
 
 ## 4.15.0 (2027-01-02, 9:03 AM UTC-03:00)
 
