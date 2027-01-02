@@ -3287,6 +3287,20 @@ If the values of people are normal, half of them are a hit, 18% are near and 32%
 - **The comparator** has the same three words.
 - **The first gate does not get them.** Its results are known, and a band made now would be made after them.
 
+#### Which recording of Popesco et al. counts in 15 and 16: a rule written before the look
+
+Written on 2027-01-02, after the maintainer accepted the list, and sent to the public repository before the data were opened again. A second reading of the values, by another session, found a doubt in the names of the two recordings before the capsule.
+
+- **The doubt.** This list takes the units that the file calls *placebo* in the first moment: 29 units have a brace height. In Fig. 5A of the article, that reading found 29 points under *caffeine, Pre* (23.7 to 78.7%, mean 44.0, SD 14.8) and 41 or more under *placebo, Pre* (18.6 to 72.3%, mean 43.4, SD 14.2). So the figure may call caffeine what the file calls placebo, as the numbers of units of Table 2 do.
+- **The test.** For each of the two recordings of the soleus in the first moment of the file, over the units that have a brace height in %: how many they are, the lowest, the highest, the mean and the SD. A recording is that of *caffeine, Pre* if it has 29 units, and the four values are within 1 point of those read. It is that of *placebo, Pre* if it has 41 units or more, and the lowest and the highest are within 1 point. The mean and the SD do not count there, as points that lie over one another were not all read.
+- **The rule.** Each of the two measures takes the recording that the article calls placebo, before the capsule, in the place where the article gives that measure. For the peak rate this is Table 2, whose 9.7 ± 2.5 spikes/s are those of the units that the file calls placebo. So 15 keeps its value in every case. For the brace height it is Fig. 5A:
+  1. *The names agree* (the file's placebo is the figure's placebo, and its caffeine the figure's caffeine): nothing changes.
+  2. *The names are the other way round*, in both recordings: 16 takes the recording that the file calls caffeine, with the same calculation. The new quartiles go to the maintainer before they enter the list.
+  3. *Anything else:* the data do not decide. 16 stays as it is, and the doubt is said beside it.
+- **In the cases 2 and 3** the other recording is published beside each measure and does not count.
+- **What was known when this was written.** The 29 units of the file's placebo, its quartiles, and the numbers of units and the mean ± SD of the rate of each recording, which the first examination of the file had printed. The quartiles of the other recording had not been calculated, for either measure. No result of the model in these two measures exists.
+- **Why it matters little.** Before the capsule nobody had taken anything. The two recordings are of the same people, in the same task, on two days.
+
 #### The fibres and the fat of the triceps surae
 
 Chosen on 2027-01-02, before any run, for the grid of electrodes that orders the units of 13 to 16. None of the sources is on the list or in a reserve. The two of the fat had never been used in ReMoto, and only these thicknesses were taken from them.
