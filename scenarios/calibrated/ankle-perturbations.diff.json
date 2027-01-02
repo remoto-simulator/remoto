@@ -1,9 +1,12 @@
 {
   "from": "legacy-ankle-perturbations",
-  "origin": {"name": "ankle-position-perturbations-calibrated", "source": "ReMoto 4"},
+  "origin": {
+    "name": "ankle-position-perturbations-calibrated",
+    "source": "ReMoto 4"
+  },
   "name": "Ankle position perturbations during a light contraction",
-  "description": "A calibrated clone of legacy-ankle-perturbations (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle-1.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its command is found again for the same torque: with the profile the tract at 53 spikes/s gives a mean torque of -3.29 N·m from 2 to 22 s, against -7.03 in legacy-ankle-perturbations, and 69.0283 spikes/s give -7.04 (seed 1, on the engine of the calibration). On the engine of release 4.14.0 the same identification as in legacy-ankle-perturbations gives an intrinsic stiffness of 34.7 N·m/rad against 35.0, and a reflex gain of 9.70 N·m·s/rad against 27.5. Compared with people it does not reproduce them: over five seeds, with the mean of the torque taken out, the stiffness is 25.2 N·m/rad and the reflex gain 4.0 N·m·s/rad, both below every one of 10 people (issue #188, MODEL-NOTES.md section 25.7). The stiffness and the reflex gain of the ankle are outside the validity of the model. Everything else is legacy-ankle-perturbations.",
-  "profile": "ankle-1",
+  "description": "Quick movements of the ankle measure its stiffness and its stretch reflex during a light contraction. Look at the torque beside that of legacy-ankle-perturbations: the mean is the same, and the reflex that the movements evoke is much weaker. legacy-ankle-perturbations on the ankle model (issue #170): the ankle follows the same 20 s of pulse-step perturbations of 2°, recorded in a person, with the Ia afferents of the four muscles on. The 1800 axons of the tract fire at a constant 14.26 spikes/s, the rate that gives the mean torque of legacy-ankle-perturbations from 2 to 22 s: −7.01 N·m in seeds 1 to 5 (−6.94 to −7.07), against −7.03. The same identification as in legacy-ankle-perturbations gives, at seed 1, an intrinsic stiffness of 28.6 N·m/rad, against 35.0, and a reflex gain of 3.7 N·m·s/rad, against 27.5. It does not reproduce people. With the mean of the torque taken out of the identification, as it has to be in a window of 20 s (section 25.6 of MODEL-NOTES.md), the stiffness is 21.4 N·m/rad (20.1 to 25.7 in seeds 1 to 5) and the reflex gain −1.5 N·m·s/rad (−1.6 to −1.2). The 10 people of van 't Veld et al. (2021) have 66.2 to 96.4 and 4.9 to 17.1: both are below every one of them, and farther than in release 4.14.0 (25 and 4.0). The stiffness and the reflex gain of the ankle are outside the validity of ReMoto (section 25.7): do not take them as those of people. Change the seed to see how much the identification moves with it. It uses version 5 of the ankle model (sections 25.6, 25.7 and 37.15 of MODEL-NOTES.md), which was adopted and has not been through the gate yet. The file scenarios/calibrated/ankle-perturbations.diff.json gives the source of each change.",
+  "profile": "ankle-5",
   "tables": [
     {
       "table": "DESCENDING_COMMANDS",
@@ -13,10 +16,10 @@
         "MOD_TYPE": "rate"
       },
       "set": {
-        "AMP": 69.0283
+        "AMP": 14.2606
       },
       "rows": 1,
-      "why": "the command found again for the same torque with the calibrated profile of the ankle (issue #170): 69.0283 spikes/s, 1.3024 times the 53 of legacy-ankle-perturbations, for its mean torque from 2 to 22 s, -7.03 N·m (secant, seed 1; MODEL-NOTES.md section 37.6)"
+      "why": "the tract at a constant 14.2606 spikes/s, 0.20659 times the command of release 4.14.0: the mean torque of legacy-ankle-perturbations from 2 to 22 s, -7.03 N·m, searched again for version 5 of the profile with a secant at seed 1 (-7.06 N·m, and -7.01 as the mean of seeds 1 to 5; issue #194)"
     }
   ]
 }
