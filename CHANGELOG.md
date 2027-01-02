@@ -25,6 +25,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The page of the ankle model ends its results in the language of the page.** The Portuguese page showed two rows of the validity matrix in English, long and with the marks of other tables. The two pages now say in short what version 5 won and lost against version 3, and each part leads to
   its row. The script that builds the page stops if a row has no such words, or if a number in them is not in the row. No value, no scenario and no result of the simulator changes.
 
+### Changed
+
+- **The set of values for the ankle is called the ankle profile** ("perfil do tornozelo"), and no longer the ankle model, in the site, in the simulator and in the files of the scenarios. It is a set of values, each with its source, for simulating the muscles that move the ankle of a healthy adult; the equations are those of ReMoto. The home, the page of the scenarios, the glossary and the simulator now say so. The page of the profile begins with what it is, what it reproduces and what it does not, and the test with new data comes after the results. The address of the page, the names `ankle-1` to `ankle-5`, their values and every result stay the same; the field `name` of their files is now "ReMoto ankle profile".
+
 ## 4.15.0 (2027-01-02, 9:03 AM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25897517](https://doi.org/10.5281/zenodo.25897517).

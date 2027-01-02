@@ -274,7 +274,7 @@
   <h2 class="titulo-ficha" tabindex="-1"><span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span><th:block
       th:text="${texts.get(s.id).name}">nome</th:block></h2>
   <!--/* its layer (issue #189): what a variant changes in the person, or why another one is not a main one */-->
-  <p class="camada" th:if="${variants[s.id] != null}"><b th:text="#{scenario.variant}">Variante do modelo do tornozelo:</b>
+  <p class="camada" th:if="${variants[s.id] != null}"><b th:text="#{scenario.variant}">Variante do perfil do tornozelo:</b>
     <th:block th:text="${#strings.listJoin(variants[s.id], '; ') + '.'}">o que muda</th:block></p>
   <p class="camada" th:if="${otherReasons[s.id] != null}"><b th:text="#{scenario.other}">Por que não é um para começar:</b>
     <th:block th:text="${otherReasons[s.id] + '.'}">o motivo</th:block></p>
@@ -348,7 +348,7 @@
         <!--/* the model whose parameters it takes, with its version, and the page of that model (issue #189) */-->
         <a th:if="${o.model != null}" class="modelo-cenario" th:href="${#messages.msg('scenario.model.url')}" target="_blank" rel="noopener"
            th:title="#{scenario.model.title}"
-           th:text="#{scenario.model(${#strings.toString(o.model.version)})}">Modelo do tornozelo do ReMoto, versão 1, em teste</a>
+           th:text="#{scenario.model(${#strings.toString(o.model.version)})}">Perfil do tornozelo do ReMoto, versão 1, em teste</a>
       </th:block>
     </aside>
   </div>

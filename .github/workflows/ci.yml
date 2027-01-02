@@ -113,7 +113,7 @@ jobs:
       - name: Conferir que a página da matriz de validade pode ser gerada
         if: matrix.parte == 'resto'
         run: node scripts/validity-page.mjs --check
-      - name: Conferir que a página do modelo do tornozelo pode ser gerada
+      - name: Conferir que a página do perfil do tornozelo pode ser gerada
         if: matrix.parte == 'resto'
         run: node scripts/model-page.mjs --check
       # core-3 uses every library of remoto-core, and resto those of every module. Only after the tests

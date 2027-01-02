@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ReMoto ankle model</title>
+  <title>ReMoto ankle profile</title>
   <meta name="description"
-    content="The set of parameters of ReMoto 4 for the four muscles of the ankle, with its version: every value with its source, the scenarios that use it, what it reproduces and what it does not.">
+    content="The set of values of ReMoto 4 for simulating the four muscles of the ankle of a healthy adult: every value with its source, the scenarios that use it, what it reproduces and what it does not.">
   <meta name="theme-color" content="#1f5f99">
-  <meta property="og:title" content="ReMoto ankle model">
+  <meta property="og:title" content="ReMoto ankle profile">
   <meta property="og:description"
-    content="The set of parameters of ReMoto 4 for the four muscles of the ankle, with its version: every value with its source, the scenarios that use it, what it reproduces and what it does not.">
+    content="The set of values of ReMoto 4 for simulating the four muscles of the ankle of a healthy adult: every value with its source, the scenarios that use it, what it reproduces and what it does not.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -32,7 +32,7 @@
 </head>
 
 <body id="top">
-  <a class="skip" href="#state">Skip to content</a>
+  <a class="skip" href="#what">Skip to content</a>
 
   <header class="top">
     <a class="brand" href="../../" aria-label="ReMoto, project site">
@@ -56,7 +56,7 @@
     <a href="../scenarios/">The scenarios</a>
     <a href="../simulation/">Inside a simulation</a>
     <a href="../models/">The models</a>
-    <a href="../ankle-model/" aria-current="page">Ankle model</a>
+    <a href="../ankle-model/" aria-current="page">Ankle profile</a>
     <a href="../equations/">Equations and parameters</a>
     <a href="../validity/">Validity matrix</a>
     <a href="../scripting/">Outside the browser</a>
@@ -72,51 +72,49 @@
           <path class="trace" d="M1 14H34L39 2 45 20 49 14H91" fill="none" stroke="#1f5f99" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span>Guide &middot; </span><span>Ankle model</span>
+        <span>Guide &middot; </span><span>Ankle profile</span>
       </p>
-      <h1>ReMoto ankle model</h1>
-      <p class="lede">One set of parameters for the soleus, the two gastrocnemii and the tibialis anterior, in any task. This page describes version 5, the current one: every value with its source, what it reproduces and what it does not, and how to use it.</p>
+      <h1>ReMoto ankle profile</h1>
+      <p class="lede">A set of values of ReMoto for simulating the muscles that move the ankle of a healthy adult, in any task. This page describes version 5, the current one: every value with its source, what it reproduces and what it does not, and how to use it.</p>
     </div>
   </div>
 
   <nav class="indice" aria-label="On this page">
     <b>On this page</b>
     <span>
-      <a href="#state">State</a>
+      <a href="#what">What it is</a>
       <a href="#versions">Versions</a>
       <a href="#values">Values</a>
       <a href="#results">Results</a>
+      <a href="#state">New data</a>
       <a href="#scenarios">Scenarios</a>
       <a href="#use">Use</a>
     </span>
   </nav>
   <main>
 
-    <section class="sec" id="state">
-      <div class="sec-no"><b>1</b>State</div>
+    <section class="sec" id="what">
+      <div class="sec-no"><b>1</b>What it is</div>
       <div class="sec-body">
-        <h2>Adopted, and not yet through the gate</h2>
+        <h2>What the ankle profile is</h2>
         <div class="prose">
-          <p class="lead">Version 5 is the current model, and it <b>has not been through the gate</b>. That is what its status, <q>under test</q>, means: it was adopted, and no test with data it had never seen was made of it.</p>
-          <p>Its values were chosen together. Some come from another model, and the others were tuned here so that the model comes near people. Whether the whole set also gives what people give in data it had never seen is what the <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190" target="_blank" rel="noopener">gate</a> asks, a test with its measures and rules written before it runs, and its predictions <a href="https://doi.org/10.5281/zenodo.25788777" target="_blank" rel="noopener">deposited</a> before they are compared.</p>
-          <p>The gate ran on 2026-12-30, with version 3, which <b>did not pass</b>: none of the four groups of measures has the hits it needs, as the table shows. Of the twelve measures, version 3 hits one, the latency of the H reflex. The model from before the calibration hits the same one, and is closer to people in seven of the twelve. Nothing says yet that version 5 does better there. So do not take what it gives in a measure that is not in the validity matrix as what people give. The <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#425-the-dated-notes" target="_blank" rel="noopener">result of the gate</a> has every measure, in the two models.</p>
+          <p class="lead">The ankle profile is a set of values of ReMoto, each with its source, for simulating the muscles that move the ankle of a healthy adult: the soleus, the two gastrocnemii and the tibialis anterior.</p>
+          <p>It is not another model. The equations are those of ReMoto, and the profile says which values and options they take. Some values were measured in people, some come from another model, and the others were tuned here so that the simulation comes near people.</p>
+          <p>In the simulator you need to do nothing to use it: the scenarios of <q>Start here</q> already have it, and say which version. The original scenarios keep the values that were published, and do not use it.</p>
+          <ul>
+            <li><b>What it reproduces:</b> among others, the firing rates of the soleus and of the medial gastrocnemius in steady contractions, with the sensory fibres off, the maximal torque of the tibialis anterior, and the threshold and the size of the H reflex.</li>
+            <li><b>What it does not:</b> among others, the maximal torque of the triceps surae, which is above that of people, the stiffness of the ankle, the steadiness of the force, and the reciprocal and recurrent inhibitions.</li>
+            <li><b>Before you use a measure as a result,</b> look for it in the <a href="#results">results</a> or in the <a href="../validity/">validity matrix</a>. What is in neither was not compared with people.</li>
+            <li><b>It is under test.</b> Part of the measures above helped to choose the values, and version 5 <b>has not been tested with new data</b> yet: <a href="#state">what that test is</a>.</li>
+          </ul>
         </div>
-        <div class="tbl-wrap"><table class="am-gate">
-            <thead><tr><th>Group of measures</th><th>Hits of version 3</th><th>Needed</th><th>Verdict on version 3</th></tr></thead>
-            <tbody>
-              <tr><td>motor pool</td><td>0 of 6</td><td>3</td><td>does not pass</td></tr>
-              <tr><td>nerve</td><td>0 of 2</td><td>1</td><td>does not pass</td></tr>
-              <tr><td>H reflex</td><td>1 of 3</td><td>2</td><td>does not pass</td></tr>
-              <tr><td>stretch reflex</td><td>0 of 1</td><td>1</td><td>does not pass</td></tr>
-            </tbody>
-        </table></div>
       </div>
     </section>
 
     <section class="sec" id="versions">
       <div class="sec-no"><b>2</b>Versions</div>
       <div class="sec-body">
-        <h2>The versions of the model</h2>
+        <h2>The versions of the profile</h2>
         <div class="prose">
           <p>This page is about version 5. A name with a number never changes its values, so it is the one to use in work that others will repeat. The name <code>ankle</code> alone is a shortcut to the current version, now 5. Each calibrated scenario says which version it uses, and the original ones use none.</p>
         </div>
@@ -125,9 +123,9 @@
             <tbody>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Gathers values that were found one at a time, in separate studies of the calibration.</td><td>Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">section 37.1</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-2.profile.json" target="_blank" rel="noopener"><code>ankle-2</code></a></td><td>The values chosen together, after corrections of the engine, each with its source.</td><td>Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">section 37.9</a></td></tr>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>Version 2 with more axons in the descending tracts, so that the maximal force does not ask more than 100 spikes/s of each axon.</td><td>It went through the gate, and did not pass. Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">section 37.10</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>Version 2 with more axons in the descending tracts, so that the maximal force does not ask more than 100 spikes/s of each axon.</td><td>Tested with new data, and did not pass. Kept, to repeat earlier results.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">section 37.10</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-4.profile.json" target="_blank" rel="noopener"><code>ankle-4</code></a></td><td>Version 3 with a smaller slow potassium conductance in the motoneurons of the triceps surae. It gained three comparisons with people and lost three.</td><td>Tried and not adopted. Kept so that the search can be repeated.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3712-the-search-for-version-4-and-why-the-profile-stays-in-version-3-issue-237" target="_blank" rel="noopener">section 37.12</a></td></tr>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener"><code>ankle-5</code></a></td><td>Version 3 with a pulse that lasts exactly its width, a wider spread of the thresholds of the axons with larger Ia synapses, smaller synapses of the descending tract on the soleus with more axons, and a slow potassium that closes faster along the slow units of the triceps surae. With the sensory fibres off, 105 of 129 comparisons are inside people, against 96 in version 3, and the maximal torque is above them. With the fibres on it is no better than version 3: 9 of 16 lines of a contraction are inside, against 10.</td><td>The current one. Adopted, and not yet through the gate.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">section 37.15</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener"><code>ankle-5</code></a></td><td>Version 3 with a pulse that lasts exactly its width, a wider spread of the thresholds of the axons with larger Ia synapses, smaller synapses of the descending tract on the soleus with more axons, and a slow potassium that closes faster along the slow units of the triceps surae. With the sensory fibres off, 105 of 129 comparisons are inside people, against 96 in version 3, and the maximal torque is above them. With the fibres on it is no better than version 3: 9 of 16 lines of a contraction are inside, against 10.</td><td>The current one. Not yet tested with new data.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">section 37.15</a></td></tr>
             </tbody>
         </table></div>
       </div>
@@ -138,7 +136,7 @@
       <div class="sec-body">
         <h2>The values, each with its source</h2>
         <div class="prose">
-          <p>The model is a list of changes to a scenario: what is not here stays as the scenario has it. The names in <code>code</code> are those of the file. How the values were chosen is in sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">37.9</a>, <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a> of the model notes.</p>
+          <p>The profile is a list of changes to a scenario: what is not here stays as the scenario has it. The names in <code>code</code> are those of the file. How the values were chosen is in sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">37.9</a>, <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">37.10</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#3715-version-5-the-three-changes-together-issue-269" target="_blank" rel="noopener">37.15</a> of the model notes.</p>
         </div>
         <h3>Muscles and EMG</h3>
         <div class="am-value">
@@ -514,8 +512,29 @@
       </div>
     </section>
 
+    <section class="sec" id="state">
+      <div class="sec-no"><b>5</b>New data</div>
+      <div class="sec-body">
+        <h2>The test with new data</h2>
+        <div class="prose">
+          <p>To agree with the data that helped to choose the values is not enough. So there is a <a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#42-the-protocol-of-the-gate-of-the-ankle-and-the-data-already-used-issue-190" target="_blank" rel="noopener">test with new data</a>: measures of people that took no part in the choice, with the rules written before the simulations and the predictions <a href="https://doi.org/10.5281/zenodo.25788777" target="_blank" rel="noopener">deposited</a> before they are compared. The model notes call it <q>the gate</q>.</p>
+          <p>It was made on 2026-12-30, with version 3, which <b>did not pass</b>: it hits one of the twelve measures, the latency of the H reflex. The values from before the calibration hit the same one, and are closer to people in seven of the twelve. The <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#425-the-dated-notes" target="_blank" rel="noopener">result</a> has every measure.</p>
+          <p>Version 5 came after, and <b>has not been through this test</b>. Nothing says yet that it does better there.</p>
+        </div>
+        <div class="tbl-wrap"><table class="am-gate">
+            <thead><tr><th>Group of measures</th><th>Hits of version 3</th><th>Needed</th><th>Verdict on version 3</th></tr></thead>
+            <tbody>
+              <tr><td>motor pool</td><td>0 of 6</td><td>3</td><td>does not pass</td></tr>
+              <tr><td>nerve</td><td>0 of 2</td><td>1</td><td>does not pass</td></tr>
+              <tr><td>H reflex</td><td>1 of 3</td><td>2</td><td>does not pass</td></tr>
+              <tr><td>stretch reflex</td><td>0 of 1</td><td>1</td><td>does not pass</td></tr>
+            </tbody>
+        </table></div>
+      </div>
+    </section>
+
     <section class="sec" id="scenarios">
-      <div class="sec-no"><b>5</b>Scenarios</div>
+      <div class="sec-no"><b>6</b>Scenarios</div>
       <div class="sec-body">
         <h2>The public scenarios</h2>
         <div class="prose">
@@ -622,17 +641,17 @@
     </section>
 
     <section class="sec" id="use">
-      <div class="sec-no"><b>6</b>Use</div>
+      <div class="sec-no"><b>7</b>Use</div>
       <div class="sec-body">
         <h2>Use it and cite it</h2>
         <div class="prose">
-          <p>To put the model in another scenario of the ankle, name it in a list of changes, <code>"profile": "ankle-5"</code>, and run <code>scripts/calibrated-scenarios.py</code> (<a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#37-the-calibrated-profile-of-the-ankle-issue-170" target="_blank" rel="noopener">section 37</a> of the model notes). The command then has to be adjusted: the same command gives another torque.</p>
-          <p>Any change of a value makes a new version. In a publication, give the version of the model and that of ReMoto: <q>ReMoto ankle model, version 5 (under test), ReMoto 4.15.0</q>.</p>
+          <p>To put the profile in another scenario of the ankle, name it in a list of changes, <code>"profile": "ankle-5"</code>, and run <code>scripts/calibrated-scenarios.py</code> (<a href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/docs/model-notes/calibration-and-person.md#37-the-calibrated-profile-of-the-ankle-issue-170" target="_blank" rel="noopener">section 37</a> of the model notes). The command then has to be adjusted: the same command gives another torque.</p>
+          <p>Any change of a value makes a new version. In a publication, give the version of the profile and that of ReMoto: <q>ReMoto ankle profile, version 5 (under test), ReMoto 4.15.0</q>.</p>
         </div>
         <ul class="links mt-16">
           <li><a class="btn primary" href="../scenarios/">The scenarios</a></li>
           <li><a class="btn" href="../validity/">Validity matrix</a></li>
-          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener">The file of the model</a></li>
+          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/v4.15.0/scenarios/calibrated/profiles/ankle-5.profile.json" target="_blank" rel="noopener">The file of the profile</a></li>
         </ul>
       </div>
     </section>

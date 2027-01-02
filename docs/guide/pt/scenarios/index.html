@@ -56,7 +56,7 @@
     <a href="../scenarios/" aria-current="page">Os cenários</a>
     <a href="../simulation/">Por dentro da simulação</a>
     <a href="../models/">Os modelos</a>
-    <a href="../ankle-model/">Modelo do tornozelo</a>
+    <a href="../ankle-model/">Perfil do tornozelo</a>
     <a href="../equations/">Equações e parâmetros</a>
     <a href="../validity/">Matriz de validade</a>
     <a href="../scripting/">Fora do navegador</a>
@@ -155,7 +155,7 @@
         <div class="prose">
           <p class="mt-14"><b>Uma pesquisa nova parte dos cenários de <a href="#main">Comece por aqui</a>.</b> Cada
             cenário público está em uma de quatro camadas, nesta ordem em cada tema: os para <b>começar</b>; as
-            <b>variantes</b>, que mudam algo na pessoa; os <b>outros experimentos</b> do mesmo modelo, que não
+            <b>variantes</b>, que mudam algo na pessoa; os <b>outros experimentos</b> com o mesmo perfil, que não
             reproduzem a sua medida principal; e os <b>legados</b>. As três primeiras são os cenários calibrados, e a
             lista do simulador abre só com eles.</p>
           <p>A marca <i>atualizado, não comparado</i> quer
@@ -203,10 +203,11 @@
       <div class="sec-body">
         <h2>Comece por aqui</h2>
         <div class="prose">
-          <p class="lead">Experimentos em uma pessoa saudável, na versão atual do <a href="../ankle-model/">modelo do
+          <p class="lead">Experimentos em uma pessoa saudável, com a versão atual do <a href="../ankle-model/">perfil do
             tornozelo</a>. Uma pesquisa nova parte de um deles.</p>
-          <p>O modelo está em teste: os detalhes de cada verbete dizem o que foi comparado com pessoas e o que ele não
-            reproduz. Cada um tem os valores do modelo, menos os do seu experimento: o comando, o estímulo, a duração e
+          <p>O perfil é um conjunto de valores do ReMoto, cada um com a sua fonte, para simular os músculos que movem o
+            tornozelo de um adulto saudável. Ele está em teste: os detalhes de cada verbete dizem o que foi comparado com pessoas e o que ele não
+            reproduz. Cada um tem os valores do perfil, menos os do seu experimento: o comando, o estímulo, a duração e
             quais músculos estão ligados. Nos reflexos das raízes posteriores, o estímulo chega às fibras em outro
             lugar.</p>
         </div>
@@ -284,7 +285,7 @@
         <ol class="cat">
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Tríceps sural a 5% da CVM com comando constante</b>
-            <i>12 s &middot; constant-command-triceps-5-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-5-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>12 s &middot; constant-command-triceps-5-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-5-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O tríceps sural mantém 5% do seu torque máximo por 12 s, com um comando constante. <b>Olhe</b> o EMG
               dos três músculos ao lado do torque: a frequência mediana dele está perto da das pessoas, um pouco alta
               no sóleo.</p>
@@ -300,16 +301,16 @@
             <p><b>Mude</b> a semente para ver essa variação, ou <b>compare</b> com o A17 e o A18, o mesmo a 10% e a
               20%, e com o A12, o tríceps sural como publicado.</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas; com elas ligadas, parte da concordância desta versão do modelo desaparece. Ele usa a versão 5
-              do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do <code>MODEL-NOTES.md</code>), que
-              foi adotada e ainda não foi testada no marco. Os valores dela foram escolhidos com estas medidas das
+              pessoas; com elas ligadas, parte da concordância desta versão do perfil desaparece. Ele usa a versão 5
+              do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do <code>MODEL-NOTES.md</code>), que
+              foi adotada e ainda não foi testada com dados novos. Os valores dela foram escolhidos com estas medidas das
               pessoas já vistas, então a concordância é uma calibração, e não uma previsão. O arquivo
               <code>scenarios/calibrated/constant-command-triceps-5-mvc.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
           <li id="constant-command-triceps-10-mvc">
             <b>A17 &middot; Tríceps sural a 10% da CVM com comando constante</b>
-            <i>12 s &middot; constant-command-triceps-10-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-10-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>12 s &middot; constant-command-triceps-10-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-10-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O tríceps sural mantém 10% do seu torque máximo por 12 s, com um comando constante. <b>Olhe</b> o EMG
               dos três músculos ao lado do torque: a frequência mediana dele está na faixa das pessoas nos três.</p>
             <p>O tornozelo não se move. A taxa dos 1800 axônios do trato sobe de 0 a 18,993 disparos/s no primeiro
@@ -324,16 +325,16 @@
             <p><b>Mude</b> a semente para ver essa variação, ou <b>compare</b> com o A16 e o A18, o mesmo a 5% e a
               20%, e com o A12, o tríceps sural como publicado.</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas; com elas ligadas, parte da concordância desta versão do modelo desaparece. Ele usa a versão 5
-              do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do <code>MODEL-NOTES.md</code>), que
-              foi adotada e ainda não foi testada no marco. Os valores dela foram escolhidos com estas medidas das
+              pessoas; com elas ligadas, parte da concordância desta versão do perfil desaparece. Ele usa a versão 5
+              do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do <code>MODEL-NOTES.md</code>), que
+              foi adotada e ainda não foi testada com dados novos. Os valores dela foram escolhidos com estas medidas das
               pessoas já vistas, então a concordância é uma calibração, e não uma previsão. O arquivo
               <code>scenarios/calibrated/constant-command-triceps-10-mvc.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
           <li id="constant-command-triceps-20-mvc">
             <b>A18 &middot; Tríceps sural a 20% da CVM com comando constante</b>
-            <i>12 s &middot; constant-command-triceps-20-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-20-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>12 s &middot; constant-command-triceps-20-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-20-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O tríceps sural mantém 20% do seu torque máximo por 12 s, com um comando constante. <b>Olhe</b> o EMG
               dos três músculos ao lado do torque: a frequência mediana dele está na faixa das pessoas nos três.</p>
             <p>O tornozelo não se move. A taxa dos 1800 axônios do trato sobe de 0 a 24,847 disparos/s no primeiro
@@ -348,16 +349,16 @@
             <p><b>Mude</b> a semente para ver essa variação, ou <b>compare</b> com o A16 e o A17, o mesmo a 5% e a
               10%, e com o A12, o tríceps sural como publicado.</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas; com elas ligadas, parte da concordância desta versão do modelo desaparece. Ele usa a versão 5
-              do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do <code>MODEL-NOTES.md</code>), que
-              foi adotada e ainda não foi testada no marco. Os valores dela foram escolhidos com estas medidas das
+              pessoas; com elas ligadas, parte da concordância desta versão do perfil desaparece. Ele usa a versão 5
+              do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do <code>MODEL-NOTES.md</code>), que
+              foi adotada e ainda não foi testada com dados novos. Os valores dela foram escolhidos com estas medidas das
               pessoas já vistas, então a concordância é uma calibração, e não uma previsão. O arquivo
               <code>scenarios/calibrated/constant-command-triceps-20-mvc.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
           <li id="maximal-contraction-ta">
             <b>A19 &middot; Contração máxima do tibial anterior</b>
-            <i>2,5 s &middot; maximal-contraction-ta &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>2,5 s &middot; maximal-contraction-ta &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>A contração máxima do tibial anterior, com todos os motoneurônios disparando e o torque na faixa das
               pessoas. <b>Olhe</b> as taxas de disparo das unidades, por tipo, ao lado da força do músculo.</p>
             <p>Os 1800 axônios do trato disparam num processo de Poisson a 100 disparos/s constantes por 2,5 s, o
@@ -373,19 +374,19 @@
               unidades começam, ou o expoente do peso dos tratos pelo tamanho (Parâmetros &rarr; Motoneurônios) para
               0, para ver que unidades o mesmo comando deixa caladas.</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 37.10 e 37.15
-              do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 37.10 e 37.15
+              do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/maximal-contraction-ta.diff.json</code> dá a fonte de
               cada mudança.</p>
           </li>
           <li id="trapezoid-triceps">
             <b>A22 &middot; Contração em trapézio do tríceps sural a 30% da CVM</b>
-            <i>17 s &middot; trapezoid-triceps &middot; <a href="../../../simulator/pt/?scenario=trapezoid-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>17 s &middot; trapezoid-triceps &middot; <a href="../../../simulator/pt/?scenario=trapezoid-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O torque do tríceps sural sobe até cerca de 30% do máximo, fica lá e volta. <b>Olhe</b> os disparos
               do sóleo e do gastrocnêmio medial ao lado do torque: as unidades começam e seguem disparando em taxas
               próximas das das pessoas.</p>
-            <p>O trapézio do A12 no modelo de tornozelo. A taxa dos 1800 axônios do trato vai de 0 a 29,08
+            <p>O trapézio do A12 com o perfil do tornozelo. A taxa dos 1800 axônios do trato vai de 0 a 29,08
               disparos/s e volta: é a taxa que dá 30% do torque máximo com um comando constante, e no platô o torque é
               28,8%. 100% é 119,6 N&middot;m, o torque do modelo com todos os motoneurônios disparando (o trato a 100
               disparos/s), um pouco acima dos 89 a 114 N&middot;m estimados para as pessoas.</p>
@@ -399,15 +400,15 @@
               Hz por % da CVM (seção 37.15 do <code>MODEL-NOTES.md</code>).</p>
             <p><b>Mude</b> a amplitude do trapézio do trato (Estrutura &rarr; Comandos descendentes) para 19,01 ou
               38,276 disparos/s para os níveis de 10 e 50%.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/trapezoid-triceps.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
           <li id="coherence-ta-20-mvc">
             <b>A29 &middot; Tibial anterior a 20% da CVM com uma entrada lenta e uma oscilação beta comuns às suas unidades</b>
-            <i>32 s &middot; coherence-ta-20-mvc &middot; <a href="../../../simulator/pt/?scenario=coherence-ta-20-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-ta-20-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>32 s &middot; coherence-ta-20-mvc &middot; <a href="../../../simulator/pt/?scenario=coherence-ta-20-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-ta-20-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O tibial anterior mantém 20% do seu torque máximo sob um comando com flutuações lentas e beta (15 a
               30 Hz) comuns às suas unidades. <b>Olhe</b> os disparos ao lado da força: as unidades aceleram e
               desaceleram juntas, e a força com elas.</p>
@@ -426,15 +427,15 @@
             <p><b>Mude</b> a semente: ela muda os disparos do trato, mas não a entrada lenta nem o β, cuja série
               está gravada no cenário.</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 37.10 e 37.15
-              do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 37.10 e 37.15
+              do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/coherence-ta-20-mvc.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
           <li id="maximal-contraction-triceps">
             <b>A41 &middot; Contração máxima do tríceps sural</b>
-            <i>2,5 s &middot; maximal-contraction-triceps &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>2,5 s &middot; maximal-contraction-triceps &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>A contração máxima do tríceps sural, com todos os motoneurônios dos três músculos disparando.
               <b>Olhe</b> o torque e os disparos do sóleo: as unidades disparam nas taxas das pessoas, e o torque fica
               um pouco acima do delas.</p>
@@ -452,15 +453,15 @@
               braços de momento, e com o outro segue também o comprimento do músculo.</p>
             <p>As fibras sensitivas estão desligadas neste cenário; com elas ligadas, e o músculo tipo Hill, o
               torque é 100,5 N&middot;m, e uma ou duas das 50 unidades FF do sóleo ficam em silêncio em quatro das
-              cinco sementes. Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+              cinco sementes. Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/maximal-contraction-triceps.diff.json</code> dá a fonte
               de cada mudança.</p>
           </li>
           <li id="coherence-triceps-30-mvc-noise">
             <b>A42 &middot; Tríceps sural a 30% da CVM com entrada lenta comum e ruído de cada motoneurônio</b>
-            <i>16 s &middot; coherence-triceps-30-mvc-noise &middot; <a href="../../../simulator/pt/?scenario=coherence-triceps-30-mvc-noise">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-triceps-30-mvc-noise.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>16 s &middot; coherence-triceps-30-mvc-noise &middot; <a href="../../../simulator/pt/?scenario=coherence-triceps-30-mvc-noise">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-triceps-30-mvc-noise.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O tríceps sural mantém 30% do seu torque máximo sob flutuações lentas em sua maior parte comuns aos
               três músculos, com um ruído próprio de cada motoneurônio. <b>Olhe</b> os disparos: as unidades são tão
               irregulares quanto nas pessoas e ainda se movem juntas.</p>
@@ -487,9 +488,9 @@
               série está gravada no cenário. A 10 e a 50% do máximo o mesmo tipo de comando não dá a coerência e as
               taxas das pessoas em todos os músculos (seção 37.15).</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas; com elas ligadas, parte da concordância desta versão do modelo desaparece. Ele usa a versão 5
-              do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do <code>MODEL-NOTES.md</code>), que
-              foi adotada e ainda não foi testada no marco. Os valores dela foram escolhidos com estas medidas das
+              pessoas; com elas ligadas, parte da concordância desta versão do perfil desaparece. Ele usa a versão 5
+              do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do <code>MODEL-NOTES.md</code>), que
+              foi adotada e ainda não foi testada com dados novos. Os valores dela foram escolhidos com estas medidas das
               pessoas já vistas, então a concordância é uma calibração, e não uma previsão. O arquivo
               <code>scenarios/calibrated/coherence-triceps-30-mvc-noise.diff.json</code> dá a fonte de cada
               mudança.</p>
@@ -497,7 +498,7 @@
         </ol>
         <h3 id="contraction-variants">Variantes</h3>
         <div class="prose">
-          <p>No mesmo modelo, com algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
+          <p>Com o mesmo perfil e algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
             muda:</p>
           <ul>
             <li>A23 &middot; <a href="#force-variability-triceps-5-mvc-ageing">Variabilidade da força a 5% da CVM do
@@ -511,7 +512,7 @@
         <ol class="cat">
           <li id="force-variability-triceps-5-mvc-ageing">
             <b>A23 &middot; Variabilidade da força a 5% da CVM do tornozelo que envelhece</b>
-            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../../simulator/pt/?scenario=force-variability-triceps-5-mvc-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../../simulator/pt/?scenario=force-variability-triceps-5-mvc-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O tríceps sural de um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, mantém 5%
               do seu torque máximo. <b>Olhe</b> quanto o torque oscila, em Análise, a partir de 3 s: em relação à
               média, 4,6 vezes mais que no modelo jovem.</p>
@@ -535,15 +536,15 @@
             <p><b>Mude</b> a semente para ver quanto o CV muda com ela: ela muda os disparos do trato, mas não a
               entrada lenta, cuja série está gravada no cenário.</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas; com elas ligadas, parte da concordância desta versão do modelo desaparece. Ele usa a versão 5
-              do <a href="../ankle-model/">modelo de tornozelo</a> (seções 35 e 37.15 do <code>MODEL-NOTES.md</code>),
-              que foi adotada e ainda não foi testada no marco. O arquivo
+              pessoas; com elas ligadas, parte da concordância desta versão do perfil desaparece. Ele usa a versão 5
+              do <a href="../ankle-model/">perfil do tornozelo</a> (seções 35 e 37.15 do <code>MODEL-NOTES.md</code>),
+              que foi adotada e ainda não foi testada com dados novos. O arquivo
               <code>scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
           <li id="delta-f-ta-ageing">
             <b>A24 &middot; Contração em triângulo do tibial anterior do tornozelo que envelhece</b>
-            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O tibial anterior de um tornozelo de cerca de 70 anos segue um triângulo de torque, até 20% do seu
               próprio máximo e de volta. <b>Olhe</b> os disparos ao lado do torque: as unidades que restam começam uma
               depois da outra enquanto ele sobe.</p>
@@ -565,12 +566,12 @@
             <p><b>Mude</b> a semente, e meça cada unidade com a função <code>delta_f</code> do
               <code>pyremoto</code>.</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 35, 37.9 e
-              37.15 do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. O arquivo
+              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 35, 37.9 e
+              37.15 do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. O arquivo
               <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code> dá a fonte de cada mudança.</p>
           </li>
         </ol>
-        <h3 id="contraction-others">Outros experimentos do modelo atual</h3>
+        <h3 id="contraction-others">Outros experimentos com o perfil atual</h3>
         <div class="prose">
           <p>Em uma pessoa saudável, com uma medida principal que não reproduz as pessoas. Por que cada um não é um
             para começar:</p>
@@ -583,11 +584,11 @@
         <ol class="cat">
           <li id="delta-f-ta">
             <b>A20 &middot; Contração em triângulo do tibial anterior até 20% da CVM</b>
-            <i>22 s &middot; delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>22 s &middot; delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O torque do tibial anterior sobe até 20% do máximo e volta num triângulo, a contração usada para
               estimar as correntes persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao lado do
               torque: as unidades começam uma depois da outra enquanto ele sobe.</p>
-            <p>O triângulo do A13 no modelo de tornozelo. A taxa dos 1800 axônios do trato vai de 0 a 27,95
+            <p>O triângulo do A13 com o perfil do tornozelo. A taxa dos 1800 axônios do trato vai de 0 a 27,95
               disparos/s em 10 s e volta em 10 s, com a forma que faz o torque subir 2% do máximo por segundo (issue
               #160). O pico do torque é 5,5 N&middot;m, 20% dos 27,1 N&middot;m da contração máxima (A19).</p>
             <p>O ΔF é a taxa de uma unidade que começou cedo quando outra começa, menos a taxa dela quando essa
@@ -597,8 +598,8 @@
             <p><b>Mude</b> a semente, e meça cada unidade com a função <code>delta_f</code> do
               <code>pyremoto</code>.</p>
             <p>As fibras sensitivas estão desligadas neste cenário, como estavam nas corridas comparadas com as
-              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 37.9, 37.10 e
-              37.15 do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela
+              pessoas. Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 37.9, 37.10 e
+              37.15 do <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela
               foram escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não
               uma previsão. O arquivo <code>scenarios/calibrated/delta-f-ta.diff.json</code> dá a fonte de cada
               mudança.</p>
@@ -848,11 +849,11 @@
         <ol class="cat">
           <li id="h-reflex-m-wave">
             <b>B12 &middot; Reflexo H e onda M do sóleo</b>
-            <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../../simulator/pt/?scenario=h-reflex-m-wave">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../../simulator/pt/?scenario=h-reflex-m-wave">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>Um pulso no nervo provoca o reflexo H do sóleo em intensidades abaixo das da onda M, como nas
               pessoas. <b>Olhe</b> o EMG do sóleo: a onda M vem primeiro, e o reflexo H, cerca de 23 ms depois, é
               maior.</p>
-            <p>O experimento do B1 no modelo de tornozelo: um pulso de 1 ms e 12 mA no nervo tibial posterior, aos 5
+            <p>O experimento do B1 com o perfil do tornozelo: um pulso de 1 ms e 12 mA no nervo tibial posterior, aos 5
               ms, em repouso. Na semente 1 a onda M tem 5,17 mV de pico a pico e o reflexo H, 7,70 mV.</p>
             <p>Ele foi comparado com as 12 pessoas de Krenn et al. (2026) em oito larguras do pulso, de 50 a 2000 µs
               (medianas das sementes 6 a 10). O reflexo H vem antes da onda M em todas as larguras: o limiar dele é
@@ -866,21 +867,21 @@
             <p><b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) para 7 mA: na semente 1 o reflexo
               vem sozinho, com 8,65 mV e nenhum axônio motor disparando. Este é o exemplo da tela inicial e o cenário
               da tarefa 3 do <a href="../teaching/#task-3">roteiro didático</a>.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 14.2, 14.8 e 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 14.2, 14.8 e 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/h-reflex-m-wave.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
           <li id="h-reflex-depression">
             <b>B13 &middot; Depressão do reflexo H a 1 Hz</b>
-            <i>9,1 s &middot; h-reflex-depression &middot; <a href="../../../simulator/pt/?scenario=h-reflex-depression">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>9,1 s &middot; h-reflex-depression &middot; <a href="../../../simulator/pt/?scenario=h-reflex-depression">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>Dez pulsos no nervo, um por segundo, provocam um reflexo H que enfraquece ao longo do trem, um pouco
               menos do que nas pessoas. <b>Olhe</b> o EMG do sóleo: o reflexo cai de 4,33 mV no primeiro pulso para
               2,32 mV no décimo.</p>
             <p>O B12 com um trem de 10 pulsos de 5,75 mA a 1 Hz no lugar do seu pulso único (issue #151). O primeiro
               reflexo H é 0,46 a 0,58 do Hmax nas sementes 1 a 5, sem onda M. O que enfraquece é a sinapse das
-              aferentes Ia nos motoneurônios: em todo o modelo de tornozelo ela perde 7,5% a cada disparo e se
+              aferentes Ia nos motoneurônios: em todo o perfil do tornozelo ela perde 7,5% a cada disparo e se
               recupera com constante de tempo de 2500 ms, um par ajustado às 21 pessoas de Ceñal Cisneros et al.
               (2026) (issue #188).</p>
             <p>O reflexo mediano dos pulsos 2 a 10 fica 38 a 46% abaixo do primeiro nas sementes 1 a 5, onde as
@@ -894,15 +895,15 @@
             <p>Do primeiro ao décimo pulso, os motoneurônios que disparam no reflexo caem de 499 para 365 na semente
               1. <b>Mude</b> a frequência (Estimulação &rarr; Estimulação do nervo), com o fim do trem e a duração da
               simulação, para ver a depressão em outra frequência.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 14.1, 14.7 e 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 14.1, 14.7 e 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/h-reflex-depression.diff.json</code> dá a fonte de cada
               mudança.</p>
           </li>
           <li id="posterior-root-reflexes">
             <b>B14 &middot; Reflexos das raízes posteriores</b>
-            <i>105 ms &middot; posterior-root-reflexes &middot; <a href="../../../simulator/pt/?scenario=posterior-root-reflexes">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/posterior-root-reflexes.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>105 ms &middot; posterior-root-reflexes &middot; <a href="../../../simulator/pt/?scenario=posterior-root-reflexes">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/posterior-root-reflexes.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>Dois pulsos nas raízes posteriores da medula, a 50 ms um do outro, provocam reflexos nos músculos da
               perna. <b>Olhe</b> o EMG do sóleo: o segundo reflexo quase desaparece, como nas pessoas.</p>
             <p>O B12 com um estímulo das raízes posteriores no lugar do nervo (issue #110): as aferentes Ia do
@@ -923,15 +924,15 @@
               interneurônios estão desligados.</p>
             <p><b>Mude</b> a frequência dos dois nervos (Estimulação &rarr; Estimulação do nervo), com o fim do par
               e a duração da simulação, para ver o segundo reflexo em outro intervalo.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 14.4, 14.5 e 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 14.4, 14.5 e 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/posterior-root-reflexes.diff.json</code> dá a fonte de
               cada mudança.</p>
           </li>
           <li id="m-wave-supramaximal">
             <b>B15 &middot; Onda M supramáxima, saudável</b>
-            <i>200 ms &middot; m-wave-supramaximal &middot; <a href="../../../simulator/pt/?scenario=m-wave-supramaximal">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>200 ms &middot; m-wave-supramaximal &middot; <a href="../../../simulator/pt/?scenario=m-wave-supramaximal">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>Um pulso que dispara todos os axônios motores dá a maior onda M de um sóleo saudável e o seu abalo.
               <b>Olhe</b> o EMG e a força: a amplitude da onda M é próxima da de pessoas saudáveis.</p>
             <p>O B12 com um pulso de 30 mA em vez de 12, e 200 ms, para que o abalo apareça inteiro (issue #113). O
@@ -945,8 +946,8 @@
               semente 3, com o abalo em 446 e 447 N. O abalo não foi comparado com pessoas aqui.</p>
             <p><b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) para 15 mA: na semente 1 só 502
               dos 900 axônios disparam.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/m-wave-supramaximal.diff.json</code> dá a fonte de cada
               mudança.</p>
@@ -954,7 +955,7 @@
         </ol>
         <h3 id="reflexes-variants">Variantes</h3>
         <div class="prose">
-          <p>No mesmo modelo, com algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
+          <p>Com o mesmo perfil e algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
             muda:</p>
           <ul>
             <li>B16 &middot; <a href="#m-wave-motoneuron-loss">Onda M supramáxima após perda de motoneurônios</a>:
@@ -967,7 +968,7 @@
         <ol class="cat">
           <li id="m-wave-motoneuron-loss">
             <b>B16 &middot; Onda M supramáxima após perda de motoneurônios</b>
-            <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../../simulator/pt/?scenario=m-wave-motoneuron-loss">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../../simulator/pt/?scenario=m-wave-motoneuron-loss">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>A maior onda M do sóleo e o seu abalo depois da perda de metade dos motoneurônios, com parte das
               fibras musculares deles adotada pelos outros. <b>Olhe</b> o EMG e a força ao lado dos do B15: sobram 86%
               da onda M.</p>
@@ -983,15 +984,15 @@
             <p><b>Mude</b> a fração reinervada para 0 (Parâmetros &rarr; Motoneurônios, Perda de motoneurônios): o
               CMAP cai para 2,56 mV e o abalo para 111 N, cerca de um quarto do B15 com metade das unidades, e a
               latência fica em 5,47 ms.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/m-wave-motoneuron-loss.diff.json</code> dá a fonte de
               cada mudança.</p>
           </li>
           <li id="h-reflex-spasticity">
             <b>B17 &middot; Curva do reflexo H e da onda M, ganho Ia dobrado (modelo de espasticidade)</b>
-            <i>50 ms &middot; h-reflex-spasticity &middot; <a href="../../../simulator/pt/?scenario=h-reflex-spasticity">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>50 ms &middot; h-reflex-spasticity &middot; <a href="../../../simulator/pt/?scenario=h-reflex-spasticity">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>O reflexo H do sóleo com sinapses Ia duas vezes mais fortes, um modelo da hiper-reflexia da
               espasticidade. <b>Olhe</b> o reflexo H ao lado do reflexo do B12: na curva de recrutamento ele começa em
               intensidades menores e fica maior, com a mesma onda M.</p>
@@ -1007,8 +1008,8 @@
               contra 0,59 no B12. A onda M é a do B12: o Mmax é 16,03 mV nos dois.</p>
             <p><b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) para 4 mA, aqui e no B12, para
               ver o reflexo só neste.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seção 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. Os valores dela foram
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seção 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. Os valores dela foram
               escolhidos com estas medidas das pessoas já vistas, então a concordância é uma calibração, e não uma
               previsão. O arquivo <code>scenarios/calibrated/h-reflex-spasticity.diff.json</code> dá a fonte de cada
               mudança.</p>
@@ -1395,7 +1396,7 @@
           <p class="lead">O fuso, o órgão de Golgi e a realimentação aferente, com o pé livre para girar: os cenários em
             que a mecânica fecha a alça.</p>
         </div>
-        <h3 id="proprioception-others">Outros experimentos do modelo atual</h3>
+        <h3 id="proprioception-others">Outros experimentos com o perfil atual</h3>
         <div class="prose">
           <p>Em uma pessoa saudável, com uma medida principal que não reproduz as pessoas. Por que cada um não é um
             para começar:</p>
@@ -1408,11 +1409,11 @@
         <ol class="cat">
           <li id="ankle-perturbations">
             <b>E18 &middot; Perturbações de posição do tornozelo durante uma contração leve</b>
-            <i>22 s &middot; ankle-perturbations &middot; <a href="../../../simulator/pt/?scenario=ankle-perturbations">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>22 s &middot; ankle-perturbations &middot; <a href="../../../simulator/pt/?scenario=ankle-perturbations">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>Movimentos rápidos do tornozelo medem a rigidez e o reflexo de estiramento dele durante uma contração
               leve. <b>Olhe</b> o torque ao lado do torque do E8: a média é a mesma, e o reflexo que os movimentos
               provocam é muito mais fraco.</p>
-            <p>O E8 no modelo de tornozelo (issue #170): o tornozelo segue os mesmos 20 s de perturbações de 2° em
+            <p>O E8 com o perfil do tornozelo (issue #170): o tornozelo segue os mesmos 20 s de perturbações de 2° em
               pulso e degrau, gravadas em uma pessoa, com as aferentes Ia dos quatro músculos ligadas. Os 1800 axônios
               do trato disparam a uma taxa constante de 14,26 disparos/s, a que dá o torque médio do E8 de 2 a 22 s:
               −7,01 N&middot;m nas sementes 1 a 5 (−6,94 a −7,07), contra −7,03. A mesma identificação do E8 dá, na
@@ -1425,8 +1426,8 @@
               do que na versão 4.14.0 (25 e 4,0). A rigidez e o ganho do reflexo do tornozelo estão fora da validade
               do ReMoto (seção 25.7): não os tome como os das pessoas.</p>
             <p><b>Mude</b> a semente para ver quanto a identificação muda com ela.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 25.6, 25.7 e 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. O arquivo
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 25.6, 25.7 e 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. O arquivo
               <code>scenarios/calibrated/ankle-perturbations.diff.json</code> dá a fonte de cada mudança.</p>
           </li>
         </ol>
@@ -1636,7 +1637,7 @@
         </div>
         <h3 id="demyelination-variants">Variantes</h3>
         <div class="prose">
-          <p>No mesmo modelo, com algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
+          <p>Com o mesmo perfil e algo mudado na pessoa, como no envelhecimento ou em uma doença. O que cada um
             muda:</p>
           <ul>
             <li>G13 &middot; <a href="#position-task-ageing">Tarefa de posição do tornozelo que envelhece</a>: 40% dos
@@ -1647,18 +1648,18 @@
         <ol class="cat">
           <li id="position-task-ageing">
             <b>G13 &middot; Tarefa de posição do tornozelo que envelhece</b>
-            <i>10,5 s &middot; position-task-ageing &middot; <a href="../../../simulator/pt/?scenario=position-task-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Modelo do tornozelo do ReMoto, versão 5, em teste</a></i>
+            <i>10,5 s &middot; position-task-ageing &middot; <a href="../../../simulator/pt/?scenario=position-task-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">Perfil do tornozelo do ReMoto, versão 5, em teste</a></i>
             <p>Um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, mantém o pé parado contra uma
               carga. <b>Olhe</b> o ângulo do tornozelo: ele oscila cerca de 0,03°, o dobro de um tornozelo jovem no
               mesmo modelo.</p>
-            <p>A tarefa de posição do G4 no modelo de tornozelo, com as mudanças da idade no tríceps sural (issue
+            <p>A tarefa de posição do G4 com o perfil do tornozelo, com as mudanças da idade no tríceps sural (issue
               #114, seção 35 do <code>MODEL-NOTES.md</code>): 40% dos motoneurônios perdidos, a partir dos maiores; as
               unidades que ficam 1,32 vez mais fortes e maiores; as correntes persistentes multiplicadas por 0,54; e
               uma entrada comum lenta de profundidade 0,0055 no comando. O tibial anterior fica como está. Os 1800
               axônios do trato disparam a 16,62 disparos/s no patamar, a taxa que traz o ângulo médio para perto dos
               −0,12° do G4: ele é −0,15° nas sementes 1 a 5.</p>
             <p>De 4 a 10 s, com passa-baixa de 20 Hz, o desvio-padrão do ângulo é 0,027° (0,023 a 0,032 nas sementes
-              1 a 5). A mesma tarefa no modelo de tornozelo sem as mudanças da idade, que não é um cenário público, dá
+              1 a 5). A mesma tarefa com o perfil do tornozelo sem as mudanças da idade, que não é um cenário público, dá
               0,012° (0,007 a 0,016) com 15,85 disparos/s: o tornozelo idoso oscila 2,2 vezes mais, e em toda semente
               mais do que em qualquer semente do jovem. O aumento vem da perda, da reinervação e das correntes
               persistentes menores juntas, que não foram medidas em separado. A entrada lenta não acrescenta nada que
@@ -1666,8 +1667,8 @@
             <p>Não compare este ângulo com o do G4, que tem os parâmetros publicados e oscila mais. Não há dados
               abertos do desvio-padrão do ângulo de idosos (issue #117), então isto é uma previsão do modelo.</p>
             <p><b>Mude</b> a semente para ver quanto a oscilação muda com ela.</p>
-            <p>Ele usa a versão 5 do <a href="../ankle-model/">modelo de tornozelo</a> (seções 35 e 37.15 do
-              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada no marco. O arquivo
+            <p>Ele usa a versão 5 do <a href="../ankle-model/">perfil do tornozelo</a> (seções 35 e 37.15 do
+              <code>MODEL-NOTES.md</code>), que foi adotada e ainda não foi testada com dados novos. O arquivo
               <code>scenarios/calibrated/position-task-ageing.diff.json</code> dá a fonte de cada mudança.</p>
           </li>
         </ol>

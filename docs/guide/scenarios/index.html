@@ -56,7 +56,7 @@
     <a href="../scenarios/" aria-current="page">The scenarios</a>
     <a href="../simulation/">Inside a simulation</a>
     <a href="../models/">The models</a>
-    <a href="../ankle-model/">Ankle model</a>
+    <a href="../ankle-model/">Ankle profile</a>
     <a href="../equations/">Equations and parameters</a>
     <a href="../validity/">Validity matrix</a>
     <a href="../scripting/">Outside the browser</a>
@@ -155,7 +155,7 @@
         <div class="prose">
           <p class="mt-14"><b>A new study starts from the scenarios of <a href="#main">Start here</a>.</b> Each
             public scenario is in one of four layers, in this order in each theme: those to <b>start</b> from; the
-            <b>variants</b>, which change something in the person; the <b>other experiments</b> on the same model,
+            <b>variants</b>, which change something in the person; the <b>other experiments</b> with the same profile,
             which do not reproduce their main measure; and the <b>legacy</b> ones. The first three are the calibrated
             scenarios, and the list of the simulator opens with them alone.</p>
           <p>The mark <i>updated, not compared</i> means that
@@ -203,10 +203,11 @@
       <div class="sec-body">
         <h2>Start here</h2>
         <div class="prose">
-          <p class="lead">Experiments in a healthy person, on the current version of the <a
-            href="../ankle-model/">ankle model</a>. A new study starts from one of them.</p>
-          <p>The model is under test: the details of each entry say what was compared with people, and what it does
-            not reproduce. Each one has the values of the model, but for those of its experiment: the command, the
+          <p class="lead">Experiments in a healthy person, with the current version of the <a
+            href="../ankle-model/">ankle profile</a>. A new study starts from one of them.</p>
+          <p>The profile is a set of values of ReMoto, each with its source, for simulating the muscles that move the
+            ankle of a healthy adult. It is under test: the details of each entry say what was compared with people, and what it does
+            not reproduce. Each one has the values of the profile, but for those of its experiment: the command, the
             stimulus, the duration and which muscles are on. In the reflexes of the posterior roots, the stimulus
             reaches the fibres in another place.</p>
         </div>
@@ -282,7 +283,7 @@
         <ol class="cat">
           <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Triceps surae at 5% MVC with a constant command</b>
-            <i>12 s &middot; constant-command-triceps-5-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-5-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>12 s &middot; constant-command-triceps-5-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-5-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The triceps surae holds 5% of its maximal torque for 12 s, under a constant command. <b>Look at</b>
               the EMG of the three muscles beside the torque: its median frequency is near that of people, a little
               high in the soleus.</p>
@@ -299,16 +300,16 @@
             <p><b>Change</b> the seed to see that variation, or <b>compare</b> with A17 and A18, the same at 10% and
               20%, and with A12, the triceps surae as published.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people; with them
-              on, part of the agreement of this version of the model is not there. It uses version 5 of the <a
-              href="../ankle-model/">ankle model</a> (section 37.15 of <code>MODEL-NOTES.md</code>), which was adopted
-              and has not been through the gate yet. Its values were chosen with these measures of people already
+              on, part of the agreement of this version of the profile is not there. It uses version 5 of the <a
+              href="../ankle-model/">ankle profile</a> (section 37.15 of <code>MODEL-NOTES.md</code>), which was adopted
+              and has not been tested with new data yet. Its values were chosen with these measures of people already
               seen, so the agreement is a calibration, not a prediction. The file
               <code>scenarios/calibrated/constant-command-triceps-5-mvc.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="constant-command-triceps-10-mvc">
             <b>A17 &middot; Triceps surae at 10% MVC with a constant command</b>
-            <i>12 s &middot; constant-command-triceps-10-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-10-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>12 s &middot; constant-command-triceps-10-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-10-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The triceps surae holds 10% of its maximal torque for 12 s, under a constant command. <b>Look at</b>
               the EMG of the three muscles beside the torque: its median frequency is within the range of people in
               all three.</p>
@@ -324,16 +325,16 @@
             <p><b>Change</b> the seed to see that variation, or <b>compare</b> with A16 and A18, the same at 5% and
               20%, and with A12, the triceps surae as published.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people; with them
-              on, part of the agreement of this version of the model is not there. It uses version 5 of the <a
-              href="../ankle-model/">ankle model</a> (section 37.15 of <code>MODEL-NOTES.md</code>), which was adopted
-              and has not been through the gate yet. Its values were chosen with these measures of people already
+              on, part of the agreement of this version of the profile is not there. It uses version 5 of the <a
+              href="../ankle-model/">ankle profile</a> (section 37.15 of <code>MODEL-NOTES.md</code>), which was adopted
+              and has not been tested with new data yet. Its values were chosen with these measures of people already
               seen, so the agreement is a calibration, not a prediction. The file
               <code>scenarios/calibrated/constant-command-triceps-10-mvc.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="constant-command-triceps-20-mvc">
             <b>A18 &middot; Triceps surae at 20% MVC with a constant command</b>
-            <i>12 s &middot; constant-command-triceps-20-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-20-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>12 s &middot; constant-command-triceps-20-mvc &middot; <a href="../../simulator/en/?scenario=constant-command-triceps-20-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The triceps surae holds 20% of its maximal torque for 12 s, under a constant command. <b>Look at</b>
               the EMG of the three muscles beside the torque: its median frequency is within the range of people in
               all three.</p>
@@ -349,16 +350,16 @@
             <p><b>Change</b> the seed to see that variation, or <b>compare</b> with A16 and A17, the same at 5% and
               10%, and with A12, the triceps surae as published.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people; with them
-              on, part of the agreement of this version of the model is not there. It uses version 5 of the <a
-              href="../ankle-model/">ankle model</a> (section 37.15 of <code>MODEL-NOTES.md</code>), which was adopted
-              and has not been through the gate yet. Its values were chosen with these measures of people already
+              on, part of the agreement of this version of the profile is not there. It uses version 5 of the <a
+              href="../ankle-model/">ankle profile</a> (section 37.15 of <code>MODEL-NOTES.md</code>), which was adopted
+              and has not been tested with new data yet. Its values were chosen with these measures of people already
               seen, so the agreement is a calibration, not a prediction. The file
               <code>scenarios/calibrated/constant-command-triceps-20-mvc.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="maximal-contraction-ta">
             <b>A19 &middot; Maximal contraction of the tibialis anterior</b>
-            <i>2.5 s &middot; maximal-contraction-ta &middot; <a href="../../simulator/en/?scenario=maximal-contraction-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>2.5 s &middot; maximal-contraction-ta &middot; <a href="../../simulator/en/?scenario=maximal-contraction-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The maximal contraction of the tibialis anterior, with every motoneuron firing and the torque in the
               range of people. <b>Look at</b> the firing rates of the units, by type, beside the force of the
               muscle.</p>
@@ -375,19 +376,19 @@
               units start, or the exponent of the weight of the tracts by size (Parameters &rarr; Motoneurons) to 0 to
               see which units the same command leaves silent.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses
-              version 5 of the <a href="../ankle-model/">ankle model</a> (sections 37.10 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 37.10 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/maximal-contraction-ta.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="trapezoid-triceps">
             <b>A22 &middot; Trapezoidal contraction of the triceps surae at 30% MVC</b>
-            <i>17 s &middot; trapezoid-triceps &middot; <a href="../../simulator/en/?scenario=trapezoid-triceps">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>17 s &middot; trapezoid-triceps &middot; <a href="../../simulator/en/?scenario=trapezoid-triceps">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The torque of the triceps surae rises to about 30% of its maximum, holds and comes back down. <b>Look
               at</b> the spikes of the soleus and of the medial gastrocnemius beside the torque: the units start and
               go on firing at rates close to those of people.</p>
-            <p>The trapezoid of A12 on the ankle model. The rate of the 1800 axons of the tract goes from 0 to 29.08
+            <p>The trapezoid of A12 with the ankle profile. The rate of the 1800 axons of the tract goes from 0 to 29.08
               spikes/s and back: it is the rate that gives 30% of the maximal torque with a constant command, and on
               the plateau the torque is 28.8%. 100% is 119.6 N&middot;m, the torque of the model with every motoneuron
               firing (the tract at 100 spikes/s), a little above the 89 to 114 N&middot;m estimated for people.</p>
@@ -401,15 +402,15 @@
               MVC (section 37.15 of <code>MODEL-NOTES.md</code>).</p>
             <p><b>Change</b> the amplitude of the trapezoid of the tract (Structure &rarr; Descending Commands) to
               19.01 or 38.276 spikes/s for the levels of 10 and 50%.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (section 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (section 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/trapezoid-triceps.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="coherence-ta-20-mvc">
             <b>A29 &middot; Tibialis anterior at 20% MVC with a slow input and a beta oscillation common to its units</b>
-            <i>32 s &middot; coherence-ta-20-mvc &middot; <a href="../../simulator/en/?scenario=coherence-ta-20-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-ta-20-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>32 s &middot; coherence-ta-20-mvc &middot; <a href="../../simulator/en/?scenario=coherence-ta-20-mvc">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-ta-20-mvc.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The tibialis anterior holds 20% of its maximal torque under a command with slow and beta (15 to 30
               Hz) fluctuations common to its units. <b>Look at</b> the spikes beside the force: the units speed up and
               slow down together, and the force with them.</p>
@@ -428,15 +429,15 @@
             <p><b>Change</b> the seed: it changes the spikes of the tract, but not the slow input or the β, whose
               series is stored in the scenario.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses
-              version 5 of the <a href="../ankle-model/">ankle model</a> (sections 37.10 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 37.10 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/coherence-ta-20-mvc.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="maximal-contraction-triceps">
             <b>A41 &middot; Maximal contraction of the triceps surae</b>
-            <i>2.5 s &middot; maximal-contraction-triceps &middot; <a href="../../simulator/en/?scenario=maximal-contraction-triceps">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>2.5 s &middot; maximal-contraction-triceps &middot; <a href="../../simulator/en/?scenario=maximal-contraction-triceps">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-triceps.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The maximal contraction of the triceps surae, with every motoneuron of its three muscles firing.
               <b>Look at</b> the torque and at the spikes of the soleus: the units fire at the rates of people, and
               the torque is a little above theirs.</p>
@@ -455,15 +456,15 @@
               torque follows only the moment arms, and with the other it follows the length of the muscle too.</p>
             <p>The sensory fibres are off in this scenario; with them on, and the Hill-type muscle, the torque is
               100.5 N&middot;m, and one or two of the 50 FF units of the soleus stay silent in four of the five seeds.
-              It uses version 5 of the <a href="../ankle-model/">ankle model</a> (section 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (section 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/maximal-contraction-triceps.diff.json</code> gives the source of
               each change.</p>
           </li>
           <li id="coherence-triceps-30-mvc-noise">
             <b>A42 &middot; Triceps surae at 30% MVC with a common slow input and a noise of each motoneuron</b>
-            <i>16 s &middot; coherence-triceps-30-mvc-noise &middot; <a href="../../simulator/en/?scenario=coherence-triceps-30-mvc-noise">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-triceps-30-mvc-noise.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>16 s &middot; coherence-triceps-30-mvc-noise &middot; <a href="../../simulator/en/?scenario=coherence-triceps-30-mvc-noise">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-triceps-30-mvc-noise.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The triceps surae holds 30% of its maximal torque under slow fluctuations mostly common to its three
               muscles, with a noise of its own in each motoneuron. <b>Look at</b> the spikes: the units are as
               irregular as in people and still move together.</p>
@@ -491,9 +492,9 @@
               whose series is stored in the scenario. At 10 and 50% of the maximum the same kind of command does not
               give the coherence and the rates of people in every muscle (section 37.15).</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people; with them
-              on, part of the agreement of this version of the model is not there. It uses version 5 of the <a
-              href="../ankle-model/">ankle model</a> (section 37.15 of <code>MODEL-NOTES.md</code>), which was adopted
-              and has not been through the gate yet. Its values were chosen with these measures of people already
+              on, part of the agreement of this version of the profile is not there. It uses version 5 of the <a
+              href="../ankle-model/">ankle profile</a> (section 37.15 of <code>MODEL-NOTES.md</code>), which was adopted
+              and has not been tested with new data yet. Its values were chosen with these measures of people already
               seen, so the agreement is a calibration, not a prediction. The file
               <code>scenarios/calibrated/coherence-triceps-30-mvc-noise.diff.json</code> gives the source of each
               change.</p>
@@ -501,7 +502,7 @@
         </ol>
         <h3 id="contraction-variants">Variants</h3>
         <div class="prose">
-          <p>On the same model, with something changed in the person, as in ageing or in a disease. What each one
+          <p>With the same profile, with something changed in the person, as in ageing or in a disease. What each one
             changes:</p>
           <ul>
             <li>A23 &middot; <a href="#force-variability-triceps-5-mvc-ageing">Force variability at 5% MVC of the
@@ -515,7 +516,7 @@
         <ol class="cat">
           <li id="force-variability-triceps-5-mvc-ageing">
             <b>A23 &middot; Force variability at 5% MVC of the ageing ankle</b>
-            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../simulator/en/?scenario=force-variability-triceps-5-mvc-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>8 s &middot; force-variability-triceps-5-mvc-ageing &middot; <a href="../../simulator/en/?scenario=force-variability-triceps-5-mvc-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-triceps-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The triceps surae of an ankle of about 70 years, with fewer and larger motor units, holds 5% of its
               maximal torque. <b>Look at</b> how much the torque fluctuates, under Analysis, from 3 s on: relative to
               its mean, 4.6 times as much as in the young model.</p>
@@ -539,15 +540,15 @@
             <p><b>Change</b> the seed to see how much the CV moves with it: it changes the spikes of the tract, but
               not the slow input, whose series is stored in the scenario.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people; with them
-              on, part of the agreement of this version of the model is not there. It uses version 5 of the <a
-              href="../ankle-model/">ankle model</a> (sections 35 and 37.15 of <code>MODEL-NOTES.md</code>), which was
-              adopted and has not been through the gate yet. The file
+              on, part of the agreement of this version of the profile is not there. It uses version 5 of the <a
+              href="../ankle-model/">ankle profile</a> (sections 35 and 37.15 of <code>MODEL-NOTES.md</code>), which was
+              adopted and has not been tested with new data yet. The file
               <code>scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json</code> gives the source of
               each change.</p>
           </li>
           <li id="delta-f-ta-ageing">
             <b>A24 &middot; Triangular contraction of the tibialis anterior of the ageing ankle</b>
-            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../simulator/en/?scenario=delta-f-ta-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../simulator/en/?scenario=delta-f-ta-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The tibialis anterior of an ankle of about 70 years follows a triangle of torque, up to 20% of its
               own maximum and back. <b>Look at</b> the spikes beside the torque: the units that are left start one
               after another as it rises.</p>
@@ -569,12 +570,12 @@
             <p><b>Change</b> the seed, and measure each unit with the function <code>delta_f</code> of
               <code>pyremoto</code>.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses
-              version 5 of the <a href="../ankle-model/">ankle model</a> (sections 35, 37.9 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. The file
+              version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 35, 37.9 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. The file
               <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code> gives the source of each change.</p>
           </li>
         </ol>
-        <h3 id="contraction-others">Other experiments on the current model</h3>
+        <h3 id="contraction-others">Other experiments with the current profile</h3>
         <div class="prose">
           <p>In a healthy person, with a main measure that does not reproduce people. Why each one is not one to
             start from:</p>
@@ -587,11 +588,11 @@
         <ol class="cat">
           <li id="delta-f-ta">
             <b>A20 &middot; Triangular contraction of the tibialis anterior up to 20% MVC</b>
-            <i>22 s &middot; delta-f-ta &middot; <a href="../../simulator/en/?scenario=delta-f-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>22 s &middot; delta-f-ta &middot; <a href="../../simulator/en/?scenario=delta-f-ta">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The torque of the tibialis anterior rises to 20% of its maximum and comes back in a triangle, the
               contraction used to estimate persistent inward currents in people (ΔF). <b>Look at</b> the spikes beside
               the torque: units start one after another as it rises.</p>
-            <p>The triangle of A13 on the ankle model. The rate of the 1800 axons of the tract goes from 0 to 27.95
+            <p>The triangle of A13 with the ankle profile. The rate of the 1800 axons of the tract goes from 0 to 27.95
               spikes/s in 10 s and back in 10 s, with the shape that makes the torque rise by 2% of the maximum per
               second (issue #160). The torque peaks at 5.5 N&middot;m, 20% of the 27.1 N&middot;m of the maximal
               contraction (A19).</p>
@@ -602,8 +603,8 @@
             <p><b>Change</b> the seed, and measure each unit with the function <code>delta_f</code> of
               <code>pyremoto</code>.</p>
             <p>The sensory fibres are off in this scenario, as they were in the runs compared with people. It uses
-              version 5 of the <a href="../ankle-model/">ankle model</a> (sections 37.9, 37.10 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+              version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 37.9, 37.10 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/delta-f-ta.diff.json</code> gives the source of each change.</p>
           </li>
@@ -856,11 +857,11 @@
         <ol class="cat">
           <li id="h-reflex-m-wave">
             <b>B12 &middot; H reflex and M wave of the soleus</b>
-            <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../simulator/en/?scenario=h-reflex-m-wave">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../simulator/en/?scenario=h-reflex-m-wave">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>A pulse on the nerve evokes the H reflex of the soleus at intensities below those of the M wave, as
               in people. <b>Look at</b> the EMG of the soleus: the M wave comes first, and the H reflex, about 23 ms
               later, is larger.</p>
-            <p>The experiment of B1 on the ankle model: one pulse of 1 ms and 12 mA on the posterior tibial nerve,
+            <p>The experiment of B1 with the ankle profile: one pulse of 1 ms and 12 mA on the posterior tibial nerve,
               at 5 ms, at rest. At seed 1 the M wave has 5.17 mV from peak to peak and the H reflex 7.70 mV.</p>
             <p>It was compared with the 12 people of Krenn et al. (2026) over eight widths of the pulse, from 50 to
               2000 µs (medians of seeds 6 to 10). The H reflex comes before the M wave at every width: its threshold
@@ -874,21 +875,21 @@
             <p><b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) to 7 mA: at seed 1 the reflex
               comes alone, with 8.65 mV and no motor axon firing. This is the example of the home screen and the
               scenario of task 3 of the <a href="../teaching/#task-3">teaching guide</a>.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 14.2, 14.8 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 14.2, 14.8 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/h-reflex-m-wave.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="h-reflex-depression">
             <b>B13 &middot; H-reflex depression at 1 Hz</b>
-            <i>9.1 s &middot; h-reflex-depression &middot; <a href="../../simulator/en/?scenario=h-reflex-depression">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>9.1 s &middot; h-reflex-depression &middot; <a href="../../simulator/en/?scenario=h-reflex-depression">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>Ten pulses on the nerve, one per second, evoke an H reflex that weakens along the train, somewhat
               less than in people. <b>Look at</b> the EMG of the soleus: the reflex falls from 4.33 mV at the first
               pulse to 2.32 mV at the tenth.</p>
             <p>B12 with a train of 10 pulses of 5.75 mA at 1 Hz in place of its one pulse (issue #151). The first H
               reflex is 0.46 to 0.58 of Hmax in seeds 1 to 5, with no M wave. What weakens is the synapse of the Ia
-              afferents on the motoneurons: in the whole ankle model it loses 7.5% at each spike and recovers with a
+              afferents on the motoneurons: in the whole ankle profile it loses 7.5% at each spike and recovers with a
               time constant of 2500 ms, a pair fitted to the 21 people of Ceñal Cisneros et al. (2026) (issue
               #188).</p>
             <p>The median reflex of pulses 2 to 10 is 38 to 46% below the first in seeds 1 to 5, where the people
@@ -902,15 +903,15 @@
             <p>From the first pulse to the tenth the motoneurons that fire in the reflex fall from 499 to 365 at
               seed 1. <b>Change</b> the frequency (Stimulation &rarr; Nerve Stimulation), with the end of the train
               and the duration of the run, to see the depression at another rate.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 14.1, 14.7 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 14.1, 14.7 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/h-reflex-depression.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="posterior-root-reflexes">
             <b>B14 &middot; Posterior root reflexes</b>
-            <i>105 ms &middot; posterior-root-reflexes &middot; <a href="../../simulator/en/?scenario=posterior-root-reflexes">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/posterior-root-reflexes.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>105 ms &middot; posterior-root-reflexes &middot; <a href="../../simulator/en/?scenario=posterior-root-reflexes">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/posterior-root-reflexes.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>Two pulses on the posterior roots of the spinal cord, 50 ms apart, evoke reflexes in the muscles of
               the leg. <b>Look at</b> the EMG of the soleus: the second reflex almost disappears, as in people.</p>
             <p>B12 with a stimulus of the posterior roots in place of the nerve (issue #110): the Ia afferents of
@@ -931,15 +932,15 @@
               roots) is not in this scenario, and the interneurons are off.</p>
             <p><b>Change</b> the frequency of the two nerves (Stimulation &rarr; Nerve Stimulation), with the end of
               the pair and the duration of the run, to see the second reflex at another interval.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 14.4, 14.5 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 14.4, 14.5 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/posterior-root-reflexes.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="m-wave-supramaximal">
             <b>B15 &middot; Supramaximal M wave, healthy</b>
-            <i>200 ms &middot; m-wave-supramaximal &middot; <a href="../../simulator/en/?scenario=m-wave-supramaximal">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>200 ms &middot; m-wave-supramaximal &middot; <a href="../../simulator/en/?scenario=m-wave-supramaximal">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>A pulse that fires every motor axon gives the largest M wave of a healthy soleus and its twitch.
               <b>Look at</b> the EMG and the force: the amplitude of the M wave is close to that of healthy
               people.</p>
@@ -954,8 +955,8 @@
               8.72 mV at seed 3, with the twitch at 446 and 447 N. The twitch was not compared with people here.</p>
             <p><b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) to 15 mA: at seed 1 only 502 of
               the 900 axons fire.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (section 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (section 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/m-wave-supramaximal.diff.json</code> gives the source of each
               change.</p>
@@ -963,7 +964,7 @@
         </ol>
         <h3 id="reflexes-variants">Variants</h3>
         <div class="prose">
-          <p>On the same model, with something changed in the person, as in ageing or in a disease. What each one
+          <p>With the same profile, with something changed in the person, as in ageing or in a disease. What each one
             changes:</p>
           <ul>
             <li>B16 &middot; <a href="#m-wave-motoneuron-loss">Supramaximal M wave after motoneuron loss</a>: half of
@@ -976,7 +977,7 @@
         <ol class="cat">
           <li id="m-wave-motoneuron-loss">
             <b>B16 &middot; Supramaximal M wave after motoneuron loss</b>
-            <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../simulator/en/?scenario=m-wave-motoneuron-loss">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../simulator/en/?scenario=m-wave-motoneuron-loss">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The largest M wave of the soleus and its twitch after the loss of half of its motoneurons, with part
               of the muscle fibres they left adopted by the others. <b>Look at</b> the EMG and the force beside those
               of B15: 86% of the M wave is left.</p>
@@ -992,15 +993,15 @@
             <p><b>Change</b> the reinnervated fraction to 0 (Parameters &rarr; Motoneurons, Loss of motoneurons):
               the CMAP falls to 2.56 mV and the twitch to 111 N, about a quarter of B15 with half its units, and the
               latency stays at 5.47 ms.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (section 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (section 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/m-wave-motoneuron-loss.diff.json</code> gives the source of each
               change.</p>
           </li>
           <li id="h-reflex-spasticity">
             <b>B17 &middot; H-reflex and M-wave curve, doubled Ia gain (spasticity model)</b>
-            <i>50 ms &middot; h-reflex-spasticity &middot; <a href="../../simulator/en/?scenario=h-reflex-spasticity">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>50 ms &middot; h-reflex-spasticity &middot; <a href="../../simulator/en/?scenario=h-reflex-spasticity">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>The H reflex of the soleus with Ia synapses twice as strong, a model of the hyperreflexia of
               spasticity. <b>Look at</b> the H reflex beside that of B12: over the recruitment curve it starts at
               lower intensities and grows larger, with the same M wave.</p>
@@ -1016,8 +1017,8 @@
               0.77, against 0.59 in B12. The M wave is that of B12: Mmax is 16.03 mV in both.</p>
             <p><b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) to 4 mA, here and in B12, to see
               the reflex only in this one.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (section 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. Its values were
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (section 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. Its values were
               chosen with these measures of people already seen, so the agreement is a calibration, not a prediction.
               The file <code>scenarios/calibrated/h-reflex-spasticity.diff.json</code> gives the source of each
               change.</p>
@@ -1409,7 +1410,7 @@
           <p class="lead">The spindle, the Golgi tendon organ and the afferent feedback, with the foot free to rotate:
             the scenarios where the mechanics closes the loop.</p>
         </div>
-        <h3 id="proprioception-others">Other experiments on the current model</h3>
+        <h3 id="proprioception-others">Other experiments with the current profile</h3>
         <div class="prose">
           <p>In a healthy person, with a main measure that does not reproduce people. Why each one is not one to
             start from:</p>
@@ -1422,11 +1423,11 @@
         <ol class="cat">
           <li id="ankle-perturbations">
             <b>E18 &middot; Ankle position perturbations during a light contraction</b>
-            <i>22 s &middot; ankle-perturbations &middot; <a href="../../simulator/en/?scenario=ankle-perturbations">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>22 s &middot; ankle-perturbations &middot; <a href="../../simulator/en/?scenario=ankle-perturbations">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>Quick movements of the ankle measure its stiffness and its stretch reflex during a light contraction.
               <b>Look at</b> the torque beside that of E8: the mean is the same, and the reflex that the movements
               evoke is much weaker.</p>
-            <p>E8 on the ankle model (issue #170): the ankle follows the same 20 s of pulse-step perturbations of
+            <p>E8 with the ankle profile (issue #170): the ankle follows the same 20 s of pulse-step perturbations of
               2°, recorded in a person, with the Ia afferents of the four muscles on. The 1800 axons of the tract fire
               at a constant 14.26 spikes/s, the rate that gives the mean torque of E8 from 2 to 22 s: −7.01 N&middot;m
               in seeds 1 to 5 (−6.94 to −7.07), against −7.03. The same identification as in E8 gives, at seed 1, an
@@ -1439,8 +1440,8 @@
               every one of them, and farther than in release 4.14.0 (25 and 4.0). The stiffness and the reflex gain of
               the ankle are outside the validity of ReMoto (section 25.7): do not take them as those of people.</p>
             <p><b>Change</b> the seed to see how much the identification moves with it.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 25.6, 25.7 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. The file
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 25.6, 25.7 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. The file
               <code>scenarios/calibrated/ankle-perturbations.diff.json</code> gives the source of each change.</p>
           </li>
         </ol>
@@ -1652,7 +1653,7 @@
         </div>
         <h3 id="demyelination-variants">Variants</h3>
         <div class="prose">
-          <p>On the same model, with something changed in the person, as in ageing or in a disease. What each one
+          <p>With the same profile, with something changed in the person, as in ageing or in a disease. What each one
             changes:</p>
           <ul>
             <li>G13 &middot; <a href="#position-task-ageing">Position task of the ageing ankle</a>: 40% of the
@@ -1663,18 +1664,18 @@
         <ol class="cat">
           <li id="position-task-ageing">
             <b>G13 &middot; Position task of the ageing ankle</b>
-            <i>10.5 s &middot; position-task-ageing &middot; <a href="../../simulator/en/?scenario=position-task-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle model, version 5, under test</a></i>
+            <i>10.5 s &middot; position-task-ageing &middot; <a href="../../simulator/en/?scenario=position-task-ageing">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a> &middot; <a href="../ankle-model/">ReMoto ankle profile, version 5, under test</a></i>
             <p>An ankle of about 70 years, with fewer and larger motor units, holds the foot still against a load.
               <b>Look at</b> the angle of the ankle: it fluctuates by about 0.03°, twice as much as a young ankle in
               the same model.</p>
-            <p>The position task of G4 on the ankle model, with the changes of age in the triceps surae (issue #114,
+            <p>The position task of G4 with the ankle profile, with the changes of age in the triceps surae (issue #114,
               section 35 of <code>MODEL-NOTES.md</code>): 40% of the motoneurons lost, from the largest down; the
               units that stay 1.32 times stronger and larger; the persistent currents scaled by 0.54; and a slow
               common input of depth 0.0055 on the command. The tibialis anterior is left as it is. The 1800 axons of
               the tract fire at 16.62 spikes/s on the plateau, the rate that brings the mean angle near the −0.12° of
               G4: it is −0.15° over seeds 1 to 5.</p>
             <p>From 4 to 10 s, low-passed at 20 Hz, the SD of the angle is 0.027° (0.023 to 0.032 in seeds 1 to 5).
-              The same task on the ankle model without the changes of age, which is not a public scenario, gives
+              The same task with the ankle profile without the changes of age, which is not a public scenario, gives
               0.012° (0.007 to 0.016) at 15.85 spikes/s: the old ankle fluctuates 2.2 times as much, and in every seed
               more than any seed of the young one. The increase comes from the loss, the reinnervation and the smaller
               persistent currents together, which were not measured apart. The slow input adds nothing that can be
@@ -1683,8 +1684,8 @@
               open data give the SD of the angle of older adults (issue #117), so this is a prediction of the
               model.</p>
             <p><b>Change</b> the seed to see how much the fluctuation moves with it.</p>
-            <p>It uses version 5 of the <a href="../ankle-model/">ankle model</a> (sections 35 and 37.15 of
-              <code>MODEL-NOTES.md</code>), which was adopted and has not been through the gate yet. The file
+            <p>It uses version 5 of the <a href="../ankle-model/">ankle profile</a> (sections 35 and 37.15 of
+              <code>MODEL-NOTES.md</code>), which was adopted and has not been tested with new data yet. The file
               <code>scenarios/calibrated/position-task-ageing.diff.json</code> gives the source of each change.</p>
           </li>
         </ol>
