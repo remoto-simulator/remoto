@@ -1911,7 +1911,7 @@ The highest rate is that of the command, and the level is what was measured with
 
 On a date still to be set, after the release of 4.14.0 (the notes of 2026-12-27 in section 42.5), one frozen model of the ankle
 is compared with data that took no part in its tuning (issue #187). This section says beforehand which data are still new, what is measured, against which people, and
-what counts as a hit. The gate ran on 2026-12-30, on the tag `v4.14.0`, and its result is the last note of section 42.5. The list and the rules proposed for a second gate are in section 42.6. The date of this section is that of the commit that put it on `master`. No number of ReMoto was
+what counts as a hit. The gate ran on 2026-12-30, on the tag `v4.14.0`, and its result is the last note of section 42.5. The list and the rules of the second gate, which did not run yet, are in section 42.6. The date of this section is that of the commit that put it on `master`. No number of ReMoto was
 computed for it, and none is given here.
 
 ### 42.1 The data already used
@@ -2990,7 +2990,7 @@ People have 40.4 to 43.3 ms, the calibrated model 50.0 and the original 43.5, ju
 
 Written on 2027-01-02, before any run. The *gate* is the test of the ankle profile with data that took no part in its tuning. The first one ran on version 3 (section 42.5). This section prepares the second.
 
-**It is a proposal.** It holds from the day the maintainer accepts the list, by a dated note here. No simulation was run for it, and no number of ReMoto was compared with a source of its list. A session that did not write it reviewed it on the same day, without seeing any result of the model, and this text has its corrections.
+**The maintainer accepted the list and its rules on 2027-01-02, and they hold from that day.** They change only by a dated note before the tag, and never for a result of the model. On that day the twelve measures of the first gate with version 5 were still running, and their result was kept closed until this list was decided. No simulation was run for it, and no number of ReMoto was compared with a source of its list. A session that did not write it reviewed it on the same day, without seeing any result of the model, and this text has its corrections.
 
 **The version tested is 5,** with the engine and the scenarios of release 4.15.0 (tag `v4.15.0`, [doi:10.5281/zenodo.25897517](https://doi.org/10.5281/zenodo.25897517)), which is public already. Another version needs a dated note before its runs, with the data that chose it, and none of those data may be of this list or of its reserves.
 
@@ -3293,16 +3293,15 @@ On 2027-01-01 the peak rate and the rates at recruitment and derecruitment of th
 
 #### What is missing before the tag
 
-1. The acceptance of this list, with its date. It should come before anyone who decides it opens the twelve measures with version 5.
-2. A second reading of the values, by another session, as in the note of 2026-12-23, and among them the two figures (13 and 18).
-3. The code: the order of the units by their potential, the brace height, the V wave, the two curves of the H reflex and the size of measure 24. It is tested with synthetic data or with sources already used.
-4. The fibres and the fat of the triceps surae, for the grid.
+1. A second reading of the values, by another session, as in the note of 2026-12-23, and among them the two figures (13 and 18), and the cut and the line of 16.
+2. The code: the order of the units by their potential, the brace height, the V wave, the two curves of the H reflex and the size of measure 24. It is tested with synthetic data or with sources already used.
+3. The fibres and the fat of the triceps surae, for the grid.
 
 #### The choices of this section
 
-They are recommendations, for the maintainer to accept or to change. The last four were decided on 2027-01-02.
+The maintainer accepted them with the list, on 2027-01-02. The last four were decided one by one, on the same day.
 
-| Choice | Recommended | The other way |
+| Choice | Accepted | The other way |
 |---|---|---|
 | a measure near a known value of the model: 13, 14, 18 and 20 | it stays, marked as not blind, and the count without them is published | only the others. The motor pool would have three, and no verdict |
 | the units | the largest potentials on the skin | the decomposition of the EMG of the grid |
