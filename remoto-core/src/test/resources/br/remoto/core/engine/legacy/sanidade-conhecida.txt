@@ -36,7 +36,6 @@ legacy-force-task-conduction-block | forca-negativa
 legacy-force-task-conduction-block-continuous | forca-negativa
 legacy-position-task | evento-fora-da-janela
 legacy-position-task | forca-negativa
-position-task-ageing | evento-fora-da-janela
 position-task-ageing | forca-negativa
 legacy-position-task-continuous | forca-negativa
 legacy-position-task-demyelinated | forca-negativa

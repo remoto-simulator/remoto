@@ -105,6 +105,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **The range of people of the reflex gain of the ankle in three tables of the model notes** (issue #194; sections 37.10, 37.12 and 37.15). It is 4.9 to 17.1 N·m·s/rad, with a median of 7.5, and not 8.2 to 19.6, with a median of 10.9. Both come from the
+  data of van 't Veld et al. (2021a); the old one was measured without taking the mean of the torque out first, as section 25.6 asks for and as the gain of the model was. With either range the model is below every person, and none of the 129 lines compared
+  with a range of people changes side, in version 3 with the exact pulse or in version 5. No value, no scenario and no result of the simulator changes.
 - **The user manual says that a tract takes at most 5,000 axons from a CSV file of spike trains**, the limit since 4.13.0 (issue #230). It still said 1,000. A test now holds the manual to the limits of the code.
 - **The knee angle of the gastrocnemii is said as the program has it** (issue #271). The page of the equations, the help of the parameter in the editor and the comment of the code said that the geometry exists with the knee at 0° only. MG and LG have it at 0° in the four joint models,
   and at 90° in the position task and the inverted pendulum, as the guide and the figure of the editor already said; SOL and TA do not depend on the knee. A test pins it through the joint models. No result of the simulator changes.
@@ -123,7 +126,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `h-reflex-m-wave` (B12), the example of the home screen, an M wave of 3.31 and 5.17 mV and an H reflex of 8.13 and 7.70 mV; `h-reflex-depression` (B13), a pulse of 5.55 and 5.75 mA, and a depression at 1 Hz of 20.5 (seeds 1 to 3) and 38 to 46% (seeds 1 to 5), where people have 57%;
   `posterior-root-reflexes` (B14), 5.8 and 6 mA, a second reflex of the soleus of 1.74 and 0.06 mV, which now almost disappears, as in people, while that of the tibialis anterior still does not; `m-wave-supramaximal` (B15), 25 and 30 mA, a CMAP of 11.43 mV in both and a twitch of 1027 and 446 N;
   `m-wave-motoneuron-loss` (B16), 25 and 30 mA, a CMAP of 9.86 and 9.83 mV and a twitch of 979 and 425 N; and `h-reflex-spasticity` (B17), Hmax/Mmax 0.77 in both, where B12 has 0.48 and 0.59. The pulse is stronger in B15 and B16 because the last motor axon now fires at 24 to 25.5 mA.
-  Tasks 3, 5 and 6 of the teaching guide have the new numbers, and the values to choose in the class are others. The engine does not change, and release 4.14.0 has the six as they were. The other calibrated scenarios are still to be made again.
+  Tasks 3, 5 and 6 of the teaching guide have the new numbers, and the values to choose in the class are others. The engine does not change, and release 4.14.0 has the six as they were.
+- **`ankle-perturbations` (E18) and `position-task-ageing` (G13) were made again on version 5 of the ankle model, and their results are others** (issue #194; section 37.15 of the model notes). Each one keeps its task and its name, with the Ia fibres on, and its command was searched again. In release 4.14.0 and now:
+  E18, 69.0 and 14.3 spikes/s for the same mean torque of −7.0 N·m, a stiffness of 25.2 and 21.4 N·m/rad and a reflex gain of 4.0 and −1.5 N·m·s/rad, both below the 10 people and farther from them than before; G13, 68.1 and 16.6 spikes/s, an SD of the angle of 0.092 and 0.027°, 1.65 and 2.2 times that of the young ankle with the same parameters.
+  The engine does not change, and release 4.14.0 has the two as they were. The ageing scenarios `delta-f-ta-ageing` (A24) and `force-variability-triceps-5-mvc-ageing` (A23) are still to be made again.
 - **A value of a table with more than 4 decimals is no longer rounded to 4** (engine suffix `num1`, issue #264). The columns of the original database had 4 decimals, and reading a scenario or saving it in the editor went on rounding to them without notice: one pulse
   every 15 s, written as 0.06667 Hz, ran at 0.0667 Hz, one every 14 992.5 ms, and 0.00005 was 0. Now 10 decimals are kept, enough for what somebody writes and few enough for the remainder of an account not to come in: 0.30000000000000004, as a sweep may write it,
   still gives the result of 0.3.

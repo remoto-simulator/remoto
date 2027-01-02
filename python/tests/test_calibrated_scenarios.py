@@ -192,7 +192,7 @@ def test_a_scenario_names_the_version_of_its_profile_by_its_number():
     named = {d.name[: -len(calibrated.SUFFIX)]: json.loads(d.read_text(encoding="utf-8")).get("profile") for d in DIFFS}
     current = f"ankle-{calibrated.profile(ADOPTED)['version']}"
     assert {n: p for n, p in named.items() if n not in WAITING and p != current} == {"h-reflex-m-wave-published-ia": None}
-    assert {n: p for n, p in named.items() if n in WAITING and p} == {"ankle-perturbations": "ankle-1"}
+    assert {n: p for n, p in named.items() if n in WAITING and p} == {}
 
 
 @pytest.mark.parametrize("profile", PROFILES, ids=lambda p: p.name)
@@ -298,7 +298,7 @@ AXON_LIMIT_HZ = 100.0  # the most that an axon of a tract keeps up (section 26.4
 #: The scenarios kept to compare, with values that the profile replaced: they are never on it.
 TO_COMPARE = set(calibrated.SHOWS_ANOTHER_VALUE)
 #: The scenarios that are not on the adopted profile yet. One that is made again leaves this list, and the test below then holds it.
-WAITING = {"ankle-perturbations", "delta-f-ta-ageing", "force-variability-triceps-5-mvc-ageing", "position-task-ageing"}
+WAITING = {"delta-f-ta-ageing", "force-variability-triceps-5-mvc-ageing"}
 #: What a scenario on the profile has with another value than the profile, on purpose. The reason is in the ``why`` of its diff.
 ON_PURPOSE = {
     "posterior-root-reflexes": {"settings.nerveStimulus.PTN.tauSensory"},

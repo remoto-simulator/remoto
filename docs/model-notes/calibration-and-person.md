@@ -1110,7 +1110,7 @@ counts as a change, and what would stop version 3, was written before the runs. 
 | plateau rate of the SOL at 10, 30 and 50% (spikes/s) | 7.3, 8.0, 8.7 | 7.1, 7.9, 8.7 | 5.6–8.6, 7.2–9.6, 7.9–10.0* |
 | slope of the rate against the force at 10, 30 and 50%, SOL (Hz per % MVC) | 0.47, 0.25, 0.19 | 0.39, 0.25, 0.20 | 0.13–0.68, 0.19–0.38, 0.15–0.45* |
 | median frequency of the EMG of the TA at 5, 10 and 20% (Hz) | 106.0, 112.5, 115.9 | 111.8, 112.5, 109.2 | 96.5 ± 15.2, 97.6 ± 18.0, 99.8 ± 19.6 |
-| reflex gain G (N·m·s/rad) and stiffness K (N·m/rad) of the stretch reflex, 4.9 N·m above rest, seeds 1 to 3 | −1.7, 20.1 | −1.5, 21.7 | 10.9 (8.2–19.6), 85.3 (66.2–96.4) |
+| reflex gain G (N·m·s/rad) and stiffness K (N·m/rad) of the stretch reflex, 4.9 N·m above rest, seeds 1 to 3 | −1.7, 20.1 | −1.5, 21.7 | 7.5 (4.9–17.1), 85.3 (66.2–96.4) |
 
 In the lines with *, the numbers in parentheses are the lowest and the highest person, not the quartiles.
 
@@ -1411,7 +1411,7 @@ The next table has them, each the median of the five seeds. *Fitted* says whethe
 | the same, between SOL–GM, SOL–GL and GM–GL | no | from 0.104, 0.115, 0.138* | 0.120, 0.119, 0.123† |
 | the same runs: variation of the intervals of SOL, GM and GL | no | 0.11–0.17 | 0.118, 0.115, 0.117 |
 | the same runs: SD of the force (% MVC) and rate of the SOL (spikes/s) | no | 0.21–1.00, to 10.3* | 0.48, 9.84 |
-| reflex gain G (N·m·s/rad) | no | 8.2–19.6 | −1.8† |
+| reflex gain G (N·m·s/rad) | no | 4.9–17.1 | −1.8† |
 | stiffness K (N·m/rad) | no | 66.2–96.4 | 21.9† |
 | **TA:** maximal torque at −15° (N·m) | no | 17.4–29.9 | 25.0 |
 | rate of the S, FR and FF units in the maximal contraction (spikes/s) | no | 28.1 ± 5.8; at most 33.2 ± 14.7 in a ramp | 36.9, 30.9, 36.7 |
@@ -1691,7 +1691,7 @@ Runs of 2027-01-01. **Version 5 of the profile is version 3 with the exact durat
 by five conditions written before its runs, two of which were corrected before any run that they judge (below). The five hold, and the maintainer adopted the set on 2027-01-01, with the maximal torque above people.
 
 It is the file `ankle-5.profile.json`, `"profile": "ankle-5"` in a diff, and from now on `"ankle"` is this version. Its status is *under test*, which means **adopted, and not yet through the gate**: the gate tested version 3 (section 42.5). Version 3 is as it was, value for value, in `ankle-3.profile.json`, and the gate and the examples of these notes name it by its number.
-No public scenario changed with it. Fifteen were then made again on it, and they are at the end of this section.
+No public scenario changed with it. Seventeen were then made again on it, and they are at the end of this section.
 
 **What changes from version 3**
 
@@ -1795,7 +1795,7 @@ The lines of the tibialis anterior are those of version 3 with seeds 1 to 5: no 
 | the same, between SOL–GM, SOL–GL and GM–GL | from 0.104, 0.115, 0.138* | 0.128, 0.124, 0.123† | 0.134, 0.136, 0.159 |
 | the same runs: variation of the intervals of SOL, GM and GL | 0.11–0.17 | 0.118, 0.116, 0.117 | 0.131, 0.111, 0.111 |
 | the same runs: SD of the force (% MVC) and rate of the SOL (spikes/s) | 0.21–1.00, to 10.3* | 0.47, 9.80 | 0.47, 9.19 |
-| reflex gain G (N·m·s/rad) | 8.2–19.6 | −1.7† | −1.4† |
+| reflex gain G (N·m·s/rad) | 4.9–17.1 | −1.7† | −1.4† |
 | stiffness K (N·m/rad) | 66.2–96.4 | 22.4† | 21.7† |
 | ΔF of the TA at 20% (spikes/s) | 3.36–4.98 | 2.73† | 2.73† |
 | **TA:** maximal torque at −15° (N·m) | 17.4–29.9 | 25.0 | 25.0 |
@@ -1827,6 +1827,9 @@ Of the 36 lines of section 41.7 that have a range of people, 31 are inside in bo
 - **The threshold of the H reflex, Hmax/Mmax and the M wave at Hmax** have the lowest and the highest median of the eight widths, and how many are inside. The other lines have the median and, in parentheses, the lowest and the highest seed.
 - **The maximal M wave of the soleus** is inside in the median, and one of the five seeds, 18.2 mV, is above people.
 - **In the train at 1 Hz with a first reflex of 19% of Mmax** there is no current for it in two of the three seeds: at the smallest current of the curve the reflex already has 22 and 21% of Mmax. So that line of section 37.12 is not in the table.
+- **The range of people of the reflex gain was corrected on 2027-01-01**, here and in the tables of sections 37.10 and 37.12: 4.9 to 17.1 N·m·s/rad, median 7.5, and not 8.2 to 19.6, median 10.9. Both come from the data of van 't Veld et al. (2021a), 10 people at −5 N·m.
+  The old one was measured without taking the mean of the torque out first, which adds to the gain (section 25.6). The gain of the model and the range of the stiffness were already without that error. With either range, versions 2, 3 and 5
+  of the profile are below every person, and, counted again by program in the seeds 6 to 10, none of the 129 lines changes side: 96 are inside in the base and 105 in version 5.
 
 **What is not known yet.** Only the lines that changed side were measured at half the step; the set that fits with the afferents on was not searched; and the gate has not been run on this version.
 
@@ -1868,6 +1871,17 @@ The highest rate is that of the command, and the level is what was measured with
 - **The twitch of B15 is 446 N and was 1027,** because the six take the twitch tensions of the profile. It was not compared with people.
 - **B15 and B16 came from B11 and now come from B12,** as B17, each with what its lesson is about and nothing else.
 - **The examples `ib_strength.py` and `reciprocal_strength.py` keep the former B14,** with which the numbers of sections 45.4 to 45.6 were made.
+
+**Two more, a light contraction and the position task, with the Ia fibres on.** Their commands were searched with seed 1, as a factor on the command of release 4.14.0.
+
+| scenario | axons of the tract | highest rate of an axon (spikes/s): 4.14.0, now | what it gives now | seeds |
+|---|---:|---:|---|---|
+| E18 `ankle-perturbations` | 1800 | 69.0, 14.3 | a mean torque of −7.01 N·m, that of E8 (−7.03); stiffness 21.4 (20.1 to 25.7) N·m/rad and reflex gain −1.5 (−1.6 to −1.2) N·m·s/rad | 1 to 5 |
+| G13 `position-task-ageing` | 1800 | 68.1, 16.6 | a mean angle of −0.15°, for the −0.12° of G4; the SD of the angle from 4 to 10 s, below 20 Hz, 0.027° (0.023 to 0.032) | 1 to 5 |
+
+- **E18 is farther from people than before.** Version 1 gave 25.2 and 4.0, and the people have 66.2 to 96.4 and 4.9 to 17.1, with the mean of the torque taken out (section 25.6). The stiffness and the reflex gain stay outside the validity of the model (section 25.7).
+- **In G13 the increase with age stays, and the angle fluctuates less than in release 4.14.0.** The same task without the changes of age, searched in the same way, has an SD of 0.012° (0.007 to 0.016) at 15.8 spikes/s, so the old ankle has 2.2 times that of the young one. In section 35 it was 0.092 against 0.056°, with the published parameters. Why both fell was not looked into.
+- **The slow input of G13 adds nothing to its SD,** which is 0.028° without it. The loss, the reinnervation and the persistent currents at 0.54 were not taken apart.
 - A scenario that is on another version of the profile, or on none, is still to be made again. B11 stays as it is, to compare.
 
 ## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
