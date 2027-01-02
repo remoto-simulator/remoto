@@ -104,7 +104,7 @@
     <details class="grupo" data-grupo="principais" th:unless="${#lists.isEmpty(mainScenarios)}">
       <summary>
         <span class="nome-grupo" th:text="#{scenarios.main}">Comece por aqui</span>
-        <span class="proposito" th:text="#{scenarios.main.purpose}">Os experimentos no modelo atual do tornozelo.</span>
+        <span class="proposito" th:text="#{scenarios.main.purpose}">Os experimentos com o perfil atual do tornozelo.</span>
       </summary>
       <ul class="lista-cenarios">
         <th:block th:each="s : ${mainScenarios}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>
@@ -137,7 +137,7 @@
           </ul>
         </section>
         <section class="parte outros" th:unless="${#lists.isEmpty(g.others)}">
-          <h3 class="nome-parte" th:text="#{scenarios.others(${#lists.size(g.others)})}">Outros experimentos do modelo atual (1)</h3>
+          <h3 class="nome-parte" th:text="#{scenarios.others(${#lists.size(g.others)})}">Outros experimentos com o perfil atual (1)</h3>
           <p class="proposito-parte" th:text="#{scenarios.others.purpose}">para que servem</p>
           <ul class="lista-cenarios">
             <th:block th:each="s : ${g.others}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>

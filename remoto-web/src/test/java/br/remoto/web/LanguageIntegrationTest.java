@@ -150,7 +150,7 @@ class LanguageIntegrationTest {
         int outros = contraction.indexOf("class=\"parte outros\"");
         assertThat(contraction.indexOf(">A23</span>")).as("A23 in Variantes").isBetween(variantes, outros);
         assertThat(contraction.indexOf(">A20</span>")).as("A20 in the others, above Legados").isBetween(outros, legados);
-        assertThat(contraction).contains("Comece por aqui (8)", "Variantes (2)", "Outros experimentos do modelo atual (1)");
+        assertThat(contraction).contains("Comece por aqui (8)", "Variantes (2)", "Outros experimentos com o perfil atual (1)");
         String principais = between(pt, "data-grupo=\"principais\"", "data-grupo=\"contraction\"");
         assertThat(principais).contains(">Comece por aqui</span>").containsSubsequence(">A22</span>", ">A16</span>", ">B12</span>")
                 .doesNotContain(">A23</span>", ">A1</span>");
