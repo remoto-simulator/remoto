@@ -3045,7 +3045,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 | 15 | motor pool | peak rate, SOL | Popesco et al. (2026), caffeine | 17 | – | 9.1 | 9.8 | 11.0 spikes/s |
 | 16 | motor pool | brace height, SOL | Popesco et al. (2026), caffeine | 15 | – | 35.9 | 43.1 | 51.1% |
 | 17 | motor pool | recruitment threshold, TA, in a trapezoid to 50% | Borzuola et al. (2023) | 17, 6 of them women | 30.8 ± 6.9 | 26.2 ᵃ | 30.8 ᵇ | 35.4% of the maximum ᵃ |
-| 18 | motor pool | CV of the torque, plantar flexion, at 20% | Mazara et al. (2018) | 12 men | 1.42 ± 0.87 | 0.84 ᵃ | 1.42 ᵇ | 2.00% ᵃ |
+| 18 | motor pool | CV of the torque, plantar flexion, at 20% | Mazara et al. (2018) | 12 men | 1.42 ± 0.86 | 0.84 ᵃ | 1.42 ᵇ | 2.00% ᵃ |
 | 19 | nerve | time to the peak of the twitch, TA | Inglis et al. (2017) | 20 men | 74.9 ± 9.4 | 68.6 ᵃ | 74.9 ᵇ | 81.2 ms ᵃ |
 | 20 | nerve | half relaxation of the twitch, triceps surae | Zoughaib et al. (2026) | 18, 3 of them women | 99 ± 13 | 90.3 ᵃ | 99.0 ᵇ | 107.7 ms ᵃ |
 | 21 | H reflex | V wave in the maximal contraction, SOL | Brietzke et al. (2026) | 30, 15 of them women | 0.46 ± 0.174 | 0.34 ᵃ | 0.46 ᵇ | 0.58 of the M wave ᵃ |
@@ -3080,7 +3080,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
   - *Units:* only those found again in the four conditions, some 15 per person at each level (776 units of 17 people at 35, 50 and 70%). K = 15. The grid was on the distal part of the muscle, placed by palpation and not by distances, so ReMoto leaves it at the centre that `grid_emg` has.
   - *Known:* the thresholds of earlier models in a trapezoid (section 15), and that of version 3 in a triangle to 20%, which is measure 3.
 - **18, CV of the torque in plantar flexion** ([doi:10.1016/j.jshs.2018.05.001](https://doi.org/10.1016/j.jshs.2018.05.001), open). 12 men, 25 ± 4 years. Seated, the hip at 90° and the knee at 100°, the ankle at 5° of dorsiflexion; a hold of 12 s at 20% of the maximum. The SD over the mean from 7 to 11 s, with no filter named.
-  - *The value* is the mean and the standard error, 1.42 ± 0.25%, drawn in its Fig. 3B and read by their pixels. The text has no number for it. Four bars of the figure are at 20%: this is the one of the isometric contraction (ISO) that matched the torque (20% TC). Its SD is more than half of its mean, so the values of the people are probably skewed, and the quartiles and the median taken from the mean and the SD are rough.
+  - *The value* is the mean and the standard error, 1.42 ± 0.25%, drawn in its Fig. 3B and read by their pixels. The text has no number for it. The SD comes from the value that was read, without rounding it first: 0.248 × √12 = 0.86. Four bars of the figure are at 20%: this is the one of the isometric contraction (ISO) that matched the torque (20% TC). Its SD is more than half of its mean, so the values of the people are probably skewed, and the quartiles and the median taken from the mean and the SD are rough.
   - *Two conditions that ReMoto does not have as they were.* The 20% is of the torque from 6.5 to 7 s of a maximal contraction of 12 s, and not of its peak, which is higher. And the knee was bent to take force from the gastrocnemii, while the model has no knee: its torque is that of the three muscles. ReMoto holds 20% of its maximum. The ramp is not given, and here it rises by 10% of the maximum per second.
   - *Known, not blind:* the SD of the force at 10, 30 and 50%, in the lines that chose version 5, and the slow input of the scenario, as in 13.
 - **19, time to the peak of the twitch of the tibialis anterior** ([doi:10.1007/s00421-016-3495-7](https://doi.org/10.1007/s00421-016-3495-7), CC BY 4.0). 20 men, 24 ± 2.4 years. Seated, the hip and the knee at 90°, the ankle at 20° of plantar flexion; pulses on the fibular nerve above the largest response. From the start of the M wave to the peak of the torque.
@@ -3274,7 +3274,7 @@ If the values of people are normal, half of them are a hit, 18% are near and 32%
 | 15 | 9.87 ± 1.63 ᵈ | 8.2 | 11.5 spikes/s |
 | 16 | 43.57 ± 10.18 ᵈ | 33.4 | 53.8% |
 | 17 | 30.8 ± 6.9 | 23.9 | 37.7% of the maximum |
-| 18 | 1.42 ± 0.87 | 0.55 | 2.29% |
+| 18 | 1.42 ± 0.86 | 0.56 | 2.28% |
 | 19 | 74.9 ± 9.4 | 65.5 | 84.3 ms |
 | 20 | 99 ± 13 | 86 | 112 ms |
 | 21 | 0.46 ± 0.174 | 0.29 | 0.63 of the M wave |
@@ -3310,7 +3310,7 @@ Written on 2027-01-02, after the maintainer accepted the list, and sent to the p
 | read in Fig. 5A, *placebo, Pre* | 41 or more | 18.6 | 72.3 | 43.4 ± 14.2 |
 | in the file, *caffeine* | 42 | 18.61 | 72.24 | 43.43 ± 14.06 |
 
-So the article gives the peak rate with the names of the file, and the brace height and the numbers of units with the other ones. Only its authors can say which are right.
+So the article does not use one set of names. Its Table 2 gives the peak rates with the names of the file. Its numbers of units there are those of the second moment, with the names the other way round (73 and 90 in the soleus, 157 and 159 in the medial gastrocnemius), and so is the brace height of Fig. 5A. Its SSD does not come out of the file with either set of names. Only its authors can say which are right.
 
 | Measure, by person | The file's *placebo* | The file's *caffeine* |
 |---|---|---|
@@ -3319,12 +3319,13 @@ So the article gives the peak rate with the names of the file, and the brace hei
 
 The rule takes the two in bold. In 16 the near band would go from 37.8 to 53.0%, the mean ± SD of the people, 45.42 ± 7.61. In that recording 29 units leave by the cut of 1, and K stays 5: 5.3 units with a rate per person. **The new values of 16 wait for the maintainer,** so that the tables of the list still have the old ones.
 
+There is another opinion, of the session that made the second reading: to keep the recording of the accepted list in both measures, so that no value changes after values were seen. In either case the result is published with the two recordings, and only one counts.
+
 #### The second reading of the values
 
-Another session read the values of 14, 17 and 19 to 24 again in their sources on 2027-01-02, and checked the conditions and the sums of 13 and 18, whose figures it did not have. It found no wrong number, and the doubt above. Its other notes changed this section on the same day:
+Another session read the values of the twelve measures again in their sources on 2027-01-02, those of 13, 15, 16 and 18 from the same figures and the same file as the first reading. It found no wrong number, and the doubt above. Its own sums gave the two tables above, in both recordings. Its other notes changed this section on the same day:
 
 - 22: the mean and the SD of the three days enter with two places, 13.23 ± 4.38. The third quartile goes from 16.1 to 16.2%, and the near band starts at 8.9 and not at 8.8%.
-- 18: the SD is 0.25 × √12 = 0.87, and was 0.86. The near band goes from 0.55 to 2.29%, and the quartiles stay.
 - 13, 15, 16, 17, 18 and 21 say more of what was read and of what is a choice of this list. None of their values changed.
 
 #### The fibres and the fat of the triceps surae
