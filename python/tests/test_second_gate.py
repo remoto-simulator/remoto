@@ -161,7 +161,9 @@ def test_the_bend_of_a_curve():
 
 def test_the_brace_height():
     def found(bend, **limits):
-        return m.brace_height(_bent(bend), TIMES, PERCENT, 11000.0, **limits)
+        value, why = m.brace_height(_bent(bend), TIMES, PERCENT, 11000.0, **limits)
+        assert math.isnan(value) == (why is not None)
+        return value
 
     # of the smoothed rate, which rounds the two ends of the curve: some points less than that of the rate itself, 24%
     assert 15 < found(2.9) < 24 and found(2.9) > found(2.0, smallest=0.1) + 4
@@ -170,19 +172,22 @@ def test_the_brace_height():
 
 
 def test_the_units_with_no_brace_height():
-    straight = m.brace_height(_bent(0.0), TIMES, PERCENT, 11000.0)
-    below = m.brace_height(_bent(-2.0), TIMES, PERCENT, 11000.0, smallest=0.0)
-    few = m.brace_height(_bent(2.9)[:9], TIMES, PERCENT, 11000.0)
-    late = m.brace_height(_spikes(lambda t: 8 + 0.0005 * (t - 3000), 3000, 15000), TIMES, PERCENT, 11000.0)
-    assert all(math.isnan(x) for x in (straight, below, few, late))
+    def why(train, percent=PERCENT, **limits):
+        value, reason = m.brace_height(train, TIMES, percent, 11000.0, **limits)
+        assert math.isnan(value)
+        return reason
+
+    assert why(_bent(1.0)) == m.SMALL and why(_bent(-2.0, top_ms=10500.0)) == m.BELOW and why(_bent(2.9)[:9]) == m.FEW
+    assert why(_spikes(lambda t: 8 + 0.0005 * (t - 3000), 3000, 15000)) == m.LATE
+    assert why(_bent(2.9), np.full_like(PERCENT, 20.0)) == m.NO_RISE
     # the limit of 200%: the same curve, whose value is above a lower limit
-    assert math.isnan(m.brace_height(_bent(2.9), TIMES, PERCENT, 11000.0, largest_percent=15.0))
+    assert why(_bent(2.9), largest_percent=15.0) == m.LARGE
 
 
 def test_the_line_of_the_brace_height_ends_at_the_peak_of_the_rate():
     # the peak of the rate at 9 s, where the torque is at 16%: what comes after it does not enter
     early = _bent(2.9, top_ms=9000.0)
-    assert m.brace_height(early, TIMES, PERCENT, 11000.0) == pytest.approx(100 * 2.9 / 12, abs=4)
+    assert m.brace_height(early, TIMES, PERCENT, 11000.0)[0] == pytest.approx(100 * 2.9 / 12, abs=4)
 
 
 def test_the_variation_of_the_torque():
@@ -475,6 +480,9 @@ class MadeUp(e.GridLab):
             rows.append({"value": v, **{k: row[k] for k in measures}})
         return rows
 
+    def _potentials_of(self, muscle):
+        return _potentials(muscle)
+
     def _simulate(self, scenario, series, muscles):
         MadeUp.calls += 1
         step, settings = scenario.step_ms, scenario.settings
@@ -509,7 +517,7 @@ class MadeUp(e.GridLab):
             if later:
                 trains = [np.concatenate([np.arange(20.0, 700.0, 15.0), t]) for t in trains]
             arrays[f"number:{muscle}"] = np.arange(1, len(trains) + 1)
-            arrays[f"potential:{muscle}"] = _potentials(muscle)
+            arrays[f"potential:{muscle}"] = self._potentials_of(muscle)
             arrays[f"twitch:{muscle}"] = np.ones(len(trains))
             arrays[f"counts:{muscle}"] = np.array([t.size for t in trains])
             arrays[f"spikes:{muscle}"] = np.concatenate(trains)
@@ -612,6 +620,12 @@ def test_the_triangle_has_the_peak_rate_and_the_brace_height(filled):
         assert w.detail["at_ms"] == pytest.approx(11000 + s.later_ms(model), abs=60)
         # a quarter of a sine is above its chord by 21% of its height at most, and the smoothing rounds its ends
         assert w.value == pytest.approx(21, abs=6) and 3 <= w.detail["units_with_value"] <= 5
+        # every unit without a value has its reason, and those with fewer than ten spikes are in the count of all
+        assert sum(w.detail["no_value"].values()) == 5 - w.detail["units_with_value"] and "no_value" not in v.detail
+        lost = dict(w.detail["all_no_value"])
+        few = lost.pop(m.FEW, 0)
+        assert sum(lost.values()) == w.detail["all_units"] - w.detail["all_units_with_value"] and few == 1
+        assert few + w.detail["all_units"] == np.count_nonzero(_thresholds("SOL") < 20)
 
 
 def test_the_recruitment_and_the_torque(filled):
@@ -651,6 +665,13 @@ def test_the_nerve_and_the_reflexes(filled):
             assert 45 <= one[24].detail["latency_ms"] <= 48
 
 
+def test_the_file_of_a_command_names_no_seed_that_is_not_there(filled):
+    out, _ = filled
+    for path in (out / "commands").glob("*.json"):
+        value = json.loads(path.read_text(encoding="utf-8"))["value"]
+        assert {"first_seed", "every_seed"} <= set(value) and not [k for k in value if k.startswith("seed")], path.name
+
+
 def test_a_response_that_is_not_there(coarse, monkeypatch, tmp_path):
     monkeypatch.setitem(globals(), "STRETCH", 0.0)
     found = e.SecondExperiment(MadeUp(tmp_path), s.CALIBRATED).value(24, 1.0, 11)
@@ -663,6 +684,23 @@ def test_a_pool_with_no_match_keeps_what_every_unit_gives(coarse, monkeypatch, t
     monkeypatch.setattr(sys.modules[__name__], "_potentials", lambda muscle: np.arange(30.0) if muscle == "SOL" else -np.arange(30.0)[:len(_thresholds(muscle))])
     found = e.SecondExperiment(MadeUp(tmp_path), s.COMPARATOR).value(13, 1.0, 11)
     assert found.value is None and found.why == e.NO_NUMBER[13] and found.all_units == pytest.approx(10, abs=0.15)
+
+
+def test_a_silent_muscle_stops_nothing(coarse, monkeypatch, tmp_path):
+    # the grid cannot be made of a muscle with no spikes, and it is not asked for
+    silent = Record({"seed": 11}, {"number:LG": np.array([1, 2]), "counts:LG": np.array([0, 0])})
+    monkeypatch.setattr(e, "record_of", lambda run, series, muscles: silent)
+    monkeypatch.setattr(m, "_on_the_skin", lambda *_, **__: pytest.fail("there is no EMG to make"))
+    found = e.GridLab(tmp_path)._record(None, [f"{e.DECOMPOSED}LG:0:100"], ["LG"])
+    assert np.isnan(found.arrays["potential:LG"]).tolist() == [True, True] and found.arrays[f"{e.DECOMPOSED}LG:0:100"].size == 0
+    # and the measures that need it have no value, with the reason
+    real = _thresholds
+    monkeypatch.setattr(sys.modules[__name__], "_thresholds", lambda muscle: real(muscle) + 1000 * (muscle == "LG"))
+    monkeypatch.setattr(MadeUp, "_potentials_of", lambda self, muscle: np.full(len(real(muscle)), np.nan) if muscle == "LG" else _potentials(muscle))
+    experiment = e.SecondExperiment(MadeUp(tmp_path / "made"), s.CALIBRATED)
+    for k in (13, 14):
+        value = experiment.value(k, 1.0, 11)
+        assert value.value is None and value.why == e.NO_NUMBER[k] and value.detail["units"]["LG"] == 0
 
 
 # ---------------------------------------------------------------------------- the real engine, in scenarios that are not of the list
@@ -697,6 +735,10 @@ def test_the_lab_keeps_the_grid_of_a_real_run(engine, tmp_path):
     assert found.dtype.kind == "i" and set(found.tolist()) <= set(fires)
     if found.size:
         assert min(fires[n] for n in found.tolist()) > np.median(list(fires.values()))
+    still = e.GridLab(tmp_path, jar=jar, java=java).run(c.constant(scenario, s.TIBIALIS, 0.0, 100.0), "still",
+                                                        series=[f"{e.DECOMPOSED}TA:0:100"], muscles=["TA"])
+    assert len(still.units("TA")[0]) == len(trains) and not any(t.size for t in still.units("TA")[0])
+    c.constant(scenario, s.TIBIALIS, 150.0, 1200.0)
     kept = e.GridLab(tmp_path, offline=True).run(scenario, "one", **asked)
     assert np.array_equal(kept.arrays["potential:TA"], potential)
 

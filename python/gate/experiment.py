@@ -70,6 +70,8 @@ class Experiment:
     #: When the torque of a constant command is read, and when its run ends.
     map_window, map_end = MAP_WINDOW, MAP_END
     no_number = NO_NUMBER
+    #: The names, in the file of a command, of what its search tried in the first seed and in all of them.
+    tried_in = ("seed_1", "seeds_1_to_5")
 
     @property
     def seeds(self) -> Sequence[int]:
@@ -164,7 +166,7 @@ class Experiment:
             size, more = _search(lambda x: level(x, self.seeds), goal, LEVEL_TOLERANCE * abs(maximum), size)
             return {"kind": contraction.kind, "points": points, "size": size, "maximum": maximum,
                     "maximum_at_hz": maximal["command_hz"], "whole_pool": maximal["whole_pool"],
-                    "level_percent": 100.0 * more[-1][1] / abs(maximum), "seed_1": tried, "seeds_1_to_5": more}
+                    "level_percent": 100.0 * more[-1][1] / abs(maximum), **dict(zip(self.tried_in, (tried, more)))}
 
         key = [scenario.data, maximum, contraction.level, contraction.kind]
         return self.lab.kept("commands", self._name(measure, "command"), key, make, slot=False)

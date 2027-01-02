@@ -136,9 +136,15 @@ def bend(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
     return distance, 100.0 * distance * line / (across * up)
 
 
+#: Why a unit has no brace height.
+FEW, LATE, NO_RISE = "fewer than ten spikes", "the peak of its rate comes after that of the torque", "its rate does not rise with the torque"
+BELOW, SMALL, LARGE = "its curve is below the line", "its curve is less than 1 from the line", "above 200%"
+
+
 def brace_height(train: np.ndarray, times_ms: np.ndarray, percent: np.ndarray, peak_ms: float, *, smallest: float = 1.0,
-                 largest_percent: float = 200.0, step_ms: float = 1.0) -> float:
-    """16: how far the smoothed rate of a unit bends away from a straight line on the way up of a triangle of torque (%).
+                 largest_percent: float = 200.0, step_ms: float = 1.0) -> tuple[float, str | None]:
+    """16: how far the smoothed rate of a unit bends away from a straight line on the way up of a triangle of torque (%),
+    and why there is no value (None with one).
 
     The curve is the smoothed rate (spikes/s) against the torque (% of the maximum), from the recruitment of the unit to the
     peak of its rate, and the value is that of :func:`bend`. ``peak_ms`` is the time of the peak of the torque.
@@ -148,14 +154,16 @@ def brace_height(train: np.ndarray, times_ms: np.ndarray, percent: np.ndarray, p
     if the value is above ``largest_percent``."""
     spikes = np.unique(train)
     if spikes.size < MIN_SPIKES:
-        return math.nan
+        return math.nan, FEW
     when = np.append(np.arange(spikes[0], spikes[-1], step_ms), spikes[-1])
     rate = np.asarray(_smoothed_rate(spikes, "svr", 0, 0.0)(when), dtype=float)
     top = int(np.argmax(rate))
     if when[top] > peak_ms:
-        return math.nan
+        return math.nan, LATE
     distance, value = bend(np.interp(when[:top + 1], times_ms, percent), rate[:top + 1])
-    return value if smallest <= distance and value <= largest_percent else math.nan
+    why = NO_RISE if math.isnan(distance) else BELOW if distance < 0 else SMALL if distance < smallest else \
+        LARGE if value > largest_percent else None
+    return (value, None) if why is None else (math.nan, why)
 
 
 def variation(series: Series, from_ms: float, to_ms: float) -> float:

@@ -8,6 +8,7 @@ units with the largest potentials on the skin, the calculations of the sources, 
 from __future__ import annotations
 
 import math
+from collections import Counter
 from functools import partial
 from typing import Any, Callable, Iterator, Sequence
 
@@ -44,13 +45,17 @@ class GridLab(Lab):
 
     def _record(self, run, series: Sequence[str], muscles: Sequence[str]) -> Record:
         found = record_of(run, [x for x in series if not x.startswith(DECOMPOSED)], muscles)
+        # a muscle in which no motoneuron fires has no output of spikes, and so no EMG of the grid
+        silent = {muscle for muscle in muscles if not found.arrays[f"counts:{muscle}"].any()}
         for muscle in muscles:
-            size = sm.potentials(run, muscle, run.seed)
-            found.arrays[f"potential:{muscle}"] = np.array([size[int(n)] for n in found.arrays[f"number:{muscle}"]])
+            numbers = found.arrays[f"number:{muscle}"]
+            size = dict.fromkeys(numbers.tolist(), math.nan) if muscle in silent else sm.potentials(run, muscle, run.seed)
+            found.arrays[f"potential:{muscle}"] = np.array([size[int(n)] for n in numbers])
         for name in series:
             if name.startswith(DECOMPOSED):
                 _, muscle, from_ms, to_ms = name.split(":")
-                found.arrays[name] = np.array(sm.decomposed(run, muscle, run.seed, float(from_ms), float(to_ms)), dtype=int)
+                units = [] if muscle in silent else sm.decomposed(run, muscle, run.seed, float(from_ms), float(to_ms))
+                found.arrays[name] = np.array(units, dtype=int)
         return found
 
 
@@ -58,6 +63,7 @@ class SecondExperiment(Experiment):
     """One model, ``calibrated``, ``comparator`` or ``fibres-on``, in one folder of runs."""
 
     no_number = NO_NUMBER
+    tried_in = ("first_seed", "every_seed")
 
     def __init__(self, lab: Lab, model: str):
         super().__init__(lab, model)
@@ -150,11 +156,15 @@ class SecondExperiment(Experiment):
         def of(record: Record, detail: dict[str, Any], counts: dict[str, int | None]) -> tuple[float, dict[str, Any]]:
             trains = self._fire(record, "SOL", m.MIN_SPIKES, counts["SOL"])
             if measure == 15:
-                each = m.peak_rate_of_units(trains) if trains else []
-            else:
-                each = [sm.brace_height(t, *self._percent(record, detail), detail["at_ms"]) for t in trains]
-            value, count = sm.mean(each)
-            return value, {"units": len(trains), "units_with_value": count}
+                value, count = sm.mean(m.peak_rate_of_units(trains) if trains else [])
+                return value, {"units": len(trains), "units_with_value": count}
+            each = [sm.brace_height(t, *self._percent(record, detail), detail["at_ms"]) for t in trains]
+            why = Counter(x for _, x in each if x is not None)
+            if counts["SOL"] is None:
+                # the units with fewer spikes are never among those that count
+                why[sm.FEW] += len(self._fire(record, "SOL", 1, None)) - len(trains)
+            value, count = sm.mean([x for x, _ in each])
+            return value, {"units": len(trains), "units_with_value": count, "no_value": dict(why)}
 
         return self._over(measure, step_factor, seed, of)
 

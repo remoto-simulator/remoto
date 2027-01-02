@@ -3362,6 +3362,8 @@ Written on 2027-01-02, with the code of the analysis (`python/gate/second_*.py`)
 | 13, 14, 17 and 18 | the shape of the ramp | the command rises in a straight line, as in the first gate, and not the torque, which rises slower at the start and faster at the end than that of the people. The level of the hold is that of the list, and a threshold is read in the torque that the model has at that instant. In 15 and 16 it is the torque that goes up and down in straight lines |
 | 13, 14 and 17 | the threshold of a unit that starts during the hold | the torque at its first spike, as for the others |
 | 13 and 14 | a pair at the limit of 10% | the unit that counts is above 10%, and the unit of the other muscle within 1% of it may be at 10% or below |
+| 15 and 16 | when the torque has its peak | at the centre of the 500 ms with the largest mean torque, which is also the peak whose level is held at 20%. In 16 a unit whose smoothed rate has its peak after that instant has no value, by the cut of the list. The predictions keep how many units go out for each reason |
+| 13 to 17 | a muscle in which no motoneuron fires | it has no unit, and a measure that needs it has no value in that seed |
 | 14 | the mean rate | the mean of 1 over each interval, without the intervals above 250 ms |
 | 17 | the decomposition, which is only published | the noise 30 dB below the signal. A unit is found if the rate of agreement is 0.3 or more (section 36) |
 | 18 | when the 12 s start | with the ramp: the window is from 7 to 11 s after its start |
