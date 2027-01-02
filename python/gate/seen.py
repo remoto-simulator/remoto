@@ -47,6 +47,8 @@ PURPOSE = ("comparison only: these twelve measures had been seen when this versi
            "proves nothing about the model and does not count in the second gate")
 #: What may differ between the tag whose model runs and the checkout: the programs of the gate, their tests and the notes.
 NOT_THE_MODEL = ("python/gate/", "python/tests/", "docs/", "CHANGELOG.md", "MODEL-NOTES.md")
+#: But the tasks of the measures, which are in the first of them, decide the results.
+TASKS = "python/gate/tasks/"
 #: How far the value of a measure, calculated again from the same run, may be from the deposited one: the regression of measure 1 has
 #: an iterative solver, and its last digits depend on the library.
 SAME_VALUE = 1e-6
@@ -62,7 +64,9 @@ def frozen(tag: str, root: Path = c.REPO) -> dict[str, str]:
     if changed:
         raise predict.NotReady(f"the checkout has changes:\n{changed}")
     tagged = predict._git(root, "rev-parse", f"refs/tags/{tag}^{{commit}}")
-    moved = [p for p in predict._git(root, "diff", "--name-only", tagged, "HEAD").splitlines() if not p.startswith(NOT_THE_MODEL)]
+    # without renames, a file that left its place is listed there too
+    moved = [p for p in predict._git(root, "diff", "--name-only", "--no-renames", tagged, "HEAD").splitlines()
+             if p.startswith(TASKS) or not p.startswith(NOT_THE_MODEL)]
     if moved:
         raise predict.NotReady(f"the model is not that of {tag}: {len(moved)} files differ, such as {moved[0]}")
     return {"tag": tag, "tag_commit": tagged, "commit": predict._git(root, "rev-parse", "HEAD"),
@@ -90,6 +94,16 @@ def write(lab: Lab, version: dict[str, Any]) -> Path:
     path = lab.out / f"seen-{c.PROFILE}.json"
     _write(path, lambda file: file.write(predict._json(data)))
     return path
+
+
+def defects(data: dict[str, Any]) -> int:
+    """How many values are missing by a defect of the analysis, which is no miss of the model. It says each one."""
+    failed = [v for v in data["values"] if (v["why"] or "").startswith(experiment.DEFECT)]
+    for v in failed:
+        print(f"measure {v['measure']}, seed {v['seed']}, step x{v['step_factor']:g}: {v['why']}", file=sys.stderr)
+    if failed:
+        print(f"{len(failed)} values are missing by a defect of the analysis: mend it before comparing.", file=sys.stderr)
+    return len(failed)
 
 
 # ---------------------------------------------------------------------------- does the engine still give the runs of the gate?
@@ -231,6 +245,9 @@ def _deposited(path: Path) -> dict[str, Any]:
 def _same(args: argparse.Namespace, jar: Path, say: Callable[[str], None]) -> int:
     """Version 3 and the model before the calibration, by the code and the engine of today. The folder of the gate is only read."""
     deposited = _deposited(args.predictions)
+    out = args.out and args.out.resolve()
+    if out and out.is_relative_to(args.first.resolve()):
+        raise predict.NotReady("--out has to be another folder: that of the gate is only read, and has the runs to compare with")
     with as_labelled(json.loads((args.first / "version.json").read_text(encoding="utf-8"))["model"]):
         values = values_again(Reader(args.first), deposited, args.measures)
         wrong = [v for v in values if not v["same"]]
@@ -245,7 +262,6 @@ def _same(args: argparse.Namespace, jar: Path, say: Callable[[str], None]) -> in
             one = experiment.Experiment(reader, model)
             for measure in args.measures:
                 one.value(measure, args.step_factor, args.seed)
-        out = args.out.resolve()
         predict._same_folder(out, {"engine": predict.engine_of(jar, args.java), "jar_sha256": hashlib.sha256(jar.read_bytes()).hexdigest()})
         runs = runs_again(reader, Lab(out, jobs=args.jobs, jar=jar, java=args.java), say)
     other = [r["label"] for r in runs if not r["same"]]
@@ -287,6 +303,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.what == "compare":
             data = json.loads(args.file.read_text(encoding="utf-8"))
+            if data.get("code_sha256") != (now := predict.code_sha256()):
+                raise predict.NotReady(f"the values came from another version of the analysis ({data.get('code_sha256')}), and this one is {now}")
             found = compared(data, _deposited(args.predictions))
             head = {"purpose": PURPOSE, "profile": data["profile"], **{k: data[k] for k in ("tag", "commit", "engine", "seeds")}}
             page, stem = text(found, head), args.file.with_suffix("")
@@ -318,7 +336,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.what == "write":
             path = write(Lab(out, offline=True), version)
             print(f"{path}\nSHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}\n{PURPOSE}")
-            return 0
+            return 3 if defects(json.loads(path.read_text(encoding="utf-8"))) else 0
         experiment.run(Lab(out, jobs=args.jobs, jar=jar, java=args.java, say=say), args.measures, (c.CALIBRATED,))
         say("done: every run asked for is in the folder")
         return 0

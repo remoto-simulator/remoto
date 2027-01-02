@@ -128,7 +128,7 @@ def test_the_hits_are_by_the_rule_of_the_gate_and_there_is_no_verdict():
 
 
 def test_the_model_is_that_of_the_tag_and_the_programs_may_be_newer(tmp_path):
-    for path in ("python/gate/a.py", "scenarios/b.json"):
+    for path in ("python/gate/a.py", "scenarios/b.json", "python/gate/tasks/c.json"):
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / path).write_bytes(b"1\n")
     _git(tmp_path, "init")
@@ -144,10 +144,15 @@ def test_the_model_is_that_of_the_tag_and_the_programs_may_be_newer(tmp_path):
     _git(tmp_path, "commit", "-a", "-m", "two")
     said = seen.frozen("v1", tmp_path)
     assert said["tag"] == "v1" and said["commit"] != said["tag_commit"] and len(said["tag_commit"]) == 40
-    (tmp_path / "scenarios/b.json").write_bytes(b"2\n")
-    _git(tmp_path, "commit", "-a", "-m", "three")
-    with pytest.raises(predict.NotReady, match="1 files differ, such as scenarios/b.json"):
-        seen.frozen("v1", tmp_path)
+    for path, change in (("scenarios/b.json", lambda p: p.write_bytes(b"2\n")),
+                         ("scenarios/b.json", lambda p: p.rename(tmp_path / "python/gate/b.json")),
+                         ("python/gate/tasks/c.json", lambda p: p.write_bytes(b"2\n"))):
+        change(tmp_path / path)
+        _git(tmp_path, "add", "-A")
+        _git(tmp_path, "commit", "-m", "three")
+        with pytest.raises(predict.NotReady, match=f"1 files differ, such as {path}"):
+            seen.frozen("v1", tmp_path)
+        _git(tmp_path, "reset", "--hard", said["commit"])
 
 
 def test_the_jar_is_that_of_the_tag(monkeypatch):
@@ -203,3 +208,27 @@ def test_the_deposited_file_is_the_one_of_the_notes(tmp_path):
 def test_the_program_asks_for_what_a_command_needs():
     done = subprocess.run([sys.executable, str(GATE / "seen.py"), "run", "--profile", "ankle-5"], capture_output=True, text=True)
     assert done.returncode == 2 and "run needs tag, out" in done.stderr
+
+
+def test_a_defect_of_the_analysis_is_said(capsys):
+    values = [{"measure": 1, "seed": 2, "step_factor": 0.5, "why": why} for why in (None, "no reflex", f"{experiment.DEFECT}: KeyError: x")]
+    assert seen.defects({"values": values[:2]}) == 0 and capsys.readouterr().err == ""
+    assert seen.defects({"values": values}) == 1
+    assert "measure 1, seed 2, step x0.5: " in capsys.readouterr().err
+
+
+def test_values_of_another_analysis_are_refused(tmp_path, capsys):
+    path = tmp_path / "seen-ankle-5.json"
+    path.write_text(json.dumps({"purpose": seen.PURPOSE, "code_sha256": "other", "values": []}), encoding="utf-8")
+    assert seen.main(["compare", str(path), "--predictions", str(path)]) == 2
+    assert "another version of the analysis (other)" in capsys.readouterr().err
+
+
+def test_the_folder_of_the_gate_takes_no_runs(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(seen, "_deposited", lambda path: {"values": []})
+    jar = tmp_path / "x.jar"
+    jar.write_bytes(b"")
+    for out in (tmp_path, tmp_path / "in"):
+        assert seen.main(["same", "--first", str(tmp_path), "--predictions", "p", "--out", str(out), "--jar", str(jar)]) == 2
+        assert "another folder" in capsys.readouterr().err
+    assert [p.name for p in tmp_path.iterdir()] == ["x.jar"]
