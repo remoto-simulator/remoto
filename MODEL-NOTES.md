@@ -482,6 +482,7 @@ changes. A new section takes the next number, in the file of its theme.
   - <a name="423-the-rules"></a>[42.3 The rules](docs/model-notes/calibration-and-person.md#423-the-rules)
   - <a name="424-the-provisional-decisions"></a>[42.4 The provisional decisions](docs/model-notes/calibration-and-person.md#424-the-provisional-decisions)
   - <a name="425-the-dated-notes"></a>[42.5 The dated notes](docs/model-notes/calibration-and-person.md#425-the-dated-notes)
+  - <a name="426-the-second-gate-the-list-and-the-rules-issue-280"></a>[42.6 The second gate: the list and the rules (issue #280)](docs/model-notes/calibration-and-person.md#426-the-second-gate-the-list-and-the-rules-issue-280)
 - <a name="43-where-the-continuous-membrane-comes-from-issue-191"></a>[43. Where the continuous membrane comes from (issue #191)](docs/model-notes/motoneurons.md#43-where-the-continuous-membrane-comes-from-issue-191)
   - <a name="431-where-the-thresholds-of-the-spike-come-from"></a>[43.1 Where the thresholds of the spike come from](docs/model-notes/motoneurons.md#431-where-the-thresholds-of-the-spike-come-from)
   - <a name="432-the-continuous-membrane-against-neuron"></a>[43.2 The continuous membrane against NEURON](docs/model-notes/motoneurons.md#432-the-continuous-membrane-against-neuron)

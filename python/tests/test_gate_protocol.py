@@ -4,10 +4,12 @@ The gate compares the frozen model with data that took no part in its tuning, so
 which data it has already used. The inventory of section 42.1 says it, and these tests keep it whole: a new
 dataset, a new source in the validity matrix or in a calibrated scenario fails here until it has its row, and
 a source of the list of the gate fails here if a value was chosen with it. The gate ran on 2026-12-30, so
-its sources are compared, and not never used.
+its sources are compared, and not never used. Section 42.6 has the list of the second gate, which did not run: its
+sources are never used, and its intervals and its chances are computed again here.
 """
 import json
 import re
+from math import comb
 from pathlib import Path
 
 import pytest
@@ -103,3 +105,71 @@ def test_the_measures_of_the_gate_are_of_sources_only_compared():
             assert _classes(*key) - {"never used"} == {"compared"}, f"measure {m[0]}: {key} is not in the inventory as compared"
     studies = [m[source] for m in measures]
     assert max(studies.count(s) for s in studies) <= 2, "at most two measures per study"
+
+
+def _tables(number: str) -> dict[str, list[dict[str, str]]]:
+    """The tables of a section, each by its first two headers, with its rows as dictionaries."""
+    tables, block = {}, []
+    for line in _section(number).splitlines() + [""]:
+        if line.startswith("|"):
+            block.append(line)
+        elif block:
+            header, *rows = _rows("\n".join(block))
+            tables[" / ".join(header[:2])] = [dict(zip(header, row)) for row in rows]
+            block = []
+    return tables
+
+
+def _second_gate() -> list[dict[str, str]]:
+    return _tables("42.6")["# / Group"]
+
+
+def _number(cell: str) -> float:
+    return float(re.match(r"\d+(?:\.\d+)?", cell)[0])
+
+
+def test_the_list_of_the_second_gate_has_only_sources_never_used():
+    measures = _second_gate()
+    assert [m["#"] for m in measures] == [str(n) for n in range(13, 25)], "the numbers go on from the first gate"
+    assert {m["Group"] for m in measures} == GROUPS
+    reserves = _tables("42.6")["Group / Phenomenon"]
+    assert {r["Group"] for r in reserves} <= GROUPS
+    first = {key for m in _rows(_section("42.2"))[1:] if m[0].isdigit() for key in _cited(" ".join(m))}
+    for m in measures + reserves:
+        cited = _cited(m["Source"])
+        assert cited, f"{m['Phenomenon']} names no source"
+        for key in cited:
+            # a source compared in the first gate, or any other with a class besides never used, cannot be in the list
+            assert _classes(*key) == {"never used"}, f"{m['Phenomenon']}: {key} is not in the inventory as never used"
+            assert key not in first, f"{m['Phenomenon']}: {key} is of the first gate"
+    studies = [m["Source"] for m in measures]
+    assert max(studies.count(s) for s in studies) <= 2, "at most two measures per study"
+
+
+def test_the_intervals_of_the_second_gate_are_the_mean_and_two_thirds_of_the_sd():
+    computed = 0
+    for m in _second_gate():
+        if "±" not in m["Mean ± SD"]:
+            continue
+        mean, sd = (float(x) for x in m["Mean ± SD"].split("±"))
+        written = [m[c] for c in ("First quartile", "Median", "Third quartile")]
+        for cell, value in zip(written, (mean - 0.67 * sd, mean, mean + 0.67 * sd)):
+            digits = len((re.match(r"[\d.]+", cell)[0].split(".") + [""])[1])
+            assert abs(_number(cell) - value) <= 0.5 * 10 ** -digits + 1e-9, f"measure {m['#']}: {cell} against {value:.3f}"
+        computed += 1
+    assert computed == 9
+
+
+def test_the_hits_of_the_second_gate_are_at_least_half_and_their_chances_are_right():
+    table = _tables("42.6")["Group / Measures"]
+    chances = {"Chance of a person taken at random (1 in 2 each)": 0.5, "Chance of a model with 1 in 4 each": 0.25}
+    counted = [m["Group"] for m in _second_gate()]
+    for row in table:
+        n, needed = int(row["Measures"]), int(row["Hits needed"])
+        assert needed == (n + 1) // 2, f"{row['Group']}: at least half of {n}"
+        if row["Group"] in GROUPS:
+            assert counted.count(row["Group"]) == n, f"{row['Group']}: the list has another number of measures"
+        for column, p in chances.items():
+            chance = sum(comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(needed, n + 1))
+            assert row[column] == f"{100 * chance:.0f}%", f"{row['Group']}: {column}"
+    assert {row["Group"] for row in table} >= GROUPS
