@@ -3217,7 +3217,7 @@ The rules of section 42.3 and the decisions of section 42.4 hold, but for these.
 - **Why not the decomposition itself.** It would be closer to the study. But in ReMoto it was tested only in the tibialis anterior, its result depends on the level of the noise, and with the noise 20 dB below the signal it keeps units that do not exist (section 36). The order by the potential needs no noise and no threshold.
 - **Published too, and not counted:** the result with every unit that fires, and in measure 17 the one with the units that the decomposition finds.
 - **It still leans to the strong units.** `grid_emg` gives each unit a number of fibres that follows the force of its twitch, so a strong unit has a larger potential, and only the depth and the place under the grid mix the order. Recordings lean the same way. How far the two orders differ in the pools of the profile was not computed: it needs a run, and it changes nothing in the rule.
-- **Its limits.** The conductor of `grid_emg` is flat, and its fibres are those of the tibialis anterior. For the soleus and the gastrocnemii the length of the fibres and the fat under the skin have to be chosen from a source, before the tag and by a dated note.
+- **Its limits.** The conductor of `grid_emg` is flat, and its fibres are those of the tibialis anterior. For the soleus and the gastrocnemii the length of the fibres and the fat under the skin have to be chosen from a source, before the tag and by a dated note. It is below, in *The fibres and the fat of the triceps surae*.
 - **If the rule gives no unit** in a seed, no matched units in 13 and 14, or none above the cut in 16, that seed has no value. With fewer than three seeds with a value, the measure is a miss.
 
 **What does not change:** the median of five seeds between the quartiles, at the step of the scenario and at half of it; `subjectSeed` not set; the force as a fraction of the maximal torque of section 46.1; the command found by the torque alone, within 1%; the stimulus as in people; changes only by a dated note before the tag, and never for a result of the model; the distances to the median of people published.
@@ -3287,6 +3287,23 @@ If the values of people are normal, half of them are a hit, 18% are near and 32%
 - **The comparator** has the same three words.
 - **The first gate does not get them.** Its results are known, and a band made now would be made after them.
 
+#### The fibres and the fat of the triceps surae
+
+Chosen on 2027-01-02, before any run, for the grid of electrodes that orders the units of 13 to 16. None of the sources is on the list or in a reserve. The two of the fat had never been used in ReMoto, and only these thicknesses were taken from them.
+
+| Muscle | Length of the fibres | Fat between the skin and the muscle |
+|---|---|---|
+| soleus | 44 mm | 10.3 mm |
+| medial gastrocnemius | 51 mm | 6.3 mm |
+| lateral gastrocnemius | 59 mm | 6.3 mm, **with no source of its own** |
+| tibialis anterior | 68.3 mm, as `grid_emg` has it | that of the scenario, as `grid_emg` has it |
+
+- **The fibres** are those of Table 1 of Arnold et al. (2010, [doi:10.1007/s10439-009-9852-5](https://doi.org/10.1007/s10439-009-9852-5)): 4.4, 5.1 and 5.9 cm. They are of the cadavers of Ward et al. (2009), from which the length of the tibialis anterior comes. They are not the lengths that the Hill muscle of the scenarios has, 4.9, 5.7 and 6.4 cm, for which no source is recorded.
+- **The fat over the soleus** is from Muckelt et al. (2022, [doi:10.1038/s41598-022-17507-2](https://doi.org/10.1038/s41598-022-17507-2), CC BY 4.0): 20 healthy people, 10 of them women, 29 ± 3 years, by ultrasound, at a third of the way from the Achilles tendon to the back of the knee and 3 cm to the medial side. Their Table 4 has 11.3 ± 4.3 mm, **from the top of the skin to the muscle**. The conductor of `grid_emg` has a layer of its own for the skin, of 1 mm, so that 1 mm is taken from it. The article does not give the thickness of the skin.
+- **The fat over the medial gastrocnemius** is from Sung et al. (2013, [doi:10.1016/j.clinph.2012.07.013](https://doi.org/10.1016/j.clinph.2012.07.013), its open copy): 18 healthy people, 9 of them women, 19 to 83 years, by ultrasound, at the middle of the muscle. The mean is 6.28 mm, from 2 to 12 mm, and it did not follow the age (R² 0.05). The article calls it subcutaneous fat and does not say if it counts the skin; here none is taken from it.
+- **The fat over the lateral gastrocnemius:** no open source with a number was found. It takes that of the medial one. This counts only in 13 and 14, where the LG has 10 units.
+- **What it changes.** The fat makes every potential of a muscle smaller and wider. It changes the order of its units only by making their depth weigh less beside their size. The order is made inside each muscle, so a difference between two muscles does not matter.
+
 #### The rates of the tibialis anterior that were read
 
 On 2027-01-01 the peak rate and the rates at recruitment and derecruitment of this muscle, in version 5, were read by the same session that writes this list. So no rate of the tibialis anterior is on the list. The rate on the plateau at 50% is only a reserve. The recruitment threshold of measure 17 was not read.
@@ -3295,7 +3312,6 @@ On 2027-01-01 the peak rate and the rates at recruitment and derecruitment of th
 
 1. A second reading of the values, by another session, as in the note of 2026-12-23, and among them the two figures (13 and 18), and the cut and the line of 16.
 2. The code: the order of the units by their potential, the brace height, the V wave, the two curves of the H reflex and the size of measure 24. It is tested with synthetic data or with sources already used.
-3. The fibres and the fat of the triceps surae, for the grid.
 
 #### The choices of this section
 
