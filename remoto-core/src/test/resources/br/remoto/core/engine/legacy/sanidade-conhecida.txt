@@ -56,7 +56,6 @@ legacy-full-model | forca-negativa
 legacy-ankle-impedance | forca-negativa
 legacy-antidromic-stimulation | evento-fora-da-janela
 legacy-force-variability | evento-fora-da-janela
-force-variability-triceps-5-mvc-ageing | evento-fora-da-janela
 legacy-hill-muscle | evento-fora-da-janela
 legacy-recurrent-inhibition | evento-fora-da-janela
 legacy-motor-unit-pool-emg | evento-fora-da-janela

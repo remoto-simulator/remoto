@@ -123,7 +123,7 @@
         <div class="tbl-wrap"><table class="am-versions">
             <thead><tr><th>Versão</th><th>O que mudou</th><th>Situação</th><th>Notas</th></tr></thead>
             <tbody>
-              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Reúne valores encontrados um de cada vez, em estudos separados da calibração.</td><td>Usada pelos cenários públicos desta página.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">seção 37.1</a></td></tr>
+              <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-1.profile.json" target="_blank" rel="noopener"><code>ankle-1</code></a></td><td>Reúne valores encontrados um de cada vez, em estudos separados da calibração.</td><td>Guardada, para repetir resultados anteriores.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#371-the-inventory" target="_blank" rel="noopener">seção 37.1</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-2.profile.json" target="_blank" rel="noopener"><code>ankle-2</code></a></td><td>Os valores escolhidos em conjunto, depois de correções do motor, cada um com a sua fonte.</td><td>Guardada, para repetir resultados anteriores.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#379-version-2-issue-202" target="_blank" rel="noopener">seção 37.9</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-3.profile.json" target="_blank" rel="noopener"><code>ankle-3</code></a></td><td>A versão 2 com mais axônios nos tratos descendentes, para que a força máxima não peça mais de 100 disparos/s de cada axônio.</td><td>Foi testada no marco, e não passou. Guardada, para repetir resultados anteriores.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3710-version-3-more-axons-each-one-slower-issue-230" target="_blank" rel="noopener">seção 37.10</a></td></tr>
               <tr><td><a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/profiles/ankle-4.profile.json" target="_blank" rel="noopener"><code>ankle-4</code></a></td><td>A versão 3 com uma condutância menor do potássio lento nos motoneurônios do tríceps sural. Ganhou três comparações com pessoas e perdeu três.</td><td>Tentada e não adotada. Guardada para que a busca possa ser repetida.</td><td><a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/calibration-and-person.md#3712-the-search-for-version-4-and-why-the-profile-stays-in-version-3-issue-237" target="_blank" rel="noopener">seção 37.12</a></td></tr>
@@ -498,7 +498,7 @@
       <div class="sec-body">
         <h2>Os cenários públicos</h2>
         <div class="prose">
-          <p>17 cenários públicos usam a versão 5, cada um com as mudanças que a sua tarefa pede. Os outros cenários calibrados ainda serão refeitos com ela (issue <a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">#194</a>).</p>
+          <p>19 cenários públicos usam a versão 5, cada um com as mudanças que a sua tarefa pede.</p>
         </div>
         <ul class="cat">
           <li>
@@ -532,9 +532,19 @@
             <p>Escrito a partir de <a href="../scenarios/#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/constant-command-triceps-5-mvc.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
           </li>
           <li>
+            <b><a href="../scenarios/#delta-f-ta-ageing">A24 &middot; Contração em triângulo do tibial anterior do tornozelo que envelhece</a></b>
+            <i>delta-f-ta-ageing &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-delta-f-ta"><code>legacy-delta-f-ta</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/delta-f-ta-ageing.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
             <b><a href="../scenarios/#delta-f-ta">A20 &middot; Contração em triângulo do tibial anterior até 20% da CVM</a></b>
             <i>delta-f-ta &middot; tem linha na matriz</i>
             <p>Escrito a partir de <a href="../scenarios/#legacy-delta-f-ta"><code>legacy-delta-f-ta</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/delta-f-ta.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
+          </li>
+          <li>
+            <b><a href="../scenarios/#force-variability-triceps-5-mvc-ageing">A23 &middot; Variabilidade da força a 5% da CVM do tornozelo que envelhece</a></b>
+            <i>force-variability-triceps-5-mvc-ageing &middot; tem linha na matriz</i>
+            <p>Escrito a partir de <a href="../scenarios/#legacy-force-variability"><code>legacy-force-variability</code></a>; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/calibrated/force-variability-triceps-5-mvc-ageing.diff.json" target="_blank" rel="noopener">as mudanças dele</a>.</p>
           </li>
           <li>
             <b><a href="../scenarios/#h-reflex-depression">B13 &middot; Depressão do reflexo H a 1 Hz</a></b>

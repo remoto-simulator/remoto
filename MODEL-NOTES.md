@@ -59,8 +59,9 @@ A14 (`force-variability-10-mvc`), A15 (`force-variability-30-mvc`), A21 (`maxima
 (`constant-command-triceps-5-mvc-continuous`, `-10-mvc-continuous` and `-20-mvc-continuous`), A28 (`coherence-triceps-30-mvc`) and E19 (`clonus`).
 The table of the names, at the end of the guide of the scenarios, says what to use instead.
 
-Seventeen scenarios were made again on version 5 of the profile of the ankle after that release (issue #194): A16 to A18 (`constant-command-triceps-5-mvc`,
-`-10-mvc` and `-20-mvc`), A19 (`maximal-contraction-ta`), A20 (`delta-f-ta`), A22 (`trapezoid-triceps`), A29 (`coherence-ta-20-mvc`), A41
+Nineteen scenarios were made again on version 5 of the profile of the ankle after that release (issue #194): A16 to A18 (`constant-command-triceps-5-mvc`,
+`-10-mvc` and `-20-mvc`), A19 (`maximal-contraction-ta`), A20 (`delta-f-ta`), A22 (`trapezoid-triceps`),
+A23 (`force-variability-triceps-5-mvc-ageing`), A24 (`delta-f-ta-ageing`), A29 (`coherence-ta-20-mvc`), A41
 (`maximal-contraction-triceps`), A42 (`coherence-triceps-30-mvc-noise`), B12 to B17 (`h-reflex-m-wave`, `h-reflex-depression`, `posterior-root-reflexes`,
 `m-wave-supramaximal`, `m-wave-motoneuron-loss` and `h-reflex-spasticity`), E18 (`ankle-perturbations`) and G13 (`position-task-ageing`).
 A row that names one of them is of the scenario as release 4.14.0 has it,

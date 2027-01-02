@@ -6,8 +6,8 @@
   "groups": {"motor pool": "núcleo motor", "nerve": "nervo", "H reflex": "reflexo H", "stretch reflex": "reflexo de estiramento"},
   "versions": {
     "1": { "section": "37.1",
-      "en": ["Gathers values that were found one at a time, in separate studies of the calibration.", "Used by the public scenarios of this page."],
-      "pt": ["Reúne valores encontrados um de cada vez, em estudos separados da calibração.", "Usada pelos cenários públicos desta página."] },
+      "en": ["Gathers values that were found one at a time, in separate studies of the calibration.", "Kept, to repeat earlier results."],
+      "pt": ["Reúne valores encontrados um de cada vez, em estudos separados da calibração.", "Guardada, para repetir resultados anteriores."] },
     "2": { "section": "37.9",
       "en": ["The values chosen together, after corrections of the engine, each with its source.", "Kept, to repeat earlier results."],
       "pt": ["Os valores escolhidos em conjunto, depois de correções do motor, cada um com a sua fonte.", "Guardada, para repetir resultados anteriores."] },
