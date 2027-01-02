@@ -3312,14 +3312,16 @@ Written on 2027-01-02, after the maintainer accepted the list, and sent to the p
 
 So the article does not use one set of names. Its Table 2 gives the peak rates with the names of the file. Its numbers of units there are those of the second moment, with the names the other way round (73 and 90 in the soleus, 157 and 159 in the medial gastrocnemius), and so is the brace height of Fig. 5A. Its SSD does not come out of the file with either set of names. Only its authors can say which are right.
 
-| Measure, by person | The file's *placebo* | The file's *caffeine* |
+| Measure, by person | The file's *placebo*, which counts | The file's *caffeine*, which does not |
 |---|---|---|
-| 15, peak rate (spikes/s) | **9.1, 9.8 and 11.0** (17 people, 93 units) | 9.5, 10.7 and 11.2 (13 people, 69 units) |
-| 16, brace height (%) | 35.9, 43.1 and 51.1 (15 people, 29 units) | **38.9, 42.3 and 50.5** (13 people, 42 units) |
+| 15, peak rate (spikes/s) | 9.1, 9.8 and 11.0 (17 people, 93 units) | 9.5, 10.7 and 11.2 (13 people, 69 units) |
+| 16, brace height (%) | 35.9, 43.1 and 51.1 (15 people, 29 units) | 38.9, 42.3 and 50.5 (13 people, 42 units) |
 
-The rule takes the two in bold. In 16 the near band would go from 37.8 to 53.0%, the mean ± SD of the people, 45.42 ± 7.61. In that recording 29 units leave by the cut of 1, and K stays 5: 5.3 units with a rate per person. **The new values of 16 wait for the maintainer,** so that the tables of the list still have the old ones.
+**The decision: the list stays as it was accepted.** The rule above, written before the quartiles of the other recording were calculated, would change the recording of 16. The maintainer preferred, on the same day, not to touch the accepted list, before any run and with the two ranges in sight. So the rule was not followed in its case 2:
 
-There is another opinion, of the session that made the second reading: to keep the recording of the accepted list in both measures, so that no value changes after values were seen. In either case the result is published with the two recordings, and only one counts.
+- 15 and 16 keep the recording that the file calls *placebo*, with 35.9 to 51.1% in 16 and the near band from 33.4 to 53.8%;
+- the result with the other recording is published beside each of the two, and does not count;
+- the other opinion, which the rule followed, was to take in each measure the recording that the article calls placebo. The session that made the second reading was against it, so that no value changes after values were seen.
 
 #### The second reading of the values
 
