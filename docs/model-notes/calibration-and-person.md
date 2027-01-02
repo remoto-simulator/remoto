@@ -21,7 +21,7 @@ notes, so a section cited here and not found here is in the
   comparisons with people (section 37.9). Version 3 has more descending axons, an effective number, so
   that each fires at 100 spikes/s at the maximal force (section 37.10). Version 4 was not adopted (section 37.12).
   Version 5 puts 105 of 129 lines inside people, against 96, and its maximal torque is 5.5 N·m above them (section 37.15).
-- The gate tested version 3, and not 5, with twelve measures of sources never used before (section 42). **No group of measures passes**: 1 hit
+- The gate tested version 3, not 5, with twelve measures of unused sources (section 42). **No group of measures passes**: 1 hit
   in 12, and the model before the calibration is closer to people in 7. Where each error comes from
   is in section 42.5.
 
@@ -34,8 +34,8 @@ notes, so a section cited here and not found here is in the
   (section 23.10).
 - `"ankle"` is a shortcut to the current version, which is 5. In work that others will repeat, write
   `"ankle-5"`: a name with a number never changes its values. Sections 37.9, 37.10, 37.12 and 37.15 say what changed.
-- The gains of version 5 were measured with the afferents off. With them on, it has 9 of 16 lines of a contraction inside people, and version 3 has 10 (section 37.15).
-- Do not compare ReMoto with a source of the reserves of section 42.2.
+- The gains of version 5 were measured with the afferents off. With them on, 9 of 16 lines are inside people, against 10 in version 3 (section 37.15).
+- Do not compare ReMoto with the reserved sources of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject
 
