@@ -21,7 +21,7 @@ notes, so a section cited here and not found here is in the
   comparisons with people (section 37.9). Version 3 has more descending axons, an effective number, so
   that each fires at 100 spikes/s at the maximal force (section 37.10). Version 4 was not adopted (section 37.12).
   Version 5 puts 105 of 129 lines inside people, against 96, and its maximal torque is 5.5 N·m above them (section 37.15).
-- The gate tested version 3, and not 5, with twelve measures of sources never used before (section 42). **No group of measures passes**: 1 hit
+- The gate tested version 3, not 5, with twelve measures of unused sources (section 42). **No group of measures passes**: 1 hit
   in 12, and the model before the calibration is closer to people in 7. Where each error comes from
   is in section 42.5.
 
@@ -34,8 +34,8 @@ notes, so a section cited here and not found here is in the
   (section 23.10).
 - `"ankle"` is a shortcut to the current version, which is 5. In work that others will repeat, write
   `"ankle-5"`: a name with a number never changes its values. Sections 37.9, 37.10, 37.12 and 37.15 say what changed.
-- The gains of version 5 were measured with the afferents off. With them on, part is not there (section 37.15).
-- Do not compare ReMoto with a source of the reserves of section 42.2.
+- The gains of version 5 were measured with the afferents off. With them on, 9 of 16 lines are inside people, against 10 in version 3 (section 37.15).
+- Do not compare ReMoto with the reserved sources of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject
 
@@ -1709,7 +1709,7 @@ With 0.009 the persistence of the F wave of the soleus is 0.71 here. With seeds 
 
 **What to know before using it**
 
-- **Its gains hold with the afferents off.** The 129 lines below have the Ia, Ib and II fibres off in a voluntary contraction, as in section 37.12. With them on, three of the five gains that are larger than the seeds are not there.
+- **Its gains hold with the afferents off.** The 129 lines below have the Ia, Ib and II fibres off in a voluntary contraction, as in section 37.12. With them on, three of the five gains that are larger than the seeds are not there, and version 5 has 9 of 16 lines inside people against 10 in the base: it is no better than version 3 there.
 - **The maximal torque of the triceps surae at 0° is 119.5 N·m, above the 114 of people.** In version 3 it is 111.1. It is the one loss that the maintainer accepted beforehand.
 - **Nine of its fourteen gains are smaller than the variation of the seeds.** So the count of lines says more than each of these nine.
 - **The set was chosen after its results with seeds 1 to 5 had been seen,** and checked with seeds 6 to 10. The sources are the same ones that guided its values, so this is not a test with new data. That is what the gate is for.
@@ -1749,25 +1749,30 @@ A loss is *clear* when the median leaves people by more than the larger range of
 - **At half the step** (0.025 ms, seeds 6 to 10, seeds 6 to 8 for the F wave, each level with the command found at 0.05 ms) the 19 lines of the table were run again, in the base and in version 5. Fourteen change side in the same way, among them the five gains larger than the seeds and the maximal torque, 119.5 N·m against 110.9. Five do not:
   the coherence of the GM from 1 to 5 Hz is inside in the base too (0.252); the median frequency of the GM at 5% stays outside in version 5 (145.5 Hz); and the M wave at Hmax at 700, 1000 and 2000 µs is below people in the base too (3.5, 0.4 and 0.9% of Mmax). With these 19 lines at half the step, version 5 has 104 lines inside and the base 94.
 
-**With the afferents on.** The trapezoids with the Ia, Ib and II fibres of the triceps surae on, the Hill-type muscle, a fusimotor activity of 50 (dynamic) and 48 (static) spikes/s and the ramp from 3 s on, seeds 6 to 10, against S and G without N. The `gII` interneurons, which take the II fibres to the motoneurons, are off. The base was not in this comparison.
+**With the afferents on.** The trapezoids with the Ia, Ib and II fibres of the triceps surae on, the Hill-type muscle, a fusimotor activity of 50 (dynamic) and 48 (static) spikes/s and the ramp from 3 s on, seeds 6 to 10, against S and G without N. The `gII` interneurons, which take the II fibres to the motoneurons, are off.
+The base ran after the set was adopted, only for these notes: condition 5 asks about N alone, and does not use it.
 
-| line | range of people | S and G | version 5 |
-|---|---|---:|---:|
-| rate at recruitment of the SOL at 10, 30 and 50% | 5.1–6.0, 6.7–7.9, 5.0–8.6 | 4.72†, 5.18†, 5.37 | 4.68†, 5.16†, 5.43 |
-| rate at recruitment of the GM | 5.7–7.5, 6.4–9.0, 7.0–10.0 | 5.81, 6.26†, 7.50 | 5.78, 6.22†, 7.46 |
-| slope of the rate of the SOL | 0.13–0.68, 0.19–0.38, 0.15–0.45 | 0.324, 0.305, 0.251 | 0.314, 0.310, 0.245 |
-| slope of the rate of the GM | 0.45–0.88, 0.26–0.45, 0.22–0.34 | 0.574, 0.505†, 0.493† | 0.570, 0.500†, 0.513† |
-| rate of the SOL at the plateau | 5.6–8.6, 7.2–9.6, 7.9–10.0 | 6.01, 7.10†, 7.89† | 6.00, 6.96†, 7.79† |
-| torque at 100 spikes/s | 89–114 | 100.5 | 100.5 |
+| line | range of people | base | S and G | version 5 |
+|---|---|---:|---:|---:|
+| rate at recruitment of the SOL at 10, 30 and 50% | 5.1–6.0, 6.7–7.9, 5.0–8.6 | 5.60, 5.12†, 5.42 | 4.72†, 5.18†, 5.37 | 4.68†, 5.16†, 5.43 |
+| rate at recruitment of the GM | 5.7–7.5, 6.4–9.0, 7.0–10.0 | 5.59†, 5.17†, 5.51† | 5.81, 6.26†, 7.50 | 5.78, 6.22†, 7.46 |
+| slope of the rate of the SOL | 0.13–0.68, 0.19–0.38, 0.15–0.45 | 0.404, 0.297, 0.284 | 0.324, 0.305, 0.251 | 0.314, 0.310, 0.245 |
+| slope of the rate of the GM | 0.45–0.88, 0.26–0.45, 0.22–0.34 | 0.411†, 0.290, 0.275 | 0.574, 0.505†, 0.493† | 0.570, 0.500†, 0.513† |
+| rate of the SOL at the plateau | 5.6–8.6, 7.2–9.6, 7.9–10.0 | 7.51, 7.44, 7.75† | 6.01, 7.10†, 7.89† | 6.00, 6.96†, 7.79† |
+| torque at 100 spikes/s | 89–114 | 92.9 | 100.4 | 100.4 |
+| lines inside, of 16 | | 10 | 9 | 9 |
 
-- So N costs nothing that the seeds would show. But **the rate at recruitment of the SOL and the GM at 30%, and the slope of the GM at 30%, which version 5 wins with the afferents off, are outside with them on,** with and without N.
-- At 100 spikes/s one or two of the 50 FF units of the soleus stay silent in four of the five seeds, and one to three with S and G. With the fibres off none does.
+- **With the fibres on, version 5 is not better than version 3.** It wins three lines, each by more than the seeds: the rate at recruitment of the GM at 10 and 50%, and its slope at 10%. It loses four: the rate at recruitment of the SOL at 10%, which is clear, and, by less than the seeds, the rate of the SOL on the plateau at 30% and the slope of the GM at 30 and 50%.
+  The comparison has one posture, one fusimotor activity and no `gII`.
+- N costs nothing that the seeds would show. But **the rate at recruitment of the SOL and the GM at 30%, and the slope of the GM at 30%, which version 5 wins with the afferents off, are outside with them on,** with and without N.
+- At 100 spikes/s one or two of the 50 FF units of the soleus stay silent in four of the five seeds, one to three with S and G, and one in a single seed of the base. With the fibres off none does.
 
 **Found on the way,** and true of version 3 too:
 
 - **With the muscle of summed twitches and the joint still, the spindle gets no length, and the Ia and II fibres do not fire even when they are on.** They fire with the Hill-type muscle. The first text of conditions 4 and 5 used the former and would have tested nothing. It was changed, and accepted by the maintainer, before any run of the sets in those conditions, and so was the start of the ramp:
   with the fibres on there is a volley at the start of the run, and a ramp from 1 s on left no unit to count.
-- **With every afferent on and that fusimotor activity, version 3 fires at rest:** 126 motoneurons of the SOL, 34 of the GM and 14 of the GL from 1 to 10 s, in seed 1. It comes from the II fibres through `gII`. With the Ia alone none fires. So condition 4 has only the Ia on, and a scenario with the II fibres and `gII` on has to check its rest.
+- **With every afferent on, the `gII` too, and that fusimotor activity, both versions fire at rest** (issue #281). From 1 to 10 s, in seeds 1 and 2, 126 and 136 of the 900 motoneurons of the SOL fire in the base and 158 and 157 in version 5; of the 600 of the GM, 34 and 37 against 36 and 38; of the 260 of the GL, 14 and 15 against 11 and 17; and none of the TA.
+  It comes from the II fibres through `gII`. With the Ia alone none fires. So condition 4 has only the Ia on, and a scenario with the II fibres and `gII` on has to check its rest.
 
 **The lines of version 5.** Medians of seeds 6 to 10; the F wave, the roots and the trains have seeds 6 to 8. A † is outside people, and in the lines with * the range is from the lowest to the highest person. Every line was seen before the set was adopted, and the sources of the rates, the slopes, the maximal torque, the F wave and the M wave chose or guided its values (sections 14.8, 37.9 and 41.11), so none is a prediction.
 The lines of the tibialis anterior are those of version 3 with seeds 1 to 5: no value of its contraction changes, and a contraction came out the same in every set (section 37.14).
