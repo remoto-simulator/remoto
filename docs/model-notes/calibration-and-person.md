@@ -3049,7 +3049,7 @@ None was compared with ReMoto or chose a value since 2026-12-23.
 | 19 | nerve | time to the peak of the twitch, TA | Inglis et al. (2017) | 20 men | 74.9 ± 9.4 | 68.6 ᵃ | 74.9 ᵇ | 81.2 ms ᵃ |
 | 20 | nerve | half relaxation of the twitch, triceps surae | Zoughaib et al. (2026) | 18, 3 of them women | 99 ± 13 | 90.3 ᵃ | 99.0 ᵇ | 107.7 ms ᵃ |
 | 21 | H reflex | V wave in the maximal contraction, SOL | Brietzke et al. (2026) | 30, 15 of them women | 0.46 ± 0.174 | 0.34 ᵃ | 0.46 ᵇ | 0.58 of the M wave ᵃ |
-| 22 | H reflex | largest H reflex in a contraction of 10 to 15%, TA | Tallent et al. (2012) | 20 men | 13.23 ± 4.38 | 10.3 ᵃ | 13.2 ᵇ | 16.2% of Mmax ᵃ |
+| 22 | H reflex | largest H reflex in a contraction of 10 to 15%, TA | Tallent et al. (2012) | 20 men | 13.2 ± 4.4 | 10.3 ᵃ | 13.2 ᵇ | 16.1% of Mmax ᵃ |
 | 23 | H reflex | largest H reflex at rest, MG | Racinais and Cresswell (2013) | 14, 7 of them women | 37.6 ± 15.8 | 27.0 ᵃ | 37.6 ᵇ | 48.2% of Mmax ᵃ |
 | 24 | stretch reflex | size of the first response, SOL, standing | Thompson et al. (2019) | 9 | 2.3 ± 0.9 | 1.7 ᵃ | 2.3 ᵇ | 2.9% of Mmax ᵃ |
 
@@ -3278,7 +3278,7 @@ If the values of people are normal, half of them are a hit, 18% are near and 32%
 | 19 | 74.9 ± 9.4 | 65.5 | 84.3 ms |
 | 20 | 99 ± 13 | 86 | 112 ms |
 | 21 | 0.46 ± 0.174 | 0.29 | 0.63 of the M wave |
-| 22 | 13.23 ± 4.38 | 8.9 | 17.6% of Mmax |
+| 22 | 13.2 ± 4.4 | 8.8 | 17.6% of Mmax |
 | 23 | 37.6 ± 15.8 | 21.8 | 53.4% of Mmax |
 | 24 | 2.3 ± 0.9 | 1.4 | 3.2% of Mmax |
 
@@ -3325,9 +3325,9 @@ So the article does not use one set of names. Its Table 2 gives the peak rates w
 
 #### The second reading of the values
 
-Another session read the values of the twelve measures again in their sources on 2027-01-02, those of 13, 15, 16 and 18 from the same figures and the same file as the first reading. It found no wrong number, and the doubt above. Its own sums gave the two tables above, in both recordings. Its other notes changed this section on the same day:
+Another session read the values of the twelve measures again in their sources on 2027-01-02, those of 13, 15, 16 and 18 from the same figures and the same file as the first reading. It found no wrong number, and the doubt above. Its own sums gave the two tables above, in both recordings. Its other notes changed the text of this section on the same day, and **no value of the accepted list changed**:
 
-- 22: the mean and the SD of the three days enter with two places, 13.23 ± 4.38. The third quartile goes from 16.1 to 16.2%, and the near band starts at 8.9 and not at 8.8%.
+- 22: without rounding first, the mean and the SD of the three days are 13.23 ± 4.38. They would give a third quartile of 16.2% and a near band from 8.9%, in the place of 16.1 and 8.8%. The list stays as it was accepted.
 - 13, 15, 16, 17, 18 and 21 say more of what was read and of what is a choice of this list. None of their values changed.
 
 #### The fibres and the fat of the triceps surae
